@@ -144,10 +144,33 @@ function Tiles.mount(lang: string)
 		end
 	end)
 
+	-- BUG-028: up close, a plot's name sign (on the far side of the yard from the gate) lands on
+	-- the same screen row as the tile labels. Standing at a plot you do not need its name, so the
+	-- sign hides on this client within SIGN_HIDE_RADIUS studs and shows again from further away.
+	local SIGN_HIDE_RADIUS = 36
+	local function updatePlotSigns(plots: { [Instance]: boolean })
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		for plot in plots do
+			local post = plot:FindFirstChild("SignPost")
+			local sign = post and post:FindFirstChildWhichIsA("BillboardGui")
+			if post and post:IsA("BasePart") and sign then
+				sign.Enabled = not (root and (root.Position - post.Position).Magnitude < SIGN_HIDE_RADIUS)
+			end
+		end
+	end
+
 	-- Countdown / ready labels
 	task.spawn(function()
 		while true do
 			local now = workspace:GetServerTimeNow()
+			local plots: { [Instance]: boolean } = {}
+			for tile in tracked do
+				if tile.Parent then
+					plots[tile.Parent] = true
+				end
+			end
+			updatePlotSigns(plots)
 			for tile in tracked do
 				local status = tile:FindFirstChild("Status")
 				local textLabel = if status then status:FindFirstChild("Label") :: TextLabel? else nil

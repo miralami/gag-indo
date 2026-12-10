@@ -327,7 +327,7 @@ local function buildDevice(ctx: any)
 
 	-- Apps with `page` open a screen inside the phone; apps with `action` open a panel elsewhere.
 	local appDefs = {
-		{ id = "phone", icon = "phone", label = "phone_tab_phone", color = Theme.malam },
+		{ id = "phone", icon = "report", label = "phone_tab_phone", color = Theme.malam },
 		{ id = "kebun", icon = "garden", label = "phone_tab_kebun", color = Theme.daun },
 		{ id = "pinjol", icon = "debt", label = "phone_tab_pinjol", color = Theme.genteng },
 		{ id = "tugas", icon = "quest", label = "phone_tab_tugas", color = Theme.kunyit },

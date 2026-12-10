@@ -1,0 +1,34 @@
+[
+  {
+    "slot": "report",
+    "file": "docs/v2/visual/art/icons/drawn_v1/report.png",
+    "asset_id": "102621247658041",
+    "moderation_state": "Approved",
+    "operation_id": "9bf66fcc-54ec-4a3f-8229-2c3e6c16c45a",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "reputation",
+    "file": "docs/v2/visual/art/icons/drawn_v1/reputation.png",
+    "asset_id": "101119861675104",
+    "moderation_state": "Approved",
+    "operation_id": "d6e44737-3f70-487c-9a1d-17fd6299db7b",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "sack",
+    "file": "docs/v2/visual/art/icons/drawn_v1/sack.png",
+    "asset_id": "70834864112642",
+    "moderation_state": "Approved",
+    "operation_id": "80d12900-cdfc-408d-9ee0-82c49f7eb28f",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "sus",
+    "file": "docs/v2/visual/art/icons/drawn_v1/sus.png",
+    "asset_id": "125896731760638",
+    "moderation_state": "Approved",
+    "operation_id": "cbdce4da-aae8-47c4-bdb6-9fc933f3815a",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  }
+]

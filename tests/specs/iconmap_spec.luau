@@ -109,5 +109,17 @@ return function(t, Env)
 				expect(visuals.icons[slot].id):toBe(IconMap.shippedId(slot))
 			end
 		end)
+
+		t:it("gives the HUD chips and the Lapor tab drawn icons that apply() installs", function()
+			local visuals = { icons = {} }
+			IconMap.apply(visuals)
+			for _, slot in { "sack", "sus", "reputation", "report" } do
+				local entry = IconMap.hud[slot]
+				expect(entry):toBeTruthy()
+				expect(entry.id > 0):toBe(true)
+				expect(visuals.icons[slot].id):toBe(entry.id)
+				expect(IconMap.shippedId(slot)):toBe(entry.id)
+			end
+		end)
 	end)
 end

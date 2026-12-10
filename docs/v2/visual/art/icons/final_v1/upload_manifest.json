@@ -3,7 +3,7 @@
     "slot": "cash",
     "file": "docs/v2/visual/art/icons/final_v1/cash.png",
     "asset_id": "97136045671279",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "1e6e96c1-77fe-4429-b26b-2e1a73c06b65",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -11,7 +11,7 @@
     "slot": "cheat",
     "file": "docs/v2/visual/art/icons/final_v1/cheat.png",
     "asset_id": "136059846113474",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "f4774a5b-4e6c-4878-b0e0-e3dab61c5b31",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -19,7 +19,7 @@
     "slot": "crop_bawang",
     "file": "docs/v2/visual/art/icons/final_v1/crop_bawang.png",
     "asset_id": "106767340008751",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "75591355-865f-45a9-a3dd-910ffd8570ca",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -27,7 +27,7 @@
     "slot": "crop_cabai",
     "file": "docs/v2/visual/art/icons/final_v1/crop_cabai.png",
     "asset_id": "73544958327918",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "7bff093a-1fd1-4dc0-b94e-0f9b36b26502",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -35,7 +35,7 @@
     "slot": "crop_cengkeh",
     "file": "docs/v2/visual/art/icons/final_v1/crop_cengkeh.png",
     "asset_id": "109891788221560",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "d3e3550d-a986-4ca2-b38d-0659d2e2945e",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -43,7 +43,7 @@
     "slot": "crop_durian",
     "file": "docs/v2/visual/art/icons/final_v1/crop_durian.png",
     "asset_id": "106098700428125",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "4727f156-771d-4f64-b508-df49324fa989",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -51,7 +51,7 @@
     "slot": "crop_jagung",
     "file": "docs/v2/visual/art/icons/final_v1/crop_jagung.png",
     "asset_id": "121704278561135",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "a58a5f5a-2bef-49b8-9157-76d14db97b64",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -59,7 +59,7 @@
     "slot": "crop_kakao",
     "file": "docs/v2/visual/art/icons/final_v1/crop_kakao.png",
     "asset_id": "75110150444966",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "8aa0b537-c847-4327-8c52-30aa657575ea",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -67,7 +67,7 @@
     "slot": "crop_kopi",
     "file": "docs/v2/visual/art/icons/final_v1/crop_kopi.png",
     "asset_id": "103838750148484",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "866354d3-7c93-4fe2-bdb7-9c99eb8c78b9",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -75,7 +75,7 @@
     "slot": "crop_padi",
     "file": "docs/v2/visual/art/icons/final_v1/crop_padi.png",
     "asset_id": "116487273070616",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "7759378a-5168-497f-8a02-4c00f9c392e4",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -83,7 +83,7 @@
     "slot": "crop_sawit",
     "file": "docs/v2/visual/art/icons/final_v1/crop_sawit.png",
     "asset_id": "139650570881713",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "db022ab2-35fa-4a6c-97d5-8ad2e02158f1",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -91,7 +91,7 @@
     "slot": "crop_singkong",
     "file": "docs/v2/visual/art/icons/final_v1/crop_singkong.png",
     "asset_id": "99620545086678",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "869d3db7-4940-45dd-935f-fb8b8614f6bb",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -99,7 +99,7 @@
     "slot": "crop_tebu",
     "file": "docs/v2/visual/art/icons/final_v1/crop_tebu.png",
     "asset_id": "138845351916647",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "a97ea0ba-2eba-440b-9119-39e048f5f94d",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -107,7 +107,7 @@
     "slot": "crop_tembakau",
     "file": "docs/v2/visual/art/icons/final_v1/crop_tembakau.png",
     "asset_id": "80362900817715",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "bec9b514-bb7c-457f-9623-fc3895532335",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -115,7 +115,7 @@
     "slot": "currency_rupiah",
     "file": "docs/v2/visual/art/icons/final_v1/currency_rupiah.png",
     "asset_id": "99987406495766",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "0a62ac31-d162-4494-a99d-c3db24695e3e",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -123,7 +123,7 @@
     "slot": "debt",
     "file": "docs/v2/visual/art/icons/final_v1/debt.png",
     "asset_id": "105865667522499",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "c8930e40-307a-469a-bee6-bb3a2bb2bd4e",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -131,7 +131,7 @@
     "slot": "garden",
     "file": "docs/v2/visual/art/icons/final_v1/garden.png",
     "asset_id": "82292478792250",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "a8e25e9d-e3b7-4555-bd8e-9e0de06fb934",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -139,7 +139,7 @@
     "slot": "hat",
     "file": "docs/v2/visual/art/icons/final_v1/hat.png",
     "asset_id": "86651381358643",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "aa272cdb-2c23-4921-9271-ae855b907a74",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -147,7 +147,7 @@
     "slot": "phone",
     "file": "docs/v2/visual/art/icons/final_v1/phone.png",
     "asset_id": "80564128768574",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "ad79e38d-ef4b-4f4e-9bdb-15824e0ddf78",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -155,7 +155,7 @@
     "slot": "quest",
     "file": "docs/v2/visual/art/icons/final_v1/quest.png",
     "asset_id": "124548414768572",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "8e423f0b-1878-49f4-be0d-0f24c34f95f7",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -163,7 +163,7 @@
     "slot": "shop",
     "file": "docs/v2/visual/art/icons/final_v1/shop.png",
     "asset_id": "128382874129863",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "b9c69ecd-c571-4f87-bb20-0f2a3f921e7d",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -171,7 +171,7 @@
     "slot": "tier_bagus",
     "file": "docs/v2/visual/art/icons/final_v1/tier_bagus.png",
     "asset_id": "77995605794292",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "f5a25ec9-1166-449f-823e-67e9672950da",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -179,7 +179,7 @@
     "slot": "tier_biasa",
     "file": "docs/v2/visual/art/icons/final_v1/tier_biasa.png",
     "asset_id": "116302750936561",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "62f8ad37-c825-443d-a57f-7b0e647155aa",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -187,7 +187,7 @@
     "slot": "tier_langka",
     "file": "docs/v2/visual/art/icons/final_v1/tier_langka.png",
     "asset_id": "113718983505141",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "23c545f3-e7eb-41c0-bf94-86299cd64cb5",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -195,7 +195,7 @@
     "slot": "tier_sultan",
     "file": "docs/v2/visual/art/icons/final_v1/tier_sultan.png",
     "asset_id": "128052199559735",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "b6abf24a-4f1f-4030-95d3-e1bf36f3a037",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -203,7 +203,7 @@
     "slot": "tier_super",
     "file": "docs/v2/visual/art/icons/final_v1/tier_super.png",
     "asset_id": "95248866366766",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "ff0f55b0-fc8b-45e6-8d61-1151ffa59d8d",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   },
@@ -211,7 +211,7 @@
     "slot": "trophy",
     "file": "docs/v2/visual/art/icons/final_v1/trophy.png",
     "asset_id": "114637556772499",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "c0e262ef-dbab-4d44-99a9-53ffff1fb296",
     "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
   }

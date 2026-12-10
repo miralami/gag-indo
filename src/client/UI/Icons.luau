@@ -1,6 +1,6 @@
 -- Icons: name -> image id, with an on-palette procedural fallback while ids are 0.
 -- ART.md §7/§8: painted icon slots, no emoji. Fill `Visuals.icons[name].id` when art lands.
--- Shared.IconMap centralises crop/currency/tier/phone-app slots (TODO: NEEDS-ASSET IDs).
+-- Shared.IconMap centralises crop/currency/tier/phone-app/HUD slots and their uploaded IDs.
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Visuals = require(Shared.Config.Visuals)

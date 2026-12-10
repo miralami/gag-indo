@@ -47,6 +47,24 @@ being recorded. **Both are LookDev candidates awaiting designer yes/no** — the
 only by the off-by-default `sounds` candidate (`src/client/World/LookDevSounds.luau`). The other 17
 audio rows above shipped in round 1. Evidence `docs/v2/evidence/h/2026-11-19-sound-candidates/`.
 
+## Sound beds v1 (REAPER, 2026-12-11)
+
+The seven `Config/Audio.sounds` slots that were still `id = 0` now ship these uploads. Each is a
+REAPER project (`assets/audio/reaper/<slot>.rpp`) built by `tools/audio/sound_build.py` from Commons
+recordings, uploaded by `tools/audio/sound_upload.py`; IDs came from completed Open Cloud operations
+(`assets/audio/out/upload_manifest.json`). Moderation was pending at upload. The `music_sawah` and
+`music_hutan` Creator Store rows above stay as the off-by-default `sounds` LookDev candidates.
+
+| Slot | Asset ID | Name | Creator | Length | Source | Licence note | Approved by |
+|---|---|---|---|---|---|---|---|
+| `music_sawah` | 86852459187485 | jd_sound_music_sawah | own upload (designer account) | 133.5 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC BY 4.0 (credit per SOURCES.md) | designer to confirm |
+| `music_hutan` | 117456584124631 | jd_sound_music_hutan | own upload (designer account) | 183 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC BY-SA 4.0 (credit per SOURCES.md) | designer to confirm |
+| `ayam` | 73395801742780 | jd_sound_ayam | own upload (designer account) | 30 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | Public domain (credit per SOURCES.md) | designer to confirm |
+| `bedug` | 90019162712041 | jd_sound_bedug | own upload (designer account) | 30 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC0 (credit per SOURCES.md) | designer to confirm |
+| `kentongan` | 89066378329771 | jd_sound_kentongan | own upload (designer account) | 24 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC BY-SA 4.0 (credit per SOURCES.md) | designer to confirm |
+| `jangkrik` | 114281460472147 | jd_sound_jangkrik | own upload (designer account) | 27 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC BY-SA 4.0 (credit per SOURCES.md) | designer to confirm |
+| `adzan` | 136824620490197 | jd_sound_adzan | own upload (designer account) | 85 s | REAPER edit of Wikimedia Commons recordings, see `assets/audio/SOURCES.md` | CC0 (credit per SOURCES.md) | designer to confirm |
+
 ## Skybox (golden hour sunset)
 
 | Slot | Asset ID | Name | Creator (as listed) | Type | Source | Licence note | Approved by |
@@ -960,4 +978,19 @@ icon_v2.tier_langka,image,redrawn by tools/icon_vectorize.py + tools/icon_tweaks
 icon_v2.tier_sultan,image,redrawn by tools/icon_vectorize.py + tools/icon_tweaks.py from the designer's Gemini sheets,docs/v2/visual/art/icons/final_v1/tier_sultan.png,original redraw of designer-supplied AI references,,128052199559735,miralami,UNVERIFIED
 icon_v2.tier_super,image,redrawn by tools/icon_vectorize.py + tools/icon_tweaks.py from the designer's Gemini sheets,docs/v2/visual/art/icons/final_v1/tier_super.png,original redraw of designer-supplied AI references,,95248866366766,miralami,UNVERIFIED
 icon_v2.trophy,image,redrawn by tools/icon_vectorize.py + tools/icon_tweaks.py from the designer's Gemini sheets,docs/v2/visual/art/icons/final_v1/trophy.png,original redraw of designer-supplied AI references,,114637556772499,miralami,UNVERIFIED
+```
+
+### Uploaded 2026-12-11 (HUD chips and the Lapor tab, drawn)
+
+The sack, Sus, Nama Baik and Lapor slots had no AI reference, so they are drawn directly as SVG on the
+game palette by `tools/icon_draw.py` (`icons/drawn_v1/svg/`): a burlap sack with padi, a police strobe
+lamp, a star medal on a red and white ribbon, and a village toa. Uploaded with
+`tools/icon_upload.py --dir drawn_v1 --tag v2`; IDs in `IconMap.hud`.
+
+```
+slot,class,source,source_ref,licence,attribution,id,approved_by,status
+icon_v2.report,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/report.png,original work,,102621247658041,miralami,UNVERIFIED
+icon_v2.reputation,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/reputation.png,original work,,101119861675104,miralami,UNVERIFIED
+icon_v2.sack,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/sack.png,original work,,70834864112642,miralami,UNVERIFIED
+icon_v2.sus,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/sus.png,original work,,125896731760638,miralami,UNVERIFIED
 ```

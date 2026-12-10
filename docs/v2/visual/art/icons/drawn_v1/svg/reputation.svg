@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g stroke="#2b2118" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M150 40 L236 40 L292 236 L214 252 Z" fill="#a83226" stroke-width="14"/>
+  <path d="M362 40 L276 40 L220 236 L298 252 Z" fill="#f3e9d2" stroke-width="14"/>
+  <path d="M188 40 L210 40 L262 228 L246 232 Z" fill="#d0402a" stroke="none"/>
+  <path d="M300 40 L322 40 L272 230 L256 228 Z" fill="#ffffff" stroke="none"/>
+  <circle cx="256" cy="330" r="146" fill="#c99a2e" stroke-width="14"/>
+  <circle cx="256" cy="330" r="112" fill="#e2b43c" stroke-width="10"/>
+  <path d="M256 228 L286 296 L360 302 L304 350 L322 422 L256 384 L190 422 L208 350 L152 302 L226 296 Z" fill="#f6c97a" stroke-width="12"/>
+  <path d="M256 384 L322 422 L304 350 L360 302 L286 296 L256 228 L256 330 Z" fill="#e2b43c" stroke="none" opacity="0.8"/>
+  <path d="M256 228 L286 296 L360 302 L304 350 L322 422 L256 384 L190 422 L208 350 L152 302 L226 296 Z" fill="none" stroke-width="12"/>
+  <path d="M150 268 C164 230 196 204 230 194" fill="none" stroke="#fbe3a0" stroke-width="16"/>
+  <path d="M420 150 L430 176 L456 186 L430 196 L420 222 L410 196 L384 186 L410 176 Z" fill="#fff4d6" stroke-width="7"/>
+</g></svg>

@@ -47,6 +47,15 @@ IconMap.phoneApps = {
 	board = { id = 114637556772499, slot = "trophy", fallback = "1", token = "kunyit" },
 }
 
+-- HUD chip and phone tab icons that had no AI reference: drawn as SVG by tools/icon_draw.py
+-- (docs/v2/visual/art/icons/drawn_v1), uploaded 2026-12-11. Keyed by Visuals.icons slot.
+IconMap.hud = {
+	sack = { id = 70834864112642, slot = "sack", fallback = "K", token = "bambu" },
+	sus = { id = 125896731760638, slot = "sus", fallback = "?", token = "merah" },
+	reputation = { id = 101119861675104, slot = "reputation", fallback = "*", token = "malam" },
+	report = { id = 102621247658041, slot = "report", fallback = "!", token = "malam" },
+}
+
 -- LookDev candidate icon IDs (WORK_QUEUE round 2 item 4). Agent-made CANDIDATES awaiting a
 -- designer yes/no; see docs/v2/visual/CANDIDATES.md and docs/v2/visual/art/ASSET_MANIFEST.md.
 -- These are applied to Visuals.icons ONLY while the Studio-only "icons" LookDev candidate is on.
@@ -87,7 +96,7 @@ local useCandidates = false
 -- LookDev gate enforces that. `on=false` restores every touched slot to id 0 (letter fallback).
 -- The id the game ships for a slot (0 when the slot has no uploaded art).
 function IconMap.shippedId(slot: string): number
-	for _, family in { IconMap.crops, IconMap.currency, IconMap.tiers, IconMap.phoneApps } do
+	for _, family in { IconMap.crops, IconMap.currency, IconMap.tiers, IconMap.phoneApps, IconMap.hud } do
 		for _, entry in family do
 			if entry.slot == slot then
 				return entry.id or 0
@@ -148,6 +157,9 @@ function IconMap.apply(visuals: any)
 		syncEntry(icons, entry.slot, entry)
 	end
 	for _, entry in IconMap.phoneApps do
+		syncEntry(icons, entry.slot, entry)
+	end
+	for _, entry in IconMap.hud do
 		syncEntry(icons, entry.slot, entry)
 	end
 end

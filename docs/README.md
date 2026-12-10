@@ -61,6 +61,7 @@ when the task needs it.
 | [testing/BUGS.md](testing/BUGS.md) | Defect list | LIVE |
 | [testing/GATE1.md](testing/GATE1.md) | Gate 1 working checklist | LIVE |
 | [testing/HARNESS.md](testing/HARNESS.md) | Studio playtest routine through the harness | LIVE |
+| [testing/PHONE_TEST.md](testing/PHONE_TEST.md) | Setting up a phone test place (G6, G7, Q6, Q7) | LIVE |
 | [testing/CODE_AUDIT.md](testing/CODE_AUDIT.md) | Per-task Lune audit log | LIVE |
 | [testing/README.md](testing/README.md) | The three test layers and how to run them | LIVE |
 | [v2/qa/PLAYTEST_CASES.md](v2/qa/PLAYTEST_CASES.md) | The one manual case catalogue (v1 cases merged in 2026-11-16), with the every-version set | LIVE; rows marked (v1) need a first check against config |

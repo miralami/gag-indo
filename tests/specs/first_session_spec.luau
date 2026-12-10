@@ -48,6 +48,15 @@ return function(t, Env, Fakes)
 			expect(data.stats.harvests):toBe(2)
 		end)
 
+		t:it("protects the two guaranteed harvests from seasonal risk events, not the third", function()
+			data.stats.harvests = 0
+			expect(FirstSession.isProtectedHarvest(player, data)):toBe(true)
+			data.stats.harvests = 1
+			expect(FirstSession.isProtectedHarvest(player, data)):toBe(true)
+			data.stats.harvests = 2
+			expect(FirstSession.isProtectedHarvest(player, data)):toBe(false)
+		end)
+
 		t:it("returns normal rolled tier for harvest 3", function()
 			data.stats.harvests = 2
 			local tier = FirstSession.getHarvestTier(player, data, "biasa")

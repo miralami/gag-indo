@@ -436,7 +436,7 @@ local function doHarvest(
 
 	-- Check seasonal risk events (PLAN §3.3)
 	local risks = SeasonsConfig.risks
-	if risks then
+	if risks and not FirstSession.isProtectedHarvest(player, data) then
 		-- Banjir in hujan/badai drenching palawija
 		if (runtime.cuaca == "hujan" or runtime.cuaca == "badai") and crop.family == "palawija" and math.random() < risks.banjirChance then
 			data.tiles[tileKey(index)] = nil

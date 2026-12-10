@@ -705,6 +705,26 @@ function Hud.mount(initialLang: string?)
 		end
 	end)
 
+	-- Phone width (BUG-024): the centred guide card ran over the stat chips. When the two overlap
+	-- horizontally, the card drops below the chip row (and the Cabai banner when it shows).
+	local function placeGuide()
+		local chipsRight = stats.AbsolutePosition.X + stats.AbsoluteSize.X
+		local cardLeft = gui.AbsoluteSize.X / 2 - tutorialCard.AbsoluteSize.X / 2
+		local top = 8
+		if cardLeft < chipsRight + 8 then
+			top = statsTop + stats.AbsoluteSize.Y + 6
+			if eventChip.Visible then
+				top += eventChip.AbsoluteSize.Y + 4
+			end
+		end
+		tutorialCard.Position = UDim2.new(0.5, 0, 0, top)
+	end
+	stats:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
+	tutorialCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
+	eventChip:GetPropertyChangedSignal("Visible"):Connect(placeGuide)
+	placeGuide()
+
 	return gui
 end
 

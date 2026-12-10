@@ -1351,6 +1351,7 @@ function Phone.mount(initialLang: string?)
 		Parent = lit,
 	})
 	Theme.new("UITextSizeConstraint", { MaxTextSize = 14, MinTextSize = 11, Parent = litLabel })
+	litLabel.TextWrapped = false -- one line: "Phone" wrapped to "Phon/e" at phone width (BUG-025)
 
 	local ensureBuilt = LazyPages.once(buildDevice)
 	local openDevice: (() -> ())? = nil

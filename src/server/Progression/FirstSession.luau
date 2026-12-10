@@ -53,6 +53,18 @@ function FirstSession.getGrowSeconds(player: Player?, cropId: string, data: any?
 	return if crop then crop.growSeconds else 60
 end
 
+-- True while the next harvest is one of the first-session guarantees (Bagus, then Super). Seasonal
+-- risk events (banjir, hama, El Nino) must not wipe these: a Studio run on 2026-12-10 lost the
+-- guaranteed Super to a rain-day banjir roll.
+function FirstSession.isProtectedHarvest(player: Player?, data: any?): boolean
+	data = getData(player, data)
+	if not data then
+		return false
+	end
+	local next = ((data.stats and tonumber(data.stats.harvests)) or 0) + 1
+	return FirstSessionConfig.guaranteedTiers[next] ~= nil
+end
+
 function FirstSession.getHarvestTier(player: Player?, data: any?, rolledTier: string): string
 	data = getData(player, data)
 	if not data then

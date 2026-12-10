@@ -46,9 +46,12 @@ return function(t, Env)
 			expect(playable.no_such_sound):toBe(nil)
 		end)
 
-		t:it("keeps both shipping config slots at id 0", function()
-			expect(AudioConfig.sounds.music_sawah.id):toBe(0)
-			expect(AudioConfig.sounds.music_hutan.id):toBe(0)
+		t:it("ships its own uploads in both config slots, not the candidate IDs", function()
+			-- Since 2026-12-11 the slots carry the REAPER beds (assets/audio/SOURCES.md).
+			expect(AudioConfig.sounds.music_sawah.id > 0):toBe(true)
+			expect(AudioConfig.sounds.music_hutan.id > 0):toBe(true)
+			expect(AudioConfig.sounds.music_sawah.id ~= SoundMap.candidateIds.music_sawah):toBe(true)
+			expect(AudioConfig.sounds.music_hutan.id ~= SoundMap.candidateIds.music_hutan):toBe(true)
 			-- Both are looping music beds so the round-1 policy can transition them.
 			expect(AudioConfig.sounds.music_sawah.group):toBe("music")
 			expect(AudioConfig.sounds.music_hutan.group):toBe("music")

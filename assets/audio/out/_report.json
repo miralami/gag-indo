@@ -1,0 +1,44 @@
+{
+ "ayam": {
+  "seconds": 30,
+  "lufs": -13.4,
+  "true_peak": -4.4,
+  "bytes": 108022
+ },
+ "bedug": {
+  "seconds": 30,
+  "lufs": -15.7,
+  "true_peak": 0.5,
+  "bytes": 189610
+ },
+ "kentongan": {
+  "seconds": 24,
+  "lufs": -15.7,
+  "true_peak": -2.4,
+  "bytes": 312511
+ },
+ "jangkrik": {
+  "seconds": 27,
+  "lufs": -21.0,
+  "true_peak": 0.2,
+  "bytes": 491474
+ },
+ "adzan": {
+  "seconds": 85,
+  "lufs": -16.1,
+  "true_peak": -2.4,
+  "bytes": 1128219
+ },
+ "music_sawah": {
+  "seconds": 133.5,
+  "lufs": -16.8,
+  "true_peak": 0.1,
+  "bytes": 1888322
+ },
+ "music_hutan": {
+  "seconds": 183,
+  "lufs": -15.9,
+  "true_peak": -3.0,
+  "bytes": 2938915
+ }
+}

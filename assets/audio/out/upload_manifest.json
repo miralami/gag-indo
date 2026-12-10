@@ -1,0 +1,51 @@
+[
+  {
+    "slot": "adzan",
+    "file": "assets/audio/out/adzan.ogg",
+    "asset_id": "136824620490197",
+    "moderation_state": "Approved",
+    "operation_id": "e81639cd-a0ea-417e-8add-3ea63ea92a86"
+  },
+  {
+    "slot": "ayam",
+    "file": "assets/audio/out/ayam.ogg",
+    "asset_id": "73395801742780",
+    "moderation_state": "Approved",
+    "operation_id": "8726d450-b2c9-4a5a-88ac-c647ab5a3d95"
+  },
+  {
+    "slot": "bedug",
+    "file": "assets/audio/out/bedug.ogg",
+    "asset_id": "90019162712041",
+    "moderation_state": "Approved",
+    "operation_id": "ae3f6280-ccab-4c2f-b85e-bb6165e51c37"
+  },
+  {
+    "slot": "jangkrik",
+    "file": "assets/audio/out/jangkrik.ogg",
+    "asset_id": "114281460472147",
+    "moderation_state": "Approved",
+    "operation_id": "e8649b28-a0b8-4575-ae19-771c3fc23639"
+  },
+  {
+    "slot": "kentongan",
+    "file": "assets/audio/out/kentongan.ogg",
+    "asset_id": "89066378329771",
+    "moderation_state": "Approved",
+    "operation_id": "a47c235c-19bf-4b60-bb4a-9a61d5e66d84"
+  },
+  {
+    "slot": "music_hutan",
+    "file": "assets/audio/out/music_hutan.ogg",
+    "asset_id": "117456584124631",
+    "moderation_state": "Approved",
+    "operation_id": "ada8e962-00c8-4ceb-b705-cf2c32ddc9e6"
+  },
+  {
+    "slot": "music_sawah",
+    "file": "assets/audio/out/music_sawah.ogg",
+    "asset_id": "86852459187485",
+    "moderation_state": "Approved",
+    "operation_id": "6475a13a-208f-47c7-9923-ef7fe3e57ea0"
+  }
+]

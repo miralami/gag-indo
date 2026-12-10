@@ -4,7 +4,8 @@
 -- shipped on by default. The IDs live here, NOT in LookDev or its adapters, so LookDev's "no asset
 -- IDs" spec guard still holds. See docs/v2/visual/CANDIDATES.md and ASSET_MANIFEST.md.
 --
--- The shipping config keeps Config/Audio.sounds.music_sawah / music_hutan at id=0. Only
+-- The shipping config ships its own REAPER beds in Config/Audio.sounds.music_sawah / music_hutan
+-- since 2026-12-11; these candidate IDs are separate. Only
 -- src/client/World/LookDevSounds.luau applies these IDs, and only while the Studio-only "sounds"
 -- candidate is enabled; disable() stops and destroys those Sounds.
 

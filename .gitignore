@@ -19,3 +19,6 @@ docs/v2/visual/refs/mood/
 
 # Blender backup saves
 *.blend1
+assets/audio/reaper/Backups/
+assets/audio/render/
+tools/audio/recipe.lua

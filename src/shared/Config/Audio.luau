@@ -53,8 +53,8 @@ Audio.sounds = {
 	-- (IsLoaded true). Sources and licence notes: docs/v2/visual/art/ASSET_MANIFEST.md.
 	music_desa = { group = "music", id = 83077123902599, looped = true, volume = 0.35 }, -- Gamelan Resonance Field
 	music_pasar = { group = "music", id = 135973738646382, looped = true, volume = 0.35 }, -- Golden Gamelan
-	music_sawah = { group = "music", id = 0, looped = true, volume = 0.3 },
-	music_hutan = { group = "music", id = 0, looped = true, volume = 0.3 },
+	music_sawah = { group = "music", id = 86852459187485, looped = true, volume = 0.3 },
+	music_hutan = { group = "music", id = 117456584124631, looped = true, volume = 0.3 },
 
 	-- ambience
 	ambience_cerah = { group = "ambience", id = 9112748018, looped = true, volume = 0.25 }, -- Birds And Cicadas 2 (SFX)
@@ -62,14 +62,15 @@ Audio.sounds = {
 	ambience_badai = { group = "ambience", id = 9112853563, looped = true, volume = 0.45 },
 	ambience_kabut = { group = "ambience", id = 9112826489, looped = true, volume = 0.25 },
 
-	-- day-cycle time-of-day beds (LookDev candidate "day_cycle"). Silent until licensed IDs are
-	-- supplied: id 0 is this registry's no-audio sentinel, and no asset ID is invented here.
-	-- `adzan` is deliberately LOW and can be switched off via Shared.Settings.AdzanSetting.
-	ayam = { group = "ambience", id = 0, looped = true, volume = 0.3 },
-	bedug = { group = "ambience", id = 0, looped = true, volume = 0.3 },
-	kentongan = { group = "ambience", id = 0, looped = true, volume = 0.25 },
-	jangkrik = { group = "ambience", id = 0, looped = true, volume = 0.2 },
-	adzan = { group = "ambience", id = 0, looped = true, volume = 0.12 },
+	-- day-cycle time-of-day beds (LookDev candidate "day_cycle"). Built in REAPER from Wikimedia
+	-- Commons recordings (tools/audio/sound_build.py, sources and licences in assets/audio/SOURCES.md)
+	-- and uploaded on 2026-12-11. `adzan` is deliberately LOW and can be switched off via
+	-- Shared.Settings.AdzanSetting.
+	ayam = { group = "ambience", id = 73395801742780, looped = true, volume = 0.3 },
+	bedug = { group = "ambience", id = 90019162712041, looped = true, volume = 0.3 },
+	kentongan = { group = "ambience", id = 89066378329771, looped = true, volume = 0.25 },
+	jangkrik = { group = "ambience", id = 114281460472147, looped = true, volume = 0.2 },
+	adzan = { group = "ambience", id = 136824620490197, looped = true, volume = 0.12 },
 
 	-- ui
 	ui_click = { group = "ui", id = 88442833509532, volume = 0.5 },

@@ -153,12 +153,12 @@ return function(t, Env)
 			expect(string.find(adapter, "light.Shadows = false", 1, true) ~= nil):toBe(true)
 		end)
 
-		t:it("has five zero-id sound slots and no asset IDs in the new pure files", function()
+		t:it("has five uploaded sound slots and no asset IDs in the new pure files", function()
 			for _, name in DayCycleLive.SOUND_BEDS do
 				local def = Audio.sounds[name]
 				expect(def):toBeTruthy()
 				expect(def.group):toBe("ambience")
-				expect(def.id):toBe(0)
+				expect(def.id > 0):toBe(true) -- REAPER beds, 2026-12-11
 				expect(def.volume):toBeAtMost(0.35)
 			end
 			expect(Audio.sounds.adzan.volume):toBe(AdzanSetting.VOLUME)

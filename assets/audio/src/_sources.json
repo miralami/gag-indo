@@ -1,0 +1,74 @@
+{
+ "ayam_a": {
+  "title": "File:Medium rooster crowing.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg",
+  "license": "Public domain",
+  "artist": "alys",
+  "file": "ayam_a.ogg",
+  "bytes": 120711
+ },
+ "ayam_b": {
+  "title": "File:Small rooster crowing.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Small_rooster_crowing.ogg",
+  "license": "Public domain",
+  "artist": "alys",
+  "file": "ayam_b.ogg",
+  "bytes": 114105
+ },
+ "bedug": {
+  "title": "File:02 Taiko2 (short).oga",
+  "page": "https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga",
+  "license": "CC0",
+  "artist": "English: Scott Harding's Taiko performed live by the Singapore Wind Symphony's Percussion Ensemble. Original uploader was Teohui at en.wikipedia.",
+  "file": "bedug.ogg",
+  "bytes": 357243
+ },
+ "kentongan": {
+  "title": "File:Satch Hoyt, Slit Drum, Brücke-Museum Berlin, 65053.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Satch_Hoyt,_Slit_Drum,_Br%C3%BCcke-Museum_Berlin,_65053.mp3",
+  "license": "CC BY-SA 4.0",
+  "artist": "",
+  "file": "kentongan.mp3",
+  "bytes": 1972270
+ },
+ "jangkrik": {
+  "title": "File:Grillo (Cricket).ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grillo_(Cricket).ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Luisalvaz",
+  "file": "jangkrik.ogg",
+  "bytes": 2581835
+ },
+ "kodok": {
+  "title": "File:Frogs croak calling chorus at night.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frogs_croak_calling_chorus_at_night.ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "JogiAsad",
+  "file": "kodok.ogg",
+  "bytes": 788738
+ },
+ "adzan": {
+  "title": "File:The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
+  "license": "CC0",
+  "artist": "Atcovi",
+  "file": "adzan.mp3",
+  "bytes": 1448294
+ },
+ "music_sawah": {
+  "title": "File:Gamelan angka 1 Kraton Ngayogyakarta.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gamelan_angka_1_Kraton_Ngayogyakarta.ogg",
+  "license": "CC BY 4.0",
+  "artist": "RTB45",
+  "file": "music_sawah.ogg",
+  "bytes": 1896067
+ },
+ "music_hutan": {
+  "title": "File:Ketawang Suka Sukur Pelog Nem.oga",
+  "page": "https://commons.wikimedia.org/wiki/File:Ketawang_Suka_Sukur_Pelog_Nem.oga",
+  "license": "CC BY-SA 4.0",
+  "artist": "Dandung Adityo Argo Prasetyo\nKarawitan Marta Yogiswara",
+  "file": "music_hutan.ogg",
+  "bytes": 2381643
+ }
+}

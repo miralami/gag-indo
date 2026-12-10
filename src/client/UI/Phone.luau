@@ -561,24 +561,24 @@ local function buildDevice(ctx: any)
 		if mine == 0 then
 			return result
 		end
-		local world = CollectionService:GetTagged("VillageWorld")[1] or workspace:FindFirstChild("World") -- same world PlotService uses
-		if not world then
-			return result
-		end
+		-- Streaming-safe (docs/testing/STREAMING_AUDIT.md): FarmService puts each player's plot on the
+		-- player as the PlotIndex attribute, so the two neighbours are found through Players. The plot
+		-- models under the world are not read here: with StreamingEnabled a far plot can be streamed
+		-- out on this client, and its owner would silently drop off the list.
+		-- Player attributes always replicate, whatever the streaming radius.
+		-- The order from Players is arbitrary; the list is sorted by plot below.
 		local wanted = {}
 		for _, index in { ((mine - 2) % GameConfig.plotCount) + 1, (mine % GameConfig.plotCount) + 1 } do
 			wanted[index] = true
 		end
-		for _, model in world:GetChildren() do
-			local plotIndex = model:GetAttribute("PlotIndex")
-			local ownerUserId = model:GetAttribute("OwnerUserId")
-			if wanted[plotIndex] and type(ownerUserId) == "number" and ownerUserId > 0 then
-				local other = Players:GetPlayerByUserId(ownerUserId)
-				if other and other ~= player then
-					table.insert(result, { player = other, plot = plotIndex })
-				end
+		local others = Players:GetPlayers()
+		for _, other in others do
+			local plotIndex = other:GetAttribute("PlotIndex")
+			if other ~= player and type(plotIndex) == "number" and wanted[plotIndex] then
+				table.insert(result, { player = other, plot = plotIndex })
 			end
 		end
+		-- (no world lookup: see the note above)
 		table.sort(result, function(a, b)
 			return a.plot < b.plot
 		end)

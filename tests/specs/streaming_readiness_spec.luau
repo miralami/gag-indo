@@ -154,7 +154,7 @@ return function(t, Env)
 				end
 			end
 
-			expect(snapshots):toBeAtLeast(1) -- Phone.neighborPlayers() is the known, guarded case
+			expect(snapshots):toBe(0) -- Phone.neighborPlayers() reads player attributes since 2026-12-11
 			if #problems > 0 then
 				error("streaming-unsafe workspace snapshots found:\n  " .. table.concat(problems, "\n  "), 0)
 			end

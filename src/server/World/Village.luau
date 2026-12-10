@@ -14,6 +14,7 @@ local MapSpec = require(script.Parent.MapSpec)
 local NpcFactory = require(script.Parent.NpcFactory)
 local MapHubGate = require(script.Parent.MapHubGate)
 local NpcDress = require(script.Parent.NpcDress)
+local StreamingHints = require(script.Parent.StreamingHints)
 
 local Village = {}
 
@@ -156,6 +157,7 @@ local function bindNpcs()
 		if model:IsA("Model") then
 			local npc = npcCache[model]
 			if not npc then
+				StreamingHints.persistent(model) -- working NPCs stay on every client (raid, name tags)
 				npc = NpcFactory.wrap(model)
 				npcCache[model] = npc
 			end

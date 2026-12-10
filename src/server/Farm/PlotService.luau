@@ -10,6 +10,7 @@ local Strings = require(Shared.Strings)
 
 local Props = require(script.Parent.Parent.World.Props)
 local Map = require(script.Parent.Parent.World.Map)
+local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
 
 local TILE_SIZE = 6
 local TILE_GAP = 1.5
@@ -177,6 +178,7 @@ function PlotService.claim(player: Player): Plot?
 			plot.owner = player
 			plotOf[player] = plot
 			plot.model:SetAttribute("OwnerUserId", player.UserId)
+			StreamingHints.keepForOwner(plot.model, player) -- own tiles stay on this client (Phone cheat tab)
 			plot.sign.Text = Strings.get(language(player), "plot_owned", player.DisplayName)
 			return plot
 		end
@@ -190,6 +192,7 @@ function PlotService.release(player: Player)
 		return
 	end
 	plotOf[player] = nil
+	StreamingHints.releaseOwner(plot.model, player)
 	plot.owner = nil
 	plot.model:SetAttribute("OwnerUserId", 0)
 	plot.sign.Text = Strings.get("id", "plot_empty")

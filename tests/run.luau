@@ -117,6 +117,7 @@ local specs = {
 	require("./specs/cutscene_sequencer_spec"),
 	require("./specs/map_v1_spec"),
 	require("./specs/npc_dress_spec"),
+	require("./specs/streaming_hints_spec"),
 	require("./specs/strings_format_spec"),
 	require("./specs/lazy_pages_spec"),
 	require("./specs/minigame_cancel_spec"),

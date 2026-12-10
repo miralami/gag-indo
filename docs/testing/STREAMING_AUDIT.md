@@ -1,8 +1,16 @@
 # StreamingEnabled audit (2026-12-11)
 
-Status: `UNVERIFIED` (code reading only, streaming was not switched on). Turning streaming on is a
-designer decision (place setting, phone fps); this file lists what would need checking or changing
-first.
+Status: the High and Medium code rows below are fixed (2026-12-11) and checked in Play with streaming
+switched on temporarily (`docs/v2/evidence/h/2026-12-11-streaming/REPORT.md`). Turning streaming on
+for real stays a designer decision (place setting, phone fps); the place still ships with it off.
+
+## Fixed 2026-12-11
+
+- Raid cutscene: `RaidService` asks the engine to stream both anchors in (`StreamingHints.streamAround`) before the cutscene starts. `SEEN-IN-STUDIO`.
+- Working NPCs: `Village.bindNpcs` makes them `ModelStreamingMode.Persistent`. `SEEN-IN-STUDIO`.
+- Own plot: `PlotService.claim` makes the plot `PersistentPerPlayer` for its owner (released on leave), so `growingTiles` always sees it. `SEEN-IN-STUDIO`.
+- Phone neighbours: read the `PlotIndex` player attribute instead of plot models. `LUNE-ONLY`.
+- Still open: client LookDev appliers (default-off) and `MusicZone` parts (low).
 
 ## Why it matters
 

@@ -26,6 +26,7 @@ local Village = require(script.Parent.Parent.World.Village)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local BadgeService = require(script.Parent.Parent.Progression.BadgeService)
 local CutsceneHooks = require(script.Parent.Parent.Npc.CutsceneHooks)
+local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
 
 local RaidService = {}
 RaidService.INCOMING_SECONDS = INCOMING_SECONDS
@@ -313,6 +314,9 @@ function RaidService.start(player: Player, isViral: boolean)
 		Notify.send(player, "n_confiscated", hot)
 	end
 
+	-- The cutscene frames the Pak RT and police spots far from the plot; with streaming on, ask for
+	-- those regions first so the shots are not bare ground (STREAMING_AUDIT.md).
+	StreamingHints.streamAround(player, { RaidCutscene.focusAnchors.kades, RaidCutscene.focusAnchors.police_chief })
 	Remotes.Raid_Start:FireClient(player, {
 		phase = "incoming",
 		isViral = isViral,

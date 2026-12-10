@@ -974,7 +974,7 @@ working day for an agent with Studio open (two or three sessions).
   (hardcoded 68/47, -68/42), `Village` fallbacks; about 70 specs read `MapSpec`, so fix the ones
   that hardcode old values. Default-off LookDev overlays that place by `MapSpec` stay as they are
   and are listed, not moved. (~2-3 h)
-- [x] T3 (`SEEN-IN-STUDIO` 2026-12-10, `docs/v2/evidence/map_layout_v1/T3_prompts_npcs_play.txt` and `h/2026-12-10-t3-g3-g5/REPORT.md`: all five prompts pressed for real, Pak RT prompt moved beside him (BUG-020), working NPCs take the dressed R15 rig (BUG-023), G3 desktop + phone and G5 re-run on map v1.1, BUG-021/022/024/025/026 fixed; the IdleR8 lineup and petani/pedagang stacks left for the designer; BUG-027/028 open) Re-prove in Play: every prompt and distance check (sell, bribe, report, warung), plot
+- [x] T3 (`SEEN-IN-STUDIO` 2026-12-10, `docs/v2/evidence/map_layout_v1/T3_prompts_npcs_play.txt` and `h/2026-12-10-t3-g3-g5/REPORT.md`: all five prompts pressed for real, Pak RT prompt moved beside him (BUG-020), working NPCs take the dressed R15 rig (BUG-023), G3 (through the 7:00 beat; 9:00 rank-up beat not re-run) and G5 re-run on map v1.1, desktop and phone, BUG-021/022/024/025/026 fixed; the IdleR8 lineup and petani/pedagang stacks left for the designer; BUG-027/028 open) Re-prove in Play: every prompt and distance check (sell, bribe, report, warung), plot
   claim/plant/harvest, raid cutscene line of sight, then the G3 beat sheet and G5 timings again,
   since walking distances changed. Gate 1 rows G3/G5 were proven on the Greybox map and count as
   stale until this passes. (~2-4 h)

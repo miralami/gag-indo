@@ -30,7 +30,8 @@ Pasar, plots and NPCs. This run repeats them on `Workspace.JuraganMap` (place 13
 | 323.3 s | `scripted_raid_gossip` (5:23) |
 | 413.5 s | `warung_rumour` (6:54) |
 
-Console: only the known external BUG-003 line; no game-code errors or warnings.
+Console: only the known external BUG-003 line; no game-code errors or warnings. The run stopped at
+440 s, so the 9:00 beat (rank-up ceremony, kebun crop, daily tasks) was not re-run on map v1.1.
 
 ## Phone run (iPhone 14, `StudioDeviceSimulatorService:SetDeviceAsync("iphone_14")` in Edit, viewport 749×389)
 

@@ -1,0 +1,54 @@
+GIMP Palette
+Name: Juragan Desa icons
+Columns: 3
+#
+ 43  33  24	tinta
+165 158 142	kertas_gelap
+243 233 210	kertas
+255 255 255	kertas_terang
+ 61  50  38	tinta_lembut_gelap
+ 91  74  56	tinta_lembut
+134 112  89	tinta_lembut_terang
+167 136  82	senja_gelap
+246 201 122	senja
+255 255 174	senja_terang
+105 121  61	padi_gelap
+155 178  90	padi
+216 245 133	padi_terang
+ 75  93  42	daun_gelap
+111 138  63	daun
+160 194  98	daun_terang
+114  46  31	genteng_gelap
+168  69  47	genteng
+233 106  78	genteng_terang
+114  34  25	merah_gelap
+168  50  38	merah
+233  82  66	merah_terang
+125  93  61	bambu_gelap
+185 138  90	bambu
+254 194 133	bambu_terang
+136 104  31	kunyit_gelap
+201 154  46	kunyit
+255 215  76	kunyit_terang
+ 40  53  72	indigo_gelap
+ 59  79 107	indigo
+ 93 119 154	indigo_terang
+ 21  53  72	malam_gelap
+ 31  78 107	malam
+ 57 117 154	malam_terang
+ 80  55 114	ungu_gelap
+118  82 168	ungu
+169 122 233	ungu_terang
+ 72  50  31	tanah_gelap
+107  74  47	tanah
+154 112  78	tanah_terang
+153 122  40	emas_gelap
+226 180  60	emas
+255 248  94	emas_terang
+141  43  28	cabai_gelap
+208  64  42	cabai
+255  99  71	cabai_terang
+ 86 113 136	langit_gelap
+127 167 201	langit
+180 231 255	langit_terang
+252 248 236	putih

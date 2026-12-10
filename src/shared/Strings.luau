@@ -468,7 +468,7 @@ local S: { [string]: { id: string, en: string } } = {
 	},
 	raid_choose = { id = "Apa yang kamu lakukan?", en = "What do you do?" },
 	raid_fine = { id = "Bayar Denda\nRp %s", en = "Pay the Fine\nRp %s" },
-	raid_amplop = { id = "Kasih Amplop\nRp %s (75%)", en = "Slip an Envelope\nRp %s (75%)" },
+	raid_amplop = { id = "Kasih Amplop\nRp %s (75%%)", en = "Slip an Envelope\nRp %s (75%%)" },
 	raid_amplop_blocked = { id = "Amplop ditolak (VIRAL)", en = "Envelope refused (VIRAL)" },
 	raid_wait = { id = "Polisi Desa sedang menuju ladangmu…", en = "The Village Police are on their way…" },
 	raid_timeout = { id = "Terlalu lama diam. Denda otomatis.", en = "You stayed silent. Automatic fine." },

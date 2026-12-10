@@ -97,7 +97,7 @@ function RaidOverlay.mount(lang: string)
 
 	local headline = Theme.label({
 		Position = UDim2.new(0, 36, 0, 0),
-		Size = UDim2.new(1, -36, 0, 44),
+		Size = UDim2.new(1, -84, 0, 44), -- 36 icon + 48 countdown: the timer overlapped the title (T3)
 		Text = t("raid_title"),
 		Font = Theme.displayFont,
 		TextColor3 = Theme.merah,
@@ -127,7 +127,7 @@ function RaidOverlay.mount(lang: string)
 	local countdown = Theme.label({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0.2, 0, 0, 34),
+		Size = UDim2.new(0, 48, 0, 34), -- fixed width, the title stops short of it
 		Text = "",
 		Font = Theme.displayFont,
 		TextColor3 = Theme.merah,

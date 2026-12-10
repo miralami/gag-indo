@@ -13,6 +13,7 @@ local Greybox = require(script.Parent.Greybox)
 local MapSpec = require(script.Parent.MapSpec)
 local NpcFactory = require(script.Parent.NpcFactory)
 local MapHubGate = require(script.Parent.MapHubGate)
+local NpcDress = require(script.Parent.NpcDress)
 
 local Village = {}
 
@@ -106,7 +107,47 @@ local function bindPrompts()
 	end
 end
 
+-- Designer world only: the working NPCs take over the dressed R15 rig at their spot (NpcDress).
+local function dressNpcs()
+	if not Map.isDesignerWorld() then
+		return
+	end
+	local ok, ws = pcall(function()
+		return game:GetService("Workspace")
+	end)
+	local root = ok and ws and ws:FindFirstChild("JuraganMap")
+	local village = root and root:FindFirstChild("Village")
+	if not village then
+		return
+	end
+	local ServerStorage = game:GetService("ServerStorage")
+	local CollectionService = game:GetService("CollectionService")
+	local report = NpcDress.apply(village, {
+		spawns = Map.all(Map.TAGS.Npc),
+		addTag = function(inst)
+			CollectionService:AddTag(inst, Map.TAGS.Npc)
+		end,
+		removeTag = function(inst)
+			CollectionService:RemoveTag(inst, Map.TAGS.Npc)
+		end,
+		hiddenParent = function()
+			local folder = ServerStorage:FindFirstChild(NpcDress.HIDDEN_FOLDER)
+			if not folder then
+				folder = Instance.new("Folder")
+				folder.Name = NpcDress.HIDDEN_FOLDER
+				folder.Parent = ServerStorage
+			end
+			return folder
+		end,
+		warn = warn,
+	})
+	for _, line in report do
+		print("[NpcDress] " .. line)
+	end
+end
+
 local function bindNpcs()
+	dressNpcs()
 	Village.pakrt = nil
 	Village.tengkulak = nil
 	Village.police = {}

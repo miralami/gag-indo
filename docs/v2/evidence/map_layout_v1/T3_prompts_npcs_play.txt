@@ -1,0 +1,34 @@
+Map logic transfer T3, Studio run 2026-12-10 (place 132087524375529, Play Solo, desktop viewport).
+Code: repo changes written into the place scripts by execute_luau (Rojo plugin not connected this run);
+Village.luau byte-identical to the repo (length + checksum compared), NpcDress logic identical (header
+comment shorter in the Studio copy).
+
+Real prompt presses (client: walk/stand in range, ProximityPrompt:InputHoldBegin/End; PromptShown and
+prompt.Triggered observed, effect read back from player attributes / Notify remote):
+  pasar SellPrompt   shown, triggered, cash 30408 -> 30674 (sack 1 -> 0)
+  gelap SellPrompt   shown, triggered, cash 30574 -> 31120
+  pakrt BribePrompt  before fix: not shown from Pak RT's spot (prompt on the terrace Meja, 35 studs
+                     away, range 12). After fix (prompt at NPC spot + 2 toward the road, (84.5, 3.5, -81)):
+                     shown, triggered from 7 studs, Notify n_bribe_ok, cash 31120 -> 30970, Sus 0 -> 3
+  polisi ReportPrompt shown, triggered, Notify n_token_gone (no evidence token held: expected path)
+  warung WarungPrompt shown, triggered, Notify warung_rumor_1
+  Earlier attempt with user_keyboard_input E and from inside the Pasar stall: not shown (harness goto
+  lands the player inside the stall curtains; a player walking up from the road gets the prompt).
+
+NPC doubling (NpcDress, server bind time, designer world only):
+  [NpcDress] pakrt: promoted R7_pak_rt, box parked; parked duplicate R6_pak_rt
+  [NpcDress] tengkulak: promoted R8_tengkulak, box parked
+  [NpcDress] polisi: promoted R7_polisi, box parked; parked duplicates R6_polisi, R5_polisi (npcs_r5),
+             R5_polisi (spawn_r5)
+  Name tags moved from the box rigs: "Pak RT · Ketua RT 01", "Polisi Desa", "Bang Jago · Tengkulak".
+  Forced raid: R7_polisi walked (-75,-94) -> plot 1 (148,-210) in ~12 s, every rig part anchored.
+  Not touched (designer call): the 10-rig IdleR8 lineup at the plaza and the petani/pedagang
+  R5/R6/R7 stacks.
+
+Raid card bugs found and fixed:
+  raid_amplop showed "Rp %s (75%)" raw (bare % broke string.format, Strings.get fell back to the
+  template); now "Rp 2,597 (75%)". Countdown overlapped the title; title now stops 48 px short.
+  Shots: T3_raid_card_before.jpg, T3_raid_card_after.jpg, T3_pakrt_dressed_prompt.jpg.
+
+Workspace.GiantyFrog (item 272's "stray") is the designer's own player character, not a place object.
+Console: only the known external BUG-003 line (rbxassetid 203785492); no game-code errors.

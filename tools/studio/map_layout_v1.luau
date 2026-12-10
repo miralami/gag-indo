@@ -1598,6 +1598,8 @@ local ANCHOR_COUNTER_WORDS = { "counter", "meja", "table", "desk", "kasir" }
 L.ANCHOR_PROMPT_LIFT = 1.5 -- above a matched counter's top
 L.ANCHOR_FALLBACK_HEIGHT = 3 -- above the ground for a fallback prompt
 L.ANCHOR_RONDA_GAP = 4
+-- Hubs whose prompt stands next to the NPC instead of on a counter (key -> NpcSpawn role).
+L.PROMPT_BESIDE_NPC = { pakrt = "pakrt" }
 
 local function worldBox(inst)
 	local min, max
@@ -1761,6 +1763,15 @@ function steps.anchors()
 			say(key .. ": MISSING hub model, no prompt made")
 		else
 			local pos, how = promptSpot(MapSpec, key, model)
+			local beside = L.PROMPT_BESIDE_NPC[key]
+			if beside then
+				-- The Pak RT Meja sits on the terrace ~35 studs behind his road-side spot, out of the
+				-- 12-stud prompt range: the prompt goes where the player meets him (T3, 2026-12-10).
+				local spot = MapSpec.v1NpcSpot(beside)
+				local fx, fz = MapSpec.v1Facing(key)
+				pos = Vector3.new(spot.x + fx * 2, GROUND + L.ANCHOR_FALLBACK_HEIGHT, spot.z + fz * 2)
+				how = "beside the " .. beside .. " NPC spot"
+			end
 			local part = invisibleAnchor("Prompt_" .. key, Vector3.new(2, 1, 2), CFrame.new(pos), folder)
 			local prompt = Props.prompt(part, spec.object, spec.action)
 			prompt.Name = spec.name

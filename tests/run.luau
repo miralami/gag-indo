@@ -116,6 +116,8 @@ local specs = {
 	require("./specs/config_crossref_spec"),
 	require("./specs/cutscene_sequencer_spec"),
 	require("./specs/map_v1_spec"),
+	require("./specs/npc_dress_spec"),
+	require("./specs/strings_format_spec"),
 	require("./specs/lazy_pages_spec"),
 	require("./specs/minigame_cancel_spec"),
 	require("./specs/multiplayer_sim_spec"),

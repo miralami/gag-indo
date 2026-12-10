@@ -174,7 +174,7 @@ return function(t)
 			end
 			table.sort(expected)
 			expect(table.concat(actual, ",")):toBe(table.concat(expected, ","))
-			expect(#actual):toBe(27)
+			expect(#actual):toBe(54) -- 27 + the 27 superseded icon v1 uploads (2026-12-11)
 		end)
 	end)
 end

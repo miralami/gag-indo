@@ -1,50 +1,50 @@
 -- IconMap: central icon slot map for crops, currency, tiers, and phone apps.
--- IDs come from tools/icon_upload.py (icon v1, 2026-12-11; see docs/v2/visual/art/ASSET_MANIFEST.md).
+-- IDs come from tools/icon_upload.py (icon v2 vector redraw, 2026-12-11; see docs/v2/visual/art/ASSET_MANIFEST.md).
 -- A slot with id 0 falls back to its letters.
 
 local IconMap = {}
 
 -- Crop icons, keyed by crop id. slot = Visuals.icons key.
 IconMap.crops = {
-	padi = { id = 122279186815988, slot = "crop_padi", fallback = "Pd", token = "padi" },
-	singkong = { id = 116006629130104, slot = "crop_singkong", fallback = "Sk", token = "bambu" },
-	jagung = { id = 111958812982044, slot = "crop_jagung", fallback = "Jg", token = "kunyit" },
-	bawang = { id = 115217963545765, slot = "crop_bawang", fallback = "Bw", token = "ungu" },
-	cabai = { id = 94215179747614, slot = "crop_cabai", fallback = "Cb", token = "merah" },
-	tembakau = { id = 103980858235483, slot = "crop_tembakau", fallback = "Tb", token = "bambu" },
-	kopi = { id = 122684692094419, slot = "crop_kopi", fallback = "Kp", token = "tinta" },
-	tebu = { id = 121986002419268, slot = "crop_tebu", fallback = "Tb", token = "daun" },
-	kakao = { id = 86358558916323, slot = "crop_kakao", fallback = "Kk", token = "bambu" },
-	cengkeh = { id = 77083833844123, slot = "crop_cengkeh", fallback = "Ck", token = "tinta_lembut" },
-	durian = { id = 128689097071599, slot = "crop_durian", fallback = "Dr", token = "daun" },
-	sawit = { id = 88447051763712, slot = "crop_sawit", fallback = "Sw", token = "genteng" },
+	padi = { id = 116487273070616, slot = "crop_padi", fallback = "Pd", token = "padi" },
+	singkong = { id = 99620545086678, slot = "crop_singkong", fallback = "Sk", token = "bambu" },
+	jagung = { id = 121704278561135, slot = "crop_jagung", fallback = "Jg", token = "kunyit" },
+	bawang = { id = 106767340008751, slot = "crop_bawang", fallback = "Bw", token = "ungu" },
+	cabai = { id = 73544958327918, slot = "crop_cabai", fallback = "Cb", token = "merah" },
+	tembakau = { id = 80362900817715, slot = "crop_tembakau", fallback = "Tb", token = "bambu" },
+	kopi = { id = 103838750148484, slot = "crop_kopi", fallback = "Kp", token = "tinta" },
+	tebu = { id = 138845351916647, slot = "crop_tebu", fallback = "Tb", token = "daun" },
+	kakao = { id = 75110150444966, slot = "crop_kakao", fallback = "Kk", token = "bambu" },
+	cengkeh = { id = 109891788221560, slot = "crop_cengkeh", fallback = "Ck", token = "tinta_lembut" },
+	durian = { id = 106098700428125, slot = "crop_durian", fallback = "Dr", token = "daun" },
+	sawit = { id = 139650570881713, slot = "crop_sawit", fallback = "Sw", token = "genteng" },
 }
 
 -- Currency icons.
 IconMap.currency = {
-	cash = { id = 75223021210752, slot = "cash", fallback = "Rp", token = "kunyit" },
-	rupiah = { id = 107649700535508, slot = "currency_rupiah", fallback = "Rp", token = "kunyit" },
+	cash = { id = 97136045671279, slot = "cash", fallback = "Rp", token = "kunyit" },
+	rupiah = { id = 99987406495766, slot = "currency_rupiah", fallback = "Rp", token = "kunyit" },
 }
 
 -- Tier icons, keyed by tier id.
 IconMap.tiers = {
-	biasa = { id = 138986710056461, slot = "tier_biasa", fallback = "B", token = "tinta_lembut" },
-	bagus = { id = 121282732206765, slot = "tier_bagus", fallback = "+", token = "daun" },
-	super = { id = 137475333665105, slot = "tier_super", fallback = "S", token = "malam" },
-	langka = { id = 115403128037986, slot = "tier_langka", fallback = "L", token = "ungu" },
-	sultan = { id = 112108273069553, slot = "tier_sultan", fallback = "$", token = "kunyit" },
+	biasa = { id = 116302750936561, slot = "tier_biasa", fallback = "B", token = "tinta_lembut" },
+	bagus = { id = 77995605794292, slot = "tier_bagus", fallback = "+", token = "daun" },
+	super = { id = 95248866366766, slot = "tier_super", fallback = "S", token = "malam" },
+	langka = { id = 113718983505141, slot = "tier_langka", fallback = "L", token = "ungu" },
+	sultan = { id = 128052199559735, slot = "tier_sultan", fallback = "$", token = "kunyit" },
 }
 
 -- Phone app icons, keyed by app id as used in src/client/UI/Phone.luau.
 IconMap.phoneApps = {
-	phone = { id = 85944681812423, slot = "phone", fallback = "HP", token = "malam" },
-	kebun = { id = 86180649336655, slot = "garden", fallback = "K", token = "daun" },
-	pinjol = { id = 119201756638118, slot = "debt", fallback = "Rp", token = "genteng" },
-	tugas = { id = 80177498445133, slot = "quest", fallback = "=", token = "kunyit" },
-	cheat = { id = 110811072708263, slot = "cheat", fallback = "!", token = "merah" },
-	dekor = { id = 129599410140212, slot = "hat", fallback = "D", token = "indigo" },
-	shop = { id = 78920735682328, slot = "shop", fallback = "S", token = "padi" },
-	board = { id = 128201646185852, slot = "trophy", fallback = "1", token = "kunyit" },
+	phone = { id = 80564128768574, slot = "phone", fallback = "HP", token = "malam" },
+	kebun = { id = 82292478792250, slot = "garden", fallback = "K", token = "daun" },
+	pinjol = { id = 105865667522499, slot = "debt", fallback = "Rp", token = "genteng" },
+	tugas = { id = 124548414768572, slot = "quest", fallback = "=", token = "kunyit" },
+	cheat = { id = 136059846113474, slot = "cheat", fallback = "!", token = "merah" },
+	dekor = { id = 86651381358643, slot = "hat", fallback = "D", token = "indigo" },
+	shop = { id = 128382874129863, slot = "shop", fallback = "S", token = "padi" },
+	board = { id = 114637556772499, slot = "trophy", fallback = "1", token = "kunyit" },
 }
 
 -- LookDev candidate icon IDs (WORK_QUEUE round 2 item 4). Agent-made CANDIDATES awaiting a

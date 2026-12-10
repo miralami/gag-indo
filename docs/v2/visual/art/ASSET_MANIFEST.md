@@ -856,3 +856,42 @@ Enforced by `src/shared/AssetBlocklist.luau` and `LookDevAssetLoader` (both path
 |---|---|---|
 | 128627541097148 | "Rumah Warga Indonesia 2" (was kampung pick 2). A Script at `Bagian Utama.Part.Runner` clones a fake "Roblox Studio / Disconnected / Error 0x89AF2 / Optimize" dialog into every PlayerGui, blurs the screen and anchors the player. "Optimize" opens a fake panel asking the developer to paste a Command Bar snippet that enables HttpService and inserts the `Connector` of 78922956693900 into ServerScriptService. | 2026-11-23, sprint 4. Removed from the open Studio session (not saved); HttpService was still off and no `Connector` existed. |
 | 78922956693900 | The backdoor payload that snippet fetches. Never fetch. | 2026-11-23 |
+
+### Uploaded 2026-12-11 (icon v1, shipped in IconMap)
+
+All 27 IDs were returned by completed `GET /assets/v1/operations/{id}` calls (`tools/icon_upload.py`, key
+from `ROBLOX_API_KEY`, never printed or committed). Source: three Gemini sheets supplied by the designer
+(`icons/raw_v1/`, prompts in `icons/PROMPTS_V1.md`), cut and cleaned by `tools/icon_redraw.py`. Moderation
+was `Reviewing` at upload; the designer approved shipping them (2026-12-11 chat). Operation IDs are in
+`icons/render_v1/upload_manifest.json`. These are the `id` values in `src/shared/IconMap.luau`.
+
+```
+slot,class,source,source_ref,licence,attribution,id,approved_by,status
+icon_v1.cash,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/cash.png,designer-supplied AI output,,75223021210752,miralami,UNVERIFIED
+icon_v1.cheat,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/cheat.png,designer-supplied AI output,,110811072708263,miralami,UNVERIFIED
+icon_v1.crop_bawang,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_bawang.png,designer-supplied AI output,,115217963545765,miralami,UNVERIFIED
+icon_v1.crop_cabai,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_cabai.png,designer-supplied AI output,,94215179747614,miralami,UNVERIFIED
+icon_v1.crop_cengkeh,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_cengkeh.png,designer-supplied AI output,,77083833844123,miralami,UNVERIFIED
+icon_v1.crop_durian,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_durian.png,designer-supplied AI output,,128689097071599,miralami,UNVERIFIED
+icon_v1.crop_jagung,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_jagung.png,designer-supplied AI output,,111958812982044,miralami,UNVERIFIED
+icon_v1.crop_kakao,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_kakao.png,designer-supplied AI output,,86358558916323,miralami,UNVERIFIED
+icon_v1.crop_kopi,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_kopi.png,designer-supplied AI output,,122684692094419,miralami,UNVERIFIED
+icon_v1.crop_padi,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_padi.png,designer-supplied AI output,,122279186815988,miralami,UNVERIFIED
+icon_v1.crop_sawit,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_sawit.png,designer-supplied AI output,,88447051763712,miralami,UNVERIFIED
+icon_v1.crop_singkong,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_singkong.png,designer-supplied AI output,,116006629130104,miralami,UNVERIFIED
+icon_v1.crop_tebu,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_tebu.png,designer-supplied AI output,,121986002419268,miralami,UNVERIFIED
+icon_v1.crop_tembakau,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/crop_tembakau.png,designer-supplied AI output,,103980858235483,miralami,UNVERIFIED
+icon_v1.currency_rupiah,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/currency_rupiah.png,designer-supplied AI output,,107649700535508,miralami,UNVERIFIED
+icon_v1.debt,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/debt.png,designer-supplied AI output,,119201756638118,miralami,UNVERIFIED
+icon_v1.garden,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/garden.png,designer-supplied AI output,,86180649336655,miralami,UNVERIFIED
+icon_v1.hat,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/hat.png,designer-supplied AI output,,129599410140212,miralami,UNVERIFIED
+icon_v1.phone,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/phone.png,designer-supplied AI output,,85944681812423,miralami,UNVERIFIED
+icon_v1.quest,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/quest.png,designer-supplied AI output,,80177498445133,miralami,UNVERIFIED
+icon_v1.shop,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/shop.png,designer-supplied AI output,,78920735682328,miralami,UNVERIFIED
+icon_v1.tier_bagus,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/tier_bagus.png,designer-supplied AI output,,121282732206765,miralami,UNVERIFIED
+icon_v1.tier_biasa,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/tier_biasa.png,designer-supplied AI output,,138986710056461,miralami,UNVERIFIED
+icon_v1.tier_langka,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/tier_langka.png,designer-supplied AI output,,115403128037986,miralami,UNVERIFIED
+icon_v1.tier_sultan,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/tier_sultan.png,designer-supplied AI output,,112108273069553,miralami,UNVERIFIED
+icon_v1.tier_super,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/tier_super.png,designer-supplied AI output,,137475333665105,miralami,UNVERIFIED
+icon_v1.trophy,image,AI-generated (Gemini) + tools/icon_redraw.py,docs/v2/visual/art/icons/render_v1/trophy.png,designer-supplied AI output,,128201646185852,miralami,UNVERIFIED
+```

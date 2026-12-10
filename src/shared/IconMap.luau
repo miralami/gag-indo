@@ -1,50 +1,50 @@
 -- IconMap: central icon slot map for crops, currency, tiers, and phone apps.
--- IDs stay 0 until real art is uploaded (TODO: NEEDS-ASSET). Fill `id` per slot when
--- asset IDs are recorded in docs/v2/visual/art/ASSET_MANIFEST.md.
+-- IDs come from tools/icon_upload.py (icon v1, 2026-12-11; see docs/v2/visual/art/ASSET_MANIFEST.md).
+-- A slot with id 0 falls back to its letters.
 
 local IconMap = {}
 
 -- Crop icons, keyed by crop id. slot = Visuals.icons key.
 IconMap.crops = {
-	padi = { id = 0, slot = "crop_padi", fallback = "Pd", token = "padi" }, -- TODO: NEEDS-ASSET
-	singkong = { id = 0, slot = "crop_singkong", fallback = "Sk", token = "bambu" }, -- TODO: NEEDS-ASSET
-	jagung = { id = 0, slot = "crop_jagung", fallback = "Jg", token = "kunyit" }, -- TODO: NEEDS-ASSET
-	bawang = { id = 0, slot = "crop_bawang", fallback = "Bw", token = "ungu" }, -- TODO: NEEDS-ASSET
-	cabai = { id = 0, slot = "crop_cabai", fallback = "Cb", token = "merah" }, -- TODO: NEEDS-ASSET
-	tembakau = { id = 0, slot = "crop_tembakau", fallback = "Tb", token = "bambu" }, -- TODO: NEEDS-ASSET
-	kopi = { id = 0, slot = "crop_kopi", fallback = "Kp", token = "tinta" }, -- TODO: NEEDS-ASSET
-	tebu = { id = 0, slot = "crop_tebu", fallback = "Tb", token = "daun" }, -- TODO: NEEDS-ASSET
-	kakao = { id = 0, slot = "crop_kakao", fallback = "Kk", token = "bambu" }, -- TODO: NEEDS-ASSET
-	cengkeh = { id = 0, slot = "crop_cengkeh", fallback = "Ck", token = "tinta_lembut" }, -- TODO: NEEDS-ASSET
-	durian = { id = 0, slot = "crop_durian", fallback = "Dr", token = "daun" }, -- TODO: NEEDS-ASSET
-	sawit = { id = 0, slot = "crop_sawit", fallback = "Sw", token = "genteng" }, -- TODO: NEEDS-ASSET
+	padi = { id = 122279186815988, slot = "crop_padi", fallback = "Pd", token = "padi" },
+	singkong = { id = 116006629130104, slot = "crop_singkong", fallback = "Sk", token = "bambu" },
+	jagung = { id = 111958812982044, slot = "crop_jagung", fallback = "Jg", token = "kunyit" },
+	bawang = { id = 115217963545765, slot = "crop_bawang", fallback = "Bw", token = "ungu" },
+	cabai = { id = 94215179747614, slot = "crop_cabai", fallback = "Cb", token = "merah" },
+	tembakau = { id = 103980858235483, slot = "crop_tembakau", fallback = "Tb", token = "bambu" },
+	kopi = { id = 122684692094419, slot = "crop_kopi", fallback = "Kp", token = "tinta" },
+	tebu = { id = 121986002419268, slot = "crop_tebu", fallback = "Tb", token = "daun" },
+	kakao = { id = 86358558916323, slot = "crop_kakao", fallback = "Kk", token = "bambu" },
+	cengkeh = { id = 77083833844123, slot = "crop_cengkeh", fallback = "Ck", token = "tinta_lembut" },
+	durian = { id = 128689097071599, slot = "crop_durian", fallback = "Dr", token = "daun" },
+	sawit = { id = 88447051763712, slot = "crop_sawit", fallback = "Sw", token = "genteng" },
 }
 
 -- Currency icons.
 IconMap.currency = {
-	cash = { id = 0, slot = "cash", fallback = "Rp", token = "kunyit" }, -- TODO: NEEDS-ASSET
-	rupiah = { id = 0, slot = "currency_rupiah", fallback = "Rp", token = "kunyit" }, -- TODO: NEEDS-ASSET
+	cash = { id = 75223021210752, slot = "cash", fallback = "Rp", token = "kunyit" },
+	rupiah = { id = 107649700535508, slot = "currency_rupiah", fallback = "Rp", token = "kunyit" },
 }
 
 -- Tier icons, keyed by tier id.
 IconMap.tiers = {
-	biasa = { id = 0, slot = "tier_biasa", fallback = "B", token = "tinta_lembut" }, -- TODO: NEEDS-ASSET
-	bagus = { id = 0, slot = "tier_bagus", fallback = "+", token = "daun" }, -- TODO: NEEDS-ASSET
-	super = { id = 0, slot = "tier_super", fallback = "S", token = "malam" }, -- TODO: NEEDS-ASSET
-	langka = { id = 0, slot = "tier_langka", fallback = "L", token = "ungu" }, -- TODO: NEEDS-ASSET
-	sultan = { id = 0, slot = "tier_sultan", fallback = "$", token = "kunyit" }, -- TODO: NEEDS-ASSET
+	biasa = { id = 138986710056461, slot = "tier_biasa", fallback = "B", token = "tinta_lembut" },
+	bagus = { id = 121282732206765, slot = "tier_bagus", fallback = "+", token = "daun" },
+	super = { id = 137475333665105, slot = "tier_super", fallback = "S", token = "malam" },
+	langka = { id = 115403128037986, slot = "tier_langka", fallback = "L", token = "ungu" },
+	sultan = { id = 112108273069553, slot = "tier_sultan", fallback = "$", token = "kunyit" },
 }
 
 -- Phone app icons, keyed by app id as used in src/client/UI/Phone.luau.
 IconMap.phoneApps = {
-	phone = { id = 0, slot = "phone", fallback = "HP", token = "malam" }, -- TODO: NEEDS-ASSET
-	kebun = { id = 0, slot = "garden", fallback = "K", token = "daun" }, -- TODO: NEEDS-ASSET
-	pinjol = { id = 0, slot = "debt", fallback = "Rp", token = "genteng" }, -- TODO: NEEDS-ASSET
-	tugas = { id = 0, slot = "quest", fallback = "=", token = "kunyit" }, -- TODO: NEEDS-ASSET
-	cheat = { id = 0, slot = "cheat", fallback = "!", token = "merah" }, -- TODO: NEEDS-ASSET
-	dekor = { id = 0, slot = "hat", fallback = "D", token = "indigo" }, -- TODO: NEEDS-ASSET
-	shop = { id = 0, slot = "shop", fallback = "S", token = "padi" }, -- TODO: NEEDS-ASSET
-	board = { id = 0, slot = "trophy", fallback = "1", token = "kunyit" }, -- TODO: NEEDS-ASSET
+	phone = { id = 85944681812423, slot = "phone", fallback = "HP", token = "malam" },
+	kebun = { id = 86180649336655, slot = "garden", fallback = "K", token = "daun" },
+	pinjol = { id = 119201756638118, slot = "debt", fallback = "Rp", token = "genteng" },
+	tugas = { id = 80177498445133, slot = "quest", fallback = "=", token = "kunyit" },
+	cheat = { id = 110811072708263, slot = "cheat", fallback = "!", token = "merah" },
+	dekor = { id = 129599410140212, slot = "hat", fallback = "D", token = "indigo" },
+	shop = { id = 78920735682328, slot = "shop", fallback = "S", token = "padi" },
+	board = { id = 128201646185852, slot = "trophy", fallback = "1", token = "kunyit" },
 }
 
 -- LookDev candidate icon IDs (WORK_QUEUE round 2 item 4). Agent-made CANDIDATES awaiting a
@@ -85,6 +85,18 @@ local useCandidates = false
 
 -- Applier entry point for the "icons" LookDev candidate. Never enabled outside Studio: the
 -- LookDev gate enforces that. `on=false` restores every touched slot to id 0 (letter fallback).
+-- The id the game ships for a slot (0 when the slot has no uploaded art).
+function IconMap.shippedId(slot: string): number
+	for _, family in { IconMap.crops, IconMap.currency, IconMap.tiers, IconMap.phoneApps } do
+		for _, entry in family do
+			if entry.slot == slot then
+				return entry.id or 0
+			end
+		end
+	end
+	return 0
+end
+
 function IconMap.applyCandidates(visuals: any, on: boolean)
 	useCandidates = on == true
 	if type(visuals) ~= "table" or type(visuals.icons) ~= "table" then
@@ -93,7 +105,8 @@ function IconMap.applyCandidates(visuals: any, on: boolean)
 	for slot, id in IconMap.candidateIds do
 		local icon = visuals.icons[slot]
 		if icon and type(icon) == "table" then
-			icon.id = if useCandidates then id else 0
+			-- Off restores the shipped icon (v1 upload), not a blank: a slot without art stays 0.
+			icon.id = if useCandidates then id else IconMap.shippedId(slot)
 		end
 	end
 end

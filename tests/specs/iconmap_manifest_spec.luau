@@ -93,8 +93,8 @@ return function(t, Env)
 				expect(seenSlot[s.slot]):toBe(nil)
 				seenSlot[s.slot] = true
 
-				-- entry.id zero is intentional; the candidate id is the resolved asset id.
-				expect(s.entryId):toBe(0)
+				-- entry.id is the shipped v1 upload (2026-12-11); the r3 candidate id stays separate.
+				expect(type(s.entryId) == "number" and s.entryId > 0):toBe(true)
 				local id = IconMap.candidateIds[s.slot]
 				expect(type(id) == "number"):toBe(true)
 				expect(id > 0):toBe(true)

@@ -1,0 +1,218 @@
+[
+  {
+    "slot": "cash",
+    "file": "docs/v2/visual/art/icons/render_v1/cash.png",
+    "asset_id": "75223021210752",
+    "moderation_state": "Reviewing",
+    "operation_id": "71ef5306-27b2-4950-9bf2-692d56dd8306",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "cheat",
+    "file": "docs/v2/visual/art/icons/render_v1/cheat.png",
+    "asset_id": "110811072708263",
+    "moderation_state": "Reviewing",
+    "operation_id": "629403cb-cb7f-47b4-9c20-b8225613216d",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_bawang",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_bawang.png",
+    "asset_id": "115217963545765",
+    "moderation_state": "Reviewing",
+    "operation_id": "27adf815-cb8f-48ec-9127-9ae2051858b2",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_cabai",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_cabai.png",
+    "asset_id": "94215179747614",
+    "moderation_state": "Reviewing",
+    "operation_id": "6c9fa7df-9ab3-467a-9dc0-b8dd6290f6a1",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_cengkeh",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_cengkeh.png",
+    "asset_id": "77083833844123",
+    "moderation_state": "Reviewing",
+    "operation_id": "11a98da2-ee83-4ace-aa22-2d5b8b4ae31c",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_durian",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_durian.png",
+    "asset_id": "128689097071599",
+    "moderation_state": "Reviewing",
+    "operation_id": "73e66b1d-d0f7-4b36-b05c-2fd025be8a8e",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_jagung",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_jagung.png",
+    "asset_id": "111958812982044",
+    "moderation_state": "Reviewing",
+    "operation_id": "c0c14541-4a0f-4d14-9494-de7b19418360",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_kakao",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_kakao.png",
+    "asset_id": "86358558916323",
+    "moderation_state": "Reviewing",
+    "operation_id": "803fdfeb-affa-4a8f-9748-da692595e988",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_kopi",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_kopi.png",
+    "asset_id": "122684692094419",
+    "moderation_state": "Reviewing",
+    "operation_id": "cb0991fe-cca5-40f4-9afb-a3a8ceaacb6e",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_padi",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_padi.png",
+    "asset_id": "122279186815988",
+    "moderation_state": "Reviewing",
+    "operation_id": "0a838a31-c7c3-46fc-b906-3ec4ebb1c0ac",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_sawit",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_sawit.png",
+    "asset_id": "88447051763712",
+    "moderation_state": "Reviewing",
+    "operation_id": "3d2c7bd2-06e3-4bdd-a2e7-57f0787019e2",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_singkong",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_singkong.png",
+    "asset_id": "116006629130104",
+    "moderation_state": "Reviewing",
+    "operation_id": "558557f8-5dfc-4487-8f6f-ce7a07d651b2",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_tebu",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_tebu.png",
+    "asset_id": "121986002419268",
+    "moderation_state": "Reviewing",
+    "operation_id": "be13f381-7dbf-4b49-b5ed-0f74066d5dba",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "crop_tembakau",
+    "file": "docs/v2/visual/art/icons/render_v1/crop_tembakau.png",
+    "asset_id": "103980858235483",
+    "moderation_state": "Reviewing",
+    "operation_id": "4ec4a0fc-8439-44e5-aad3-ec6272045037",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "currency_rupiah",
+    "file": "docs/v2/visual/art/icons/render_v1/currency_rupiah.png",
+    "asset_id": "107649700535508",
+    "moderation_state": "Reviewing",
+    "operation_id": "4291f16c-2ce3-45c1-aedd-76506e63ae09",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "debt",
+    "file": "docs/v2/visual/art/icons/render_v1/debt.png",
+    "asset_id": "119201756638118",
+    "moderation_state": "Reviewing",
+    "operation_id": "41794140-f5b1-42d2-88ef-5031661bb295",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "garden",
+    "file": "docs/v2/visual/art/icons/render_v1/garden.png",
+    "asset_id": "86180649336655",
+    "moderation_state": "Reviewing",
+    "operation_id": "b7d14f72-124c-472a-a8d4-db86746ce287",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hat",
+    "file": "docs/v2/visual/art/icons/render_v1/hat.png",
+    "asset_id": "129599410140212",
+    "moderation_state": "Reviewing",
+    "operation_id": "1c377368-31b7-42e2-9bc6-0283e19344b8",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "phone",
+    "file": "docs/v2/visual/art/icons/render_v1/phone.png",
+    "asset_id": "85944681812423",
+    "moderation_state": "Reviewing",
+    "operation_id": "25f16736-242f-4ac2-b22c-eb6d6363b415",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "quest",
+    "file": "docs/v2/visual/art/icons/render_v1/quest.png",
+    "asset_id": "80177498445133",
+    "moderation_state": "Reviewing",
+    "operation_id": "81bd4a2e-43f1-421d-b017-016dcdbacbf1",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "shop",
+    "file": "docs/v2/visual/art/icons/render_v1/shop.png",
+    "asset_id": "78920735682328",
+    "moderation_state": "Reviewing",
+    "operation_id": "09332657-c71d-41cf-9a84-0d87f6f91429",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tier_bagus",
+    "file": "docs/v2/visual/art/icons/render_v1/tier_bagus.png",
+    "asset_id": "121282732206765",
+    "moderation_state": "Reviewing",
+    "operation_id": "fc0bf004-12e7-4c6c-9b2c-55e74e1491c9",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tier_biasa",
+    "file": "docs/v2/visual/art/icons/render_v1/tier_biasa.png",
+    "asset_id": "138986710056461",
+    "moderation_state": "Reviewing",
+    "operation_id": "62a1c301-7b45-42b7-a71b-54039cb1966a",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tier_langka",
+    "file": "docs/v2/visual/art/icons/render_v1/tier_langka.png",
+    "asset_id": "115403128037986",
+    "moderation_state": "Reviewing",
+    "operation_id": "7f1b3322-7bc1-42a1-a1e3-1e46215dc582",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tier_sultan",
+    "file": "docs/v2/visual/art/icons/render_v1/tier_sultan.png",
+    "asset_id": "112108273069553",
+    "moderation_state": "Reviewing",
+    "operation_id": "5a21cc92-e049-44b6-90f1-e086d76fe2ff",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tier_super",
+    "file": "docs/v2/visual/art/icons/render_v1/tier_super.png",
+    "asset_id": "137475333665105",
+    "moderation_state": "Reviewing",
+    "operation_id": "ca76d590-a1d3-4a8c-8f33-75dae49c8e2f",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "trophy",
+    "file": "docs/v2/visual/art/icons/render_v1/trophy.png",
+    "asset_id": "128201646185852",
+    "moderation_state": "Reviewing",
+    "operation_id": "a5382ff4-01c1-48be-beb5-d959bf2dfda5",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  }
+]

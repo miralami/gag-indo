@@ -11,25 +11,25 @@ return function(t, Env)
 			IconMap = env:require("shared/IconMap")
 		end)
 
-		t:it("maps every crop to an empty slot with a fallback and TODO-friendly id", function()
+		t:it("maps every crop to a slot with a fallback and an uploaded v1 id", function()
 			local crops = { "padi", "singkong", "jagung", "bawang", "cabai", "tembakau", "kopi", "tebu", "kakao", "cengkeh", "durian", "sawit" }
 			for _, cropId in crops do
 				local entry = IconMap.crops[cropId]
 				expect(entry ~= nil):toBe(true)
-				expect(entry.id):toBe(0)
+				expect(type(entry.id) == "number" and entry.id > 0):toBe(true)
 				expect(entry.slot):toBe("crop_" .. cropId)
 				expect(type(entry.fallback) == "string" and #entry.fallback > 0):toBe(true)
 				expect(IconMap.cropSlot(cropId)):toBe(entry.slot)
 			end
 		end)
 
-		t:it("maps currency, tiers and phone apps to slots with empty ids", function()
-			expect(IconMap.currency.cash.id):toBe(0)
+		t:it("maps currency, tiers and phone apps to slots with uploaded v1 ids", function()
+			expect(IconMap.currency.cash.id > 0):toBe(true)
 			expect(IconMap.currencySlot("cash")):toBe("cash")
 			expect(IconMap.currency.rupiah.slot):toBe("currency_rupiah")
 
 			for _, tier in { "biasa", "bagus", "super", "langka", "sultan" } do
-				expect(IconMap.tiers[tier].id):toBe(0)
+				expect(IconMap.tiers[tier].id > 0):toBe(true)
 				expect(IconMap.tierSlot(tier)):toBe("tier_" .. tier)
 			end
 
@@ -44,13 +44,13 @@ return function(t, Env)
 				board = "trophy",
 			}
 			for appId, slot in apps do
-				expect(IconMap.phoneApps[appId].id):toBe(0)
+				expect(IconMap.phoneApps[appId].id > 0):toBe(true)
 				expect(IconMap.phoneApps[appId].slot):toBe(slot)
 				expect(IconMap.phoneAppSlot(appId)):toBe(slot)
 			end
 		end)
 
-		t:it("applies fallbacks into a visuals icon table without overwriting filled ids", function()
+		t:it("applies shipped ids and fallbacks into a visuals icon table", function()
 			local visuals = {
 				icons = {
 					crop_padi = { id = 12345, text = "*", token = "padi" },
@@ -58,12 +58,12 @@ return function(t, Env)
 				},
 			}
 			IconMap.apply(visuals)
-			expect(visuals.icons.crop_padi.id):toBe(12345)
+			expect(visuals.icons.crop_padi.id):toBe(IconMap.crops.padi.id)
 			expect(type(visuals.icons.crop_padi.text) == "string"):toBe(true)
 			expect(visuals.icons.cash.text):toBe("Rp")
-			expect(visuals.icons.tier_sultan.id):toBe(0)
+			expect(visuals.icons.tier_sultan.id):toBe(IconMap.tiers.sultan.id)
 			expect(visuals.icons.phone.slot == nil):toBe(true) -- stored under slot key in icons table
-			expect(visuals.icons.phone.id):toBe(0)
+			expect(visuals.icons.phone.id):toBe(IconMap.phoneApps.phone.id)
 			expect(visuals.icons.phone.text):toBe("HP")
 		end)
 
@@ -81,7 +81,17 @@ return function(t, Env)
 			expect(IconMap.usingCandidates()):toBe(false)
 		end)
 
-		t:it("applyCandidates swaps all slots on and restores letters off", function()
+		t:it("turning the r3 candidates off restores the shipped v1 ids, not blanks", function()
+			local visuals = { icons = {} }
+			IconMap.apply(visuals)
+			IconMap.applyCandidates(visuals, true)
+			expect(visuals.icons.crop_padi.id):toBe(IconMap.candidateIds.crop_padi)
+			IconMap.applyCandidates(visuals, false)
+			expect(visuals.icons.crop_padi.id):toBe(IconMap.crops.padi.id)
+			expect(visuals.icons.crop_padi.id > 0):toBe(true)
+		end)
+
+		t:it("applyCandidates swaps all slots on and restores the shipped ids off", function()
 			local visuals = { icons = {} }
 			IconMap.apply(visuals)
 			IconMap.applyCandidates(visuals, true)
@@ -96,7 +106,7 @@ return function(t, Env)
 			IconMap.applyCandidates(visuals, false)
 			expect(IconMap.usingCandidates()):toBe(false)
 			for slot in IconMap.candidateIds do
-				expect(visuals.icons[slot].id):toBe(0)
+				expect(visuals.icons[slot].id):toBe(IconMap.shippedId(slot))
 			end
 		end)
 	end)

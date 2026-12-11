@@ -188,6 +188,44 @@ Visuals.kit = {
 	},
 	-- Row status stripe on the left edge.
 	stripes = { claimable = "kunyit", owned = "padi", risky = "genteng" },
+	-- "Pasar Pagi + bold" (designer pick 2026-12-11, mockups/toko_bold_v4.html): the panel chrome and
+	-- the Toko sticker cards. Hex strings; the palette above is untouched.
+	bold = {
+		colors = {
+			ink = "2b2118",
+			cream = "fff6dc",
+			coin = "f2b92c",
+			coinHi = "ffd75e",
+			coinDeep = "8a5a10",
+			buy = "8fd13a",
+			take = "ffd23f",
+			risky = "ff4b3a",
+			field = "7a9a45",
+			wood = "b98a5a",
+			ring = "ffffff",
+			card = "ffffff",
+			cardWarm = "fff6c9",
+			lockedFill = "e8e0cc",
+			lockedInk = "5f523f",
+			lockedWell = "cfc5ab",
+			caption = "5b4a38",
+			alert = "b3341a",
+			genteng = "a8452f",
+			sus = "ff9a3c",
+			susTrack = "5b4a38",
+		},
+		cardStroke = 3,
+		cardRing = 4,
+		cardShadow = 7,
+		cardRadius = 18,
+		buttonStroke = 3,
+		buttonShadow = 5,
+		buttonRadius = 12,
+		panelStroke = 4,
+		panelShadow = 7,
+		panelRadius = 22,
+		railTile = 60,
+	},
 }
 
 -- Picks the breakpoint for a viewport height.

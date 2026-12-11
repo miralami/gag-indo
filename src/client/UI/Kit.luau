@@ -406,7 +406,9 @@ function Kit.row(props: RowProps): (Frame, TextButton?, TextButton?)
 				Size = UDim2.new(1, 0, if props.caption or props.chip then 0.55 else 1, 0),
 				Text = props.value,
 				TextXAlignment = Enum.TextXAlignment.Right,
-				TextYAlignment = if props.caption or props.chip then Enum.TextYAlignment.Bottom else Enum.TextYAlignment.Center,
+				TextYAlignment = if props.caption or props.chip
+					then Enum.TextYAlignment.Bottom
+					else Enum.TextYAlignment.Center,
 				Parent = column,
 			})
 			value.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
@@ -578,6 +580,541 @@ function Kit.open(frame: GuiObject)
 	TweenService:Create(frame, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Position = target,
 	}):Play()
+end
+
+---------------------------------------------------------------- bold ("Pasar Pagi + bold")
+-- Tokens: Visuals.kit.bold (mockups/toko_bold_v4.html). Fonts: Bowlby One is not a Roblox font, so
+-- display text uses the game's display face (LuckiestGuy); Baloo 2 maps to Nunito ExtraBold.
+
+local BOLD = K.bold
+
+local function boldColor(name: string): Color3
+	return Color3.fromHex(BOLD.colors[name] or BOLD.colors.cream)
+end
+Kit.boldColor = boldColor
+
+local function inkStroke(parent: Instance, thickness: number, colorName: string?)
+	local s = Instance.new("UIStroke")
+	s.Color = boldColor(colorName or "ink")
+	s.Thickness = thickness
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.LineJoinMode = Enum.LineJoinMode.Round
+	s.Parent = parent
+	return s
+end
+
+-- A hard shadow: a second frame of the same shape, pushed down, behind the face.
+local function hardShadow(holder: Instance, radius: number, depth: number, colorName: string?): Frame
+	local shadow = Instance.new("Frame")
+	shadow.Name = "Shadow"
+	shadow.BorderSizePixel = 0
+	shadow.BackgroundColor3 = boldColor(colorName or "ink")
+	shadow.Position = UDim2.fromOffset(0, depth)
+	shadow.Size = UDim2.new(1, 0, 1, -depth)
+	shadow.ZIndex = 1
+	shadow.Parent = holder
+	corner(shadow, radius)
+	return shadow
+end
+
+-- Display text with a thick ink outline (the mockup's text-shadow ring).
+function Kit.outlined(props: { [string]: any }): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Theme.displayFont
+	label.TextScaled = false
+	label.TextColor3 = props.TextColor3 or boldColor("cream")
+	for key, value in props do
+		if key ~= "Parent" and key ~= "Outline" then
+			(label :: any)[key] = value
+		end
+	end
+	local s = Instance.new("UIStroke")
+	s.Color = boldColor("ink")
+	s.Thickness = props.Outline or 2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	s.Parent = label
+	label.Parent = props.Parent
+	return label
+end
+
+-- A gold coin: ring, darker rim, a small highlight.
+function Kit.coin(size: number, props: { [string]: any }): Frame
+	local coin = Instance.new("Frame")
+	coin.Name = "Coin"
+	coin.Size = UDim2.fromOffset(size, size)
+	coin.Position = props.Position or UDim2.new()
+	coin.AnchorPoint = props.AnchorPoint or Vector2.zero
+	coin.LayoutOrder = props.LayoutOrder or 0
+	coin.BackgroundColor3 = boldColor(props.Fill or "coin")
+	coin.BorderSizePixel = 0
+	corner(coin, math.floor(size / 2))
+	inkStroke(coin, 2, props.Rim or "coinDeep")
+	coin.Parent = props.Parent
+	return coin
+end
+
+-- The dark price pill with a coin: "(o) 120".
+function Kit.pricePill(text: string, props: { [string]: any }): Frame
+	local h = props.Height or 26
+	local pill = Instance.new("Frame")
+	pill.Name = "Price"
+	pill.AutomaticSize = Enum.AutomaticSize.X
+	pill.Size = UDim2.fromOffset(0, h)
+	pill.Position = props.Position or UDim2.new()
+	pill.AnchorPoint = props.AnchorPoint or Vector2.zero
+	pill.LayoutOrder = props.LayoutOrder or 0
+	pill.BackgroundColor3 = boldColor(props.Fill or "ink")
+	pill.BorderSizePixel = 0
+	corner(pill, math.floor(h / 2))
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.Padding = UDim.new(0, 5)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = pill
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 3)
+	pad.PaddingRight = UDim.new(0, 11)
+	pad.Parent = pill
+	Kit.coin(h - 8, { LayoutOrder = 1, Fill = props.CoinFill, Rim = props.CoinRim, Parent = pill })
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.LayoutOrder = 2
+	label.BackgroundTransparency = 1
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Size = UDim2.fromOffset(0, h)
+	label.Text = text
+	label.TextSize = props.TextSize or Kit.typeSize("rowTitle")
+	label.TextColor3 = boldColor(props.TextColor or "coinHi")
+	label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	label.Parent = pill
+	pill.Parent = props.Parent
+	return pill
+end
+
+local BOLD_BUTTON = {
+	buy = { fill = "buy", text = "ink", shadow = "ink" },
+	take = { fill = "take", text = "ink", shadow = "ink" },
+	risky = { fill = "risky", text = "ink", shadow = "ink" },
+	locked = { fill = "lockedWell", text = "lockedInk", shadow = "lockedInk" },
+	disabled = { fill = "lockedWell", text = "lockedInk", shadow = "lockedInk" },
+}
+
+-- The chunky 3D button: 3 px ink border, a 5 px hard shadow under it, display-font label.
+-- One colour, one meaning: buy = green, take (money or reward in) = yellow, risky = red.
+function Kit.boldButton(kind: string, props: { [string]: any }): (Frame, TextButton)
+	local spec = BOLD_BUTTON[kind] or BOLD_BUTTON.buy
+	local depth = BOLD.buttonShadow
+	local holder = Instance.new("Frame")
+	holder.Name = props.Name or "BoldButton"
+	holder.BackgroundTransparency = 1
+	holder.Size = props.Size or UDim2.new(1, 0, 0, 44)
+	holder.Position = props.Position or UDim2.new()
+	holder.AnchorPoint = props.AnchorPoint or Vector2.zero
+	holder.LayoutOrder = props.LayoutOrder or 0
+	hardShadow(holder, BOLD.buttonRadius, depth, spec.shadow)
+	local button = Instance.new("TextButton")
+	button.Name = "Face"
+	button.Size = UDim2.new(1, 0, 1, -depth)
+	button.BackgroundColor3 = boldColor(spec.fill)
+	button.BorderSizePixel = 0
+	button.AutoButtonColor = kind ~= "locked" and kind ~= "disabled"
+	button.Active = kind ~= "locked" and kind ~= "disabled"
+	button.Text = props.Text or ""
+	button.TextColor3 = boldColor(spec.text)
+	button.Font = Theme.displayFont
+	button.TextSize = props.TextSize or Kit.typeSize("button")
+	button.TextScaled = false
+	button.TextWrapped = true
+	button.ZIndex = 2
+	button.Parent = holder
+	corner(button, BOLD.buttonRadius)
+	inkStroke(button, BOLD.buttonStroke, spec.shadow)
+	button:SetAttribute("Kind", kind)
+	local base = button.Position
+	button.MouseButton1Down:Connect(function()
+		if button.Active then
+			button.Position = base + UDim2.fromOffset(0, 3)
+		end
+	end)
+	button.MouseButton1Up:Connect(function()
+		button.Position = base
+	end)
+	button.MouseLeave:Connect(function()
+		button.Position = base
+	end)
+	if props.onClick then
+		local click = props.onClick
+		button.Activated:Connect(function()
+			if button.Active then
+				click()
+			end
+		end)
+	end
+	holder.Parent = props.Parent
+	return holder, button
+end
+
+export type StickerProps = {
+	parent: Instance,
+	order: number,
+	tilt: number?,
+	fill: string?,
+	locked: boolean?,
+	icon: string,
+	iconFill: Color3?,
+	name: string,
+	sub: string?,
+	subColor: string?,
+	price: string,
+	button: { kind: string, text: string, onClick: (() -> ())? },
+	badge: { text: string, fill: string, left: boolean? }?,
+}
+
+-- A sticker card (Toko): white ring, hard 7 px shadow, a small tilt, a coloured icon circle,
+-- the name in the display face, a status line, the price pill and a 3D button.
+function Kit.stickerCard(props: StickerProps): Frame
+	local locked = props.locked == true
+	local cell = Instance.new("Frame")
+	cell.Name = "Card"
+	cell.LayoutOrder = props.order
+	cell.BackgroundTransparency = 1
+	local holder = Instance.new("Frame")
+	holder.Name = "Tilt"
+	holder.BackgroundTransparency = 1
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.5)
+	holder.Size = UDim2.new(1, -12, 1, -14)
+	holder.Rotation = props.tilt or 0
+	holder.Parent = cell
+
+	local ring = BOLD.cardRing
+	hardShadow(holder, BOLD.cardRadius + ring, BOLD.cardShadow, if locked then "lockedInk" else "ink")
+	local ringFrame = Instance.new("Frame")
+	ringFrame.Name = "Ring"
+	ringFrame.BorderSizePixel = 0
+	ringFrame.BackgroundColor3 = boldColor(if locked then "lockedFill" else "ring")
+	ringFrame.Size = UDim2.new(1, 0, 1, -BOLD.cardShadow)
+	ringFrame.ZIndex = 2
+	ringFrame.Parent = holder
+	corner(ringFrame, BOLD.cardRadius + ring)
+
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.BorderSizePixel = 0
+	face.BackgroundColor3 = boldColor(if locked then "lockedFill" else props.fill or "card")
+	face.Position = UDim2.fromOffset(ring, ring)
+	face.Size = UDim2.new(1, -2 * ring, 1, -2 * ring)
+	face.ZIndex = 3
+	face.Parent = ringFrame
+	corner(face, BOLD.cardRadius)
+	inkStroke(face, BOLD.cardStroke, if locked then "lockedInk" else "ink")
+
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.Padding = UDim.new(0, 3)
+	list.Parent = face
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.PaddingTop = UDim.new(0, 6)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.Parent = face
+
+	local compact = Kit.mode() == "compact"
+	local circleSize = if compact then 46 else 56
+	local circle = Instance.new("Frame")
+	circle.Name = "IconCircle"
+	circle.LayoutOrder = 1
+	circle.Size = UDim2.fromOffset(circleSize, circleSize)
+	circle.BackgroundColor3 = if locked then boldColor("lockedWell") else (props.iconFill or boldColor("cardWarm"))
+	circle.BorderSizePixel = 0
+	circle.ZIndex = 4
+	circle.Parent = face
+	corner(circle, math.floor(circleSize / 2))
+	inkStroke(circle, 3, if locked then "lockedInk" else "ink")
+	local icon = Icons.make(if locked then "lock" else props.icon, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.72, 0.72),
+		ZIndex = 5,
+		Parent = circle,
+	})
+	icon.ZIndex = 5
+
+	local name = Instance.new("TextLabel")
+	name.Name = "Name"
+	name.LayoutOrder = 2
+	name.BackgroundTransparency = 1
+	name.Size = UDim2.new(1, 0, 0, if compact then 18 else 22)
+	name.Font = Theme.displayFont
+	name.TextSize = if compact then 15 else 18
+	name.TextColor3 = boldColor(if locked then "lockedInk" else "ink")
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.Text = props.name
+	name.ZIndex = 4
+	name.Parent = face
+
+	if props.sub then
+		local sub = Instance.new("TextLabel")
+		sub.Name = "Sub"
+		sub.LayoutOrder = 3
+		sub.BackgroundTransparency = 1
+		sub.Size = UDim2.new(1, 0, 0, 16)
+		sub.TextSize = Kit.typeSize("caption")
+		sub.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		sub.TextColor3 = boldColor(props.subColor or (if locked then "alert" else "caption"))
+		sub.TextTruncate = Enum.TextTruncate.AtEnd
+		sub.Text = props.sub
+		sub.ZIndex = 4
+		sub.Parent = face
+	end
+
+	local priceRow = Instance.new("Frame")
+	priceRow.Name = "PriceRow"
+	priceRow.LayoutOrder = 4
+	priceRow.BackgroundTransparency = 1
+	priceRow.Size = UDim2.new(1, 0, 0, 26)
+	priceRow.ZIndex = 4
+	priceRow.Parent = face
+	local pill = Kit.pricePill(props.price, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Height = 24,
+		TextSize = 14,
+		Fill = if locked then "lockedInk" else "ink",
+		TextColor = if locked then "lockedFill" else "coinHi",
+		CoinFill = if locked then "lockedWell" else nil,
+		CoinRim = if locked then "lockedInk" else nil,
+		Parent = priceRow,
+	})
+	pill.ZIndex = 4
+
+	Kit.boldButton(if locked then "locked" else props.button.kind, {
+		LayoutOrder = 5,
+		Size = UDim2.new(1, -4, 0, if compact then 38 else 42),
+		Text = props.button.text,
+		TextSize = if compact then 14 else 16,
+		onClick = props.button.onClick,
+		Parent = face,
+	})
+
+	if props.badge then
+		local badge = Kit.outlined({
+			Name = "Badge",
+			Text = props.badge.text,
+			TextSize = 14,
+			TextColor3 = boldColor("ring"),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 24),
+			AnchorPoint = Vector2.new(if props.badge.left then 0 else 1, 0),
+			Position = if props.badge.left then UDim2.fromOffset(-10, -12) else UDim2.new(1, 10, 0, -12),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = boldColor(props.badge.fill),
+			Rotation = if props.badge.left then -8 else 9,
+			ZIndex = 8,
+			Parent = holder,
+		})
+		corner(badge, 10)
+		local frameStroke = Instance.new("UIStroke")
+		frameStroke.Color = boldColor("ink")
+		frameStroke.Thickness = 3
+		frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		frameStroke.Parent = badge
+		local bpad = Instance.new("UIPadding")
+		bpad.PaddingLeft = UDim.new(0, 9)
+		bpad.PaddingRight = UDim.new(0, 9)
+		bpad.Parent = badge
+	end
+
+	cell.Parent = props.parent
+	return cell
+end
+
+-- The tilted wooden title board with two nail dots and outlined cream text.
+function Kit.woodSign(text: string, props: { [string]: any }): Frame
+	local compact = Kit.mode() == "compact"
+	local h = if compact then 38 else 46
+	local holder = Instance.new("Frame")
+	holder.Name = "WoodSign"
+	holder.BackgroundTransparency = 1
+	holder.AutomaticSize = Enum.AutomaticSize.X
+	holder.Size = UDim2.fromOffset(0, h + 5)
+	holder.Position = props.Position or UDim2.new()
+	holder.AnchorPoint = props.AnchorPoint or Vector2.zero
+	holder.Rotation = -1.5
+	hardShadow(holder, 14, 5)
+	local board = Instance.new("Frame")
+	board.Name = "Board"
+	board.AutomaticSize = Enum.AutomaticSize.X
+	board.Size = UDim2.fromOffset(0, h)
+	board.BackgroundColor3 = boldColor("wood")
+	board.BorderSizePixel = 0
+	board.ZIndex = 2
+	board.Parent = holder
+	corner(board, 14)
+	inkStroke(board, 4)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 30)
+	pad.PaddingRight = UDim.new(0, 30)
+	pad.Parent = board
+	local label = Kit.outlined({
+		Name = "Text",
+		Text = text,
+		TextSize = if compact then 24 else 30,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, h),
+		ZIndex = 3,
+		Outline = 2.5,
+		Parent = board,
+	})
+	for _, side in { -1, 1 } do
+		local nail = Instance.new("Frame")
+		nail.Name = "Nail"
+		nail.Size = UDim2.fromOffset(9, 9)
+		nail.AnchorPoint = Vector2.new(0.5, 0.5)
+		nail.Position = if side < 0 then UDim2.new(0, -17, 0.5, 0) else UDim2.new(1, 17, 0.5, 0)
+		nail.BackgroundColor3 = boldColor("ink")
+		nail.BorderSizePixel = 0
+		nail.ZIndex = 4
+		nail.Parent = label
+		corner(nail, 5)
+	end
+	holder.Parent = props.Parent
+	return holder
+end
+
+-- Capsule sub-tabs: the selected one is ink with cream text.
+function Kit.capsules(
+	parent: Instance,
+	order: number,
+	items: { { id: string, text: string } },
+	selected: string,
+	onSelect: (string) -> ()
+): Frame
+	local row = Instance.new("Frame")
+	row.Name = "Capsules"
+	row.LayoutOrder = order
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 44)
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.Padding = UDim.new(0, 8)
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = row
+	for index, item in items do
+		local on = item.id == selected
+		local button = Instance.new("TextButton")
+		button.Name = "Capsule_" .. item.id
+		button.LayoutOrder = index
+		button.AutomaticSize = Enum.AutomaticSize.X
+		button.Size = UDim2.fromOffset(0, 40)
+		button.BackgroundColor3 = boldColor(if on then "ink" else "cream")
+		button.TextColor3 = boldColor(if on then "cream" else "ink")
+		button.Text = item.text
+		button.TextSize = Kit.typeSize("rowTitle")
+		button.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		button.AutoButtonColor = not on
+		button.Parent = row
+		corner(button, 20)
+		inkStroke(button, 3)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 18)
+		pad.PaddingRight = UDim.new(0, 18)
+		pad.Parent = button
+		button.Activated:Connect(function()
+			onSelect(item.id)
+		end)
+	end
+	row.Parent = parent
+	return row
+end
+
+-- A shopkeeper line: round face, a name tag and a speech bubble.
+function Kit.speech(parent: Instance, order: number, speaker: string, text: string, faceIcon: string?): Frame
+	local row = Instance.new("Frame")
+	row.Name = "Speech"
+	row.LayoutOrder = order
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 74)
+	local faceHolder = Instance.new("Frame")
+	faceHolder.Name = "FaceHolder"
+	faceHolder.BackgroundTransparency = 1
+	faceHolder.Size = UDim2.fromOffset(58, 62)
+	faceHolder.Position = UDim2.fromOffset(0, 10)
+	faceHolder.Parent = row
+	hardShadow(faceHolder, 29, 4)
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.Size = UDim2.fromOffset(58, 58)
+	face.BackgroundColor3 = Color3.fromHex(Visuals.palette.senja)
+	face.BorderSizePixel = 0
+	face.ZIndex = 2
+	face.Parent = faceHolder
+	corner(face, 29)
+	inkStroke(face, 3)
+	Icons.make(faceIcon or "hat", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.7, 0.7),
+		ZIndex = 3,
+		Parent = face,
+	})
+	local bubbleHolder = Instance.new("Frame")
+	bubbleHolder.Name = "BubbleHolder"
+	bubbleHolder.BackgroundTransparency = 1
+	bubbleHolder.Position = UDim2.fromOffset(70, 14)
+	bubbleHolder.Size = UDim2.new(1, -74, 1, -16)
+	bubbleHolder.Parent = row
+	hardShadow(bubbleHolder, 16, 4)
+	local bubble = Instance.new("Frame")
+	bubble.Name = "Bubble"
+	bubble.Size = UDim2.new(1, 0, 1, -4)
+	bubble.BackgroundColor3 = boldColor("cream")
+	bubble.BorderSizePixel = 0
+	bubble.ZIndex = 2
+	bubble.Parent = bubbleHolder
+	corner(bubble, 16)
+	inkStroke(bubble, 3)
+	local line = Instance.new("TextLabel")
+	line.Name = "Line"
+	line.BackgroundTransparency = 1
+	line.Position = UDim2.fromOffset(12, 8)
+	line.Size = UDim2.new(1, -24, 1, -10)
+	line.TextWrapped = true
+	line.TextXAlignment = Enum.TextXAlignment.Left
+	line.TextSize = Kit.typeSize("body")
+	line.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	line.TextColor3 = boldColor("ink")
+	line.Text = text
+	line.ZIndex = 3
+	line.Parent = bubble
+	local tag = Kit.outlined({
+		Name = "Speaker",
+		Text = speaker,
+		TextSize = Kit.typeSize("caption"),
+		Outline = 0.01,
+		TextColor3 = boldColor("cream"),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = boldColor("genteng"),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 22),
+		Position = UDim2.fromOffset(12, -13),
+		ZIndex = 4,
+		Parent = bubble,
+	})
+	corner(tag, 8)
+	inkStroke(tag, 3)
+	local tpad = Instance.new("UIPadding")
+	tpad.PaddingLeft = UDim.new(0, 8)
+	tpad.PaddingRight = UDim.new(0, 8)
+	tpad.Parent = tag
+	row.Parent = parent
+	return row
 end
 
 return Kit

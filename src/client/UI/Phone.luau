@@ -18,6 +18,7 @@ local WorkerConfig = require(Shared.Config.Worker)
 local PinjolConfig = require(Shared.Config.Pinjol)
 local QuestsConfig = require(Shared.Config.Quests)
 local Strings = require(Shared.Strings)
+local Visuals = require(Shared.Config.Visuals)
 local Remotes = require(Shared.Remotes)
 local Audio = require(script.Parent.Parent.Audio)
 local ClientState = require(script.Parent.Parent.State)
@@ -105,28 +106,34 @@ local function buildDevice(ctx: any)
 	})
 
 	local mode = Kit.mode()
-	local headerH = Kit.size("header")
-	local railW = Kit.size("rail")
 	local pad = Kit.size("pad")
+
+	-- "Pasar Pagi + bold" chrome (designer pick 2026-12-11, mockups/toko_bold_v4.html): a dark top
+	-- strip (money, clock, Sus meter, settings), a green field, a rail of chunky tiles, and a
+	-- tilted wooden title board with a red close button.
+	local BOLD = Visuals.kit.bold
+	local stripH = if mode == "compact" then 44 else 52
+	local railW = BOLD.railTile + 28
+	local signH = if mode == "compact" then 50 else 60
 
 	local shadow = Theme.new("Frame", {
 		Name = "CardShadow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = Theme.ink,
-		BackgroundTransparency = 0.35,
 		BorderSizePixel = 0,
 		Parent = root,
-	}, { Theme.corner(nil, 16) })
+	}, { Theme.corner(nil, 22) })
 	local card = Theme.new("Frame", {
 		Name = "Card",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		BackgroundColor3 = Theme.paper,
+		BackgroundColor3 = Kit.boldColor("field"),
 		BorderSizePixel = 0,
+		ClipsDescendants = false,
 		Parent = root,
 	}, {
-		Theme.corner(nil, 16),
-		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 2 }),
+		Theme.corner(nil, 22),
+		Theme.new("UIStroke", { Color = Theme.ink, Thickness = BOLD.panelStroke }),
 	})
 
 	-- The panel keeps its kit size and shrinks only when the screen is smaller.
@@ -134,10 +141,10 @@ local function buildDevice(ctx: any)
 		local camera = workspace.CurrentCamera
 		local viewport = if camera then camera.ViewportSize else Vector2.new(1365, 768)
 		local w = math.min(Kit.size("panelW"), viewport.X - 2 * pad - 8)
-		local h = math.min(Kit.size("panelH"), viewport.Y - 2 * 8)
+		local h = math.min(Kit.size("panelH"), viewport.Y - 2 * 8 - BOLD.panelShadow)
 		card.Size = UDim2.fromOffset(w, h)
 		shadow.Size = card.Size
-		shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
+		shadow.Position = UDim2.new(0.5, 0, 0.5, BOLD.panelShadow)
 	end
 	applyLayout()
 	local camera = workspace.CurrentCamera
@@ -145,158 +152,287 @@ local function buildDevice(ctx: any)
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout)
 	end
 
-	-- Header: tab title, money pill, settings (language) and close.
-	local header = Theme.new("Frame", {
-		Name = "Header",
-		Size = UDim2.new(1, 0, 0, headerH),
-		BackgroundColor3 = Theme.malam,
+	-- Top strip.
+	local strip = Theme.new("Frame", {
+		Name = "Strip",
+		Size = UDim2.new(1, 0, 0, stripH),
+		BackgroundColor3 = Theme.ink,
 		BorderSizePixel = 0,
 		Parent = card,
-	}, { Theme.corner(nil, 16) })
-	-- Square off the header's lower corners so it meets the rail and content cleanly.
+	}, { Theme.corner(nil, 22) })
 	Theme.new("Frame", {
-		Name = "HeaderFoot",
+		Name = "StripFoot",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 16),
-		BackgroundColor3 = Theme.malam,
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundColor3 = Theme.ink,
 		BorderSizePixel = 0,
-		Parent = header,
+		Parent = strip,
 	})
-	local titleLabel = Kit.text("title", {
-		Name = "Title",
-		Position = UDim2.fromOffset(pad + 4, 0),
-		Size = UDim2.new(0.45, 0, 1, 0),
-		Text = t("phone_title"),
-		TextColor3 = Theme.paper,
-		Parent = header,
+	-- Money: a cream pill with a gold ring and a big coin.
+	local cashPill = Theme.new("Frame", {
+		Name = "Cash",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, pad, 0.5, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, stripH - 14),
+		BackgroundColor3 = Kit.boldColor("cream"),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = strip,
+	}, {
+		Theme.corner(nil, 999),
+		Theme.new("UIStroke", { Color = Kit.boldColor("coin"), Thickness = 3 }),
+		Theme.new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+		Theme.new("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 12) }),
 	})
-	local iconSize = math.max(44, headerH - 8)
-	local close = Kit.iconButton("X", {
-		Name = "Close",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -pad, 0.5, 0),
-		Parent = header,
+	Kit.coin(stripH - 22, { LayoutOrder = 1, Parent = cashPill })
+	local cashText = Kit.text("rowTitle", {
+		Name = "Label",
+		LayoutOrder = 2,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromScale(0, 1),
+		Text = rp(cash()),
+		TextTruncate = Enum.TextTruncate.None,
+		ZIndex = 2,
+		Parent = cashPill,
 	})
-	local settings = Kit.iconButton("", {
-		Name = "Settings",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -(pad + iconSize + 8), 0.5, 0),
-		Parent = header,
+	cashText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	local clockLabel = Kit.text("caption", {
+		Name = "Clock",
+		Position = UDim2.new(0, pad + 170, 0, 0),
+		Size = UDim2.new(0, 110, 1, 0),
+		Text = "",
+		TextColor3 = Kit.boldColor("cream"),
+		Parent = strip,
 	})
+	clockLabel.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+
+	local iconSize = stripH - 8
+	local settings = Instance.new("TextButton")
+	settings.Name = "Settings"
+	settings.AnchorPoint = Vector2.new(1, 0.5)
+	settings.Position = UDim2.new(1, -pad, 0.5, 0)
+	settings.Size = UDim2.fromOffset(math.max(44, iconSize), math.max(44, iconSize))
+	settings.BackgroundTransparency = 1
+	settings.Text = ""
+	settings.Parent = strip
 	Icons.make("settings", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.7, 0.7),
 		Parent = settings,
 	})
-	local cashPill = Kit.chip({
-		Name = "Cash",
-		Text = rp(cash()),
-		Fill = Theme.kunyit,
-		Height = if mode == "compact" then 30 else 36,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -(pad + 2 * iconSize + 20), 0.5, 0),
-		Parent = header,
-	})
-	local cashText = cashPill:FindFirstChild("Label") :: TextLabel
-	cashText.TextSize = Kit.typeSize("rowTitle")
 
-	-- Rail: one tab per area. Selected = paper fill joined to the content, with a kunyit bar.
+	-- Sus meter: "Sus 34 dari 100", an orange bar with the raid mark, "razia 80".
+	local susBox = Theme.new("Frame", {
+		Name = "Sus",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -(pad + math.max(44, iconSize) + 8), 0.5, 0),
+		Size = UDim2.fromOffset(if mode == "compact" then 300 else 360, stripH - 12),
+		BackgroundTransparency = 1,
+		Parent = strip,
+	}, {
+		Theme.new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	Icons.make("sus", { LayoutOrder = 1, Size = UDim2.fromOffset(22, 22), Parent = susBox })
+	local susText = Kit.text("caption", {
+		Name = "Text",
+		LayoutOrder = 2,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromScale(0, 1),
+		Text = "",
+		TextColor3 = Kit.boldColor("sus"),
+		TextTruncate = Enum.TextTruncate.None,
+		Parent = susBox,
+	})
+	susText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	local susTrack = Theme.new("Frame", {
+		Name = "Track",
+		LayoutOrder = 3,
+		Size = UDim2.fromOffset(if mode == "compact" then 80 else 110, 14),
+		BackgroundColor3 = Kit.boldColor("susTrack"),
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Parent = susBox,
+	}, {
+		Theme.corner(nil, 999),
+		Theme.new("UIStroke", { Color = Kit.boldColor("cream"), Thickness = 2 }),
+	})
+	local susFill = Theme.new("Frame", {
+		Name = "Fill",
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Kit.boldColor("sus"),
+		BorderSizePixel = 0,
+		Parent = susTrack,
+	})
+	Theme.new("Frame", {
+		Name = "RaidMark",
+		Position = UDim2.new(LawConfig.raidChanceSus / 100, -1, 0, 0),
+		Size = UDim2.new(0, 3, 1, 0),
+		BackgroundColor3 = Kit.boldColor("risky"),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = susTrack,
+	})
+	local raidText = Kit.text("caption", {
+		Name = "Raid",
+		LayoutOrder = 4,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromScale(0, 1),
+		Text = t("kit_sus_raid", LawConfig.raidChanceSus),
+		TextColor3 = Color3.fromHex("ff8a7a"),
+		TextTruncate = Enum.TextTruncate.None,
+		Parent = susBox,
+	})
+	raidText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+
+	local function updateStrip()
+		cashText.Text = rp(cash())
+		local sus = math.floor(player:GetAttribute("Sus") or 0)
+		susText.Text = t("kit_sus_title", sus)
+		susFill.Size = UDim2.fromScale(math.clamp(sus / 100, 0, 1), 1)
+		local hours = game:GetService("Lighting").ClockTime
+		clockLabel.Text = t("kit_clock", string.format("%02d.%02d", math.floor(hours), math.floor((hours % 1) * 60)))
+	end
+
+	-- Rail: chunky cream tiles; the active one is yellow, larger, with a cream halo.
 	local rail = Theme.new("Frame", {
 		Name = "Rail",
-		Position = UDim2.fromOffset(0, headerH),
-		Size = UDim2.new(0, railW, 1, -headerH),
-		BackgroundColor3 = Theme.malam,
-		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(0, stripH),
+		Size = UDim2.new(0, railW, 1, -stripH),
+		BackgroundTransparency = 1,
 		Parent = card,
 	}, {
 		Theme.new("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 2),
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, if mode == "compact" then 4 else 12),
 		}),
-		Theme.new("UIPadding", { PaddingTop = UDim.new(0, 4) }),
 	})
-	-- Rounded bottom-left corner of the panel.
-	Theme.new("Frame", {
-		Name = "RailCorner",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(0, railW, 0, 16),
-		BackgroundColor3 = Theme.malam,
-		BorderSizePixel = 0,
-		ZIndex = 0,
+
+	-- Content: the title board with the close button, then the page.
+	local signRow = Theme.new("Frame", {
+		Name = "SignRow",
+		Position = UDim2.fromOffset(railW, stripH + 4),
+		Size = UDim2.new(1, -(railW + pad), 0, signH),
+		BackgroundTransparency = 1,
 		Parent = card,
-	}, { Theme.corner(nil, 16) })
+	})
+	local sign = Kit.woodSign(t("phone_title"), {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Parent = signRow,
+	})
+	local titleLabel = (sign:FindFirstChild("Board") :: Frame):FindFirstChild("Text") :: TextLabel
+	local closeHolder, close = Kit.boldButton("risky", {
+		Name = "Close",
+		Text = "X",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(48, 48),
+		Parent = signRow,
+	})
+	close.BackgroundColor3 = Kit.boldColor("genteng")
+	close.TextColor3 = Kit.boldColor("cream")
+	closeHolder.Name = "CloseHolder"
 
 	local content = Theme.new("Frame", {
 		Name = "Content",
-		Position = UDim2.fromOffset(railW + pad, headerH + 8),
-		Size = UDim2.new(1, -(railW + pad + 4), 1, -(headerH + 12)),
+		Position = UDim2.fromOffset(railW, stripH + signH + 8),
+		Size = UDim2.new(1, -(railW + pad), 1, -(stripH + signH + 14)),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
 
-	local tabButtons: { [string]: { button: TextButton, label: TextLabel, bar: Frame } } = {}
+	local tabButtons: { [string]: { button: TextButton, label: TextLabel, holder: Frame, badge: TextLabel? } } = {}
 	local currentTab = "kebun"
 	local registry: any
 	local showTab: (string) -> ()
 
+	local tileSize = if mode == "compact" then 54 else BOLD.railTile
 	for order, tab in TABS do
+		local holder = Theme.new("Frame", {
+			Name = "TabHolder_" .. tab.id,
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(tileSize, tileSize + 4),
+			BackgroundTransparency = 1,
+			Parent = rail,
+		})
+		Theme.new("Frame", {
+			Name = "Shadow",
+			Position = UDim2.fromOffset(0, 4),
+			Size = UDim2.fromOffset(tileSize, tileSize),
+			BackgroundColor3 = Theme.ink,
+			BorderSizePixel = 0,
+			Parent = holder,
+		}, { Theme.corner(nil, 16) })
+		local risky = tab.id == "curang"
 		local button = Instance.new("TextButton")
 		button.Name = "Tab_" .. tab.id
-		button.LayoutOrder = order
-		button.Size = UDim2.new(1, 0, 0, Kit.size("railTab"))
-		button.BackgroundColor3 = Theme.paper
-		button.BackgroundTransparency = 1
+		button.Size = UDim2.fromOffset(tileSize, tileSize)
+		button.BackgroundColor3 = if risky then Kit.boldColor("genteng") else Kit.boldColor("cream")
 		button.BorderSizePixel = 0
-		button.AutoButtonColor = false
+		button.AutoButtonColor = true
 		button.Text = ""
-		button.Parent = rail
-		local bar = Theme.new("Frame", {
-			Name = "Bar",
-			Size = UDim2.new(0, 4, 1, -12),
-			Position = UDim2.fromOffset(0, 6),
-			BackgroundColor3 = Theme.kunyit,
-			BorderSizePixel = 0,
-			Visible = false,
+		button.ZIndex = 2
+		button.Parent = holder
+		Theme.corner(button, 16)
+		Theme.new("UIStroke", { Name = "Ink", Color = Theme.ink, Thickness = 3, Parent = button })
+		Icons.make(tab.icon, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 4),
+			Size = UDim2.fromOffset(tileSize - 28, tileSize - 28),
+			ZIndex = 3,
 			Parent = button,
 		})
-		local label: TextLabel
-		if mode == "compact" then
-			Icons.make(tab.icon, {
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 5),
-				Size = UDim2.fromOffset(30, 30),
-				Parent = button,
-			})
-			label = Kit.text("caption", {
-				Name = "Label",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 2, 1, -3),
-				Size = UDim2.new(1, -4, 0, 16),
-				Text = t(tab.label),
+		local label = Kit.text("caption", {
+			Name = "Label",
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 1, 1, -2),
+			Size = UDim2.new(1, -2, 0, 14),
+			Text = t(tab.label),
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextColor3 = if risky then Kit.boldColor("cream") else Theme.ink,
+			ZIndex = 3,
+			Parent = button,
+		})
+		label.TextSize = Kit.typeSize("caption")
+		label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		local badge: TextLabel? = nil
+		if tab.id == "tugas" then
+			local b = Kit.text("caption", {
+				Name = "Badge",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -2, 0, 2),
+				Size = UDim2.fromOffset(22, 22),
+				Text = "",
 				TextXAlignment = Enum.TextXAlignment.Center,
-				TextColor3 = Theme.paper,
+				TextColor3 = Kit.boldColor("ring"),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = Kit.boldColor("risky"),
+				Visible = false,
+				ZIndex = 6,
 				Parent = button,
 			})
-		else
-			Icons.make(tab.icon, {
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, 16, 0.5, 0),
-				Size = UDim2.fromOffset(32, 32),
-				Parent = button,
-			})
-			label = Kit.text("rowTitle", {
-				Name = "Label",
-				Position = UDim2.fromOffset(58, 0),
-				Size = UDim2.new(1, -62, 1, 0),
-				Text = t(tab.label),
-				TextColor3 = Theme.paper,
-				Parent = button,
-			})
+			b.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+			Theme.corner(b, 11)
+			Theme.new("UIStroke", { Color = Theme.ink, Thickness = 2, Parent = b })
+			badge = b
 		end
-		tabButtons[tab.id] = { button = button, label = label, bar = bar }
+		tabButtons[tab.id] = { button = button, label = label, holder = holder, badge = badge }
 		button.Activated:Connect(function()
 			Audio.play("ui_click")
 			showTab(tab.id)
@@ -306,10 +442,48 @@ local function buildDevice(ctx: any)
 	local function paintRail()
 		for id, refs in tabButtons do
 			local selected = id == currentTab
-			refs.button.BackgroundTransparency = if selected then 0 else 1
-			refs.bar.Visible = selected
-			refs.label.TextColor3 = if selected then Theme.ink else Theme.paper
+			local risky = id == "curang"
+			refs.button.BackgroundColor3 = if selected and not risky
+				then Kit.boldColor("take")
+				elseif risky then Kit.boldColor("genteng")
+				else Kit.boldColor("cream")
+			refs.button.AutoButtonColor = not selected
+			local scale = refs.holder:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+			scale.Scale = if selected then 1.1 else 1
+			scale.Parent = refs.holder
+			-- The cream halo: a rounded frame just outside the tile, behind it.
+			local halo = refs.holder:FindFirstChild("Halo") :: Frame?
+			if not halo then
+				local h = Instance.new("Frame")
+				h.Name = "Halo"
+				h.Position = UDim2.fromOffset(-5, -5)
+				h.Size = UDim2.new(1, 10, 1, 6)
+				h.BackgroundColor3 = Kit.boldColor("cream")
+				h.BorderSizePixel = 0
+				h.ZIndex = 0
+				h.Parent = refs.holder
+				Theme.corner(h, 20)
+				halo = h
+			end
+			(halo :: Frame).Visible = selected
 		end
+	end
+
+	-- Tugas badge: claimable quests plus an unclaimed daily login.
+	local function updateBadge()
+		local refs = tabButtons.tugas
+		if not refs or not refs.badge then
+			return
+		end
+		local count = if player:GetAttribute("LoginClaimed") == true then 0 else 1
+		local qData = ClientState.get("quests") or {}
+		for _, task in qData.tasks or {} do
+			if not task.done and (task.progress or 0) >= (task.target or 1) then
+				count += 1
+			end
+		end
+		refs.badge.Text = tostring(count)
+		refs.badge.Visible = count > 0
 	end
 
 	local function closePhone()
@@ -321,8 +495,13 @@ local function buildDevice(ctx: any)
 
 	---------------------------------------------------------------- kebun
 	local function kebunSignature(): string
-		local sig = tostring(player:GetAttribute("GudangUsed")) .. "|" .. tostring(player:GetAttribute("GudangCapacity"))
-			.. "|" .. tostring(player:GetAttribute("WorkerActive")) .. "|" .. tostring(cash() >= WorkerConfig.hireCost)
+		local sig = tostring(player:GetAttribute("GudangUsed"))
+			.. "|"
+			.. tostring(player:GetAttribute("GudangCapacity"))
+			.. "|"
+			.. tostring(player:GetAttribute("WorkerActive"))
+			.. "|"
+			.. tostring(cash() >= WorkerConfig.hireCost)
 		for _, cropId in Crops.order do
 			sig ..= "|" .. tostring(ReplicatedStorage:GetAttribute("Market_" .. cropId))
 		end
@@ -380,7 +559,9 @@ local function buildDevice(ctx: any)
 				order = nextOrder(),
 				icon = "hat",
 				title = t("phone_buruh"),
-				subtitle = if short > 0 then t("kit_need_cash", Strings.formatNumber(short, activeLang)) else t("kit_worker_sub", minutes),
+				subtitle = if short > 0
+					then t("kit_need_cash", Strings.formatNumber(short, activeLang))
+					else t("kit_worker_sub", minutes),
 				subtitleColor = if short > 0 then Theme.genteng else nil,
 				value = rp(WorkerConfig.hireCost),
 				action = {
@@ -410,7 +591,10 @@ local function buildDevice(ctx: any)
 						then t("kit_trend_up", percent)
 						elseif trend == "down" then t("kit_trend_down", percent)
 						else t("kit_trend_normal"),
-					fill = if trend == "up" then Theme.padi elseif trend == "down" then Theme.genteng else Kit.color("paper2"),
+					fill = if trend == "up"
+						then Theme.padi
+						elseif trend == "down" then Theme.genteng
+						else Kit.color("paper2"),
 				},
 				stripe = if trend == "up" then "owned" else nil,
 			})
@@ -424,7 +608,11 @@ local function buildDevice(ctx: any)
 	end
 
 	local function tokoSignature(): string
-		local sig = tostring(cash()) .. "|" .. tostring(player:GetAttribute("Rank")) .. "|" .. tostring(player:GetAttribute("EquippedCosmetic"))
+		local sig = tostring(cash())
+			.. "|"
+			.. tostring(player:GetAttribute("Rank"))
+			.. "|"
+			.. tostring(player:GetAttribute("EquippedCosmetic"))
 		for _, cropId in Crops.order do
 			sig ..= "|" .. tostring(stockOf(cropId))
 		end
@@ -441,6 +629,51 @@ local function buildDevice(ctx: any)
 		return sig
 	end
 
+	local refreshPage: (string, boolean?) -> ()
+	local tokoSub = "bibit"
+	local CROP_TINT = {
+		padi = "c6ef7a",
+		singkong = "ecd9b4",
+		jagung = "ffe27a",
+		bawang = "e9b8dc",
+		cabai = "ff9f80",
+		tembakau = "dcc48e",
+		kopi = "d4ad84",
+		tebu = "c6ef7a",
+		kakao = "dba57a",
+		cengkeh = "edb48e",
+		durian = "d6e58a",
+		sawit = "ffb36b",
+	}
+	local TILTS = { -2, 1.5, -1, 2 }
+
+	-- A paper sheet on the green field for list content (Alat, Dekor and the other tabs).
+	local function paperSheet(parent: Instance, order: number): Frame
+		local sheet = Theme.new("Frame", {
+			Name = "Sheet",
+			LayoutOrder = order,
+			Size = UDim2.new(1, -6, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Theme.paper,
+			BorderSizePixel = 0,
+			Parent = parent,
+		}, {
+			Theme.corner(nil, 16),
+			Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }),
+			Theme.new(
+				"UIListLayout",
+				{ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, Kit.size("rowGap")) }
+			),
+			Theme.new("UIPadding", {
+				PaddingLeft = UDim.new(0, 10),
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, 10),
+				PaddingBottom = UDim.new(0, 12),
+			}),
+		})
+		return sheet
+	end
+
 	local function renderToko(page: Instance)
 		local order = 1
 		local function nextOrder(): number
@@ -451,160 +684,195 @@ local function buildDevice(ctx: any)
 		local restockAt = player:GetAttribute("ShopRestockAt")
 		local restockIn = if type(restockAt) == "number" then clock(restockAt - os.time()) else "-"
 
-		Kit.section(page, t("hud_shop") .. "  ·  " .. t("shop_restock_in", restockIn), nextOrder(), "seed")
-		for _, cropId in Crops.order do
-			local crop = Crops.list[cropId]
-			local stock = stockOf(cropId)
-			local unlocked = hasRank(crop.rank)
-			local subtitle = t("kit_seed_sub", Strings.formatNumber(crop.sellPrice, activeLang))
-			local subtitleColor: Color3? = nil
-			local action, action2
-			if not unlocked then
-				subtitle = t("kit_need_rank", t("rank_" .. crop.rank))
-				action = { kind = "locked", text = t("rank_" .. crop.rank) }
-			elseif stock == nil then
-				subtitle = t("kit_not_stocked")
-				action = { kind = "locked", text = t("shop_not_stocked") }
-			elseif stock <= 0 then
-				subtitle = t("kit_sold_out", restockIn)
-				action = { kind = "locked", text = t("shop_sold_out") }
-			else
+		Kit.capsules(
+			page,
+			nextOrder(),
+			{
+				{ id = "bibit", text = t("kit_sub_bibit") },
+				{ id = "alat", text = t("phone_alat") },
+				{ id = "dekor", text = t("phone_tab_dekor") },
+			},
+			tokoSub,
+			function(id: string)
+				Audio.play("ui_click")
+				tokoSub = id
+				refreshPage("toko", true)
+			end
+		)
+
+		if tokoSub == "bibit" then
+			local compact = mode == "compact"
+			local grid = Theme.new("Frame", {
+				Name = "Grid",
+				LayoutOrder = nextOrder(),
+				Size = UDim2.new(1, -6, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, {
+				Theme.new("UIGridLayout", {
+					CellSize = UDim2.new(0.25, -6, 0, if compact then 204 else 222),
+					CellPadding = UDim2.fromOffset(6, 10),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				}),
+				Theme.new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 4) }),
+			})
+			local hotCrop: string? = nil
+			for index, cropId in Crops.order do
+				local crop = Crops.list[cropId]
+				local stock = stockOf(cropId)
+				local unlocked = hasRank(crop.rank)
+				local multiplier = ReplicatedStorage:GetAttribute("Market_" .. cropId) or 1
+				local up = multiplier > 1.02
 				local short = crop.seedCost - money
-				if short > 0 then
-					subtitle = t("kit_need_cash", Strings.formatNumber(short, activeLang))
-					subtitleColor = Theme.genteng
-				end
-				action = {
-					kind = if short > 0 then "disabled" else "primary",
-					text = t("kit_buy"),
+				local sub = t("kit_seed_card_sub", stock or 0, clock(crop.growSeconds))
+				local subColor: string? = nil
+				local button = {
+					kind = "buy",
+					text = t("kit_buy_caps"),
 					onClick = function()
 						Remotes.Shop_BuySeed:FireServer(cropId, 1)
 					end,
 				}
-				if stock > 1 and short <= 0 then
-					action2 = {
-						kind = "secondary",
-						text = t("kit_buy_max") .. " " .. stock,
-						onClick = function()
-							local now = stockOf(cropId)
-							if now and now > 0 then
-								Remotes.Shop_BuySeed:FireServer(cropId, now)
-							end
-						end,
-					}
+				if not unlocked then
+					sub = t("kit_rank_short", t("rank_" .. crop.rank))
+					button = { kind = "locked", text = t("kit_locked_caps"), onClick = nil }
+				elseif stock == nil or stock <= 0 then
+					sub = if stock == nil then t("kit_not_stocked") else t("kit_sold_out", restockIn)
+					subColor = "alert"
+					button = { kind = "disabled", text = t("kit_soldout_caps"), onClick = nil }
+				elseif short > 0 then
+					sub = t("kit_need_cash", Strings.formatNumber(short, activeLang))
+					subColor = "alert"
+					button = { kind = "disabled", text = t("kit_buy_caps"), onClick = nil }
+				elseif up then
+					sub = t("kit_price_up_short")
+					subColor = "alert"
 				end
+				if up and unlocked and not hotCrop then
+					hotCrop = cropId
+				end
+				Kit.stickerCard({
+					parent = grid,
+					order = index,
+					tilt = TILTS[((index - 1) % #TILTS) + 1],
+					fill = if up and unlocked then "cardWarm" else "card",
+					locked = not unlocked,
+					icon = "crop_" .. cropId,
+					iconFill = Color3.fromHex(CROP_TINT[cropId] or "fff6c9"),
+					name = t("crop_" .. cropId),
+					sub = sub,
+					subColor = subColor,
+					price = Strings.formatNumber(crop.seedCost, activeLang),
+					button = button,
+					badge = if up and unlocked
+						then { text = t("kit_trend_up", math.floor((multiplier - 1) * 100 + 0.5)), fill = "risky" }
+						else nil,
+				})
 			end
-			Kit.row({
-				parent = page,
-				order = nextOrder(),
-				icon = "crop_" .. cropId,
-				title = t("crop_" .. cropId),
-				subtitle = subtitle,
-				subtitleColor = subtitleColor,
-				value = rp(crop.seedCost),
-				caption = if stock and stock > 0 and unlocked then t("kit_stock", stock) else nil,
-				action = action,
-				action2 = action2,
-			})
-		end
-
-		Kit.section(page, t("phone_alat"), nextOrder(), "tools")
-		for _, lineId in ToolsConfig.order do
-			local line = ToolsConfig.list[lineId]
-			local owned = player:GetAttribute("Tool_" .. lineId)
-			local nextTier = ToolsConfig.next(lineId, owned)
-			local subtitle, value, action
-			local subtitleColor: Color3? = nil
-			if nextTier then
-				local name = t("tool_tier_" .. nextTier.id)
-				if nextTier.plantBonus then
-					subtitle = t("kit_tool_plant", name, math.floor(nextTier.plantBonus * 100 + 0.5))
-				elseif nextTier.grow then
-					subtitle = t("kit_tool_grow", name, math.floor((nextTier.grow - 1) * 100 + 0.5))
-				elseif nextTier.sack then
-					subtitle = t("kit_tool_sack", name, nextTier.sack)
-				else
-					subtitle = t("kit_tool_row", name)
-				end
-				value = rp(nextTier.cost)
-				if line.rank and not hasRank(line.rank) then
-					subtitle = t("kit_need_rank", t("rank_" .. line.rank))
-					action = { kind = "locked", text = t("rank_" .. line.rank) }
-				else
-					local short = nextTier.cost - money
-					if short > 0 then
-						subtitle = t("kit_need_cash", Strings.formatNumber(short, activeLang))
-						subtitleColor = Theme.genteng
+			local line = if hotCrop then t("kit_warung_up", t("crop_" .. hotCrop)) else t("kit_warung_idle", restockIn)
+			Kit.speech(page, nextOrder(), t("kit_bu_warung"), line, "hat")
+		elseif tokoSub == "alat" then
+			local sheet = paperSheet(page, nextOrder())
+			Kit.section(sheet, t("phone_alat"), nextOrder(), "tools")
+			for _, lineId in ToolsConfig.order do
+				local line = ToolsConfig.list[lineId]
+				local owned = player:GetAttribute("Tool_" .. lineId)
+				local nextTier = ToolsConfig.next(lineId, owned)
+				local subtitle, value, action
+				local subtitleColor: Color3? = nil
+				if nextTier then
+					local name = t("tool_tier_" .. nextTier.id)
+					if nextTier.plantBonus then
+						subtitle = t("kit_tool_plant", name, math.floor(nextTier.plantBonus * 100 + 0.5))
+					elseif nextTier.grow then
+						subtitle = t("kit_tool_grow", name, math.floor((nextTier.grow - 1) * 100 + 0.5))
+					elseif nextTier.sack then
+						subtitle = t("kit_tool_sack", name, nextTier.sack)
+					else
+						subtitle = t("kit_tool_row", name)
 					end
+					value = rp(nextTier.cost)
+					if line.rank and not hasRank(line.rank) then
+						subtitle = t("kit_need_rank", t("rank_" .. line.rank))
+						action = { kind = "locked", text = t("rank_" .. line.rank) }
+					else
+						local short = nextTier.cost - money
+						if short > 0 then
+							subtitle = t("kit_need_cash", Strings.formatNumber(short, activeLang))
+							subtitleColor = Theme.genteng
+						end
+						action = {
+							kind = if short > 0 then "disabled" else "primary",
+							text = t("kit_buy"),
+							onClick = function()
+								Remotes.Tool_Buy:FireServer(lineId)
+							end,
+						}
+					end
+				else
+					subtitle = t("phone_tool_max")
+				end
+				Kit.row({
+					parent = sheet,
+					order = nextOrder(),
+					icon = TOOL_ICONS[lineId] or "tools",
+					title = t(line.label) .. (if owned then " · " .. t("tool_tier_" .. owned) else ""),
+					subtitle = subtitle,
+					subtitleColor = subtitleColor,
+					value = value,
+					action = action,
+					stripe = if not nextTier then "owned" else nil,
+				})
+			end
+		else
+			local sheet = paperSheet(page, nextOrder())
+			Kit.section(sheet, t("phone_tab_dekor"), nextOrder(), "hat")
+			local equipped = player:GetAttribute("EquippedCosmetic")
+			for _, itemId in CosmeticsConfig.order do
+				local item = CosmeticsConfig.list[itemId]
+				local owned = player:GetAttribute("Cosmetic_" .. itemId) == true
+				local action, subtitle
+				if not owned then
+					local short = item.price - money
+					subtitle = if short > 0 then t("kit_need_cash", Strings.formatNumber(short, activeLang)) else nil
 					action = {
 						kind = if short > 0 then "disabled" else "primary",
 						text = t("kit_buy"),
 						onClick = function()
-							Remotes.Tool_Buy:FireServer(lineId)
+							Remotes.Cosmetic_Buy:FireServer(itemId)
+						end,
+					}
+				elseif equipped == itemId then
+					subtitle = t("kit_worn")
+					action = {
+						kind = "secondary",
+						text = t("phone_cosmetic_unequip"),
+						onClick = function()
+							Remotes.Cosmetic_Equip:FireServer(nil)
+						end,
+					}
+				else
+					subtitle = t("phone_owned")
+					action = {
+						kind = "primary",
+						text = t("phone_cosmetic_equip"),
+						onClick = function()
+							Remotes.Cosmetic_Equip:FireServer(itemId)
 						end,
 					}
 				end
-			else
-				subtitle = t("phone_tool_max")
+				Kit.row({
+					parent = sheet,
+					order = nextOrder(),
+					icon = "hat",
+					title = t("cosmetic_" .. itemId),
+					subtitle = subtitle,
+					value = if owned then nil else rp(item.price),
+					action = action,
+					stripe = if equipped == itemId then "owned" else nil,
+				})
 			end
-			Kit.row({
-				parent = page,
-				order = nextOrder(),
-				icon = TOOL_ICONS[lineId] or "tools",
-				title = t(line.label) .. (if owned then " · " .. t("tool_tier_" .. owned) else ""),
-				subtitle = subtitle,
-				subtitleColor = subtitleColor,
-				value = value,
-				action = action,
-				stripe = if not nextTier then "owned" else nil,
-			})
-		end
-
-		Kit.section(page, t("phone_tab_dekor"), nextOrder(), "hat")
-		local equipped = player:GetAttribute("EquippedCosmetic")
-		for _, itemId in CosmeticsConfig.order do
-			local item = CosmeticsConfig.list[itemId]
-			local owned = player:GetAttribute("Cosmetic_" .. itemId) == true
-			local action, subtitle
-			if not owned then
-				local short = item.price - money
-				subtitle = if short > 0 then t("kit_need_cash", Strings.formatNumber(short, activeLang)) else nil
-				action = {
-					kind = if short > 0 then "disabled" else "primary",
-					text = t("kit_buy"),
-					onClick = function()
-						Remotes.Cosmetic_Buy:FireServer(itemId)
-					end,
-				}
-			elseif equipped == itemId then
-				subtitle = t("kit_worn")
-				action = {
-					kind = "secondary",
-					text = t("phone_cosmetic_unequip"),
-					onClick = function()
-						Remotes.Cosmetic_Equip:FireServer(nil)
-					end,
-				}
-			else
-				subtitle = t("phone_owned")
-				action = {
-					kind = "primary",
-					text = t("phone_cosmetic_equip"),
-					onClick = function()
-						Remotes.Cosmetic_Equip:FireServer(itemId)
-					end,
-				}
-			end
-			Kit.row({
-				parent = page,
-				order = nextOrder(),
-				icon = "hat",
-				title = t("cosmetic_" .. itemId),
-				subtitle = subtitle,
-				value = if owned then nil else rp(item.price),
-				action = action,
-				stripe = if equipped == itemId then "owned" else nil,
-			})
 		end
 	end
 
@@ -714,9 +982,15 @@ local function buildDevice(ctx: any)
 	---------------------------------------------------------------- uang
 	local function uangSignature(): string
 		local remaining = math.floor(((player:GetAttribute("DebtDueAt") or 0) - os.time()) / 5)
-		return tostring(player:GetAttribute("Rank")) .. "|" .. tostring(player:GetAttribute("NamaBaik"))
-			.. "|" .. tostring(player:GetAttribute("DebtActive")) .. "|" .. tostring(player:GetAttribute("DebtOwed"))
-			.. "|" .. remaining
+		return tostring(player:GetAttribute("Rank"))
+			.. "|"
+			.. tostring(player:GetAttribute("NamaBaik"))
+			.. "|"
+			.. tostring(player:GetAttribute("DebtActive"))
+			.. "|"
+			.. tostring(player:GetAttribute("DebtOwed"))
+			.. "|"
+			.. remaining
 	end
 
 	local function renderUang(page: Instance)
@@ -831,7 +1105,11 @@ local function buildDevice(ctx: any)
 	end
 
 	local function curangSignature(): string
-		local sig = tostring(player:GetAttribute("Sus")) .. "|" .. tostring(player:GetAttribute("BribePrice")) .. "|" .. tostring(cash())
+		local sig = tostring(player:GetAttribute("Sus"))
+			.. "|"
+			.. tostring(player:GetAttribute("BribePrice"))
+			.. "|"
+			.. tostring(cash())
 		for _, tile in growingTiles() do
 			sig ..= "|t" .. tile.tile .. tile.crop
 		end
@@ -995,7 +1273,7 @@ local function buildDevice(ctx: any)
 	}
 
 	-- Rebuilds a page only when its state signature changed, so the lists do not flicker.
-	local function refreshPage(id: string, force: boolean?)
+	refreshPage = function(id: string, force: boolean?)
 		local page = registry:get(id)
 		local def = PAGES[id]
 		if not page or not def then
@@ -1016,7 +1294,18 @@ local function buildDevice(ctx: any)
 	for id in PAGES do
 		defs[id] = {
 			build = function()
-				return Kit.list(content, "Page_" .. id)
+				local page = Kit.list(content, "Page_" .. id)
+				if id ~= "toko" then
+					-- List tabs sit on a paper sheet; the Toko cards sit straight on the green field.
+					page.BackgroundTransparency = 0
+					page.BackgroundColor3 = Theme.paper
+					Theme.corner(page, 16)
+					Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3, Parent = page })
+					local pad = page:FindFirstChildOfClass("UIPadding") :: UIPadding
+					pad.PaddingLeft = UDim.new(0, 10)
+					pad.PaddingTop = UDim.new(0, 10)
+				end
+				return page
 			end,
 			apply = function()
 				refreshPage(id, true)
@@ -1082,8 +1371,10 @@ local function buildDevice(ctx: any)
 			local cardPos = card.AbsolutePosition
 			local cardSize = card.AbsoluteSize
 			local p = input.Position
-			local inside = p.X >= cardPos.X and p.X <= cardPos.X + cardSize.X
-				and p.Y >= cardPos.Y and p.Y <= cardPos.Y + cardSize.Y
+			local inside = p.X >= cardPos.X
+				and p.X <= cardPos.X + cardSize.X
+				and p.Y >= cardPos.Y
+				and p.Y <= cardPos.Y + cardSize.Y
 			if not inside then
 				closePhone()
 			end
@@ -1091,8 +1382,9 @@ local function buildDevice(ctx: any)
 	end)
 
 	local function refreshOpen()
-		cashText.Text = rp(cash())
 		if root.Visible then
+			updateStrip()
+			updateBadge()
 			refreshPage(currentTab)
 		end
 	end

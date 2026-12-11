@@ -70,9 +70,9 @@ end
 
 local BUTTON_CTORS = {
 	"Theme.button(",
-	"Theme.new(\"TextButton\"",
+	'Theme.new("TextButton"',
 	"Theme.new('TextButton'",
-	"Theme.new(\"ImageButton\"",
+	'Theme.new("ImageButton"',
 	"Theme.new('ImageButton'",
 }
 
@@ -205,7 +205,9 @@ return function(t, Env, Fakes)
 		t:it("grid-sized button families provide a 44 px touch axis", function()
 			-- The phone panel (DECISIONS D20): rail tabs and kit buttons are at least 44 px tall.
 			local phone = read("src/client/UI/Phone.luau")
-			expect(string.find(phone, 'Kit.size("railTab")', 1, true)):toBeTruthy()
+			-- Bold chrome (2026-12-11): rail tiles are 54 px (compact) or Visuals.kit.bold.railTile.
+			expect(string.find(phone, 'local tileSize = if mode == "compact" then 54 else BOLD.railTile', 1, true)):toBeTruthy()
+			expect(Env.new():require("shared/Config/Visuals").kit.bold.railTile >= 44):toBe(true)
 			local Visuals = Env.new():require("shared/Config/Visuals")
 			for _, mode in { "compact", "regular" } do
 				expect(Visuals.kit.size[mode].railTab >= 44):toBe(true)

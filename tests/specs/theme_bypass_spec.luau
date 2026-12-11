@@ -18,29 +18,24 @@ local FEEL_DIR = "src/client/Feel"
 local VISUALS = "src/shared/Config/Visuals.luau"
 local THEME = "src/client/UI/Theme.luau"
 
--- Exact multiset of numeric Theme.corner radii in UI (doc tables b + c): 2:1, 3:2, 6:1,
--- 8:3, 10:2, 14:1, 18:1, 26:1 -- 13 sites total.
+-- Exact multiset of numeric Theme.corner radii in UI. Since the phone redesign (DECISIONS D20,
+-- 2026-12-11): 3:1, 8:1, 10:1, 12:1, 16:4 -- 8 sites. UI/Kit.luau passes token radii through a
+-- variable (Visuals.kit.radius), so its corners are not literal sites.
 local EXPECTED_CORNER_COUNTS = {
-	[2] = 1,
-	[3] = 2,
-	[6] = 1,
-	[8] = 3,
-	[10] = 2,
-	[14] = 1,
-	[18] = 1,
-	[26] = 1,
+	[3] = 1,
+	[8] = 1,
+	[10] = 1,
+	[12] = 1,
+	[16] = 4,
 }
 local EXPECTED_NON_TOKEN_CORNERS = 6
 
--- The 6 non-token sites, matched by source anchor so an unrelated line shift does not
--- silently move the audited value.
+-- The non-token sites, matched by source anchor so an unrelated line shift does not
+-- silently move the audited value. 16 is the kit panel radius (Visuals.kit.radius.panel).
 local NON_TOKEN_SITES = {
 	{ path = "src/client/UI/Theme.luau", needle = "Theme.corner(accent, 3)" },
-	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 26)" },
-	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 2)" },
-	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 18)" },
-	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 3)" },
-	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 6)" },
+	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 16)" },
+	{ path = "src/client/UI/Phone.luau", needle = "Theme.corner(nil, 12)" },
 }
 
 local function read(path: string): string

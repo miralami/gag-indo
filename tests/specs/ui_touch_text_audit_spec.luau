@@ -203,17 +203,30 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("grid-sized button families provide a 44 px touch axis", function()
+			-- The phone panel (DECISIONS D20): rail tabs and kit buttons are at least 44 px tall.
 			local phone = read("src/client/UI/Phone.luau")
-			expect(string.find(phone, "CellSize = UDim2.new(1 / 3, -4, 0, 88)", 1, true)):toBeTruthy()
+			expect(string.find(phone, 'Kit.size("railTab")', 1, true)):toBeTruthy()
+			local Visuals = Env.new():require("shared/Config/Visuals")
+			for _, mode in { "compact", "regular" } do
+				expect(Visuals.kit.size[mode].railTab >= 44):toBe(true)
+				expect(Visuals.kit.size[mode].button >= 44):toBe(true)
+			end
 			expect(has("src/client/UI/Admin.luau", "CellSize = UDim2.new(0.5, -2, 0, 30)")):toBeTruthy()
 			-- Half a 340 px panel is 170 px wide: the axis that meets the touch target.
 			expect(has("src/client/UI/Admin.luau", "Size = UDim2.fromOffset(340, 690)")):toBeTruthy()
 		end)
 
-		t:it("the two phone constraints clamp text at the 11 px minimum (mutation guard)", function()
-			local phone = read("src/client/UI/Phone.luau")
-			expect(string.find(phone, "MinTextSize = 11, Parent = label", 1, true)):toBeTruthy()
-			expect(string.find(phone, "MinTextSize = 11, Parent = litLabel", 1, true)):toBeTruthy()
+		t:it("the phone panel text never drops below the 12 px kit floor (mutation guard)", function()
+			local Visuals = Env.new():require("shared/Config/Visuals")
+			for _, mode in { "compact", "regular" } do
+				for role, size in Visuals.kit.type[mode] do
+					expect(size >= 12, mode .. "." .. role):toBe(true)
+				end
+			end
+			-- Kit labels use the role size, never TextScaled.
+			local kit = read("src/client/UI/Kit.luau")
+			expect(string.find(kit, "label.TextScaled = false", 1, true)):toBeTruthy()
+			expect(string.find(kit, "label.TextSize = Kit.typeSize(role)", 1, true)):toBeTruthy()
 		end)
 	end)
 end

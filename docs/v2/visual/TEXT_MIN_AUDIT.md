@@ -16,9 +16,10 @@ Locks read before this audit and **not changed**:
 
 - `tests/specs/visuals_spec.luau:41-46` locks `Visuals.type.display = 28`, `heading = 18`,
   `body = 13`, `small = 11`.
-- `tests/specs/ui_touch_text_audit_spec.luau:18,145-161,213-217` locks the 11 px floor and the two
-  `Phone.luau` constraints `MinTextSize = 11, Parent = label` (`:422`) and
-  `MinTextSize = 11, Parent = litLabel` (`:1384`). The one-axis 44 px touch rule is unchanged.
+- `tests/specs/ui_touch_text_audit_spec.luau` locks the 11 px floor. Since the phone redesign
+  (DECISIONS D20, 2026-12-11) the phone panel is built from `UI/Kit.luau`, whose type roles never go
+  below 12 px; the two old `Phone.luau` `MinTextSize = 11` constraints left with the old phone and the
+  spec now locks the 12 px kit floor. The one-axis 44 px touch rule is unchanged.
 
 **The 14 px floor could not be universally applied without overriding those locked decisions.**
 `visuals_spec` deliberately sets body = 13 and small = 11, and `ui_touch_text_audit_spec` guards two
@@ -41,13 +42,6 @@ deliberate layout.
 | `src/client/UI/Hud.luau:363` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
 | `src/client/UI/Leaderboard.luau:142` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Leaderboard.luau:150` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Phone.luau:143` | TextSize | 12 | designer decision | 22 px status row; 12 px clock is deliberate device chrome, 14 px needs a taller row |
-| `src/client/UI/Phone.luau:156` | TextSize | 11 | designer decision | locked `Visuals.type.small = 11` by `visuals_spec.luau:45`; 22 px status glyphs |
-| `src/client/UI/Phone.luau:196` | MinTextSize | 12 | designer decision | deliberate one-line title constraint (`MaxTextSize = 22`); 14 px would break the "never wraps" note at `:195` |
-| `src/client/UI/Phone.luau:422` | MinTextSize | 11 | designer decision | locked by `ui_touch_text_audit_spec.luau:215` |
-| `src/client/UI/Phone.luau:541` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Phone.luau:942` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Phone.luau:1384` | MinTextSize | 11 | designer decision | locked by `ui_touch_text_audit_spec.luau:216` |
 | `src/client/UI/RaidOverlay.luau:64` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Theme.luau:262` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
 | `src/client/UI/Theme.luau:325` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
@@ -63,7 +57,7 @@ that the item explicitly says not to move.
 
 - Literal sizes below 14 in audited scope: 18 sites (15 body/small-scale labels, 3 `UITextSizeConstraint`
   minimums).
-- Fixed: 0. Left unchanged with a recorded designer-decision reason: 18.
+- Fixed: 0. Left unchanged with a recorded designer-decision reason: 12.
 - Locks changed: 0. Thresholds weakened: 0.
 
 ## Decisions for designer

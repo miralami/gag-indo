@@ -133,6 +133,7 @@ The approved mockup direction stays: **kertas, tinta, stempel**. Changes from th
 - Per-surface treatment from PLAN §3.1: spanduk (shop), kop surat (raid), struk (receipts), chat-app (phone), wall calendar (quests).
 - D1 redirects apply: HUD more playful, Toko Bibit slightly more Roblox-playful, HP home as app grid, HP chat nudged playful, Surat polish only.
 - One type scale (28 / 18 / 13 / 11), one spacing scale (4 / 8 / 12 / 16 / 24 / 32).
+- **2026-12-11 (D20):** redesigned surfaces use the scale in `UI_REDESIGN_PLAN.md`: phone 22 / 16 / 15 / 14 / 12, desktop 30 / 22 / 18 / 16 / 14 (title, section, row title or button, body, caption), floor 12 pt; one colour per button meaning; X closes, in the header.
 - **Type, to test in Studio:** a heavy display face for spanduk headings (`LuckiestGuy` or `Bungee`),
   a readable face for body and letters (`Merriweather` or `Nunito`). Final choice after seeing them on a phone.
 - Minimum functional text 11 px equivalent on a phone. Touch targets at least 44 px.

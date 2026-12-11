@@ -120,7 +120,7 @@ return function(t, Env)
 					end
 				end
 			end
-			expect(count):toBeAtLeast(18)
+			expect(count):toBeAtLeast(12)
 			local listedCount = 0
 			for _ in listed do
 				listedCount += 1
@@ -134,14 +134,15 @@ return function(t, Env)
 			local visualSpec = fs.readFile(TYPE_LOCKS)
 			expect(string.find(visualSpec, "expect(Visuals.type.body):toBe(13)", 1, true) ~= nil):toBe(true)
 			expect(string.find(visualSpec, "expect(Visuals.type.small):toBe(11)", 1, true) ~= nil):toBe(true)
+			-- The two phone MinTextSize = 11 constraints left with the old phone (DECISIONS D20); the
+			-- touch spec now locks the 12 px kit floor instead.
 			local touchSpec = fs.readFile(TOUCH_LOCKS)
-			expect(string.find(touchSpec, "MinTextSize = 11, Parent = label", 1, true) ~= nil):toBe(true)
-			expect(string.find(touchSpec, "MinTextSize = 11, Parent = litLabel", 1, true) ~= nil):toBe(true)
+			expect(string.find(touchSpec, "12 px kit floor", 1, true) ~= nil):toBe(true)
 		end)
 
 		t:it("reports the audit counts", function()
 			expect(string.find(doc, "Fixed: 0", 1, true) ~= nil):toBe(true)
-			expect(string.find(doc, "Left unchanged with a recorded designer-decision reason: 18", 1, true) ~= nil):toBe(
+			expect(string.find(doc, "Left unchanged with a recorded designer-decision reason: 12", 1, true) ~= nil):toBe(
 				true
 			)
 			expect(string.find(doc, "Locks changed: 0", 1, true) ~= nil):toBe(true)

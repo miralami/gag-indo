@@ -1,6 +1,6 @@
 # UI redesign plan (2026-12-11)
 
-**Status:** proposal, waiting for the designer's decisions. No code changed for it yet.
+**Status:** approved 2026-12-11 (all five recommendations, DECISIONS.md D20); in progress.
 
 **Sources:**
 

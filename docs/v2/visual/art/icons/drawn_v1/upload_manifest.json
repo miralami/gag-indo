@@ -86,5 +86,13 @@
     "moderation_state": "Approved",
     "operation_id": "84ce2444-fc7e-485a-b971-87646d75b039",
     "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "settings",
+    "file": "docs/v2/visual/art/icons/drawn_v1/settings.png",
+    "asset_id": "73532064293349",
+    "moderation_state": "Reviewing",
+    "operation_id": "a97df2c1-1aaa-4330-a74b-09c50e985a44",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
   }
 ]

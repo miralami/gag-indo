@@ -1002,4 +1002,5 @@ icon_v2.seed,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons
 icon_v2.steal,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/steal.png,original work,,113015835377872,miralami,UNVERIFIED
 icon_v2.tools,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/tools.png,original work,,89290912069750,miralami,UNVERIFIED
 icon_v2.warning,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/warning.png,original work,,127067149935488,miralami,UNVERIFIED
+icon_v2.settings,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/settings.png,original work,,73532064293349,miralami,UNVERIFIED
 ```

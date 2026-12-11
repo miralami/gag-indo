@@ -131,6 +131,70 @@ Visuals.shadow = 4
 -- ART.md §8: touch targets at least 44 px.
 Visuals.touch = 44
 
+-- UI kit for the redesign (DECISIONS D20, docs/v2/visual/UI_REDESIGN_PLAN.md). Two breakpoints:
+-- compact (viewport under 500 px tall: every phone in landscape) and regular (the rest).
+-- Sizes are pixels at UIScale 1. The older `type` scale above stays for screens not yet moved.
+Visuals.kit = {
+	compactMaxHeight = 500,
+	type = {
+		compact = { title = 22, section = 16, rowTitle = 15, body = 14, button = 15, caption = 12, hud = 18 },
+		regular = { title = 30, section = 22, rowTitle = 18, body = 16, button = 18, caption = 14, hud = 24 },
+	},
+	size = {
+		compact = {
+			panelW = 660,
+			panelH = 365,
+			header = 48,
+			rail = 76,
+			railTab = 60,
+			row = 56,
+			rowGap = 8,
+			sectionGap = 16,
+			pad = 12,
+			button = 44,
+			buttonW = 92,
+			icon = 40,
+			sectionIcon = 20,
+		},
+		regular = {
+			panelW = 880,
+			panelH = 560,
+			header = 64,
+			rail = 200,
+			railTab = 52,
+			row = 72,
+			rowGap = 12,
+			sectionGap = 24,
+			pad = 20,
+			button = 52,
+			buttonW = 120,
+			icon = 52,
+			sectionIcon = 28,
+		},
+	},
+	radius = { panel = 16, card = 12, button = 10, chip = 999 },
+	outline = 2,
+	shadow = 3,
+	-- Surfaces beyond the palette: the darker paper (wells, disabled fill) and the lighter one (rows).
+	surface = { paper2 = "e9dcbd", paper3 = "fbf4e3" },
+	-- One colour, one meaning (D-UI3). `fill` and `text` name palette tokens or surface keys.
+	buttons = {
+		primary = { fill = "padi", text = "tinta" },
+		reward = { fill = "kunyit", text = "tinta" },
+		secondary = { fill = "kertas", text = "tinta" },
+		risky = { fill = "genteng", text = "kertas" },
+		disabled = { fill = "paper2", text = "tinta_lembut" },
+		locked = { fill = "paper2", text = "tinta_lembut" },
+	},
+	-- Row status stripe on the left edge.
+	stripes = { claimable = "kunyit", owned = "padi", risky = "genteng" },
+}
+
+-- Picks the breakpoint for a viewport height.
+function Visuals.kitMode(viewportHeight: number): string
+	return if viewportHeight < Visuals.kit.compactMaxHeight then "compact" else "regular"
+end
+
 -- ART.md §8: candidates tested on a phone. Swap these two strings to re-skin all text.
 Visuals.fonts = {
 	display = "LuckiestGuy",

@@ -190,7 +190,17 @@ LOCK = svg(f"""
   <path d="M242 330 L232 410 L280 410 L270 330 Z" fill="#2b2118" stroke="none"/>
 </g>""")
 
-ICONS = {"sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT,
+
+# Pengaturan (settings): a gear.
+SETTINGS = svg(f"""
+<g {S}>
+  <path d="M445 192 L456 243 L416 267 L408 307 L435 345 L406 388 L361 376 L327 399 L320 445 L269 456 L245 416 L205 408 L167 435 L124 406 L136 361 L113 327 L67 320 L56 269 L96 245 L104 205 L77 167 L106 124 L151 136 L185 113 L192 67 L243 56 L267 96 L307 104 L345 77 L388 106 L376 151 L399 185 Z" fill="#8a9aa8" stroke-width="14"/>
+  <circle cx="256" cy="256" r="130" fill="#a9b6c2" stroke="none"/>
+  <circle cx="256" cy="256" r="62" fill="#f3e9d2" stroke-width="14"/>
+  <path d="M170 200 C186 170 214 150 246 144" fill="none" stroke="#e3ebf0" stroke-width="14"/>
+</g>""")
+
+ICONS = {"settings": SETTINGS, "sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT,
          "tools": TOOLS, "steal": STEAL, "warning": WARNING, "evidence": EVIDENCE,
          "calendar": CALENDAR, "seed": SEED, "lock": LOCK}
 

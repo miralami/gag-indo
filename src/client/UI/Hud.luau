@@ -541,8 +541,9 @@ function Hud.mount(initialLang: string?)
 			shop.Visible = false
 		end,
 	})
+	-- The seed shop lives in the phone panel's Toko tab since the redesign (DECISIONS D20).
 	buySeedsButton.Activated:Connect(function()
-		shop.Visible = not shop.Visible
+		require(script.Parent.Phone).openTab("toko")
 	end)
 
 	local function updateRestock()
@@ -691,8 +692,7 @@ function Hud.mount(initialLang: string?)
 	refreshAll()
 
 	openShopFn = function()
-		shop.Visible = true
-		refreshShop()
+		require(script.Parent.Phone).openTab("toko")
 	end
 
 	task.spawn(function()

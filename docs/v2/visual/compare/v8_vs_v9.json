@@ -1,0 +1,5 @@
+{"title":"Sebelum dan sesudah: v8 lawan v9","subtitle":"Kiri v8 (kartu datar), kanan v9 (plank kayu + lencana + harga di tombol). Tes buta Toko: v9 27/35, v8 24/35.","before_label":"v8 sebelum","after_label":"v9 sesudah","out":"v8_vs_v9.html",
+"pairs":[
+{"name":"Toko","before":"shots/v8_toko.jpg","after":"shots/v9_toko.jpg","notes":["Plank kayu di atas kartu kembali (daya tarik game 3 jadi 5)","Harga di tombol Beli, Cabai dengan harga coret 34 ke 48","Lencana status di bawah plank"]},
+{"name":"Tugas","before":"shots/v8_tugas.jpg","after":"shots/v9_tugas.jpg","notes":["Plank kayu membedakan setiap tugas","Hadiah ada di tombol"]},
+{"name":"Uang","before":"shots/v8_uang.jpg","after":"shots/v9_uang.jpg","notes":["Pinjam Cepat: tombol merah dan lencana +5 Sus"]}]}

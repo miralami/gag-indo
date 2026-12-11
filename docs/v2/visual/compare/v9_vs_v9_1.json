@@ -1,0 +1,5 @@
+{"title":"Sebelum dan sesudah: v9 lawan v9.1","subtitle":"Kiri v9, kanan v9.1 (revisi dari blind test v9 lawan v8). Geser garis kuning.","before_label":"v9 sebelum","after_label":"v9.1 sesudah","out":"v9_vs_v9_1.html",
+"pairs":[
+{"name":"Toko","before":"shots/v9_toko.jpg","after":"shots/v9_1_toko.jpg","notes":["Baris jual dan jam lebih besar dan lebih gelap (kontras), ikon bulat dikecilkan","Tebu dibuat biru dengan plank biru dan gembok di ikon, jadi tidak sama dengan Bawang (habis)","Bu Warung kini menyebut Kopi yang belum terbeli dan muat dua kalimat dalam satu baris","Jarak antara baris kartu kedua dan bar Bu Warung dilonggarkan"]},
+{"name":"Tugas","before":"shots/v9_tugas.jpg","after":"shots/v9_1_tugas.jpg","notes":["Kartu terkunci memakai plank biru agar seragam dengan Toko","Teks deskripsi sedikit lebih besar"]},
+{"name":"Uang","before":"shots/v9_uang.jpg","after":"shots/v9_1_uang.jpg","notes":["Koperasi terkunci: plank biru dan gembok di ikon","Teks info lebih kontras"]}]}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>v9 Tugas, v5 dipoles: satu bahan per lapisan, harga jual, terjangkau, Bu Warung, kedalaman</title>
+<!-- Reference only. Icons: ../art/icons/vector_v1/png. Fonts: Luckiest Guy + Nunito. -->
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:Nunito,sans-serif;color:#2b2118;
+ background:radial-gradient(ellipse at 20% 30%,#5b6b3a 0,transparent 45%),radial-gradient(ellipse at 80% 20%,#c9803a 0,transparent 40%),linear-gradient(#2e3a2a,#1c2418);min-height:720px}
+.disp{font-family:'Luckiest Guy',cursive;letter-spacing:.6px}
+.outl{color:#fff3d2;text-shadow:-2px -2px 0 #2b2118,2px -2px 0 #2b2118,-2px 2px 0 #2b2118,2px 2px 0 #2b2118,0 4px 0 #2b2118}
+.bamboo-h{background:repeating-linear-gradient(90deg,transparent 0 118px,#6f5418 118px 122px,transparent 122px 124px),linear-gradient(180deg,#f0d77a 0,#d9b64c 35%,#b8932f 70%,#8a6a22 100%)}
+.bamboo-v{background:repeating-linear-gradient(180deg,transparent 0 118px,#6f5418 118px 122px,transparent 122px 124px),linear-gradient(90deg,#f0d77a 0,#d9b64c 35%,#b8932f 70%,#8a6a22 100%)}
+.paper{background:repeating-linear-gradient(45deg,#f1e3bd 0 8px,#eddcae 8px 16px);box-shadow:inset 0 14px 18px -10px rgba(60,35,10,.45),inset 0 -12px 18px -10px rgba(60,35,10,.3),inset 0 0 60px rgba(140,90,30,.22)}
+.batik{height:12px;background:radial-gradient(circle at 50% 50%,#f3e9d2 0 2px,transparent 2.5px),repeating-linear-gradient(45deg,#a8452f 0 6px,#7a2f1f 6px 12px);background-size:12px 12px,auto;border-top:3px solid #2b2118;border-bottom:3px solid #2b2118}
+.wood{background:repeating-linear-gradient(90deg,#b98a5a 0 22px,#a97b4c 22px 24px),linear-gradient(180deg,rgba(255,255,255,.25),transparent 40%,rgba(0,0,0,.2))}
+.thatch{height:14px;background:repeating-linear-gradient(100deg,#c9a24a 0 5px,#9c7a30 5px 7px);border-radius:8px 8px 2px 2px;border:3px solid #2b2118;border-bottom:0}
+.stage{position:relative;width:900px;margin:0 auto}
+.bar{position:absolute;border:3px solid #2b2118;box-shadow:0 4px 0 #2b2118}
+.rope{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid #2b2118;background:repeating-linear-gradient(45deg,#d8bd7a 0 4px,#9c7d3a 4px 8px);z-index:3}
+.hudbar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#3a2a1c;color:#f3e3bd;font-weight:800;font-size:14px}
+.plaque{display:flex;align-items:center;gap:8px;background:#fff3d2;border:3px solid #2b2118;border-radius:999px;box-shadow:0 0 0 3px #f2b92c,0 4px 0 3px #2b2118;padding:2px 14px 2px 4px;font-weight:800;font-size:16px;color:#2b2118}
+.plaque img{width:30px;height:30px}
+.rail{display:flex;flex-direction:column;gap:10px}
+.tile{width:72px;height:72px;border-radius:16px;border:3px solid #2b2118;box-shadow:0 5px 0 #2b2118;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;position:relative}
+.tile img{width:42px;height:42px}
+.card{position:relative;border:3px solid #2b2118;border-radius:14px;background:#fffaf0;box-shadow:0 5px 0 #2b2118;text-align:center;padding:8px 8px 10px}
+.card .nm{font-size:17px;color:#2b2118;line-height:1.1}
+.card .ic{width:62px;height:62px;margin:2px auto 2px;border-radius:50%;border:3px solid #2b2118;display:flex;align-items:center;justify-content:center;background:#f2e2b4;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+.card .ic img{width:50px;height:50px}
+.cap{font-size:12px;font-weight:800;color:#5b4a38;line-height:1.25}
+.pr{display:inline-flex;align-items:center;gap:5px;background:#2b2118;color:#ffd75e;border-radius:999px;padding:0 11px 0 3px;font-weight:800;font-size:14px;margin-top:3px}
+.pr img{width:18px;height:18px}
+.btn{display:block;margin:7px 4px 0;padding:3px 0 5px;border:3px solid #2b2118;border-radius:12px;font-size:16px;box-shadow:0 5px 0 #2b2118,inset 0 4px 0 rgba(255,255,255,.3);background:#7fb13a}
+.ribbon{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffd23f;border:3px solid #2b2118;border-radius:999px;padding:0 10px;font-size:12px;box-shadow:0 3px 0 #2b2118;z-index:2}
+.dim{opacity:.62}
+.lock{filter:grayscale(1) opacity(.55)}
+
+.paper{background:repeating-linear-gradient(45deg,#f1e3bd 0 8px,#eedfb4 8px 16px)}
+.card{padding:0 10px 12px;border-radius:14px;text-align:center}
+.card .ic{width:58px;height:58px;margin:4px auto 4px}.card .ic img{width:46px;height:46px}
+.ds{font-size:13px;font-weight:800;color:#3d2f20;line-height:1.25;margin-bottom:6px}
+.bar2{position:relative;height:18px;background:#5b4a38;border:3px solid #2b2118;border-radius:999px;overflow:hidden;margin:2px 4px 8px}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;background:#8fd13a}
+.bar2 b{position:absolute;inset:0;text-align:center;font-size:12px;line-height:12px;color:#fff;font-weight:800;text-shadow:0 1px 0 #2b2118}
+.buy{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:3px solid #2b2118;border-radius:12px;font-family:'Luckiest Guy',cursive;font-size:19px;letter-spacing:.5px;color:#2b2118;background:#6fa832;box-shadow:0 5px 0 #2b2118,inset 0 4px 0 rgba(255,255,255,.28)}
+.buy img{width:22px;height:22px}
+.buy.gold{background:#ffd23f}.buy.red{background:#ff6a4a}
+.buy.flat{background:#cfc5ab;color:#4a3f31;border-color:#5f523f;box-shadow:none;margin-top:5px}
+.pill{display:inline-flex;align-items:center;gap:5px;border:2px solid #2b2118;border-radius:999px;padding:0 9px;height:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.bu{display:flex;align-items:flex-end;gap:12px;margin:12px 6px 4px 0}
+.bu .av{width:58px;height:58px;border-radius:50%;background:#f6c97a;border:3px solid #2b2118;box-shadow:0 4px 0 #2b2118;display:flex;align-items:center;justify-content:center;flex:none}
+.bu .bb{flex:1;background:#fffaf0;border:3px solid #2b2118;border-radius:14px;box-shadow:0 4px 0 #2b2118;padding:12px 14px 9px;position:relative;font-weight:800;font-size:14px;line-height:1.3;color:#2b2118}
+.card{box-shadow:0 5px 0 #2b2118;padding-top:0}
+.card .pl{margin:0 -10px 6px;padding:2px 0 3px;border-bottom:3px solid #2b2118;font-size:19px;border-radius:11px 11px 0 0;background:repeating-linear-gradient(90deg,#b98a5a 0 22px,#a97b4c 22px 24px),linear-gradient(180deg,rgba(255,255,255,.25),transparent 40%,rgba(0,0,0,.2))}
+.lane2{height:22px;display:flex;align-items:center;justify-content:center;margin:0 0 2px}
+.card .pl{font-size:17px}
+.buy{white-space:nowrap}.card .ds{min-height:0}</style>
+</head>
+<body>
+<div class="stage">
+ <div style="position:relative">
+  <div class="bar bamboo-h" style="left:0;right:0;top:0;height:22px;border-radius:11px"></div>
+  <div class="bar bamboo-h" style="left:0;right:0;bottom:-8px;height:22px;border-radius:11px"></div>
+  <div class="bar bamboo-v" style="left:0;top:0;bottom:-8px;width:22px;border-radius:11px"></div>
+  <div class="bar bamboo-v" style="right:0;top:0;bottom:-8px;width:22px;border-radius:11px"></div>
+  <span class="rope" style="left:-4px;top:-4px"></span><span class="rope" style="right:-4px;top:-4px"></span>
+  <span class="rope" style="left:-4px;bottom:-12px"></span><span class="rope" style="right:-4px;bottom:-12px"></span>
+
+  <div style="margin:22px;border:3px solid #2b2118;border-radius:6px;overflow:hidden;position:relative" class="paper">
+   <div class="hudbar">
+    <span class="plaque"><img src="../art/icons/vector_v1/png/currency_rupiah.png" alt="">Rp 120</span>
+    <span>Pukul 16.12</span><span style="flex:1"></span>
+    <span style="display:flex;align-items:center;gap:6px;color:#ffb06a">Sus 34 dari 100
+     <span style="position:relative;display:inline-block;width:120px;height:14px;background:#5b4a38;border:2px solid #f3e9d2;border-radius:999px;overflow:hidden"><span style="position:absolute;inset:0 66% 0 0;background:#ff9a3c"></span><span style="position:absolute;left:80%;top:0;bottom:0;width:3px;background:#ff4a3a"></span></span>
+     <span style="color:#ff8a7a">razia 80</span></span>
+   </div>
+   <div class="batik"></div>
+   <div style="display:flex;gap:14px;padding:14px 14px 10px">
+    <div class="rail">
+     <div class="tile" style="background:#fff3d2"><img src="../art/icons/vector_v1/png/garden.png" alt="">Kebun</div>
+     <div class="tile" style="background:#fff3d2"><img src="../art/icons/vector_v1/png/shop.png" alt="">Toko</div>
+     <div class="tile" style="background:#ffd23f;transform:scale(1.08);box-shadow:0 5px 0 #2b2118,0 0 0 4px #fff3d2"><span style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#ff4b3a;color:#fff;border:2px solid #2b2118;display:flex;align-items:center;justify-content:center;font-size:12px">1</span><img src="../art/icons/vector_v1/png/quest.png" alt="">Tugas</div>
+     <div class="tile" style="background:#fff3d2"><img src="../art/icons/vector_v1/png/debt.png" alt="">Uang</div>
+     <div class="tile" style="background:#a8452f;color:#fff3d2"><img src="../art/icons/vector_v1/png/cheat.png" alt="">Curang</div>
+    </div>
+    <div style="flex:1;min-width:0">
+     <div style="width:280px;margin:0 auto 14px">
+      <div class="thatch" style="margin:0 -6px"></div>
+      <div class="wood" style="border:4px solid #2b2118;border-radius:0 0 12px 12px;box-shadow:0 5px 0 #2b2118;text-align:center;padding:0"><span class="disp outl" style="font-size:28px">Tugas</span></div>
+     </div>
+     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;padding:12px 4px 12px">
+<div class="card" style="position:relative;transform:rotate(-1deg);"><div class="pl disp outl">Panen Cabai</div><div class="lane2"><span class="pill" style="background:#fff">Berjalan</span></div><div class="ic"><img src="../art/icons/vector_v1/png/crop_cabai.png" alt=""></div><div class="ds">Panen 5 cabai di kebunmu</div><div class="bar2"><i style="width:60%"></i><b>3/5</b></div><span class="buy"><img src="../art/icons/vector_v1/png/currency_rupiah.png" alt="">500</span></div>
+<div class="card" style="position:relative;transform:rotate(1deg);background:#fff3d1;border-color:#c98a00;box-shadow:0 0 0 3px #ffd23f,0 5px 0 3px #2b2118;"><div class="pl disp outl">Jual Jagung</div><div class="lane2"><span class="pill" style="background:#ffd23f"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 .8l1.5 3.5 3.8.3-2.9 2.5.9 3.7L6 8.7 2.7 10.8l.9-3.7L.7 4.6l3.8-.3z" fill="#2b2118"/></svg>Siap klaim</span></div><div class="ic"><img src="../art/icons/vector_v1/png/crop_jagung.png" alt=""></div><div class="ds">Jual 10 jagung ke pasar</div><div class="bar2"><i style="width:100%"></i><b>10/10</b></div><span class="buy gold">KLAIM <img src="../art/icons/vector_v1/png/currency_rupiah.png" alt="">300</span></div>
+<div class="card" style="position:relative;transform:rotate(-1deg);"><div class="pl disp outl">Tanam Padi</div><div class="lane2"><span class="pill" style="background:#2e7d4a;color:#fff"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6.5l2.6 2.6L10 3.4" fill="none" stroke="#fff" stroke-width="2"/></svg>Selesai</span></div><div class="ic"><img src="../art/icons/vector_v1/png/crop_padi.png" alt=""></div><div class="ds">Tanam 3 padi hari ini</div><div class="bar2"><i style="width:100%"></i><b>3/3</b></div><span class="buy flat">SUDAH DIKLAIM</span></div>
+<div class="card" style="position:relative;transform:rotate(1deg);background:#e8e0cc;border-color:#6d5f49;box-shadow:0 5px 0 #6d5f49;"><div class="pl disp outl">Kumpul 1.000</div><div class="lane2"><span class="pill" style="background:#2c3e6b;color:#fff"><svg viewBox="0 0 12 12" width="12" height="12"><rect x="2" y="5" width="8" height="6" rx="1" fill="#fff"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>Pangkat Juragan</span></div><div class="ic"><img src="../art/icons/vector_v1/png/currency_rupiah.png" alt=""></div><div class="ds">Simpan uang untuk buka Tebu</div><div class="bar2"><i style="width:12%"></i><b>120/1000</b></div><span class="buy flat">BELUM CUKUP</span></div>
+</div><div class="bu"><div class="av"><img src="../art/icons/vector_v1/png/hat.png" alt="" style="width:42px;height:42px"></div><div class="bb"><span class="disp" style="position:absolute;top:-13px;left:12px;font-size:12px;background:#a8452f;color:#fff6dc;border:3px solid #2b2118;border-radius:8px;padding:0 8px">Bu Warung</span>Jagung sudah siap diklaim. Ambil dulu, baru kejar cabai.</div></div>
+    </div>
+   </div>
+   <div class="batik"></div>
+  </div>
+ </div>
+</div>
+</body>
+</html>

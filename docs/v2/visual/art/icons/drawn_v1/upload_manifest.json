@@ -94,5 +94,13 @@
     "moderation_state": "Reviewing",
     "operation_id": "a97df2c1-1aaa-4330-a74b-09c50e985a44",
     "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "clock",
+    "file": "docs/v2/visual/art/icons/drawn_v1/clock.png",
+    "asset_id": "77327399428578",
+    "moderation_state": "Reviewing",
+    "operation_id": "a53cc175-fb24-4343-b4c9-03a86cf4aa17",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
   }
 ]

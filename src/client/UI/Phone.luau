@@ -116,6 +116,22 @@ local function buildDevice(ctx: any)
 	local railW = BOLD.railTile + 28
 	local signH = if mode == "compact" then 50 else 60
 
+	-- v9.1: a bamboo frame only at the panel edge (behind the card, 8 px wider on each side).
+	local bamboo = Theme.new("Frame", {
+		Name = "BambooFrame",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		BackgroundColor3 = Kit.boldColor("bamboo"),
+		BorderSizePixel = 0,
+		Parent = root,
+	}, {
+		Theme.corner(nil, Visuals.kit.bold.panelRadius + 6),
+		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }),
+		Theme.new("UIGradient", {
+			Color = ColorSequence.new(Kit.boldColor("bamboo"), Kit.boldColor("bambooDeep")),
+			Rotation = 90,
+		}),
+	})
 	local shadow = Theme.new("Frame", {
 		Name = "CardShadow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -127,7 +143,7 @@ local function buildDevice(ctx: any)
 		Name = "Card",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		BackgroundColor3 = Kit.boldColor("field"),
+		BackgroundColor3 = Kit.boldColor("paper"),
 		BorderSizePixel = 0,
 		ClipsDescendants = false,
 		Parent = root,
@@ -145,6 +161,7 @@ local function buildDevice(ctx: any)
 		card.Size = UDim2.fromOffset(w, h)
 		shadow.Size = card.Size
 		shadow.Position = UDim2.new(0.5, 0, 0.5, BOLD.panelShadow)
+		bamboo.Size = UDim2.fromOffset(w + 16, h + 16)
 	end
 	applyLayout()
 	local camera = workspace.CurrentCamera
@@ -169,6 +186,31 @@ local function buildDevice(ctx: any)
 		BorderSizePixel = 0,
 		Parent = strip,
 	})
+	-- v9.1 batik ribbon under the strip: a generic geometric band (alternating stripes only; no
+	-- Parang, Kawung or other court motifs).
+	local batik = Theme.new("Frame", {
+		Name = "Batik",
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 8),
+		BackgroundColor3 = Kit.boldColor("batik"),
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		ZIndex = 2,
+		Parent = strip,
+	}, {
+		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 2 }),
+	})
+	for index = 0, 120 do
+		Theme.new("Frame", {
+			Position = UDim2.fromOffset(index * 12, 0),
+			Size = UDim2.fromOffset(6, 8),
+			BackgroundColor3 = Kit.boldColor("batikDeep"),
+			BorderSizePixel = 0,
+			ZIndex = 2,
+			Parent = batik,
+		})
+	end
 	-- Money: a cream pill with a gold ring and a big coin.
 	-- Left group: money pill, then the clock chip right next to it (audit: the clock floated alone).
 	local leftGroup = Theme.new("Frame", {
@@ -665,21 +707,6 @@ local function buildDevice(ctx: any)
 
 	local refreshPage: (string, boolean?) -> ()
 	local tokoSub = "bibit"
-	local CROP_TINT = {
-		padi = "c6ef7a",
-		singkong = "ecd9b4",
-		jagung = "ffe27a",
-		bawang = "e9b8dc",
-		cabai = "ff9f80",
-		tembakau = "dcc48e",
-		kopi = "d4ad84",
-		tebu = "c6ef7a",
-		kakao = "dba57a",
-		cengkeh = "edb48e",
-		durian = "d6e58a",
-		sawit = "ffb36b",
-	}
-	local TILTS = { -2, 1.5, -1, 2 }
 
 	-- A paper sheet on the green field for list content (Alat, Dekor and the other tabs).
 	local function paperSheet(parent: Instance, order: number): Frame
@@ -735,7 +762,10 @@ local function buildDevice(ctx: any)
 		)
 
 		if tokoSub == "bibit" then
+			-- v9.1 plank cards (mockups/menu_v9_1_toko.html): 3 columns on a landscape phone, 4 on
+			-- desktop. Every number comes from Config/Crops, the market multiplier and the shop stock.
 			local compact = mode == "compact"
+			local columns = if compact then 3 else 4
 			local grid = Theme.new("Frame", {
 				Name = "Grid",
 				LayoutOrder = nextOrder(),
@@ -745,66 +775,120 @@ local function buildDevice(ctx: any)
 				Parent = page,
 			}, {
 				Theme.new("UIGridLayout", {
-					CellSize = UDim2.new(0.25, -6, 0, if compact then 204 else 222),
-					CellPadding = UDim2.fromOffset(6, 10),
+					CellSize = UDim2.new(1 / columns, -6, 0, if compact then 204 else 214),
+					CellPadding = UDim2.fromOffset(6, 8),
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				}),
-				Theme.new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 4) }),
+				Theme.new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 4) }),
 			})
-			local hotCrop: string? = nil
+
+			-- Bu Warung's pick: the affordable, stocked, unlocked seed with the best profit per minute.
+			local pick: string? = nil
+			local bestRate = -math.huge
+			local nearest: string? = nil
+			local nearestShort = math.huge
+			for _, cropId in Crops.order do
+				local crop = Crops.list[cropId]
+				local stock = stockOf(cropId)
+				if hasRank(crop.rank) and stock and stock > 0 then
+					local short = crop.seedCost - money
+					if short <= 0 then
+						local mult = ReplicatedStorage:GetAttribute("Market_" .. cropId) or 1
+						local rate = (crop.sellPrice * mult - crop.seedCost) / math.max(1, crop.growSeconds)
+						if rate > bestRate then
+							bestRate = rate
+							pick = cropId
+						end
+					elseif short < nearestShort then
+						nearestShort = short
+						nearest = cropId
+					end
+				end
+			end
+
 			for index, cropId in Crops.order do
 				local crop = Crops.list[cropId]
 				local stock = stockOf(cropId)
 				local unlocked = hasRank(crop.rank)
 				local multiplier = ReplicatedStorage:GetAttribute("Market_" .. cropId) or 1
+				local percent = math.floor((multiplier - 1) * 100 + 0.5)
 				local up = multiplier > 1.02
+				local sellNow = Strings.formatNumber(math.floor(crop.sellPrice * multiplier + 0.5), activeLang)
 				local short = crop.seedCost - money
-				local sub = t("kit_seed_card_sub", stock or 0, clock(crop.growSeconds))
-				local subColor: string? = nil
-				local button = {
-					kind = "buy",
-					text = t("kit_buy_caps"),
-					onClick = function()
-						Remotes.Shop_BuySeed:FireServer(cropId, 1)
-					end,
-				}
-				if not unlocked then
-					sub = t("kit_rank_short", t("rank_" .. crop.rank))
-					button = { kind = "locked", text = t("kit_locked_caps"), onClick = nil }
-				elseif stock == nil or stock <= 0 then
-					sub = if stock == nil then t("kit_not_stocked") else t("kit_sold_out", restockIn)
-					subColor = "alert"
-					button = { kind = "disabled", text = t("kit_soldout_caps"), onClick = nil }
-				elseif short > 0 then
-					sub = t("kit_need_cash", Strings.formatNumber(short, activeLang))
-					subColor = "alert"
-					button = { kind = "disabled", text = t("kit_buy_caps"), onClick = nil }
-				elseif up then
-					sub = t("kit_price_up_short")
-					subColor = "alert"
-				end
-				if up and unlocked and not hotCrop then
-					hotCrop = cropId
-				end
-				Kit.stickerCard({
+				local price = Strings.formatNumber(crop.seedCost, activeLang)
+				local seedCard: { [string]: any } = {
 					parent = grid,
 					order = index,
-					tilt = TILTS[((index - 1) % #TILTS) + 1],
-					fill = if up and unlocked then "cardWarm" else "card",
-					locked = not unlocked,
-					icon = "crop_" .. cropId,
-					iconFill = Color3.fromHex(CROP_TINT[cropId] or "fff6c9"),
+					tilt = if index % 2 == 0 then 1 else -1,
 					name = t("crop_" .. cropId),
-					sub = sub,
-					subColor = subColor,
-					price = Strings.formatNumber(crop.seedCost, activeLang),
-					button = button,
-					badge = if up and unlocked
-						then { text = t("kit_trend_up", math.floor((multiplier - 1) * 100 + 0.5)), fill = "risky" }
-						else nil,
-				})
+					icon = "crop_" .. cropId,
+					info = { coin = t("kit_sell_about", sellNow), clock = clock(crop.growSeconds) },
+				}
+				if not unlocked then
+					seedCard.state = "locked"
+					seedCard.badge = {
+						text = t("kit_rank_badge", t("rank_" .. crop.rank)),
+						icon = "lock",
+						fill = "plankLocked",
+						ink = "cream",
+					}
+					seedCard.note = t("kit_rank_note")
+					seedCard.info = nil
+					seedCard.button = { text = t("kit_locked_caps") }
+				elseif stock == nil then
+					seedCard.state = "closed"
+					seedCard.badge = { text = t("kit_not_today"), fill = "closed", ink = "cream" }
+					seedCard.button = { text = t("kit_closed_caps") }
+				elseif stock <= 0 then
+					seedCard.state = "closed"
+					seedCard.badge = { text = t("kit_soldout_badge"), fill = "closed", ink = "cream" }
+					seedCard.button = { text = t("kit_restock_caps", restockIn) }
+				elseif short > 0 then
+					seedCard.state = "short"
+					seedCard.badge = {
+						text = t("kit_short_badge", Strings.formatNumber(short, activeLang)),
+						icon = "cash",
+						fill = "cardBody",
+						ink = "short",
+					}
+					seedCard.button = { price = price }
+				else
+					seedCard.state = "buy"
+					seedCard.pick = cropId == pick
+					if seedCard.pick then
+						seedCard.badge = {
+							text = if up then t("kit_pick_up", percent) else t("kit_pick_badge"),
+							icon = "reputation",
+							fill = "pickRing",
+						}
+					elseif up then
+						seedCard.badge = { text = t("kit_trend_up", percent), icon = "price", fill = "up" }
+					end
+					seedCard.button = {
+						price = price,
+						onClick = function()
+							Remotes.Shop_BuySeed:FireServer(cropId, 1)
+						end,
+					}
+				end
+				Kit.plankCard(seedCard :: any)
 			end
-			local line = if hotCrop then t("kit_warung_up", t("crop_" .. hotCrop)) else t("kit_warung_idle", restockIn)
+
+			local line
+			if pick then
+				line = t("kit_warung_pick", rp(money), t("crop_" .. pick))
+				if nearest then
+					line ..= " " .. t(
+						"kit_warung_save",
+						t("crop_" .. nearest),
+						Strings.formatNumber(nearestShort, activeLang)
+					)
+				end
+			elseif nearest then
+				line = t("kit_warung_save", t("crop_" .. nearest), Strings.formatNumber(nearestShort, activeLang))
+			else
+				line = t("kit_warung_idle", restockIn)
+			end
 			Kit.speech(page, nextOrder(), t("kit_bu_warung"), line, "hat")
 		elseif tokoSub == "alat" then
 			local sheet = paperSheet(page, nextOrder())

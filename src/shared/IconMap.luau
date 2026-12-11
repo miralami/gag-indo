@@ -63,6 +63,7 @@ IconMap.hud = {
 	seed = { id = 112380466203661, slot = "seed", fallback = "B", token = "daun" },
 	lock = { id = 96330166788979, slot = "lock", fallback = "L", token = "tinta_lembut" },
 	settings = { id = 73532064293349, slot = "settings", fallback = "*", token = "tinta_lembut" },
+	clock = { id = 77327399428578, slot = "clock", fallback = "J", token = "tinta_lembut" },
 	-- Same picture as another slot: the storehouse is the sack, the farm hand the caping, prices cash.
 	warehouse = { id = 70834864112642, slot = "warehouse", fallback = "GD", token = "bambu" },
 	worker = { id = 86651381358643, slot = "worker", fallback = "W", token = "bambu" },

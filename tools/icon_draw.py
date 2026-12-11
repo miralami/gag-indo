@@ -200,7 +200,17 @@ SETTINGS = svg(f"""
   <path d="M170 200 C186 170 214 150 246 144" fill="none" stroke="#e3ebf0" stroke-width="14"/>
 </g>""")
 
-ICONS = {"settings": SETTINGS, "sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT,
+# Waktu panen (grow time): a round clock.
+CLOCK = svg(f"""
+<g {S}>
+  <circle cx="256" cy="268" r="196" fill="#f3e9d2" stroke-width="16"/>
+  <circle cx="256" cy="268" r="150" fill="#fffaf0" stroke="none"/>
+  <path d="M256 160 L256 268 L330 312" fill="none" stroke="#2b2118" stroke-width="26"/>
+  <circle cx="256" cy="268" r="18" fill="#a8452f" stroke-width="8"/>
+  <rect x="216" y="44" width="80" height="40" rx="12" fill="#a8452f" stroke-width="12"/>
+</g>""")
+
+ICONS = {"clock": CLOCK, "settings": SETTINGS, "sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT,
          "tools": TOOLS, "steal": STEAL, "warning": WARNING, "evidence": EVIDENCE,
          "calendar": CALENDAR, "seed": SEED, "lock": LOCK}
 

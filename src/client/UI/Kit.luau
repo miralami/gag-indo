@@ -1134,4 +1134,350 @@ function Kit.speech(parent: Instance, order: number, speaker: string, text: stri
 	return row
 end
 
+---------------------------------------------------------------- v9.1 plank cards
+-- mockups/menu_v9_1_toko.html (designer pick 2026-12-12): a wooden plank with the name, a fixed
+-- 22 px badge lane (empty when there is no badge, so rows line up), the icon, one info line and a
+-- button that carries the price. Text is never rotated: only the backing shadow tilts (max 1 deg).
+
+export type PlankBadge = { text: string, icon: string?, fill: string, ink: string? }
+export type PlankProps = {
+	parent: Instance,
+	order: number,
+	tilt: number?,
+	state: string, -- "buy" | "short" | "closed" | "locked" | "risky" | "reward"
+	pick: boolean?,
+	name: string,
+	icon: string,
+	badge: PlankBadge?,
+	info: { coin: string?, clock: string? }?,
+	note: string?,
+	button: { text: string?, price: string?, onClick: (() -> ())? },
+}
+
+function Kit.plankCard(props: PlankProps): Frame
+	local locked = props.state == "locked"
+	local compact = Kit.mode() == "compact"
+	local plankH = if compact then 30 else 34
+	local iconSize = if compact then 46 else 52
+	local buttonH = 44
+
+	local cell = Instance.new("Frame")
+	cell.Name = "Card"
+	cell.LayoutOrder = props.order
+	cell.BackgroundTransparency = 1
+
+	-- The tilted backing (shadow) sits behind the straight card.
+	local back = Instance.new("Frame")
+	back.Name = "Back"
+	back.AnchorPoint = Vector2.new(0.5, 0.5)
+	back.Position = UDim2.new(0.5, 0, 0.5, 5)
+	back.Size = UDim2.new(1, -10, 1, -12)
+	back.Rotation = math.clamp(props.tilt or 0, -1, 1)
+	back.BackgroundColor3 = boldColor(if locked then "plankLocked" else "ink")
+	back.BorderSizePixel = 0
+	back.ZIndex = 1
+	back.Parent = cell
+	corner(back, 14)
+
+	local card = Instance.new("Frame")
+	card.Name = "Body"
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.5)
+	card.Size = UDim2.new(1, -10, 1, -12)
+	card.BackgroundColor3 = boldColor(if locked then "lockedBody" elseif props.pick then "pickBody" else "cardBody")
+	card.BorderSizePixel = 0
+	card.ClipsDescendants = false
+	card.ZIndex = 2
+	card.Parent = cell
+	corner(card, 14)
+	inkStroke(card, 3, if locked then "plankLocked" elseif props.pick then "pickBorder" else "ink")
+	if props.pick then
+		local ring = Instance.new("Frame")
+		ring.Name = "PickRing"
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.Size = UDim2.new(1, 8, 1, 8)
+		ring.BackgroundColor3 = boldColor("pickRing")
+		ring.BorderSizePixel = 0
+		ring.ZIndex = 1
+		ring.Parent = card
+		corner(ring, 18)
+	end
+
+	-- Plank with the name.
+	local plank = Instance.new("Frame")
+	plank.Name = "Plank"
+	plank.Size = UDim2.new(1, 0, 0, plankH)
+	plank.BackgroundColor3 = boldColor(if locked then "plankLocked" else "plank")
+	plank.BorderSizePixel = 0
+	plank.ZIndex = 3
+	plank.Parent = card
+	corner(plank, 12)
+	local plankFoot = Instance.new("Frame")
+	plankFoot.Name = "Foot"
+	plankFoot.AnchorPoint = Vector2.new(0, 1)
+	plankFoot.Position = UDim2.fromScale(0, 1)
+	plankFoot.Size = UDim2.new(1, 0, 0, 12)
+	plankFoot.BackgroundColor3 = plank.BackgroundColor3
+	plankFoot.BorderSizePixel = 0
+	plankFoot.ZIndex = 3
+	plankFoot.Parent = plank
+	local seam = Instance.new("Frame")
+	seam.Name = "Seam"
+	seam.AnchorPoint = Vector2.new(0, 1)
+	seam.Position = UDim2.fromScale(0, 1)
+	seam.Size = UDim2.new(1, 0, 0, 3)
+	seam.BackgroundColor3 = boldColor(if locked then "plankLocked" else "ink")
+	seam.BorderSizePixel = 0
+	seam.ZIndex = 4
+	seam.Parent = plank
+	Kit.outlined({
+		Name = "Name",
+		Text = props.name,
+		TextSize = if compact then 17 else 20,
+		Size = UDim2.new(1, -8, 1, -3),
+		Position = UDim2.fromOffset(4, 0),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 5,
+		Outline = 2,
+		Parent = plank,
+	})
+
+	-- Content column under the plank.
+	local body = Instance.new("Frame")
+	body.Name = "Content"
+	body.BackgroundTransparency = 1
+	body.Position = UDim2.fromOffset(0, plankH + 2)
+	body.Size = UDim2.new(1, 0, 1, -(plankH + 2))
+	body.ZIndex = 3
+	body.Parent = card
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.Padding = UDim.new(0, 3)
+	list.Parent = body
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 10)
+	pad.Parent = body
+
+	-- Badge lane: always 22 px tall.
+	local lane = Instance.new("Frame")
+	lane.Name = "Lane"
+	lane.LayoutOrder = 1
+	lane.BackgroundTransparency = 1
+	lane.Size = UDim2.new(1, 0, 0, 22)
+	lane.ZIndex = 3
+	lane.Parent = body
+	if props.badge then
+		local b = props.badge
+		local pill = Instance.new("Frame")
+		pill.Name = "Badge"
+		pill.AnchorPoint = Vector2.new(0.5, 0.5)
+		pill.Position = UDim2.fromScale(0.5, 0.5)
+		pill.AutomaticSize = Enum.AutomaticSize.X
+		pill.Size = UDim2.fromOffset(0, 22)
+		pill.BackgroundColor3 = boldColor(b.fill)
+		pill.BorderSizePixel = 0
+		pill.ZIndex = 4
+		pill.Parent = lane
+		corner(pill, 11)
+		inkStroke(pill, 2, b.ink or "ink")
+		local row = Instance.new("UIListLayout")
+		row.FillDirection = Enum.FillDirection.Horizontal
+		row.VerticalAlignment = Enum.VerticalAlignment.Center
+		row.Padding = UDim.new(0, 4)
+		row.SortOrder = Enum.SortOrder.LayoutOrder
+		row.Parent = pill
+		local ppad = Instance.new("UIPadding")
+		ppad.PaddingLeft = UDim.new(0, 6)
+		ppad.PaddingRight = UDim.new(0, 9)
+		ppad.Parent = pill
+		if b.icon then
+			local ic = Icons.make(b.icon, { LayoutOrder = 1, Size = UDim2.fromOffset(16, 16), Parent = pill })
+			ic.ZIndex = 5
+		end
+		local txt = Instance.new("TextLabel")
+		txt.Name = "Text"
+		txt.LayoutOrder = 2
+		txt.BackgroundTransparency = 1
+		txt.AutomaticSize = Enum.AutomaticSize.X
+		txt.Size = UDim2.fromOffset(0, 20)
+		txt.Text = b.text
+		txt.TextSize = Kit.typeSize("caption")
+		txt.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		txt.TextColor3 = boldColor(b.ink or "ink")
+		txt.ZIndex = 5
+		txt.Parent = pill
+	end
+
+	-- Icon circle; a locked crop shows a dark silhouette and a padlock.
+	local circle = Instance.new("Frame")
+	circle.Name = "IconCircle"
+	circle.LayoutOrder = 2
+	circle.Size = UDim2.fromOffset(iconSize, iconSize)
+	circle.BackgroundColor3 = boldColor("paper")
+	circle.BorderSizePixel = 0
+	circle.ZIndex = 4
+	circle.Parent = body
+	corner(circle, math.floor(iconSize / 2))
+	inkStroke(circle, 3, if locked then "plankLocked" else "ink")
+	local icon = Icons.make(props.icon, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.78, 0.78),
+		Parent = circle,
+	})
+	icon.ZIndex = 5
+	if locked and icon:IsA("ImageLabel") then
+		icon.ImageColor3 = Color3.new(0, 0, 0)
+		icon.ImageTransparency = 0.6
+		local padlock = Icons.make("lock", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, 8, 1, 6),
+			Size = UDim2.fromOffset(26, 26),
+			Parent = circle,
+		})
+		padlock.ZIndex = 6
+	end
+
+	-- One info line: coin + "jual ±N", clock + grow time. Or a note line (locked).
+	local infoH = 18
+	local info = Instance.new("Frame")
+	info.Name = "Info"
+	info.LayoutOrder = 3
+	info.BackgroundTransparency = 1
+	info.Size = UDim2.new(1, 0, 0, infoH)
+	info.ZIndex = 4
+	info.Parent = body
+	local infoRow = Instance.new("UIListLayout")
+	infoRow.FillDirection = Enum.FillDirection.Horizontal
+	infoRow.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	infoRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	infoRow.Padding = UDim.new(0, 4)
+	infoRow.SortOrder = Enum.SortOrder.LayoutOrder
+	infoRow.Parent = info
+	local function infoText(order: number, text: string, colorName: string)
+		local label = Instance.new("TextLabel")
+		label.LayoutOrder = order
+		label.BackgroundTransparency = 1
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.Size = UDim2.fromOffset(0, infoH)
+		label.Text = text
+		label.TextSize = if compact then 12 else 14
+		label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		label.TextColor3 = boldColor(colorName)
+		label.ZIndex = 5
+		label.Parent = info
+	end
+	if props.note then
+		infoText(1, props.note, if locked then "plankLocked" else "infoInk")
+	elseif props.info then
+		if props.info.coin then
+			local c = Icons.make("currency_rupiah", { LayoutOrder = 1, Size = UDim2.fromOffset(15, 15), Parent = info })
+			c.ZIndex = 5
+			infoText(2, props.info.coin, "infoInk")
+		end
+		if props.info.clock then
+			local gap = Instance.new("Frame")
+			gap.LayoutOrder = 3
+			gap.BackgroundTransparency = 1
+			gap.Size = UDim2.fromOffset(4, 1)
+			gap.Parent = info
+			local k = Icons.make("clock", { LayoutOrder = 4, Size = UDim2.fromOffset(14, 14), Parent = info })
+			k.ZIndex = 5
+			infoText(5, props.info.clock, "infoInk")
+		end
+	end
+
+	-- The button carries the price: coin + number (or a word for closed / locked).
+	local raised = props.state == "buy" or props.state == "risky" or props.state == "reward"
+	local fillName = if props.state == "buy"
+		then K.buttons.primary.fill
+		elseif props.state == "risky" then K.buttons.risky.fill
+		elseif props.state == "reward" then K.buttons.reward.fill
+		else K.buttons.disabled.fill
+	local holder = Instance.new("Frame")
+	holder.Name = "ButtonHolder"
+	holder.LayoutOrder = 4
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(1, -2, 0, buttonH + (if raised then 5 else 0))
+	holder.ZIndex = 4
+	holder.Parent = body
+	if raised then
+		hardShadow(holder, BOLD.buttonRadius, 5)
+	end
+	local button = Instance.new("TextButton")
+	button.Name = "Face"
+	button.Size = UDim2.new(1, 0, 0, buttonH)
+	button.BackgroundColor3 = boldColor(fillName)
+	button.BorderSizePixel = 0
+	button.AutoButtonColor = raised
+	button.Active = raised
+	button.Text = ""
+	button.ZIndex = 5
+	button.Parent = holder
+	Kit.plainSelection(button)
+	corner(button, BOLD.buttonRadius)
+	inkStroke(button, 3, if raised then "ink" else "lockedInk")
+	button:SetAttribute("Kind", props.state)
+	local content = Instance.new("UIListLayout")
+	content.FillDirection = Enum.FillDirection.Horizontal
+	content.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	content.VerticalAlignment = Enum.VerticalAlignment.Center
+	content.Padding = UDim.new(0, 6)
+	content.SortOrder = Enum.SortOrder.LayoutOrder
+	content.Parent = button
+	local textInk = if raised then K.buttons.primary.text else K.buttons.disabled.text
+	if props.button.text then
+		local word = Instance.new("TextLabel")
+		word.LayoutOrder = 1
+		word.BackgroundTransparency = 1
+		word.AutomaticSize = Enum.AutomaticSize.X
+		word.Size = UDim2.fromOffset(0, buttonH)
+		word.Text = props.button.text
+		word.Font = Theme.displayFont
+		word.TextSize = if compact then 15 else 18
+		word.TextColor3 = boldColor(textInk)
+		word.ZIndex = 6
+		word.Parent = button
+	end
+	if props.button.price then
+		local coin =
+			Icons.make("currency_rupiah", { LayoutOrder = 2, Size = UDim2.fromOffset(22, 22), Parent = button })
+		coin.ZIndex = 6
+		local amount = Instance.new("TextLabel")
+		amount.LayoutOrder = 3
+		amount.BackgroundTransparency = 1
+		amount.AutomaticSize = Enum.AutomaticSize.X
+		amount.Size = UDim2.fromOffset(0, buttonH)
+		amount.Text = props.button.price
+		amount.Font = Theme.displayFont
+		amount.TextSize = if compact then 17 else 20
+		amount.TextColor3 = boldColor(textInk)
+		amount.ZIndex = 6
+		amount.Parent = button
+	end
+	if raised then
+		local base = button.Position
+		button.MouseButton1Down:Connect(function()
+			button.Position = base + UDim2.fromOffset(0, 3)
+		end)
+		button.MouseButton1Up:Connect(function()
+			button.Position = base
+		end)
+		button.MouseLeave:Connect(function()
+			button.Position = base
+		end)
+		if props.button.onClick then
+			local click = props.button.onClick
+			button.Activated:Connect(click)
+		end
+	end
+
+	cell.Parent = props.parent
+	return cell
+end
+
 return Kit

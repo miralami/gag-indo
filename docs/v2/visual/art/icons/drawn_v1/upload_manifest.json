@@ -30,5 +30,61 @@
     "moderation_state": "Approved",
     "operation_id": "cbdce4da-aae8-47c4-bdb6-9fc933f3815a",
     "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "calendar",
+    "file": "docs/v2/visual/art/icons/drawn_v1/calendar.png",
+    "asset_id": "80050641256802",
+    "moderation_state": "Approved",
+    "operation_id": "3466fa59-2609-4807-93b0-a8293059e1db",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "evidence",
+    "file": "docs/v2/visual/art/icons/drawn_v1/evidence.png",
+    "asset_id": "117907448606336",
+    "moderation_state": "Approved",
+    "operation_id": "a9fc6805-5cfa-44f3-bc6a-38db1634c002",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "lock",
+    "file": "docs/v2/visual/art/icons/drawn_v1/lock.png",
+    "asset_id": "96330166788979",
+    "moderation_state": "Approved",
+    "operation_id": "9f209e51-22a9-46db-b43c-4de62ad354f2",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "seed",
+    "file": "docs/v2/visual/art/icons/drawn_v1/seed.png",
+    "asset_id": "112380466203661",
+    "moderation_state": "Approved",
+    "operation_id": "edd8be56-9987-4934-adbd-c03131407fe4",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "steal",
+    "file": "docs/v2/visual/art/icons/drawn_v1/steal.png",
+    "asset_id": "113015835377872",
+    "moderation_state": "Approved",
+    "operation_id": "ab8c9cb0-702d-423a-bb64-8267c2ffa596",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "tools",
+    "file": "docs/v2/visual/art/icons/drawn_v1/tools.png",
+    "asset_id": "89290912069750",
+    "moderation_state": "Approved",
+    "operation_id": "0adb9991-58e5-475e-9e68-a63982562317",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
+  },
+  {
+    "slot": "warning",
+    "file": "docs/v2/visual/art/icons/drawn_v1/warning.png",
+    "asset_id": "127067149935488",
+    "moderation_state": "Approved",
+    "operation_id": "84ce2444-fc7e-485a-b971-87646d75b039",
+    "source": "hand-drawn SVG, tools/icon_draw.py"
   }
 ]

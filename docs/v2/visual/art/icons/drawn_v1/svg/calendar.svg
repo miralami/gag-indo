@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g stroke="#2b2118" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="70" y="96" width="372" height="370" rx="34" fill="#f3e9d2" stroke-width="14"/>
+  <path d="M70 130 C70 112 86 96 104 96 L408 96 C426 96 442 112 442 130 L442 196 L70 196 Z" fill="#a83226" stroke-width="14"/>
+  <rect x="140" y="56" width="34" height="84" rx="16" fill="#8a9aa8" stroke-width="12"/>
+  <rect x="338" y="56" width="34" height="84" rx="16" fill="#8a9aa8" stroke-width="12"/>
+  <g fill="#d8c9a6" stroke="none">
+    <rect x="110" y="230" width="70" height="56" rx="10"/><rect x="221" y="230" width="70" height="56" rx="10"/><rect x="332" y="230" width="70" height="56" rx="10"/>
+    <rect x="110" y="310" width="70" height="56" rx="10"/><rect x="332" y="310" width="70" height="56" rx="10"/>
+    <rect x="110" y="390" width="70" height="46" rx="10"/><rect x="221" y="390" width="70" height="46" rx="10"/>
+  </g>
+  <rect x="221" y="310" width="70" height="56" rx="10" fill="#9bb25a" stroke-width="8"/>
+  <path d="M236 338 L252 354 L278 322" fill="none" stroke="#2b2118" stroke-width="12"/>
+</g></svg>

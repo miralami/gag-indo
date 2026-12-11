@@ -103,7 +103,96 @@ REPORT = svg(f"""
   <path d="M160 214 L312 140" fill="none" stroke="#ffffff" stroke-width="14" opacity="0.85"/>
 </g>""")
 
-ICONS = {"sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT}
+
+# Alat (tools): a cangkul (hoe) with a wooden handle.
+TOOLS = svg(f"""
+<g {S}>
+  <path d="M96 456 L330 170" stroke="#2b2118" stroke-width="44"/>
+  <path d="M96 456 L330 170" stroke="#b98a5a" stroke-width="26"/>
+  <path d="M116 426 L306 196" stroke="#d8b77e" stroke-width="8"/>
+  <path d="M262 132 L346 82 C360 74 376 80 382 94 L470 300 C476 314 468 330 454 334 L322 372 C306 376 292 366 292 350 L282 196 Z" fill="#8a9aa8" stroke-width="14"/>
+  <path d="M300 180 L360 110 L440 300 L330 340 Z" fill="#a9b6c2" stroke="none"/>
+  <path d="M322 372 L454 334" stroke="#e3ebf0" stroke-width="10"/>
+  <rect x="290" y="140" width="56" height="56" rx="12" fill="#5b4a38" stroke-width="12" transform="rotate(38 318 168)"/>
+</g>""")
+
+# Curi air (water theft): a dripping water bucket.
+STEAL = svg(f"""
+<g {S}>
+  <path d="M150 190 C150 90 362 90 362 190" fill="none" stroke="#2b2118" stroke-width="26"/>
+  <path d="M150 190 C150 90 362 90 362 190" fill="none" stroke="#8a9aa8" stroke-width="12"/>
+  <path d="M120 190 L392 190 L360 440 C356 462 338 474 316 474 L196 474 C174 474 156 462 152 440 Z" fill="#3b4f6b" stroke-width="14"/>
+  <path d="M300 196 L384 196 L356 436 C352 456 338 466 320 468 Z" fill="#2c3d55" stroke="none"/>
+  <ellipse cx="256" cy="190" rx="136" ry="30" fill="#6fb0d8" stroke-width="14"/>
+  <path d="M176 250 L192 420" stroke="#5f7da0" stroke-width="14"/>
+  <path d="M410 300 C440 340 450 360 450 380 C450 404 432 420 410 420 C388 420 370 404 370 380 C370 360 380 340 410 300 Z" fill="#6fb0d8" stroke-width="12"/>
+</g>""")
+
+# Pupuk oplosan (dodgy fertilizer): a patched bottle with a warning mark.
+WARNING = svg(f"""
+<g {S}>
+  <rect x="214" y="40" width="84" height="56" rx="12" fill="#a83226" stroke-width="14"/>
+  <path d="M222 96 L222 150 C160 176 132 226 132 290 L132 420 C132 452 156 474 188 474 L324 474 C356 474 380 452 380 420 L380 290 C380 226 352 176 290 150 L290 96 Z" fill="#9bb25a" stroke-width="14"/>
+  <path d="M330 220 C356 250 366 280 366 320 L366 420 C366 444 350 460 330 462 C344 430 344 300 312 214 Z" fill="#6f8a3f" stroke="none"/>
+  <path d="M172 260 C164 300 164 360 170 400" fill="none" stroke="#d6e3a6" stroke-width="16"/>
+  <path d="M256 250 L340 400 L172 400 Z" fill="#e2b43c" stroke-width="12"/>
+  <path d="M256 296 L256 346" stroke="#2b2118" stroke-width="16"/>
+  <circle cx="256" cy="374" r="9" fill="#2b2118" stroke="none"/>
+</g>""")
+
+# Bukti (evidence): a phone camera recording, red dot.
+EVIDENCE = svg(f"""
+<g {S}>
+  <rect x="60" y="150" width="392" height="270" rx="40" fill="#3b4f6b" stroke-width="14"/>
+  <path d="M170 150 L196 100 L316 100 L342 150 Z" fill="#5f7da0" stroke-width="14"/>
+  <circle cx="256" cy="285" r="96" fill="#1f4e6b" stroke-width="14"/>
+  <circle cx="256" cy="285" r="58" fill="#6fb0d8" stroke-width="10"/>
+  <circle cx="232" cy="262" r="18" fill="#ffffff" stroke="none"/>
+  <circle cx="400" cy="200" r="22" fill="#d0402a" stroke-width="10"/>
+</g>""")
+
+# Login harian: a wall calendar with a ring binding and a ticked day.
+CALENDAR = svg(f"""
+<g {S}>
+  <rect x="70" y="96" width="372" height="370" rx="34" fill="#f3e9d2" stroke-width="14"/>
+  <path d="M70 130 C70 112 86 96 104 96 L408 96 C426 96 442 112 442 130 L442 196 L70 196 Z" fill="#a83226" stroke-width="14"/>
+  <rect x="140" y="56" width="34" height="84" rx="16" fill="#8a9aa8" stroke-width="12"/>
+  <rect x="338" y="56" width="34" height="84" rx="16" fill="#8a9aa8" stroke-width="12"/>
+  <g fill="#d8c9a6" stroke="none">
+    <rect x="110" y="230" width="70" height="56" rx="10"/><rect x="221" y="230" width="70" height="56" rx="10"/><rect x="332" y="230" width="70" height="56" rx="10"/>
+    <rect x="110" y="310" width="70" height="56" rx="10"/><rect x="332" y="310" width="70" height="56" rx="10"/>
+    <rect x="110" y="390" width="70" height="46" rx="10"/><rect x="221" y="390" width="70" height="46" rx="10"/>
+  </g>
+  <rect x="221" y="310" width="70" height="56" rx="10" fill="#9bb25a" stroke-width="8"/>
+  <path d="M236 338 L252 354 L278 322" fill="none" stroke="#2b2118" stroke-width="12"/>
+</g>""")
+
+# Bibit (seed): a paper seed packet with a sprout printed on it.
+SEED = svg(f"""
+<g {S}>
+  <path d="M110 110 L402 110 L380 470 L132 470 Z" fill="#e8d3a8" stroke-width="14"/>
+  <path d="M110 110 L402 110 L396 160 L116 160 Z" fill="#b98a5a" stroke-width="12"/>
+  <path d="M136 120 L376 120" stroke="#8a5a32" stroke-width="6" stroke-dasharray="16 12"/>
+  <path d="M256 410 L256 290" stroke="#6f8a3f" stroke-width="18"/>
+  <path d="M256 320 C210 320 176 290 172 250 C214 248 250 270 256 320 Z" fill="#9bb25a" stroke-width="12"/>
+  <path d="M256 300 C304 296 340 262 340 222 C296 222 262 248 256 300 Z" fill="#9bb25a" stroke-width="12"/>
+  <ellipse cx="256" cy="420" rx="70" ry="20" fill="#6b4a2f" stroke-width="10"/>
+</g>""")
+
+# Terkunci (locked): a padlock.
+LOCK = svg(f"""
+<g {S}>
+  <path d="M160 230 L160 160 C160 104 204 62 256 62 C308 62 352 104 352 160 L352 230" fill="none" stroke="#2b2118" stroke-width="54"/>
+  <path d="M160 230 L160 160 C160 104 204 62 256 62 C308 62 352 104 352 160 L352 230" fill="none" stroke="#8a9aa8" stroke-width="30"/>
+  <rect x="104" y="220" width="304" height="250" rx="40" fill="#e2b43c" stroke-width="14"/>
+  <path d="M330 226 L368 226 C388 226 402 240 402 260 L402 430 C402 450 388 464 368 464 L330 464 Z" fill="#c99a2e" stroke="none"/>
+  <circle cx="256" cy="320" r="34" fill="#2b2118" stroke="none"/>
+  <path d="M242 330 L232 410 L280 410 L270 330 Z" fill="#2b2118" stroke="none"/>
+</g>""")
+
+ICONS = {"sack": SACK, "sus": SUS, "reputation": REPUTATION, "report": REPORT,
+         "tools": TOOLS, "steal": STEAL, "warning": WARNING, "evidence": EVIDENCE,
+         "calendar": CALENDAR, "seed": SEED, "lock": LOCK}
 
 
 def render(code: str, size: int) -> Image.Image:
@@ -115,17 +204,18 @@ def render(code: str, size: int) -> Image.Image:
 
 def main() -> None:
     (OUT / "svg").mkdir(parents=True, exist_ok=True)
-    sheet = Image.new("RGBA", (len(ICONS) * 300, 420), (243, 233, 210, 255))
+    sheet = Image.new("RGBA", (6 * 300, 840), (243, 233, 210, 255))
     draw = ImageDraw.Draw(sheet)
     for i, (slot, code) in enumerate(ICONS.items()):
         (OUT / "svg" / f"{slot}.svg").write_text(code, encoding="utf-8")
         big = render(code, 512)
         big.save(OUT / f"{slot}.png")
-        x = i * 300 + 22
-        sheet.alpha_composite(big.resize((256, 256), Image.LANCZOS), (x, 10))
-        sheet.alpha_composite(big.resize((40, 40), Image.LANCZOS), (x + 30, 300))
-        sheet.alpha_composite(big.resize((20, 20), Image.LANCZOS), (x + 110, 310))
-        draw.text((x, 380), f"{slot}  (40 px, 20 px)", fill=INK)
+        x = (i % 6) * 300 + 22
+        y = (i // 6) * 420
+        sheet.alpha_composite(big.resize((256, 256), Image.LANCZOS), (x, y + 10))
+        sheet.alpha_composite(big.resize((40, 40), Image.LANCZOS), (x + 30, y + 300))
+        sheet.alpha_composite(big.resize((22, 22), Image.LANCZOS), (x + 110, y + 310))
+        draw.text((x, y + 380), f"{slot}  (40 px, 22 px)", fill=INK)
     sheet.save(OUT / "contact_drawn.png")
     print(f"{len(ICONS)} icons in {OUT}")
 

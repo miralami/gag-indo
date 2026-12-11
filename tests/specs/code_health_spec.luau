@@ -68,6 +68,10 @@ return function(t, Env)
 				attachParent(node, props)
 				return node
 			end,
+			-- Scrolling pages cap their scaled text (Theme.capScaledText); the mock records the call.
+			capScaledText = function(root)
+				root._textCapped = true
+			end,
 			merah = "MERAH",
 			displayFont = "DISPLAY",
 		})

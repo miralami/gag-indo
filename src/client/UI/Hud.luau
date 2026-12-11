@@ -474,7 +474,7 @@ function Hud.mount(initialLang: string?)
 	local shopScroll = Theme.new("ScrollingFrame", {
 		Name = "Scroll",
 		Position = UDim2.new(0, 0, 0, 30),
-		Size = UDim2.new(1, 0, 1, -80),
+		Size = UDim2.new(1, 0, 1, -88),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
@@ -484,12 +484,14 @@ function Hud.mount(initialLang: string?)
 	}, {
 		Theme.new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 	})
+	Theme.capScaledText(shopScroll)
 
 	local shopRows: { [string]: { name: TextLabel, buy1: TextButton, buyAll: TextButton } } = {}
 	for i, cropId in Crops.order do
 		local row = Theme.new("Frame", {
 			LayoutOrder = i,
-			Size = UDim2.new(1, 0, 0, 44),
+			-- Leaves room for the 6 px scrollbar and the 4 px button shadow (UI review U16).
+			Size = UDim2.new(1, -16, 0, 44),
 			BackgroundTransparency = 1,
 			Parent = shopScroll,
 		})
@@ -562,7 +564,7 @@ function Hud.mount(initialLang: string?)
 			row.name.Text = t("crop_" .. cropId)
 			if not unlocked then
 				row.buy1.Text = t("shop_needs_rank", "@rank_" .. crop.rank)
-				row.buyAll.Text = "[L]"
+				row.buyAll.Text = "-"
 			elseif available == nil then
 				row.buy1.Text = t("shop_not_stocked")
 				row.buyAll.Text = "-"
@@ -571,7 +573,7 @@ function Hud.mount(initialLang: string?)
 				row.buyAll.Text = "-"
 			else
 				row.buy1.Text = t("shop_buy", 1, crop.seedCost)
-				row.buyAll.Text = t("shop_buy_all", crop.seedCost * available)
+				row.buyAll.Text = t("shop_buy_all", available, crop.seedCost * available)
 			end
 			row.buy1.Active = canBuy
 			row.buyAll.Active = canBuy

@@ -984,7 +984,9 @@ icon_v2.trophy,image,redrawn by tools/icon_vectorize.py + tools/icon_tweaks.py f
 
 The sack, Sus, Nama Baik and Lapor slots had no AI reference, so they are drawn directly as SVG on the
 game palette by `tools/icon_draw.py` (`icons/drawn_v1/svg/`): a burlap sack with padi, a police strobe
-lamp, a star medal on a red and white ribbon, and a village toa. Uploaded with
+lamp, a star medal on a red and white ribbon, and a village toa. A second batch the same day
+replaced the letter chips on the phone and seed-shop section headers (UI blind review U9): a cangkul,
+a water bucket, a fertilizer bottle, a camera, a calendar, a seed packet and a padlock. Uploaded with
 `tools/icon_upload.py --dir drawn_v1 --tag v2`; IDs in `IconMap.hud`.
 
 ```
@@ -993,4 +995,11 @@ icon_v2.report,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/ico
 icon_v2.reputation,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/reputation.png,original work,,101119861675104,miralami,UNVERIFIED
 icon_v2.sack,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/sack.png,original work,,70834864112642,miralami,UNVERIFIED
 icon_v2.sus,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/sus.png,original work,,125896731760638,miralami,UNVERIFIED
+icon_v2.calendar,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/calendar.png,original work,,80050641256802,miralami,UNVERIFIED
+icon_v2.evidence,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/evidence.png,original work,,117907448606336,miralami,UNVERIFIED
+icon_v2.lock,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/lock.png,original work,,96330166788979,miralami,UNVERIFIED
+icon_v2.seed,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/seed.png,original work,,112380466203661,miralami,UNVERIFIED
+icon_v2.steal,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/steal.png,original work,,113015835377872,miralami,UNVERIFIED
+icon_v2.tools,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/tools.png,original work,,89290912069750,miralami,UNVERIFIED
+icon_v2.warning,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/warning.png,original work,,127067149935488,miralami,UNVERIFIED
 ```

@@ -70,6 +70,7 @@ function PhoneWidgets.scrollPage(parent: Instance, name: string): ScrollingFrame
 			PaddingBottom = UDim.new(0, 24),
 		}),
 	})
+	Theme.capScaledText(page)
 	return page
 end
 

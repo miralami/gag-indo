@@ -54,6 +54,18 @@ IconMap.hud = {
 	sus = { id = 125896731760638, slot = "sus", fallback = "?", token = "merah" },
 	reputation = { id = 101119861675104, slot = "reputation", fallback = "*", token = "malam" },
 	report = { id = 102621247658041, slot = "report", fallback = "!", token = "malam" },
+	-- Section-header icons in the phone pages and the seed shop (UI blind review U9, 2026-12-11).
+	tools = { id = 89290912069750, slot = "tools", fallback = "T", token = "indigo" },
+	steal = { id = 113015835377872, slot = "steal", fallback = "C", token = "genteng" },
+	warning = { id = 127067149935488, slot = "warning", fallback = "!", token = "kunyit" },
+	evidence = { id = 117907448606336, slot = "evidence", fallback = "?", token = "malam" },
+	calendar = { id = 80050641256802, slot = "calendar", fallback = "7", token = "malam" },
+	seed = { id = 112380466203661, slot = "seed", fallback = "B", token = "daun" },
+	lock = { id = 96330166788979, slot = "lock", fallback = "L", token = "tinta_lembut" },
+	-- Same picture as another slot: the storehouse is the sack, the farm hand the caping, prices cash.
+	warehouse = { id = 70834864112642, slot = "warehouse", fallback = "GD", token = "bambu" },
+	worker = { id = 86651381358643, slot = "worker", fallback = "W", token = "bambu" },
+	price = { id = 97136045671279, slot = "price", fallback = "Rp", token = "kunyit" },
 }
 
 -- LookDev candidate icon IDs (WORK_QUEUE round 2 item 4). Agent-made CANDIDATES awaiting a

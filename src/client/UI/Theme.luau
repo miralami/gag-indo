@@ -240,6 +240,39 @@ function Theme.button(props: { [string]: any }): TextButton
 	return button
 end
 
+-- Text that scales to fill its box makes rows in one list come out at different sizes ("Hoe"
+-- huge next to a small "Watering can"; UI blind review U2). Every scaled label or button added
+-- under `root` without its own size constraint gets one shared range instead: body text up to
+-- 18 px, buttons up to 20 px, display-font headings up to 22 px, all down to 12 px. Long button text
+-- wraps instead of overflowing.
+function Theme.capScaledText(root: Instance)
+	local function cap(inst: Instance)
+		if not (inst:IsA("TextLabel") or inst:IsA("TextButton")) then
+			return
+		end
+		task.defer(function()
+			local text = inst :: TextLabel
+			if not text.Parent or not text.TextScaled or text:FindFirstChildOfClass("UITextSizeConstraint") then
+				return
+			end
+			local display = text.Font == Theme.displayFont
+			local button = text:IsA("TextButton")
+			Theme.new("UITextSizeConstraint", {
+				MaxTextSize = if display then 22 elseif button then 20 else 18,
+				MinTextSize = 12,
+				Parent = text,
+			})
+			if button then
+				text.TextWrapped = true
+			end
+		end)
+	end
+	for _, inst in root:GetDescendants() do
+		cap(inst)
+	end
+	root.DescendantAdded:Connect(cap)
+end
+
 function Theme.card(props: { [string]: any }, children: { Instance }?): Frame
 	props.BackgroundColor3 = props.BackgroundColor3 or Theme.panel
 	props.BorderSizePixel = 0

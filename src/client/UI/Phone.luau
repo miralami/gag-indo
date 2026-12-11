@@ -303,8 +303,19 @@ local function buildDevice(ctx: any)
 			return
 		end
 		local landscape = isLandscape(camera.ViewportSize)
-		aspect.AspectRatio = if landscape then 2 else 0.5
-		card.Size = if landscape then UDim2.fromScale(0.95, 0.9) else UDim2.fromScale(0.9, 0.88)
+		aspect.AspectRatio = if landscape then 1.85 else 0.5
+		card.Size = if landscape then UDim2.fromScale(0.95, 0.95) else UDim2.fromScale(0.9, 0.88)
+		-- Landscape is short: the clock row goes, so the page gets 22 px more (UI review U29).
+		local statusHeight = if landscape then 0 else 22
+		topBar.Size = UDim2.new(1, 0, 0, 44 + statusHeight)
+		header.Position = UDim2.fromOffset(0, statusHeight)
+		for _, child in topBar:GetChildren() do
+			if child ~= header and child:IsA("GuiObject") then
+				child.Visible = not landscape
+			end
+		end
+		content.Position = UDim2.new(0, 8, 0, 48 + statusHeight)
+		content.Size = UDim2.new(1, -16, 1, -(48 + statusHeight + homeBarHeight + 4))
 		sizeLimit.MaxSize = if landscape then Vector2.new(1200, 600) else Vector2.new(340, 680)
 		homeGrid.FillDirectionMaxCells = if landscape then 4 else 3
 		homeGrid.CellSize = if landscape then UDim2.new(1 / 4, -4, 0, 88) else UDim2.new(1 / 3, -4, 0, 88)
@@ -351,8 +362,8 @@ local function buildDevice(ctx: any)
 			titleLabel.Size = UDim2.new(1, -110, 1, 0)
 			titleLabel.Text = t("phone_title")
 		else
-			titleLabel.Position = UDim2.fromOffset(50, 0)
-			titleLabel.Size = UDim2.new(1, -154, 1, 0)
+			titleLabel.Position = UDim2.fromOffset(60, 0)
+			titleLabel.Size = UDim2.new(1, -164, 1, 0)
 			titleLabel.Text = t("phone_tab_" .. screen)
 		end
 		-- Only the current app page exists: the others are destroyed, this one is built and filled.
@@ -690,6 +701,8 @@ local function buildDevice(ctx: any)
 			end
 		end
 
+		sectionLabel(page, t("phone_bribe_title"), order, "reputation")
+		order += 1
 		local bribeRow = Theme.new("Frame", {
 			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, 46),
@@ -954,7 +967,12 @@ local function buildDevice(ctx: any)
 			local label = Theme.label({
 				Position = UDim2.new(0, 24, 0, 0),
 				Size = UDim2.new(1, -24, 1, 0),
-				Text = t("phone_price_line", "", t("crop_" .. cropId), string.format("%.2f", multiplier)),
+				Text = t(
+					"phone_price_line",
+					t("crop_" .. cropId),
+					Strings.formatNumber(math.floor(Crops.list[cropId].sellPrice * multiplier + 0.5), activeLang),
+					string.format("%.2f", multiplier)
+				),
 				TextColor3 = Theme.ink,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Parent = row,
@@ -1137,6 +1155,10 @@ local function buildDevice(ctx: any)
 					Parent = row,
 				})
 				claimBtn.Active = isReady
+				-- Not ready yet: faded, so it does not read as tappable at 0/N (UI review U6).
+				claimBtn.AutoButtonColor = isReady
+				claimBtn.BackgroundTransparency = if isReady or task.done then 0 else 0.55
+				claimBtn.TextTransparency = if isReady or task.done then 0 else 0.45
 				claimBtn.Activated:Connect(function()
 					Remotes.Quest_ClaimTask:FireServer(taskId)
 				end)
@@ -1342,9 +1364,18 @@ function Phone.mount(initialLang: string?)
 		Theme.corner(nil, 6),
 		Theme.new("UIGradient", { Color = ColorSequence.new(Theme.malam, Theme.indigo), Rotation = 90 }),
 	})
+	-- A phone picture over the word, so the opener reads at a glance (UI review U22).
+	Icons.make("phone", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 3),
+		Size = UDim2.fromScale(0.9, 0.58),
+		Parent = lit,
+	})
 	local litLabel = Theme.label({
 		Name = "Label",
-		Size = UDim2.fromScale(1, 1),
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.fromScale(1, 0.36),
 		Text = t("hud_phone"),
 		Font = Theme.displayFont,
 		TextColor3 = Theme.paper,

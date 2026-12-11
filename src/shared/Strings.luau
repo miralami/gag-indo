@@ -464,6 +464,7 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_login_come_back = { id = "Kembali besok", en = "Come back tomorrow" },
 	kit_board_sub = { id = "Terkaya, Sultan, Dirazia", en = "Richest, Sultan, Raided" },
 	kit_sus_title = { id = "Sus %s dari 100", en = "Sus %s of 100" },
+	kit_sus_raid = { id = "Razia %s", en = "Raid %s" },
 	kit_sus_sub = { id = "Sampai %s, polisi datang razia", en = "At %s the police raid you" },
 	kit_risk = { id = "Sus +%s", en = "Sus +%s" },
 	kit_oplosan_sub = { id = "Panen lebih cepat, tapi bisa direkam", en = "Faster harvest, but it can be recorded" },

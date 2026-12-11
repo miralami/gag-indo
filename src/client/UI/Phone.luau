@@ -464,7 +464,7 @@ local function buildDevice(ctx: any)
 				action = { kind = "locked", text = t("rank_" .. crop.rank) }
 			elseif stock == nil then
 				subtitle = t("kit_not_stocked")
-				action = { kind = "locked", text = t("shop_sold_out") }
+				action = { kind = "locked", text = t("shop_not_stocked") }
 			elseif stock <= 0 then
 				subtitle = t("kit_sold_out", restockIn)
 				action = { kind = "locked", text = t("shop_sold_out") }
@@ -860,10 +860,11 @@ local function buildDevice(ctx: any)
 			icon = "sus",
 			title = t("kit_sus_title", math.floor(sus)),
 			progress = { value = sus, max = 100 },
-			chip = { text = t("kit_sus_sub", LawConfig.raidChanceSus), fill = if sus >= LawConfig.raidChanceSus then Theme.genteng else Kit.color("paper2") },
+			value = t("kit_sus_raid", LawConfig.raidChanceSus),
 			stripe = if sus >= 60 then "risky" else nil,
 		})
 
+		Kit.hint(page, nextOrder(), t("kit_sus_sub", LawConfig.raidChanceSus))
 		Kit.section(page, t("phone_cheat_title"), nextOrder(), "warning")
 		local tiles = growingTiles()
 		local oplosan = Cheats.list.oplosan

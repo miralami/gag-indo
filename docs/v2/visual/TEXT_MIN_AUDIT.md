@@ -38,8 +38,8 @@ deliberate layout.
 | `src/client/UI/Admin.luau:162` | TextSize | 13 | designer decision | locked body=13; perf switch label in a 30 px grid cell |
 | `src/client/UI/Admin.luau:236` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Admin.luau:343` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Hud.luau:181` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
-| `src/client/UI/Hud.luau:363` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
+| `src/client/UI/Hud.luau:187` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
+| `src/client/UI/Hud.luau:418` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
 | `src/client/UI/Leaderboard.luau:142` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Leaderboard.luau:150` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/RaidOverlay.luau:64` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |

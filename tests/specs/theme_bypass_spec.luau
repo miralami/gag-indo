@@ -19,12 +19,12 @@ local VISUALS = "src/shared/Config/Visuals.luau"
 local THEME = "src/client/UI/Theme.luau"
 
 -- Exact multiset of numeric Theme.corner radii in UI. Since the phone redesign (DECISIONS D20) and
--- the bold Toko chrome (2026-12-11, mockups/toko_bold_v4.html): 3:1, 8:1, 10:1, 11:1, 12:1, 16:4,
--- 20:1, 22:3, 999:2 -- 15 sites. UI/Kit.luau passes radii through a variable (Visuals.kit), so its
+-- the bold Toko chrome (2026-12-11, mockups/toko_bold_v4.html): 3:1, 8:2, 10:1, 11:1, 12:1, 16:4,
+-- 20:1, 22:3, 999:2 -- 16 sites (8 is the token chip radius; the second is the menu claim dot). UI/Kit.luau passes radii through a variable (Visuals.kit), so its
 -- corners are not literal sites.
 local EXPECTED_CORNER_COUNTS = {
 	[3] = 1,
-	[8] = 1,
+	[8] = 2,
 	[10] = 1,
 	[11] = 1,
 	[12] = 1,

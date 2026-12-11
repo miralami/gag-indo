@@ -170,16 +170,33 @@ local function buildDevice(ctx: any)
 		Parent = strip,
 	})
 	-- Money: a cream pill with a gold ring and a big coin.
-	local cashPill = Theme.new("Frame", {
-		Name = "Cash",
+	-- Left group: money pill, then the clock chip right next to it (audit: the clock floated alone).
+	local leftGroup = Theme.new("Frame", {
+		Name = "Left",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, pad, 0.5, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, stripH - 14),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+		Parent = strip,
+	}, {
+		Theme.new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	local cashPill = Theme.new("Frame", {
+		Name = "Cash",
+		LayoutOrder = 1,
 		AutomaticSize = Enum.AutomaticSize.X,
 		Size = UDim2.fromOffset(0, stripH - 14),
 		BackgroundColor3 = Kit.boldColor("cream"),
 		BorderSizePixel = 0,
 		ZIndex = 2,
-		Parent = strip,
+		Parent = leftGroup,
 	}, {
 		Theme.corner(nil, 999),
 		Theme.new("UIStroke", { Color = Kit.boldColor("coin"), Thickness = 3 }),
@@ -203,14 +220,20 @@ local function buildDevice(ctx: any)
 		Parent = cashPill,
 	})
 	cashText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
-	local clockLabel = Kit.text("caption", {
+	local clockLabel = Kit.text("rowTitle", {
 		Name = "Clock",
-		Position = UDim2.new(0, pad + 170, 0, 0),
-		Size = UDim2.new(0, 110, 1, 0),
+		LayoutOrder = 2,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, stripH - 20),
 		Text = "",
 		TextColor3 = Kit.boldColor("cream"),
-		Parent = strip,
+		TextTruncate = Enum.TextTruncate.None,
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Kit.boldColor("susTrack"),
+		Parent = leftGroup,
 	})
+	Theme.corner(clockLabel, Visuals.kit.bold.buttonRadius)
+	Theme.new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), Parent = clockLabel })
 	clockLabel.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
 
 	local iconSize = stripH - 8
@@ -488,11 +511,20 @@ local function buildDevice(ctx: any)
 		refs.badge.Visible = count > 0
 	end
 
+	-- The HUD hides while the panel is open, so its pills do not peek out beside the panel.
+	local function setHudShown(shown: boolean)
+		local hudGui = gui.Parent and gui.Parent:FindFirstChild("Hud")
+		if hudGui and hudGui:IsA("ScreenGui") then
+			hudGui.Enabled = shown
+		end
+	end
+
 	local function closePhone()
 		Audio.play("ui_close")
 		root.Visible = false
 		registry:closeAll()
 		toggle.Visible = true
+		setHudShown(true)
 	end
 
 	---------------------------------------------------------------- kebun
@@ -1355,6 +1387,7 @@ local function buildDevice(ctx: any)
 		Audio.play("ui_open")
 		root.Visible = true
 		toggle.Visible = false
+		setHudShown(false)
 		applyLayout()
 		Kit.open(card)
 		showTab(tabId or currentTab)
@@ -1462,6 +1495,35 @@ function Phone.mount(initialLang: string?)
 		Parent = lit,
 	})
 	litLabel.TextSize = 14
+
+	-- A kunyit dot on the menu button while something is claimable (daily login or a finished task).
+	local claimDot = Theme.new("Frame", {
+		Name = "ClaimDot",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(1, -4, 0, 4),
+		Size = UDim2.fromOffset(16, 16),
+		BackgroundColor3 = Kit.boldColor("risky"),
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 4,
+		Parent = toggle,
+	}, {
+		Theme.corner(nil, 8),
+		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 2 }),
+	})
+	task.spawn(function()
+		while toggle.Parent do
+			local claimable = player:GetAttribute("LoginClaimed") ~= true
+			local qData = ClientState.get("quests") or {}
+			for _, entry in qData.tasks or {} do
+				if not entry.done and (entry.progress or 0) >= (entry.target or 1) then
+					claimable = true
+				end
+			end
+			claimDot.Visible = claimable
+			task.wait(2)
+		end
+	end)
 
 	local ensureBuilt = LazyPages.once(buildDevice)
 	local openDevice: ((string?) -> ())? = nil

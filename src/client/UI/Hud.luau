@@ -16,6 +16,7 @@ local Visuals = require(Shared.Config.Visuals)
 local Audio = require(script.Parent.Parent.Audio)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
+local Kit = require(script.Parent.Kit)
 local NavBridge = require(script.Parent.NavBridge)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
 local MomentGuard = require(script.Parent.Parent.Feel.MomentGuard)
@@ -103,28 +104,30 @@ function Hud.mount(initialLang: string?)
 		}),
 	})
 
-	local function makeChip(name: string, order: number, iconName: string, iconColor: Color3?)
-		local chip = Theme.new("Frame", {
+	-- Bold stat pills (UI redesign phase 4): cream, 3 px ink outline, a big number in the display face.
+	-- Tapping a pill explains what it counts (hud_tip_*), since the icons carry no label.
+	local pillHeight = if Kit.mode() == "compact" then 36 else 40
+	local function makeChip(name: string, order: number, iconName: string, iconColor: Color3?, tipKey: string?)
+		local chip = Theme.new("TextButton", {
 			Name = name,
 			LayoutOrder = order,
-			Size = UDim2.new(0, 0, 0, 30),
+			Text = "",
+			AutoButtonColor = false,
+			Size = UDim2.new(0, 0, 0, pillHeight),
 			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = Theme.paper,
-			BackgroundTransparency = 0.05,
+			BackgroundColor3 = Kit.boldColor("cream"),
 			BorderSizePixel = 0,
 			Parent = stats,
 		}, {
-			Theme.corner(nil, Visuals.radius.chip),
+			Theme.corner(nil, Visuals.kit.bold.panelRadius),
 			Theme.new("UIStroke", {
 				Color = Theme.ink,
-				Thickness = 2,
+				Thickness = 3,
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			}),
 			Theme.new("UIPadding", {
 				PaddingLeft = UDim.new(0, 6),
-				PaddingRight = UDim.new(0, 8),
-				PaddingTop = UDim.new(0, 4),
-				PaddingBottom = UDim.new(0, 4),
+				PaddingRight = UDim.new(0, 12),
 			}),
 			Theme.new("UIListLayout", {
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -136,7 +139,7 @@ function Hud.mount(initialLang: string?)
 
 		Icons.make(iconName, {
 			LayoutOrder = 1,
-			Size = UDim2.fromOffset(20, 20),
+			Size = UDim2.fromOffset(pillHeight - 10, pillHeight - 10),
 			Color = iconColor,
 			Parent = chip,
 		})
@@ -146,31 +149,34 @@ function Hud.mount(initialLang: string?)
 			Size = UDim2.new(0, 0, 1, 0),
 			AutomaticSize = Enum.AutomaticSize.X,
 			TextScaled = false,
-			TextSize = 14,
 			Font = Theme.displayFont,
 			TextColor3 = Theme.ink,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Parent = chip,
 		})
+		lbl.TextSize = Kit.typeSize("hud")
+
+		Kit.plainSelection(chip)
+		if tipKey then
+			chip.Activated:Connect(function()
+				Theme.toast(t(tipKey))
+			end)
+		end
 
 		return chip, lbl
 	end
 
 	-- 1. Cash chip (gold / money icon + Rp amount)
-	local _, cashLabel = makeChip("CashChip", 1, "cash", Theme.kunyit)
-	cashLabel.TextSize = 15
+	local _, cashLabel = makeChip("CashChip", 1, "cash", Theme.kunyit, "hud_tip_cash")
 
 	-- 2. Sack chip (harvest bag icon + X/Y count)
-	local _, sackLabel = makeChip("SackChip", 2, "sack", Theme.bambu)
-	sackLabel.Font = Theme.font
+	local _, sackLabel = makeChip("SackChip", 2, "sack", Theme.bambu, "hud_tip_sack")
 
 	-- 3. Sus chip (warning/sus icon + value)
-	local _, susLabel = makeChip("SusChip", 3, "sus", Theme.merah)
-	susLabel.Font = Theme.font
+	local _, susLabel = makeChip("SusChip", 3, "sus", Theme.merah, "hud_tip_sus")
 
 	-- 4. Nama Baik chip (reputation/star icon + value)
-	local _, namaBaikLabel = makeChip("NamaBaikChip", 4, "reputation", Theme.malam)
-	namaBaikLabel.Font = Theme.font
+	local _, namaBaikLabel = makeChip("NamaBaikChip", 4, "reputation", Theme.malam, "hud_tip_namabaik")
 
 	-- 5. Language toggle chip ("ID" / "EN")
 	local langToggleBtn = Theme.button({
@@ -184,6 +190,8 @@ function Hud.mount(initialLang: string?)
 		TextColor3 = Theme.ink,
 		Parent = stats,
 	})
+	-- D-UI5: the language switch lives behind the gear in the phone panel, not on the HUD.
+	langToggleBtn.Visible = false
 
 	---------------------------------------------------------------- Harga Cabai Meroket banner
 	local eventChip = Theme.card({
@@ -213,7 +221,8 @@ function Hud.mount(initialLang: string?)
 			return
 		end
 		local left = math.max(0, math.ceil(endsAt - os.time()))
-		eventLabel.Text = t("hud_event_cabai_left", multiplier, string.format("%d:%02d", math.floor(left / 60), left % 60))
+		eventLabel.Text =
+			t("hud_event_cabai_left", multiplier, string.format("%d:%02d", math.floor(left / 60), left % 60))
 	end
 
 	local function refreshEvent()
@@ -230,7 +239,8 @@ function Hud.mount(initialLang: string?)
 
 	local function refreshStats()
 		cashLabel.Text = t("cash_label", player:GetAttribute("Cash") or 0)
-		sackLabel.Text = string.format("%d/%d",
+		sackLabel.Text = string.format(
+			"%d/%d",
 			player:GetAttribute("HarvestCount") or 0,
 			player:GetAttribute("SackCapacity") or GameConfig.sackBaseCapacity
 		)
@@ -260,8 +270,9 @@ function Hud.mount(initialLang: string?)
 	tutorialPadding.Parent = tutorialCard
 
 	Icons.make("seed", {
-		Position = UDim2.new(0, 0, 0, 1),
-		Size = UDim2.fromOffset(16, 16),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(18, 18),
 		Parent = tutorialCard,
 	})
 
@@ -301,6 +312,49 @@ function Hud.mount(initialLang: string?)
 		tutorialText.Text = t(goal.key, table.unpack(goal.params))
 		tutorialCard.Visible = true
 	end
+	-- Phase 4: the goal is a one-line chip (title hidden, text truncated). A tap shows the full
+	-- line for four seconds, so it does not cover the view the rest of the time.
+	tutorialTitle.Visible = false
+	tutorialText.Position = UDim2.new(0, 22, 0, 0)
+	tutorialText.Size = UDim2.new(1, -22, 1, 0)
+	tutorialText.TextWrapped = false
+	tutorialText.TextTruncate = Enum.TextTruncate.AtEnd
+	tutorialCard.Size = UDim2.new(0.34, 0, 0, 34)
+	local goalLimit = tutorialCard:FindFirstChildOfClass("UISizeConstraint")
+	if goalLimit then
+		goalLimit.MinSize = Vector2.new(220, 34)
+		goalLimit.MaxSize = Vector2.new(if Kit.mode() == "compact" then 300 else 420, 34)
+	end
+	local goalTap = Instance.new("TextButton")
+	goalTap.Name = "Expand"
+	goalTap.BackgroundTransparency = 1
+	goalTap.Text = ""
+	goalTap.Size = UDim2.fromScale(1, 1)
+	goalTap.ZIndex = 5
+	Kit.plainSelection(goalTap)
+	goalTap.Parent = tutorialCard
+	local expandToken = 0
+	goalTap.Activated:Connect(function()
+		expandToken += 1
+		local mine = expandToken
+		tutorialText.TextWrapped = true
+		tutorialText.TextTruncate = Enum.TextTruncate.None
+		if goalLimit then
+			goalLimit.MaxSize = Vector2.new(goalLimit.MaxSize.X, 64)
+		end
+		tutorialCard.Size = UDim2.new(0.34, 0, 0, 64)
+		task.delay(4, function()
+			if mine ~= expandToken then
+				return
+			end
+			tutorialText.TextWrapped = false
+			tutorialText.TextTruncate = Enum.TextTruncate.AtEnd
+			if goalLimit then
+				goalLimit.MaxSize = Vector2.new(goalLimit.MaxSize.X, 34)
+			end
+			tutorialCard.Size = UDim2.new(0.34, 0, 0, 34)
+		end)
+	end)
 	refreshGoal()
 
 	---------------------------------------------------------------- seed bar (bottom)
@@ -330,6 +384,7 @@ function Hud.mount(initialLang: string?)
 	local seedButtons: { [string]: TextButton } = {}
 	local seedIcons: { [string]: GuiObject } = {}
 	local seedLabels: { [string]: TextLabel } = {}
+	local seedLocks: { [string]: GuiObject } = {}
 	for i, cropId in Crops.order do
 		local button = Theme.button({
 			Name = cropId,
@@ -368,6 +423,16 @@ function Hud.mount(initialLang: string?)
 			TextWrapped = true,
 			Parent = button,
 		})
+		-- A locked slot shows a padlock over the crop and the rank it needs (phase 4).
+		local lock = Icons.make("lock", {
+			Name = "Lock",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 6, 0.5, 0),
+			Size = UDim2.fromOffset(28, 28),
+			Visible = false,
+			Parent = button,
+		})
+		seedLocks[cropId] = lock
 		button.Activated:Connect(function()
 			Remotes.Farm_SelectSeed:FireServer(cropId)
 		end)
@@ -411,7 +476,13 @@ function Hud.mount(initialLang: string?)
 			if label then
 				label.Text = if unlocked
 					then t("hud_seed_count", "@crop_" .. cropId, owned)
-					else t("hud_locked", "@crop_" .. cropId)
+					else t("hud_locked", "@rank_" .. crop.rank)
+			end
+			if seedIcons[cropId] then
+				seedIcons[cropId].Visible = unlocked
+			end
+			if seedLocks[cropId] then
+				seedLocks[cropId].Visible = not unlocked
 			end
 			button.Text = ""
 			button.TextColor3 = Theme.paper
@@ -647,7 +718,7 @@ function Hud.mount(initialLang: string?)
 		if diff > 0 then
 			if recentSaleTime > 0 and (os.clock() - recentSaleTime) < 1.5 then
 				recentSaleTime = 0
-				local amount = if (recentSaleAmount and recentSaleAmount > 0) then recentSaleAmount else diff
+				local amount = if recentSaleAmount and recentSaleAmount > 0 then recentSaleAmount else diff
 				recentSaleAmount = nil
 				triggerSell(amount)
 			else

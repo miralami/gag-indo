@@ -19,6 +19,18 @@ local Theme = require(script.Parent.Theme)
 
 local Kit = {}
 
+-- Kit buttons draw their own focus (pressed face, halo), so Roblox's default cyan selection box is
+-- replaced by one shared, invisible image (design audit 2026-12-11).
+local NO_SELECTION = Instance.new("Frame")
+NO_SELECTION.Name = "NoSelectionImage"
+NO_SELECTION.BackgroundTransparency = 1
+NO_SELECTION.BorderSizePixel = 0
+NO_SELECTION.Size = UDim2.fromScale(1, 1)
+
+function Kit.plainSelection(button: GuiObject)
+	button.SelectionImageObject = NO_SELECTION
+end
+
 local K = Visuals.kit
 
 local function color(name: string): Color3
@@ -150,6 +162,7 @@ function Kit.button(kind: string, props: { [string]: any }): (Frame, TextButton)
 	button.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
 	button.ZIndex = shadow.ZIndex + 1
 	button.Parent = holder
+	Kit.plainSelection(button)
 	corner(button, K.radius.button)
 	stroke(button, K.outline)
 	local pad = Instance.new("UIPadding")
@@ -202,6 +215,7 @@ function Kit.iconButton(iconText: string, props: { [string]: any }): TextButton
 	corner(button, math.floor(size / 2))
 	stroke(button, K.outline)
 	button.Parent = props.Parent
+	Kit.plainSelection(button)
 	return button
 end
 
@@ -730,6 +744,7 @@ function Kit.boldButton(kind: string, props: { [string]: any }): (Frame, TextBut
 	button.TextWrapped = true
 	button.ZIndex = 2
 	button.Parent = holder
+	Kit.plainSelection(button)
 	corner(button, BOLD.buttonRadius)
 	inkStroke(button, BOLD.buttonStroke, spec.shadow)
 	button:SetAttribute("Kind", kind)
@@ -1021,6 +1036,7 @@ function Kit.capsules(
 		button.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
 		button.AutoButtonColor = not on
 		button.Parent = row
+		Kit.plainSelection(button)
 		corner(button, 20)
 		inkStroke(button, 3)
 		local pad = Instance.new("UIPadding")

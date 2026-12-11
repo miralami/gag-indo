@@ -222,6 +222,7 @@ local function buildDevice(ctx: any)
 	settings.BackgroundTransparency = 1
 	settings.Text = ""
 	settings.Parent = strip
+	Kit.plainSelection(settings)
 	Icons.make("settings", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -389,6 +390,7 @@ local function buildDevice(ctx: any)
 		button.Text = ""
 		button.ZIndex = 2
 		button.Parent = holder
+		Kit.plainSelection(button)
 		Theme.corner(button, 16)
 		Theme.new("UIStroke", { Name = "Ink", Color = Theme.ink, Thickness = 3, Parent = button })
 		Icons.make(tab.icon, {
@@ -1301,9 +1303,9 @@ local function buildDevice(ctx: any)
 					page.BackgroundColor3 = Theme.paper
 					Theme.corner(page, 16)
 					Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3, Parent = page })
-					local pad = page:FindFirstChildOfClass("UIPadding") :: UIPadding
-					pad.PaddingLeft = UDim.new(0, 10)
-					pad.PaddingTop = UDim.new(0, 10)
+					local sheetPadding = page:FindFirstChildOfClass("UIPadding") :: UIPadding
+					sheetPadding.PaddingLeft = UDim.new(0, 10)
+					sheetPadding.PaddingTop = UDim.new(0, 10)
 				end
 				return page
 			end,

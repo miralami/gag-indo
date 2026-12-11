@@ -47,8 +47,9 @@ Rojo synced). Mockup: `docs/v2/visual/mockups/toko_bold_v4.html` (rendered: `moc
 - **Contrast:** captions are `#5b4a38` and alerts `#b3341a` on white/cream (both above 4.5:1). Risky
   button text is ink, not white, because white on `#ff4b3a` is about 3.3:1.
 
-Tests: `lune run tests/run.luau` 3321 passed; `selene src` clean; stylua on `Kit.luau`, `Phone.luau` and
-the two touched specs.
+Tests: `lune run tests/run.luau` 3321 passed; stylua on `Kit.luau`, `Phone.luau` and the two touched
+specs. **Correction:** at 122ab20 and f10f20a `selene src` was not clean. It gave 1 warning (`pad`
+shadowed at `Phone.luau:1304`). This was fixed in the follow-up commit, and `selene src` now gives 0 errors and 0 warnings.
 
 ## Button colours unified (designer decision A, 2026-12-11)
 
@@ -67,3 +68,16 @@ the two touched specs.
 
 `SEEN-IN-STUDIO`: `desktop_tugas_unified.jpg` (yellow Claim, grey unready Claim) and
 `desktop_uang_unified.jpg` (red Borrow).
+
+## Audit fixes (design session, 2026-12-11)
+
+- **Selene warning:** `Phone.luau` had a `pad` shadowing warning. The variable is renamed to
+  `sheetPadding`, and `selene src` now reports 0 errors and 0 warnings.
+- **Cyan selection box:** Roblox drew its default cyan box on the selected button (the X, which
+  NavBridge selects when the panel opens). Every Kit button, the capsules, the rail tiles and the
+  settings gear now use one shared invisible `SelectionImageObject` (`Kit.plainSelection`).
+  `desktop_toko_bibit_noselection.jpg` shows the X without the box, and in Play the X is still the
+  selected object.
+- **Noted for phase 4 (HUD), not fixed here:**
+  - "Time 16.12" floats small in the middle of the top strip.
+  - On landscape phones the old HUD chips peek out left and right of the panel.

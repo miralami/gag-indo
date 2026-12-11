@@ -177,6 +177,11 @@ Each phase ends with Studio screenshots, the same blind review and a commit.
 | 5 | Inline explanations: price trend, risk chips, quest bars, loan terms, empty states, info popovers (new `Strings` keys in `id` and `en`) | M | clarity |
 | 6 | Feedback: pressed state, 160 ms open, 80 ms tab switch | S | polish |
 
+Phase 4 also has to handle two audit findings from 2026-12-11:
+
+- the clock in the bold top strip floats small in the middle;
+- the old HUD chips peek out beside the panel on landscape phones.
+
 ## How to prove it
 
 1. **Blind review.** Run the same 14 screens through the same blind review: every axis at 4.5 or more.

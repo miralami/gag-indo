@@ -562,7 +562,7 @@ local function buildDevice(ctx: any)
 				subtitle = if short > 0
 					then t("kit_need_cash", Strings.formatNumber(short, activeLang))
 					else t("kit_worker_sub", minutes),
-				subtitleColor = if short > 0 then Theme.genteng else nil,
+				subtitleColor = if short > 0 then Kit.boldColor("alert") else nil,
 				value = rp(WorkerConfig.hireCost),
 				action = {
 					kind = if short > 0 then "disabled" else "primary",
@@ -592,8 +592,8 @@ local function buildDevice(ctx: any)
 						elseif trend == "down" then t("kit_trend_down", percent)
 						else t("kit_trend_normal"),
 					fill = if trend == "up"
-						then Theme.padi
-						elseif trend == "down" then Theme.genteng
+						then Kit.color("buy")
+						elseif trend == "down" then Kit.color("risky")
 						else Kit.color("paper2"),
 				},
 				stripe = if trend == "up" then "owned" else nil,
@@ -800,7 +800,7 @@ local function buildDevice(ctx: any)
 						local short = nextTier.cost - money
 						if short > 0 then
 							subtitle = t("kit_need_cash", Strings.formatNumber(short, activeLang))
-							subtitleColor = Theme.genteng
+							subtitleColor = Kit.boldColor("alert")
 						end
 						action = {
 							kind = if short > 0 then "disabled" else "primary",
@@ -1021,7 +1021,7 @@ local function buildDevice(ctx: any)
 				icon = "debt",
 				title = t("phone_pinjol_owed", Strings.formatNumber(owed, activeLang)),
 				subtitle = t("kit_loan_active", Strings.formatNumber(owed, activeLang), clock(remaining)),
-				subtitleColor = if remaining <= 0 then Theme.genteng else nil,
+				subtitleColor = if remaining <= 0 then Kit.boldColor("alert") else nil,
 				value = rp(owed),
 				action = {
 					kind = if cash() >= owed then "primary" else "disabled",

@@ -22,7 +22,7 @@ local Kit = {}
 local K = Visuals.kit
 
 local function color(name: string): Color3
-	local hex = Visuals.palette[name] or K.surface[name]
+	local hex = Visuals.palette[name] or K.surface[name] or K.bold.colors[name]
 	return Color3.fromHex(hex or Visuals.palette.kertas)
 end
 Kit.color = color
@@ -253,7 +253,7 @@ function Kit.progress(props: { [string]: any }): Frame
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.BorderSizePixel = 0
-	fill.BackgroundColor3 = props.Fill or Theme.padi
+	fill.BackgroundColor3 = props.Fill or color(K.buttons.primary.fill)
 	fill.Size = UDim2.fromScale(ratio, 1)
 	fill.Parent = track
 	corner(fill, 3)
@@ -693,12 +693,13 @@ function Kit.pricePill(text: string, props: { [string]: any }): Frame
 	return pill
 end
 
+-- The same meaning colours as Kit.button (Visuals.kit.buttons): buy = primary, take = reward.
 local BOLD_BUTTON = {
-	buy = { fill = "buy", text = "ink", shadow = "ink" },
-	take = { fill = "take", text = "ink", shadow = "ink" },
-	risky = { fill = "risky", text = "ink", shadow = "ink" },
-	locked = { fill = "lockedWell", text = "lockedInk", shadow = "lockedInk" },
-	disabled = { fill = "lockedWell", text = "lockedInk", shadow = "lockedInk" },
+	buy = { fill = K.buttons.primary.fill, text = K.buttons.primary.text, shadow = "ink" },
+	take = { fill = K.buttons.reward.fill, text = K.buttons.reward.text, shadow = "ink" },
+	risky = { fill = K.buttons.risky.fill, text = K.buttons.risky.text, shadow = "ink" },
+	locked = { fill = K.buttons.locked.fill, text = K.buttons.locked.text, shadow = "lockedInk" },
+	disabled = { fill = K.buttons.disabled.fill, text = K.buttons.disabled.text, shadow = "lockedInk" },
 }
 
 -- The chunky 3D button: 3 px ink border, a 5 px hard shadow under it, display-font label.

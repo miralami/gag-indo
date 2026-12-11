@@ -177,17 +177,19 @@ Visuals.kit = {
 	shadow = 3,
 	-- Surfaces beyond the palette: the darker paper (wells, disabled fill) and the lighter one (rows).
 	surface = { paper2 = "e9dcbd", paper3 = "fbf4e3" },
-	-- One colour, one meaning (D-UI3). `fill` and `text` name palette tokens or surface keys.
+	-- One colour, one meaning (D-UI3), in the bold values for every tab (designer decision A,
+	-- 2026-12-11): green = buy/primary, yellow = reward or money in, red = risky. `fill` and `text`
+	-- name palette tokens, surface keys or `bold.colors` keys; there is no second colour per meaning.
 	buttons = {
-		primary = { fill = "padi", text = "tinta" },
-		reward = { fill = "kunyit", text = "tinta" },
-		secondary = { fill = "kertas", text = "tinta" },
-		risky = { fill = "genteng", text = "kertas" },
-		disabled = { fill = "paper2", text = "tinta_lembut" },
-		locked = { fill = "paper2", text = "tinta_lembut" },
+		primary = { fill = "buy", text = "ink" },
+		reward = { fill = "take", text = "ink" },
+		secondary = { fill = "cream", text = "ink" },
+		risky = { fill = "risky", text = "ink" },
+		disabled = { fill = "lockedWell", text = "lockedInk" },
+		locked = { fill = "lockedWell", text = "lockedInk" },
 	},
-	-- Row status stripe on the left edge.
-	stripes = { claimable = "kunyit", owned = "padi", risky = "genteng" },
+	-- Row status stripe on the left edge, in the same meaning colours.
+	stripes = { claimable = "take", owned = "buy", risky = "risky" },
 	-- "Pasar Pagi + bold" (designer pick 2026-12-11, mockups/toko_bold_v4.html): the panel chrome and
 	-- the Toko sticker cards. Hex strings; the palette above is untouched.
 	bold = {

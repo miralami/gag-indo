@@ -49,3 +49,21 @@ Rojo synced). Mockup: `docs/v2/visual/mockups/toko_bold_v4.html` (rendered: `moc
 
 Tests: `lune run tests/run.luau` 3321 passed; `selene src` clean; stylua on `Kit.luau`, `Phone.luau` and
 the two touched specs.
+
+## Button colours unified (designer decision A, 2026-12-11)
+
+`Visuals.kit.buttons` now holds the bold values for every tab, with the D-UI3 meanings unchanged:
+
+- primary (buy) `#8fd13a`
+- reward (money in) `#ffd23f`
+- risky `#ff4b3a`
+- secondary cream
+- disabled and locked grey
+
+`Kit.boldButton` reads the same table, so no meaning has a second colour. Other values that follow:
+
+- Row stripes and the Kebun price-trend chips use the same colours.
+- The "need more cash" lines use the alert ink `#b3341a`.
+
+`SEEN-IN-STUDIO`: `desktop_tugas_unified.jpg` (yellow Claim, grey unready Claim) and
+`desktop_uang_unified.jpg` (red Borrow).

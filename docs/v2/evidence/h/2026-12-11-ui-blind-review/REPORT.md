@@ -77,3 +77,54 @@
 
 Button behaviour, animation, sound, real-device text size (emulated), contrast ratios (judged by eye
 only), portrait phones and tablets.
+
+## Second review after the fixes (commit 6b1e11f)
+
+Same 14 screens, captured the same way into `shots_after/`. The reviewer was a fresh Sonnet with the
+same prompt word for word. It had no access to the first review or to the code. The main session made
+the comparison below. Two runs of the same reviewer also vary in which minor points they raise and how
+they rate them, so read the counts as indicative.
+
+### Scores
+
+| Area | Before | After |
+|---|---|---|
+| Readability | 3 | 3 |
+| Visual consistency | 3 | 3 |
+| Clarity of actions | 2 | 2.5 |
+| Phone usability | 2 | 2.5 |
+| Overall polish | 2.5 | 3 |
+| Average | 2.5 | 2.8 |
+
+### The first review's majors, in the second review
+
+| First id | Issue | Second review | Result |
+|---|---|---|---|
+| U1 | back button covers the title | not raised | fixed |
+| U9 | letter chips look like placeholders | not raised; "the icon set and tiles look finished" | fixed |
+| U16 | Seed Shop right column clipped | not raised | fixed |
+| U17 | Sugarcane row and "[L]" | "[L]" gone; a cut-off row is noted only as a weak scroll cue (polish) | fixed |
+| U6 | Claim looks active at 0/N | "clearly muted, which is a good disabled signal" | fixed |
+| U22 | weak Phone opener | "small but readable" (minor) | improved |
+| U2 | text size jumps inside one list | not raised; two tool buttons still wrap to two lines (U10) | mostly fixed |
+| U5 | Market Prices "x1.00" only | prices now shown; "(x1.00)" and the "-" trend mark still unexplained (U12) | partly fixed |
+| U7 | Cheat grouping | the bribe has its own header; "Dodgy Fertilizer - Rp 20" still reads as a heading with no button (U16) | partly fixed |
+| U19 | "All" has no quantity | quantity shown; what "All" buys is still unclear (U20) | partly fixed |
+| U29 | landscape Farm too cramped | full button now visible, still about 3 rows (U33, U34) | partly fixed |
+| U26 | small app labels on the phone | still major (U1) | not attempted |
+
+### New in the second review (present before too, not raised the first time)
+
+- "Use" buttons look active at x0 (U8). This is the same class as the Claim fix.
+- The "Report" page shows Inventory and Evidence (U7), and the "Decor" page sells clothes (U19). These
+  are naming questions.
+- The Loan page shows a red "Borrow Limit" and gives no terms (U14). The Board tabs "Sultan" and
+  "Raided" are not explained (U24). The siren and medal HUD chips have no label (U29). These need
+  explanation text: they are design and content calls.
+- On the phone the Seed Shop is cramped, and the phone bezel and home bar eat height (U34, U35).
+
+### Not verified
+
+The Dodgy Fertilizer header icon (slot `warning`) is blank in `shots_after/desktop_07.jpg`, even
+though the asset is `Approved`. It may not have finished loading at capture time. Check it on the next
+Play session.

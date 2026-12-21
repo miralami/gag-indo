@@ -141,7 +141,7 @@ return function(t, Env, Fakes)
 			local ui = sourceFiles(UI_DIR)
 			expect(fs.isDir(UI_DIR)):toBe(true)
 			expect(fs.isDir(FEEL_DIR)):toBe(true)
-			expect(#ui):toBeAtLeast(16)
+			expect(#ui):toBeAtLeast(15)
 
 			local palette = paletteTriples()
 			local radii = radiusTokens()

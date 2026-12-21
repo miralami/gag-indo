@@ -585,28 +585,9 @@ local S: { [string]: { id: string, en: string } } = {
 	plot_empty = { id = "Lahan Kosong", en = "Empty Plot" },
 	plot_owned = { id = "Lahan %s", en = "%s's Plot" },
 
-	-- street furniture (item 80: papan petunjuk signposts)
-	sign_pasar = { id = "Pasar", en = "Market" },
-	sign_sawah = { id = "Sawah", en = "Rice fields" },
 	sign_balai = { id = "Balai Desa", en = "Village Hall" },
-
-	-- signposts_r10 (item 203: four junction boards; id text is drawn on a SurfaceGui)
-	signpost_pasar = { id = "Pasar", en = "Market" },
 	-- item 209: hanging board over the DEFAULT-look Pasar entry, rendered from this key.
 	sign_pasar_board = { id = "Pasar", en = "Market" },
-	signpost_sungai = { id = "Sungai", en = "River" },
-	signpost_plot = { id = "Plot", en = "Plots" },
-	signpost_sawah = { id = "Sawah", en = "Rice fields" },
-	signpost_balai_desa = { id = "Balai Desa", en = "Village Hall" },
-	signpost_kampung = { id = "Kampung", en = "Village" },
-
-	-- spanduk / signage (item 81: banners, warung/pasar signs and bunting). Generic invented names
-	-- only; no real brand or trademark. Text rendered from these keys via Strings.get on the sign.
-	spanduk_selamat_datang = { id = "Selamat Datang", en = "Welcome" },
-	sign_warung = { id = "Warung Bu Sari", en = "Bu Sari Shop" },
-	spanduk_pasar = { id = "Pasar Desa", en = "Village Market" },
-	bunting_mampir = { id = "Mampir", en = "Drop By" },
-	bunting_belanja = { id = "Belanja", en = "Shop Here" },
 }
 
 local Strings = {}

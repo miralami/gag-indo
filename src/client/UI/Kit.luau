@@ -1196,11 +1196,12 @@ function Kit.plankCard(props: PlankProps): Frame
 		ring.Name = "PickRing"
 		ring.AnchorPoint = Vector2.new(0.5, 0.5)
 		ring.Position = UDim2.fromScale(0.5, 0.5)
-		ring.Size = UDim2.new(1, 8, 1, 8)
+		ring.Size = UDim2.new(1, -2, 1, -4)
 		ring.BackgroundColor3 = boldColor("pickRing")
 		ring.BorderSizePixel = 0
+		-- A sibling behind the body: a child would paint over the body's fill.
 		ring.ZIndex = 1
-		ring.Parent = card
+		ring.Parent = cell
 		corner(ring, 18)
 	end
 

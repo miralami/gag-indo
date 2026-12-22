@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-22.** History only; do not work from this file. Current work is in `STATUS.md`.
+
 # Delegation prompt — paste this into the other AI agent
 
 ```

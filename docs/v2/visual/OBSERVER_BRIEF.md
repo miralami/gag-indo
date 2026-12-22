@@ -1,9 +1,8 @@
 # Observer brief: how to judge Juragan Desa screenshots
 
-The `@observer` subagent (Gemini 3.8 flash) reads this before judging any review screenshot. The
-designer (@miralami) asked for the observer to give real opinions with context, not only a
-description. The designer's own verdict always wins over yours; your job is to stop bad shots before
-they reach the designer.
+Read this before judging any screenshot of the game, whether you are the main session or a separate vision
+model. The designer's (@miralami) own verdict always wins; your job is to stop bad shots before they reach
+the designer, with a real opinion and not only a description.
 
 ## The game
 
@@ -36,20 +35,11 @@ hills, and distant mountains.
 
 ## Reference images
 
-`docs/v2/visual/refs/` holds the designer's references and store picks; open the matching one and
-compare:
-
-- `signpost_ref.jpg`: the signpost style (green square steel pole, green arrow plates with white text).
-- `bridge_ref.jpg`: the bridge style (dark concrete deck, yellow posts, black pipe rails, white
-  stone-pattern pillars, black-white striped curb).
-- `store_picks_*.jpg` and `REFERENCES.md`: the chosen store models.
-- `mood/view_corridors_concept.jpg` (the target look), `mood/village_road_photo.jpg`,
-  `mood/village_night_photo.jpg`, `mood/terraces_mountains_photo.jpg`: overall mood and background.
-  Their descriptions are in `REFERENCES.md` under "Mood references". When a mood image is present,
-  compare the shot to it and say in `OPINION` how far it is from that look.
-
-Earlier verdicts and the designer's comments: `docs/v2/visual/PROVISIONAL_VERDICTS.md` (the
-"Designer" column is the designer's own call).
+The references (signpost, bridge, store picks, mood photos) are in git history:
+`git show 42679ea:docs/v2/visual/refs/REFERENCES.md` describes each one, and
+`git show 42679ea:docs/v2/visual/refs/<file> > <temp file>` restores an image to compare against.
+Earlier verdicts: `docs/v2/archive/PROVISIONAL_VERDICTS.md` (the "Designer" column is the designer's own
+call) and `docs/v2/archive/CANDIDATES.md`.
 
 ## How to answer
 
@@ -70,3 +60,9 @@ VERDICT: yes | no
 
 `VERDICT: no` whenever the subject is not clearly readable, or the shot has any problem from the
 rejected list above. Never answer yes to be polite.
+
+## Which model can judge
+
+Claude Opus reads screenshots directly, so the main session can judge its own shots. In opencode, tested
+2026-11-23: `9router/Cheap` and `ag/gemini-3.8-flash` described shots correctly; `ag/gemini-3-flash` and
+`gemini-2.5-flash` invented objects, and `big-pickle` cannot see images.

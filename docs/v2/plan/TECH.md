@@ -565,7 +565,7 @@ Manual checks still required in Studio (see [docs/testing](../../testing/README.
 ## 11. Gaps and next steps
 
 - **D1 (UI direction)** is the only M0 item not code: mockups live in
-  [mockups/index.html](../visual/mockups/index.html). The v1 Theme stays until they are approved; the M2
+  `mockups/index.html` (removed 2026-12-22; `git show 42679ea:docs/v2/visual/mockups/index.html`). The v1 Theme stays until they are approved; the M2
   phone tab was built on it deliberately.
 - M1 leaves two seams for later milestones: `permit` is still read but not enforced (the Balai
   Desa check moved to v2.1 with the story), and `certified` is rolled but nothing sets it yet
@@ -653,5 +653,5 @@ read-back; both are behind the same Studio+flag+admin gate — see `docs/testing
 `client/UI/NavBridge.luau` gained `rescue()` for raid phase changes, `client/Audio.luau` reuses
 grouped one-shot Sounds and cancels stale music fades, and `Theme.sticker` / `PlotService.getNeighbors`
 / `NavBridge.debugState` / `Audio.configured` are live helpers kept deliberately (recorded in the
-"Decisions for designer" list in `WORK_QUEUE.md`). The harness timing contract is characterized
+"Decisions for designer" list in `docs/v2/archive/WORK_QUEUE.md`). The harness timing contract is characterized
 in `harness_timing_spec`; CI runs the same two commands locally in `.github/workflows/tests.yml`.

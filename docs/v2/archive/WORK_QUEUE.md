@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-22.** History only; do not work from this file. Current work is in `STATUS.md`.
+
 # Work queue round 3: visual first (long-run mode)
 
 > **START HERE (standing prompt, so the designer doesn't need to retype it).** If you were only told to "continue" or "read the work queue", this block is your whole instruction:

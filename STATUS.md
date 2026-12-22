@@ -1,48 +1,54 @@
-# Juragan Desa — Current Status
+# Juragan Desa: status
 
-> Reconciled and hard-cleaned on 2026-12-21 / 2026-12-22.
-> Full pre-cleanup backup: `C:\Users\Sena\Documents\GitHub\gamereversetest_backup_2026-12-21`
+**Updated:** 2026-12-22 · suite 2,141 passing · selene 0/0/0
 
-## Where the game actually is
+This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
-- **Core gameplay (v2 M0–M2):** Done and covered by tests — 12 crops, rarity tiers (`biasa` → `sultan`), traits, Almanak, seasons, deterministic seed shop, Pasar supply/demand, tools, gudang, buruh tani, Sus/raid/bribe/Pos Ronda/Lapor loop, DataStore schema v3 migration, and F2 admin panel.
-- **Map v1.1 (`JuraganMap`):** Wired up on Nov 25 (`6b32bec`) — old `Greybox` no longer builds in Play; prompts, NPCs, plots, and raid cameras are placed on `JuraganMap`.
-- **Audio & icons:** Done — 7 REAPER sound beds and 38 uploaded sounds/icons approved and seen loading in Play (Dec 11).
-- **UI Redesign (Dec 11–15):**
-  - Phases 1–3 (unified 5-tab phone panel) and Toko "Pasar Pagi + bold": seen in Studio (desktop & phone).
-  - **HUD Phase 4 (`8ddaa65`):** seen working in Studio on Dec 14 (bold stat pills, one-line Next Goal, red dot on Phone button, locked slots with padlocks, EN toggle removed).
-  - **Toko v9.1 (`42679ea`):** tested in Studio on Dec 14; found 1 bug — featured card (Chili) turned solid yellow because `PickRing` rendered on top of the card body.
+## What works
 
-## Uncommitted edits kept intact
+- **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
+  demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
+  v3, F2 admin panel. Covered by specs.
+- **Map v1.1:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
+  Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
+- **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
+- **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
+- **UI redesign (D20):** phases 1 to 4 `SEEN-IN-STUDIO` (5-tab phone panel, Toko, HUD).
 
-- `src/client/UI/Kit.luau` — **Keep.** The 5-line fix for the Toko v9.1 `PickRing` bug (moves `PickRing` behind the card body as a sibling on `cell`). Needs one quick Studio re-check in Play.
-- `assets/blender/pasar_gelap_blockout.blend` & `.blend1` — modified Blender blockout.
-- `assets/blender/export/lengkap.fbx` — untracked FBX export.
-- `docs/improvements/Tips 3d model.txt` — untracked notes.
+## Next
 
-## Full cleanup results (Before → After)
+1. **Toko v9.1 re-check in Play.** The featured card (cabai) turned solid yellow because `PickRing` drew over
+   it. The fix is in `src/client/UI/Kit.luau`, `UNVERIFIED`: the gold ring should sit behind the card.
+2. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback
+   (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
+3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder.
 
-| Folder | Before | After |
-|---|---|---|
-| `docs/` | 1,853 files (408.06 MB) | **84 files (9.91 MB)** |
-| `src/` | 353 files (2.76 MB) | **172 files (1.21 MB)** |
-| `tests/` | 267 files (2.05 MB) | **130 files (0.89 MB)** |
-| `tools/` | 97 files (1.34 MB) | **22 files (0.61 MB)** |
+## Gate 1 (detail: `docs/testing/GATE1.md`)
 
-Also removed:
-- **179 unreachable LookDev/ModelMap files** + their 74 `pcall(require, ...)` lines in `Main.server.luau` and `Main.client.luau` (kept only the 18 modules still referenced by live world/map code and `ShippingLookR7`).
-- **75 one-off `tools/studio/check_*.luau` scripts** and `src/server/_CheckTmp/`.
-- **137 LookDev/review specs** (deregistered from `tests/run.luau`) and **13 orphaned `Strings.luau` keys**.
-- **Agent/root clutter:** `.claude/`, `.opencode/`, `.impeccable/`, `shots/`, `commitlog.txt`.
-- **Preserved:** `assets/` untouched, `JuraganDesa.rbxl` untouched, `docs/v2/visual/art/ASSET_MANIFEST.md`, `docs/v2/plan/`, `docs/testing/`, `docs/v1/`.
+| Row | State |
+|---|---|
+| G3 beat sheet, G5 timings, Q2 clean Output, Q3 no dead ends, Q4 broke player | done, `SEEN-IN-STUDIO` |
+| G2 / Q1 no blocker or major bug | none open; the closed list has two phone re-checks left (BUG-008, BUG-009) |
+| Q8 regression tests | `LUNE-ONLY` |
+| G4 no placeholders | assets are in; the phone-size sweep has not been run |
+| G4b text readable on a phone | swept 2026-12-11, BUG-028 and BUG-029 fixed; row not closed yet |
+| G6 fps, Q7 touch | needs a real mid-range phone |
+| Q5 ten players | needs a person at Studio's Test tab |
+| Q6 persistence | needs a published test place |
+| G7 five real players | needs the designer |
 
-## Verification (all green)
+## Waiting on the designer
 
-- `lune run tests/run.luau` → **2,141 passed** (~8.5s, down from ~36s)
-- `selene src` → **0 errors, 0 warnings, 0 parse errors**
-- `rojo build` → **exit 0** (`JuraganDesa.rbxl` left untouched)
+- **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?
+- **BUG-030:** padi seeds sell out at 2:28 in the first session. Bigger shelf, faster restock, or keep?
+- `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.
+- The horizon needs a real mountain mesh or skybox; the script-built ridges were rejected.
+- Fonts chosen on a phone; pass and product IDs and prices (D9).
+- Ten Indonesian copy edits proposed for `Strings.luau`, in `docs/v2/archive/WORK_QUEUE.md`, "Round 3 item 19".
 
-## Next 2 steps to resume
+## Left uncommitted on the owner's machine
 
-1. **Play in Studio** and verify the Toko v9.1 featured card (Chili) shows a gold ring *behind* the card instead of solid yellow.
-2. **Commit & push** when you're happy with the cleaned repo and Blender/notes files.
+`assets/blender/pasar_gelap_blockout.blend`, `assets/blender/export/lengkap.fbx` and
+`docs/improvements/Tips 3d model.txt`. Leave them alone unless the owner says otherwise.
+
+A full copy of the repo from before the cleanup is in `..\gamereversetest_backup_2026-12-21`.

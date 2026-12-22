@@ -6,12 +6,9 @@
 > sits under it and never overrides it. Where this file disagrees with `visual/ART.md` on *look*, this file
 > wins (see §2, decision D14). `visual/ART.md` keeps the palette, the UI kit and the NPC caricature rules.
 
-## Visual tracker — read first, update last
+## Phase status
 
-**Last updated:** 2026-11-22 — V0.1 fidelity tiers + V0.2 admin perf switches now `SEEN-IN-STUDIO` (structure/state; `h/2026-11-17-perf-switches/`, `-phone-studio/`) with a Studio-only `FpsSampler` publishing `ClientFps`; real per-switch phone fps cost table still a designer task. V0.3 reference board, V0.4 look-dev scene and V0.5 V-D1..V-D5 answers remain `BLOCKED` on the designer. Raid cutscene focus anchors added (Track F) but framing quality `BLOCKED` on the designer (visual plan §8). Per-layer L1–L10 status lines refreshed 2026-11-22.
-
-Same rules as the master tracker: tick in the same commit as the work, with a status word
-(`SEEN-IN-STUDIO`, `LUNE-ONLY`, `UNVERIFIED`, `BLOCKED`) and an evidence path.
+Open work is tracked in `STATUS.md`; this list only says which visual phases are finished.
 
 - [~] **V0 Foundation** — fidelity tiers, perf switches, look-dev scene, reference board. V0.1 (`FidelityTier`/`FidelityRuntime`, tier attribute live) and V0.2 (admin perf switches toggle/restore, Studio-only `FpsSampler`/`ClientFps`) now `SEEN-IN-STUDIO` (structure/state, `h/2026-11-17-perf-switches/`, `-phone-studio/`); phone fps cost table + V0.3 reference board (designer/CC0 photos), V0.4 look-dev scene and V0.5 V-D1..V-D5 answers still `BLOCKED` on designer.
 - [ ] **V1 The frame** — one hero screenshot (spawn view) that passes the screenshot test
@@ -393,11 +390,11 @@ minutes is a placeholder.
 
 ## 8. Lanes, pipeline and proof
 
-- **Ownership follows `plan/MASTER_PLAN.md` §5.** L1–L5 track C, L6 track F, L7–L8 track A, L9 track D,
+- **Lanes** use the track letters listed in `plan/MASTER_PLAN.md` §5. L1–L5 track C, L6 track F, L7–L8 track A, L9 track D,
   L10 track E, assets track G. `FidelityTier` lives in `src/client/Feel/` (track A); its settings
   toggle is track D; crop visuals in `FarmService` follow track A's "visible crop growth stages"
   deliverable. `Theme.luau` stays track D only; `JuraganDesa.rbxl` stays track C only.
-- **Studio is main-session only** (`AGENTS.md`). Subagents prepare meshes in Blender, write Luau
+- **One session drives Studio at a time** (`AGENTS.md`). Subagents prepare meshes in Blender, write Luau
   and specs; anything that needs a play session, a capture or a place-file setting (lighting
   technology, terrain decoration, MaterialService content) is done by the main session.
 - **Assets:** Toolbox/Creator Store and CC0 first, then Blender, then generated and cleaned.

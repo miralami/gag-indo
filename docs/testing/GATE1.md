@@ -4,6 +4,9 @@ One row per criterion, taken only from `docs/v2/plan/MASTER_PLAN.md` §4 ("Gate 
 criteria") and §0 ("The quality bar"). Nothing here is invented and no two criteria are merged.
 `G#` rows are the §4 gate bullets, `Q#` rows are the §0 quality bar in its own order.
 
+> The current state per row is in `STATUS.md`. Status cells below were last fully refreshed 2026-11-19 with
+> notes up to 2026-12-11; where a cell still says icons, sounds or the map are missing, that is out of date.
+
 **How to use it.** Work top to bottom. A row may only move off `UNVERIFIED` when the evidence named
 in "How it is proven" exists as a file under `docs/v2/evidence/` (Master Plan §7, §8). Status words
 are exactly the four in §7: `SEEN-IN-STUDIO`, `LUNE-ONLY`, `UNVERIFIED`, `BLOCKED`.

@@ -1,7 +1,7 @@
 # Setup on a New Device
 
 Requirements and steps to develop Juragan Desa in Roblox Studio on another computer.
-The step-by-step daily workflow is in [README.md](../README.md); this file covers what to install first.
+The daily commands are in [README.md](../README.md); this file covers what to install first.
 
 ## 1. Requirements
 

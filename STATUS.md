@@ -32,7 +32,7 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 | Row | State |
 |---|---|
 | G3 beat sheet, G5 timings, Q2 clean Output, Q3 no dead ends, Q4 broke player | done, `SEEN-IN-STUDIO` |
-| G2 / Q1 no blocker or major bug | BUG-031 open (bare ambient walkers); two phone re-checks left (BUG-008, BUG-009) |
+| G2 / Q1 no blocker or major bug | BUG-031 (bare ambient walkers) and BUG-032 (crooked plot fences) open; two phone re-checks left (BUG-008, BUG-009) |
 | Q8 regression tests | `LUNE-ONLY` |
 | G4 no placeholders | assets are in; the phone-size sweep has not been run |
 | G4b text readable on a phone | swept 2026-12-11, BUG-028 and BUG-029 fixed; row not closed yet |

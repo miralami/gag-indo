@@ -1,6 +1,7 @@
 # Map review: our village against the reference
-Written 2026-12-22 for D21. A proposal: nothing here is approved or built. **Verdict: adjust, with one targeted re-layout.** Keep the 800 x 800
-square, river, terraces, Balai axis and plot code. Move the hubs onto one main street, bring the plots closer, replace the horizon.
+Written 2026-12-22 for D21, revised the same day after the owner's answers (D22). Nothing here is built. **Verdict: adjust, with one re-layout after
+Gate 1.** Keep the 800 x 800 square, river, terraces and plot code. Gather the village around an alun-alun on drivable roads, bring plots closer,
+replace the horizon.
 
 **Sources.** Reference: 5-second frames, cited as m:ss, and its map screen (4:20). Ours: `MapSpec.luau`, `map_layout_v1.luau`, `MAP_LAYOUT_V1.md` (git
 42679ea), shots from 2026-11-25 to 12-11. Studio was not opened, so later edits to the place are not covered. **(inferred)** = not checked.
@@ -27,61 +28,46 @@ square, river, terraces, Balai axis and plot code. Move the hubs onto one main s
 reference also has long walks, but it fills them and sells vehicles. Ours are long and empty. **Better than theirs already:** the Balai axis, the
 hidden Gelap alley, the river bridge, the market roof.
 
-## 3. Proposed layout: "Jalan Desa"
-One main street runs from the bridge, through a gapura, past the shops and the banyan square, to the Balai, the sawah and the volcano. North is up;
-roughly to scale, 1 column = 10 studs.
+## 3. Proposed layout: alun-alun and roads
+![Peta sekarang dan usulan](map_jalan_desa.png)
 
-```text
-                   ^ gunung (backdrop mesh, outside the map) ^
-      ======= sawah bertingkat ======       ======= sawah bertingkat ======
-        ~~~~ sawah petak (new) ~~~~ [ BALAI ] [PROYEK] ~ sawah petak  [ KEBUN  ]
-        ~~~~~~~~~~~~~~~~~~~~~~~~~~~    ###    [MANGKR] ~~~~~~~~~~~~~~ [        ]
-                        #################################
-               [  P5   ]#        [rumah]###[rumah]      #[  P4   ]
-               [       ]#       [POLISI]###[PAK RT]     #[       ]
-               [  P6   ]#  [RONDA]     ###     [LAPANG] #[  P3   ]
-               [       ]#  [     ] ooooooooooo [      ] #[       ]
-                        ###########o BERINGIN o##########
-               [  P7   ]#          ooooooooooo          #[  P2   ]
-               [       ]...gang........###[WARUNG]      #[       ]
-               [  P8   ]#  [GELAP][PASAR]##.....gang.....[  P1   ]
-               [       ]#  [     ][     ]##[konter]     #[       ]
-                        #         [bibit]##[musala]     #
-                        #############GAPURA##############
-               [  P9   ]#              ###              #[  P10  ]
-               [       ]#   kebun      ###   kebun      #[       ] [EMPANG]
-wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwJEMBATANwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
-```
+A grass town square sits in the middle with a road on all four sides. Village office north, musala west, market south, food and guard post east: the
+usual Javanese order. **Jalan Desa** is the street from the bridge and gapura up to the square. Plots line the outer loop road; rice starts behind them.
 
-| Item | Now | Proposed centre (x, z) | Change |
+| Item | Now (x, z) | Proposed centre (x, z) | Change |
 |---|---|---|---|
-| Pasar + Gelap | (-82, 102), (-61, 148) | (-47, 106), door east; Gelap (-93, 127), behind it | Turn as one piece; alley now opens on the west gang |
-| Warung | (104, 84) | (31, 84), door west | Move; needs a real model |
-| Pos Polisi | (-80, -112) | (-31, -91), door east | Move; leave room west and north for the `kantor_polisi` compound (its planting alone spans about 61 x 46) |
-| Pak RT | (80, -112) | (41, -94), door west | Move; his terrace watches the street |
-| Pos Ronda + jail | (-165, -45) | (-90, -34), door south | Move to the west road junction, where a ronda post belongs |
-| Plaza | 120 x 120, fountain | (0, 0), same size | Banyan with a bench ring replaces the fountain; grass, less paving |
-| Lapangan; Musala | (160, -48); (46, 140) | (110, -44); (31, 152) | Small moves; the musala roof and loudspeaker mark the south end |
-| Konter HP (BayarLater ad), toko bibit, 2 to 4 houses | none | along the street | **New, facades only.** No new shop system before Gate 1 |
-| Proyek Mangkrak | reserved, empty (312, 186) | (96, -226), beside the Balai | **New scenery.** The unfinished project next to the village office is the best joke on the map |
-| Sawah petak | none | x -320..-60 and 150..290, z -295..-195 | **New:** flat flooded fields, so rice is visible from the street |
-| Balai, terraces, Kebun, Empang, bridge, river | | unchanged | Keep. Park the crop showcase at (62, 232); it is a test display |
+| Alun-alun | plaza 120 x 120, fountain | (0, 0), grass 128 x 112 | Open grass, one banyan with a bench ring, a flagpole. Takes over the football field |
+| Balai Desa | (0, -246) | (0, -109), door south | Moves to the square, with volcano and rice behind it |
+| Pak RT; Pos Polisi | (80, -112); (-80, -112) | (58, -110); (-58, -99), doors south | Small moves, same facing. Keep about 74 x 78 free for the `kantor_polisi` compound |
+| Musala | (46, 140) | (-106, 0), door east | West side of the square |
+| Pasar + Gelap | (-82, 102); (-61, 148) | (-51, 112); (-30, 158) | Slide as one piece, same facing. The Pasar opens onto the square; the back alley stays |
+| Warung; Pos Ronda + jail | (104, 84); (-165, -45) | (103, 36); (111, -36), doors west | East side of the square. Warung needs a real model |
+| Shops and houses | none | along Jalan Desa and beside the musala | **New, facades only.** No new shop system before Gate 1 |
+| Terminal and motorbike parking | none | (-124, 136), beside the Pasar | **Reserved** paved yard, used by food carts until vehicles exist |
+| Proyek site | reserved, empty (312, 186) | (110, 131), 68 x 60 | **Reserved, empty**, see below |
+| Sawah petak | none | north z -296..-196; west and east x 272..420 | **New** flat flooded fields |
+| Terraces, Kebun, Empang, river | | unchanged | Keep. Park the crop showcase at (62, 232) |
 
-- **Roads:** street 20 wide, concrete, a 7-stud verge with a ditch each side, building fronts at x = +/-17. Loop road at x = +/-160 and z = +/-172,
-  side legs on to z 248. Two 8-stud alleys (*gang*): east z 110, west z 66.
-- **Water:** terraces, sawah petak, roadside ditch, river. One readable system, mostly thin water planes.
-- **Plots:** x = +/-208 at z -132, -54, 54, 132 and 210, gates on the loop road. P1 must stay the closest to the Pasar because `PlotService.claim`
-  gives out the first free plot. Neighbours are 78 to 108 studs apart (now 102 to 193), so you can watch each other cheat. P4-P5 and P9-P10 are
-  a map-width apart, as two pairs are today. Two spare slots at z -210 would allow 12 plots.
-- **Horizon:** remove the boulders and conifers. Use two or three pale ridge layers and one volcano north, a second peak east. Gaps in the tree belt.
-- **First frame:** today P1 looks north over the terraces on spawn. In the new plan it looks east, so the second peak and a strip of sawah behind P1
-  and P2 (x 255 to 390) are required, not optional. **Raid cameras:** Pak RT and Polisi now face the street, so the camera gets open road (inferred).
+- **Roads, sized for vehicles:** 20 studs wide, two 10-stud lanes, for an angkot of about 8 x 16 (assumed). Inner kerb radius 20 at corners, 6-stud
+  verge with ditch, no poles or props on the asphalt. Loop at x = +/-170, z -172 to 194; cross roads at z = +/-66; square sides at x = +/-74.
+- **Angkot loop:** one-way clockwise, about 1,410 studs, 7 stops. Traffic keeps left, so on the outer loop the door side faces the plots. Stops are
+  10 x 24 lay-bys. It avoids the bridge, whose deck is 10 wide in `MapSpec` and would need 20 before an angkot could leave the village.
+- **Ojek and parking:** ojek base beside the Pos Ronda, a second at the gapura, a motorbike pad at each plot gate. All are only paving for now.
+- **Plots:** x = +/-222 at z -140, -62, 16, 94 and 172, gates on the loop. P1 moves to the west, nearest the Pasar, because `PlotService.claim` gives
+  out the first free plot. Most neighbours are 78 studs apart (now 102 to 193). P4-P5 and P9-P10 are a map-width apart, as two pairs are today.
+- **First frame:** today P1 looks north over the terraces; here it looks west, over the new sawah and into the 16:00 sun. That sawah is required.
+- **Horizon:** no boulders or conifers. Pale ridge layers all round, one volcano north behind the Balai.
 
-**Walk times, now to new, same method.** Plot to Pasar: P1 31 to **14 s**, average 27 to **20 s**, slowest 32 to 27 s. P1 to Warung 27 to 15 s. From the
-plaza: Pasar 9 to 8 s, Warung 11 to 6, Pak RT 10 to 7, Polisi 11 to 7, Ronda 12 to 6; Balai (14) and bridge (17) unchanged.
-**Beat sheet:** players start on their plot, so 0:00 to 0:45 do not change. First sale was measured at 47 to 52 s; about 12 s less walking puts it
-near 0:35 to 0:40 (target 1:30). The raid gossip (5:23) and warung rumour (6:54) run on timers and do not depend on position. Rank-up at 9:00 gets
-easier. The slowest plots, P4 and P5, take 27 s, today's average.
+**Walk times, now to new.** Plot to Pasar: P1 31 to **11 s**, average 27 to **19 s**, slowest 32 to 28 s. P1 to Warung 27 to 21 s. One gets worse: P1 to
+Balai, 15 to 23 s. Pasar to the rest of the square: musala 7 s, Warung 12, Polisi 13, Balai 16, Ronda 16, Pak RT 19.
+**Beat sheet:** players start on their plot, so 0:00 to 0:45 do not change. First sale was measured at 47 to 52 s and should land near 0:35 (target
+1:30). The raid gossip (5:23) and warung rumour (6:54) run on timers, not on position.
+
+**Proyek Mangkrak: what the plan already says** (`PLAN.md` §2 and §4.2, v2.1, Master Plan Phase 3). Sales tax fills a village fund, the *Dana Desa*. The
+elected Kades picks a project: irrigation, paved road, pasar roof or pos kamling. Players give crops and labour; a finished project buffs the whole
+server. If the Kades diverts the money, it stalls as a *proyek mangkrak*. Others can spot the gap on the Balai notice board and report it, and a raided
+Kades is impeached. So its function would be **a shared goal that someone can steal from**. The site is central so everyone sees its state. Until the
+owner decides, it is a fenced empty lot: no crane, no joke sign.
 
 ## 4. "Unmistakably Indonesian" kit, best value first
 Effort: S = texture or simple mesh, M = one model or more. All are my estimates. Fictional names only (D7).
@@ -89,25 +75,26 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 | # | Item | Where | Effort |
 |---|---|---|---|
 | 1 | **Painted cloth banners:** pecel lele, soto, pulsa, "Terima Gabah" | Warung, Pasar, konter | S |
-| 2 | **Red and white:** flags on bamboo poles, bunting, painted kerbs | Whole street | S |
+| 2 | **Red and white:** flags on bamboo poles, bunting, painted kerbs | Jalan Desa, alun-alun | S |
 | 3 | **Street set:** power poles with sagging cables, patched concrete, a ditch with a small slab to each door | Street, loop | S |
 | 4 | **Gapura** with RT/RW lettering | Street entrance | M |
-| 5 | **Satirical public signs:** Dana Desa cost board, smiling candidate posters, "Ngebut Benjol" | Proyek, Balai, gang | S |
+| 5 | **Satirical public signs:** smiling candidate posters, "Ngebut Benjol", odd RT notices | Balai, roads | S |
 | 6 | **Warung front:** hanging sachets, glass snack case, gas and water jugs, plastic stools, bottled petrol; food cart and motorbikes outside | Warung, Pasar | M |
 | 7 | **Kampung houses:** clay-tile roof, tiled porch, low painted wall, laundry, chickens, potted plants. `rumah_desa` exists: reuse, vary paint | Street, loop | S to M |
 | 8 | **Flooded rice fields** with bunds, a hut, scarecrow strings | Sawah petak | M |
-| 9 | **Right trees, in groups:** coconut rows, banana clumps, leafy bamboo, mango; one banyan | Fields, yards, plaza | M |
-| 10 | **Musala** with tiered roof, loudspeaker and bedug (respectful, never a joke) | Street south end | M |
+| 9 | **Right trees, in groups:** coconut rows, banana clumps, leafy bamboo, mango; one banyan | Fields, yards, alun-alun | M |
+| 10 | **Musala** with tiered roof, loudspeaker and bedug (respectful, never a joke) | West of the alun-alun | M |
 
 **Phone rules:** share meshes and texture sheets; signs are textures, not text GUIs; cables and small props have no shadow or collision. Budget about
-2,000 triangles per piece, 8,000 per landmark (Visual Master Plan L3.5). `proyek_mangkrak` is 10,856: trim it or accept an exception.
+2,000 triangles per piece, 8,000 per landmark (Visual Master Plan L3.5). `proyek_mangkrak` is 10,856, over budget if it is ever used.
 
 ## 5. Plan and risk
 | Phase | Work | Cost and risk |
 |---|---|---|
-| **A. Now, same layout** | Remove conifers and boulders, add backdrop; banners, flags, poles, ditch; real Warung and Polisi; park the showcase | Low. No gameplay position changes. Helps Gate 1 row G4 |
-| **B. Street test** | In a copy of the place, move only the six hubs; owner compares at phone size | Medium. Cheap to throw away, and it tests the main idea first |
-| **C. Re-layout** | Loop road, gang, plots, lapangan, sawah petak, Proyek | High. Re-prove Gate 1 rows G3 and G5, prompts, raid and jail |
+| **A. Before Gate 1: dressing** | Remove conifers and boulders, add backdrop; banners, flags, poles; real Warung and Polisi; park the showcase | Low. No gameplay position changes. Helps Gate 1 row G4 |
+| **B. Before Gate 1: test** | In a copy of the place, build only the alun-alun, its four roads and the hubs around it; owner compares at phone size | Medium. Easy to throw away; tests the main idea first |
+| **C. After Gate 1: re-layout** | Loop road, stops, plots, sawah petak, reserved sites | High. Re-prove rows G3 and G5, prompts, raid and jail |
+| **D. Later, not approved** | Angkot, motorcycles, Proyek function | Separate decisions. The roads and sites are ready for them |
 
 **Moves by itself** (found by tag in `Map.luau`): prompts `PasarPrompt`, `GelapPrompt`, `PakRTPrompt`, `PolisiPrompt`, `WarungPrompt`; `RondaAnchor`
 (jail), `PlotAnchor`, `NpcSpawn`, `PlayerSpawn`. Distance checks use these real positions.
@@ -115,7 +102,7 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 - `src/server/World/MapSpec.luau`: `V1_HUBS`, `V1_NPC_SPOTS`, read by the layout script and as `Village.luau` fallbacks.
 - `src/shared/Config/RaidCutscene.luau`: `focusAnchors` has typed-in coordinates. Forget it and the raid films grass.
 - `tools/studio/map_layout_v1.luau`: `L.HUBS`, `L.RING`, `L.PLOTS`, `L.STRAIGHTS`, then rerun `steps.anchors`.
-- `tests/specs/map_v1_spec.luau` and `cutscene_sequencer_spec.luau`: assert today's positions and south-facing doors.
+- `tests/specs/map_v1_spec.luau` and `cutscene_sequencer_spec.luau`: assert today's positions. Pak RT and Polisi keep south doors, so the camera rules stay.
 - `LookDevSpawnGroundR6.luau` (run in Play) still reads the **old** `MapSpec` roads, so its patches may already miss the v1.1 roads (inferred).
 - `MusicZone` and `LeaderboardBoard` parts: no repo script creates them; look in the place. Leave `Game.plotCenter` and `Greybox.luau` (fallback world).
 
@@ -126,5 +113,5 @@ all of it. The owner's phone gave about 30 fps at maximum graphics (2026-11-14).
 1. Phase A must **remove more than it adds**. Clear leftover LookDev folders first, but keep the NPC rigs `NpcDress` uses.
 2. A dense street puts more in one view. Stay under about 500 draw calls and 500k triangles (project targets); measure on the phone after A and B.
 
-**For the designer:** (1) street instead of ring of hubs? (2) banyan instead of fountain? (3) Proyek beside the Balai? (4) A and B now, C after Gate 1?
-I recommend yes to all.
+**For the designer:** (1) Does the picture match your alun-alun? (2) What should Proyek Mangkrak do: the Dana Desa idea above, or something else?
+(3) Should angkot one day leave over the bridge? If yes, the bridge must be twice as wide.

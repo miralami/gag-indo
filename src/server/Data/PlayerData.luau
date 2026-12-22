@@ -24,7 +24,17 @@ local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStor
 -- Studio writes go to a separate store so tests never touch live data.
 -- (If Studio API access is off, ProfileStore falls back to a mock store and prints a notice.)
 -- The name deliberately stays PlayerData_v1: saves are migrated in place, never dropped.
-local STORE_NAME = if RunService:IsStudio() then "PlayerData_v1_Studio" else "PlayerData_v1"
+-- Studio only: set the string attribute `FreshSaveStore` on ServerStorage before Play to get an empty
+-- store (a new player's first ten minutes) without touching the tester's own save.
+local function storeName(isStudio: boolean, freshSuffix: any): string
+	if not isStudio then
+		return "PlayerData_v1"
+	end
+	if type(freshSuffix) == "string" and freshSuffix ~= "" then
+		return "PlayerData_v1_Studio_" .. freshSuffix
+	end
+	return "PlayerData_v1_Studio"
+end
 
 local function startingItems(): { [string]: number }
 	local items = { amplopPremium = 0, jaminanKilat = 0 }
@@ -72,9 +82,13 @@ local TEMPLATE = {
 	receipts = {},
 }
 
-local store = ProfileStore.New(STORE_NAME, TEMPLATE)
+local freshSuffix = if RunService:IsStudio()
+	then game:GetService("ServerStorage"):GetAttribute("FreshSaveStore")
+	else nil
+local store = ProfileStore.New(storeName(RunService:IsStudio(), freshSuffix), TEMPLATE)
 
 local PlayerData = {}
+PlayerData.storeName = storeName
 
 local profiles: { [Player]: any } = {}
 local loadedCallbacks: { (Player, any) -> () } = {}

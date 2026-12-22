@@ -18,6 +18,19 @@ return function(t, Env)
 		Game = env:require("shared/Config/Game")
 	end
 
+	t:describe("PlayerData.storeName", function()
+		t:beforeEach(setup)
+
+		t:it("uses the live store outside Studio whatever the test suffix says", function()
+			expect(PlayerData.storeName(false, "abc")):toBe("PlayerData_v1")
+		end)
+
+		t:it("gives a Studio fresh-profile run its own empty store", function()
+			expect(PlayerData.storeName(true, nil)):toBe("PlayerData_v1_Studio")
+			expect(PlayerData.storeName(true, "g3")):toBe("PlayerData_v1_Studio_g3")
+		end)
+	end)
+
 	t:describe("PlayerData.migrate", function()
 		t:beforeEach(setup)
 

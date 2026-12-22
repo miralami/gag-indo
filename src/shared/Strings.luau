@@ -543,7 +543,7 @@ local S: { [string]: { id: string, en: string } } = {
 	-- Guide card: next goal after the tutorial (Shared/NextGoal)
 	goal_card_title = { id = "Tujuan Berikutnya", en = "Next Goal" },
 	goal_rank_money = { id = "Kumpulkan Rp %s / %s untuk naik ke %s", en = "Earn Rp %s / %s to reach %s" },
-	goal_rank_tiles = { id = "Punya %s / %s petak untuk naik ke %s", en = "Own %s / %s plots to reach %s" },
+	goal_rank_tiles = { id = "Punya %s / %s petak untuk naik ke %s", en = "Own %s / %s tiles to reach %s" },
 	goal_daily = { id = "Cek Tugas Harian di HP", en = "Check Daily Tasks on your phone" },
 
 	-- Cabai banner with time left (Hud), and the untimed variant for admin-forced events

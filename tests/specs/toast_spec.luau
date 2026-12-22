@@ -1,0 +1,22 @@
+--!nocheck
+-- UI declutter 2026-12-23: repeated notifications merge and at most two stay up.
+
+return function(t, Env)
+	local expect = t.expect
+
+	t:describe("ToastPolicy", function()
+		t:it("merges a repeat into one counted toast and keeps two at most", function()
+			local Policy = Env.new():require("client/UI/ToastPolicy")
+			local list, toast = {}, nil
+			for _ = 1, 3 do
+				list, toast = Policy.push(list, "Rice planted!")
+			end
+			expect(#list):toBe(1)
+			expect(Policy.display(toast)):toBe("Rice planted!  x3")
+			list = Policy.push(list, "Sold!")
+			list = Policy.push(list, "Seeds bought")
+			expect(#list):toBe(2)
+			expect(list[1].text):toBe("Sold!")
+		end)
+	end)
+end

@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-22 · suite 2,120 passing · selene 0/0/0
+**Updated:** 2026-12-23 · suite 2,140 passing · selene 0/0/0
 
 This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
@@ -21,8 +21,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Next
 
-1. **Toko v9.1 re-check in Play.** The featured card (cabai) turned solid yellow because `PickRing` drew over
-   it. The fix is in `src/client/UI/Kit.luau`, `UNVERIFIED`: the gold ring should sit behind the card.
+1. **Fresh first session end to end** (10 minutes, phone size) on the synced scripts: set the string attribute `FreshSaveStore` on
+   `ServerStorage` before Play. The first 3 minutes are `SEEN-IN-STUDIO` 2026-12-23; raid, warung rumour and rank-up are not.
 2. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback
    (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder.
@@ -32,10 +32,10 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 | Row | State |
 |---|---|
 | G3 beat sheet, G5 timings, Q2 clean Output, Q3 no dead ends, Q4 broke player | done, `SEEN-IN-STUDIO` |
-| G2 / Q1 no blocker or major bug | only BUG-031 (bare walkers) open; BUG-034 to 046 fixed, `LUNE-ONLY`, not yet synced to Studio or seen in Play; two phone re-checks left (BUG-008, BUG-009) |
+| G2 / Q1 no blocker or major bug | none open; BUG-031, 036, 043, 044, 047, 048 `SEEN-IN-STUDIO`, the rest of 034 to 046 `LUNE-ONLY` |
 | Q8 regression tests | `LUNE-ONLY` |
-| G4 no placeholders | assets are in; the phone-size sweep has not been run |
-| G4b text readable on a phone | swept 2026-12-11, BUG-028 and BUG-029 fixed; row not closed yet |
+| G4 no placeholders | pasar, warung, Pak RT, police and tengkulak checked at phone size 2026-12-23; the full ten minutes not yet |
+| G4b text readable on a phone | same phone pass read clean at those places; BUG-008 and BUG-009 re-checked |
 | G6 fps, Q7 touch | needs a real mid-range phone |
 | Q5 ten players | needs a person at Studio's Test tab |
 | Q6 persistence | needs a published test place |

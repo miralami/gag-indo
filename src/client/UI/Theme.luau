@@ -3,8 +3,8 @@
 -- Also owns the global toast queue so any module can show `Theme.toast(text)`.
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local ToastPolicy = require(script.Parent.ToastPolicy)
 local Visuals = require(Shared.Config.Visuals)
 
 local player = Players.LocalPlayer
@@ -327,7 +327,16 @@ function Theme.rarityChip(tierId: string, props: { [string]: any }?): Frame
 	})
 	label.ZIndex = frame.ZIndex + 1
 	for key, value in opts do
-		if key ~= "Parent" and key ~= "Name" and key ~= "Size" and key ~= "Position" and key ~= "AnchorPoint" and key ~= "LayoutOrder" and key ~= "Visible" and key ~= "BackgroundTransparency" then
+		if
+			key ~= "Parent"
+			and key ~= "Name"
+			and key ~= "Size"
+			and key ~= "Position"
+			and key ~= "AnchorPoint"
+			and key ~= "LayoutOrder"
+			and key ~= "Visible"
+			and key ~= "BackgroundTransparency"
+		then
 			(frame :: any)[key] = value
 		end
 	end
@@ -346,9 +355,12 @@ function Theme.screenGui(name: string, displayOrder: number): ScreenGui
 end
 
 -- Toasts ------------------------------------------------------------------
+-- A small column on the right, under the goal chip, so the middle of the screen stays free.
 local toastGui: ScreenGui? = nil
 local toastList: Frame? = nil
 local toastOrder = 0
+local toasts: { ToastPolicy.Toast } = {}
+local shown: { [ToastPolicy.Toast]: { label: TextLabel, token: number } } = {}
 
 local function ensureToasts()
 	if toastGui and toastGui.Parent then
@@ -357,20 +369,33 @@ local function ensureToasts()
 	toastGui = Theme.screenGui("Toasts", 90)
 	local holder = Theme.new("Frame", {
 		Name = "Holder",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromScale(0.62, 0.28),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, 112),
+		Size = UDim2.new(0, 250, 0, 120),
 		BackgroundTransparency = 1,
 		Parent = toastGui,
 	}, {
-		Theme.new("UISizeConstraint", { MinSize = Vector2.new(260, 120), MaxSize = Vector2.new(560, 260) }),
 		Theme.new("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			Padding = UDim.new(0, 6),
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			Padding = UDim.new(0, 4),
 		}),
 	})
 	toastList = holder
+	toasts = {}
+	shown = {}
+end
+
+local function dropToast(toast: ToastPolicy.Toast)
+	local entry = shown[toast]
+	shown[toast] = nil
+	local index = table.find(toasts, toast)
+	if index then
+		table.remove(toasts, index)
+	end
+	if entry then
+		entry.label:Destroy()
+	end
 end
 
 function Theme.toast(text: string, color: Color3?)
@@ -378,54 +403,45 @@ function Theme.toast(text: string, color: Color3?)
 	if not toastList then
 		return
 	end
-	toastOrder += 1
-	local background = color or Theme.panel
-	local item = Theme.label({
-		LayoutOrder = toastOrder,
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = background,
-		Text = text,
-		TextColor3 = Theme.contrastText(background),
-		TextWrapped = true,
-		Parent = toastList,
-	})
-	item.Size = UDim2.new(1, 0, 0, 0)
-	TweenService:Create(item, TweenInfo.new(Visuals.motion.duration, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Size = UDim2.new(1, 0, 0, 40),
-	}):Play()
-	Theme.corner(item, Visuals.radius.button)
-	Theme.padding(item, Visuals.space.sm)
-	item.TextSize = Visuals.type.body
-
-	task.delay(3.2, function()
-		if not item.Parent then
-			return
+	local previous = toasts
+	local toast
+	toasts, toast = ToastPolicy.push(toasts, text)
+	for _, old in previous do
+		if not table.find(toasts, old) then
+			dropToast(old)
 		end
-		local tween = TweenService:Create(item, TweenInfo.new(0.35), {
-			TextTransparency = 1,
-			BackgroundTransparency = 1,
+	end
+
+	local entry = shown[toast]
+	if not entry then
+		toastOrder += 1
+		local background = color or Theme.panel
+		local label = Theme.label({
+			LayoutOrder = toastOrder,
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.new(1, 0, 0, 0),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = background,
+			TextColor3 = Theme.contrastText(background),
+			TextScaled = false, -- a fixed size stays sharp and reads the same every time
+			TextSize = Visuals.type.body + 1,
+			TextWrapped = true,
+			Parent = toastList,
 		})
-		tween:Play()
-		tween.Completed:Wait()
-		item:Destroy()
-	end)
+		Theme.corner(label, Visuals.radius.button)
+		Theme.padding(label, Visuals.space.sm)
+		entry = { label = label, token = 0 }
+		shown[toast] = entry
+	end
+	entry.label.Text = ToastPolicy.display(toast)
+	entry.token += 1
+	local token = entry.token
 
-	-- Keep at most four visible toasts.
-	local labels = {}
-	for _, child in toastList:GetChildren() do
-		if child:IsA("TextLabel") then
-			table.insert(labels, child)
+	task.delay(2.6, function()
+		if shown[toast] == entry and entry.token == token then
+			dropToast(toast)
 		end
-	end
-	if #labels > 4 then
-		table.sort(labels, function(a, b)
-			return a.LayoutOrder < b.LayoutOrder
-		end)
-		for i = 1, #labels - 4 do
-			labels[i]:Destroy()
-		end
-	end
+	end)
 end
 
 return Theme

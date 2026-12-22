@@ -2,7 +2,7 @@
 
 Open defects only. When a bug is fixed, move its row to
 [BUGS_CLOSED.md](../v2/archive/BUGS_CLOSED.md) in the same commit, naming the regression spec. Closed so
-far: BUG-001 to BUG-026, BUG-028, BUG-029, BUG-032 to BUG-046. Next free ID: **BUG-047**.
+far: BUG-001 to BUG-026, BUG-028, BUG-029, BUG-031 to BUG-048. Next free ID: **BUG-049**.
 
 **Severity:** blocker = crash, soft lock, lost or duplicated progress, money or items, a core action that
 fails. major = anything a player notices and is annoyed by in a normal session. minor = the rest.
@@ -11,7 +11,6 @@ fails. major = anything a player notices and is annoyed by in a normal session. 
 |---|---|---|---|---|
 | BUG-027 | minor | C | Found 2026-12-10 walking plot 1 -> Pasar: the character sat on a `seated_r8` bench seat by the Pak RT road (4 enabled `Seat`s in `JuraganMap.Village`), mid-walk. Jump frees it. Options for the designer: disable those Seats, or keep sitting as a feature. | open — `SEEN-IN-STUDIO` (`docs/v2/evidence/h/2026-12-10-t3-g3-g5/walk_sat_on_bench.jpg`) |
 | BUG-030 | minor | B | Found 2026-12-11 in the 9-minute fresh-profile run: the padi seed stock (`ShopStock_padi`) was empty at 2:28 and restocks only every 180 s, so a quick first-session player finds padi sold out and has to switch to singkong. Balance call for the designer: a bigger shelf, a faster restock, or keep it as pressure. No code change. | open — designer call (`docs/v2/evidence/h/2026-12-11-g4b-9min/REPORT.md`) |
-| BUG-031 | major | C | Found 2026-12-22 in Play on the cloud dev place: the 8 `AmbientWalkerR8_*` rigs in `JuraganMap.Village` walk the roads as bare, undressed default bodies. A placeholder in plain view (Gate 1 row G4). Rojo was off, so re-check on synced scripts. | open — `SEEN-IN-STUDIO` (`docs/v2/evidence/2026-12-22-daylight-trial/bare-walkers.jpg`) |
 
 ## Known external noise
 

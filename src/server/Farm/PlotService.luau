@@ -102,11 +102,12 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		tiles[i] = tile
 	end
 
-	-- Sign on the side facing the village center
+	-- Sign on the side facing the village center, off to one side: dead centre it stood between the
+	-- spawn point and the bed
 	local signPost = Props.part({
 		Name = "SignPost",
 		Size = Vector3.new(6, 3, 0.4),
-		CFrame = cf * CFrame.new(0, 3, -(rows * STEP / 2 + 3)),
+		CFrame = cf * CFrame.new(-11, 3, -(rows * STEP / 2 + 3)),
 		Color = Color3.fromRGB(140, 100, 60),
 		Material = Enum.Material.Wood,
 	})

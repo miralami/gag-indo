@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
+local Law = require(Shared.Config.Law)
 local GameConfig = require(Shared.Config.Game)
 local Tiers = require(Shared.Config.Tiers)
 local Strings = require(Shared.Strings)
@@ -168,16 +169,16 @@ function Hud.mount(initialLang: string?)
 	end
 
 	-- 1. Cash chip (gold / money icon + Rp amount)
-	local _, cashLabel = makeChip("CashChip", 1, "cash", Theme.kunyit, "hud_tip_cash")
+	local cashChip, cashLabel = makeChip("CashChip", 1, "cash", Theme.kunyit, "hud_tip_cash")
 
 	-- 2. Sack chip (harvest bag icon + X/Y count)
-	local _, sackLabel = makeChip("SackChip", 2, "sack", Theme.bambu, "hud_tip_sack")
+	local sackChip, sackLabel = makeChip("SackChip", 2, "sack", Theme.bambu, "hud_tip_sack")
 
 	-- 3. Sus chip (warning/sus icon + value)
-	local _, susLabel = makeChip("SusChip", 3, "sus", Theme.merah, "hud_tip_sus")
+	local susChip, susLabel = makeChip("SusChip", 3, "sus", Theme.merah, "hud_tip_sus")
 
 	-- 4. Nama Baik chip (reputation/star icon + value)
-	local _, namaBaikLabel = makeChip("NamaBaikChip", 4, "reputation", Theme.malam, "hud_tip_namabaik")
+	local namaBaikChip, namaBaikLabel = makeChip("NamaBaikChip", 4, "reputation", Theme.malam, "hud_tip_namabaik")
 
 	-- 5. Language toggle chip ("ID" / "EN")
 	local langToggleBtn = Theme.button({
@@ -249,6 +250,11 @@ function Hud.mount(initialLang: string?)
 		susLabel.Text = tostring(sus)
 		susLabel.TextColor3 = susColor(sus)
 		namaBaikLabel.Text = tostring(player:GetAttribute("NamaBaik") or 50)
+		-- Only what says something is on screen: an empty sack, no suspicion and an untouched
+		-- reputation are noise (the phone panel still shows them).
+		sackChip.Visible = (player:GetAttribute("HarvestCount") or 0) > 0
+		susChip.Visible = sus > 0
+		namaBaikChip.Visible = (player:GetAttribute("NamaBaik") or Law.namaBaikStart) ~= Law.namaBaikStart
 	end
 
 	---------------------------------------------------------------- tutorial guide card
@@ -301,6 +307,22 @@ function Hud.mount(initialLang: string?)
 		Parent = tutorialCard,
 	})
 
+	-- A rank goal shows for a while when it changes, then gets out of the way; the cash pill brings
+	-- it back. Tutorial steps stay until done.
+	local shownGoal = ""
+	local goalToken = 0
+	local function peekGoal()
+		goalToken += 1
+		local mine = goalToken
+		tutorialCard.Visible = true
+		task.delay(8, function()
+			if mine == goalToken and not string.find(shownGoal, "tutorial", 1, true) then
+				tutorialCard.Visible = false
+			end
+		end)
+	end
+	cashChip.Activated:Connect(peekGoal)
+
 	local function refreshGoal()
 		local stepId = player:GetAttribute("TutorialStep")
 		local goal = NextGoal.pick({
@@ -311,7 +333,11 @@ function Hud.mount(initialLang: string?)
 		})
 		tutorialTitle.Text = if goal.kind == "tutorial" then t("tutorial_card_title") else t("goal_card_title")
 		tutorialText.Text = t(goal.key, table.unpack(goal.params))
-		tutorialCard.Visible = true
+		local identity = goal.kind .. ":" .. goal.key
+		if identity ~= shownGoal then
+			shownGoal = identity
+			peekGoal()
+		end
 	end
 	-- Phase 4: the goal is a one-line chip (title hidden, text truncated). A tap shows the full
 	-- line for four seconds, so it does not cover the view the rest of the time.

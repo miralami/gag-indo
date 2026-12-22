@@ -1928,6 +1928,25 @@ function steps.anchors()
 	return table.concat(out, "\n")
 end
 
+-- The bamboo fence, gate, ditch and corner hut hugging the planting bed doubled the yard fence and the
+-- hut stood on a tile (BUG-033). Park them; scarecrow and mailbox stay. Safe to rerun.
+function steps.innerDecor()
+	local parked = ServerStorage:FindFirstChild("ParkedLayout")
+	local r8 = workspace:FindFirstChild("LookDevPlotsR8_plots_r8", true)
+	local n = 0
+	for _, d in r8 and r8:GetDescendants() or {} do
+		if d:IsA("BasePart") and not (d.Name:match("^Scarecrow") or d.Name:match("^Mailbox")) then
+			d.Parent = parked
+			n += 1
+		end
+	end
+	local ditch = workspace:FindFirstChild("LookDevDitchWaterR10_ditch_water_r10", true)
+	if ditch then
+		ditch.Parent = parked
+	end
+	return "inner plot decor parked: " .. n
+end
+
 local order = {
 	"terrain",
 	"park",
@@ -1945,6 +1964,7 @@ local order = {
 	"fixups",
 	"unify",
 	"tidy",
+	"innerDecor",
 	"anchors",
 }
 

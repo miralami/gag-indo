@@ -24,6 +24,7 @@ current. **Snapshot** docs were true on their date: check them before relying on
 | [v2/visual/CONTRAST_AUDIT.md](v2/visual/CONTRAST_AUDIT.md), [TEXT_MIN_AUDIT.md](v2/visual/TEXT_MIN_AUDIT.md) | UI audits that specs read: change them together with the spec |
 | [testing/README.md](testing/README.md) | The three test layers |
 | [testing/BUGS.md](testing/BUGS.md) | Open bugs |
+| [testing/AUDIT_2026-12-23.md](testing/AUDIT_2026-12-23.md) | Whole-game audit: mechanics, economy, tech, phone UI |
 | [testing/GATE1.md](testing/GATE1.md), [DESIGNER_GATE1.md](testing/DESIGNER_GATE1.md) | Gate 1 rows, and the designer's part of them |
 | [testing/HARNESS.md](testing/HARNESS.md) | Driving a Studio playtest |
 | [testing/PHONE_TEST.md](testing/PHONE_TEST.md), [Q6_PUBLISHED_PLACE.md](testing/Q6_PUBLISHED_PLACE.md) | Phone test place, persistence test |

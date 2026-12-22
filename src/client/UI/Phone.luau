@@ -461,7 +461,7 @@ local function buildDevice(ctx: any)
 		Icons.make(tab.icon, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0, 4),
-			Size = UDim2.fromOffset(tileSize - 28, tileSize - 28),
+			Size = UDim2.new(1, -28, 1, -28),
 			ZIndex = 3,
 			Parent = button,
 		})
@@ -505,6 +505,26 @@ local function buildDevice(ctx: any)
 			showTab(tab.id)
 		end)
 	end
+
+	-- The rail centres its tabs, so tabs taller than it spill up over the balance: size them to fit.
+	local function fitRail()
+		local height = rail.AbsoluteSize.Y
+		if height <= 0 then
+			return
+		end
+		local gap = if mode == "compact" then 4 else 12
+		local size = Visuals.fitTile(height - 8, #TABS, gap, tileSize)
+		for _, refs in tabButtons do
+			refs.holder.Size = UDim2.fromOffset(size, size + 4)
+			refs.button.Size = UDim2.fromOffset(size, size)
+			local drop = refs.holder:FindFirstChild("Shadow") :: Frame?
+			if drop then
+				drop.Size = UDim2.fromOffset(size, size)
+			end
+		end
+	end
+	rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRail)
+	fitRail()
 
 	local function paintRail()
 		for id, refs in tabButtons do

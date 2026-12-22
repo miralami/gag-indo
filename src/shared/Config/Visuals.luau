@@ -40,7 +40,13 @@ Visuals.cropStages = {
 }
 
 Visuals.textures = {
-	bambu = 0, genteng = 0, seng = 0, paving = 0, sawah = 0, kertas = 0, tanah = 0,
+	bambu = 0,
+	genteng = 0,
+	seng = 0,
+	paving = 0,
+	sawah = 0,
+	kertas = 0,
+	tanah = 0,
 }
 
 Visuals.materials = {
@@ -54,15 +60,47 @@ Visuals.materials = {
 }
 
 Visuals.artManifest = {
-	textures = { bambu = "texture_bambu", genteng = "texture_genteng", seng = "texture_seng", paving = "texture_paving", sawah = "texture_sawah", kertas = "texture_kertas", tanah = "texture_tanah" },
-	icons = { cropPrefix = "crop_", tools = { "tool_cangkul", "tool_babat" }, tiers = { "tier_biasa", "tier_bagus", "tier_super", "tier_langka", "tier_sultan" }, currency = "currency_rupiah" },
+	textures = {
+		bambu = "texture_bambu",
+		genteng = "texture_genteng",
+		seng = "texture_seng",
+		paving = "texture_paving",
+		sawah = "texture_sawah",
+		kertas = "texture_kertas",
+		tanah = "texture_tanah",
+	},
+	icons = {
+		cropPrefix = "crop_",
+		tools = { "tool_cangkul", "tool_babat" },
+		tiers = { "tier_biasa", "tier_bagus", "tier_super", "tier_langka", "tier_sultan" },
+		currency = "currency_rupiah",
+	},
 }
 
 Visuals.artSlots = {
-	"crop_padi", "crop_singkong", "crop_jagung", "crop_bawang", "crop_cabai", "crop_tembakau",
-	"crop_kopi", "crop_tebu", "crop_kakao", "crop_cengkeh", "crop_durian", "crop_sawit",
-	"tool_cangkul", "tool_babat", "tier_biasa", "tier_bagus", "tier_super", "tier_langka",
-	"tier_sultan", "currency_rupiah", "ui_lock", "ui_phone", "ui_warning",
+	"crop_padi",
+	"crop_singkong",
+	"crop_jagung",
+	"crop_bawang",
+	"crop_cabai",
+	"crop_tembakau",
+	"crop_kopi",
+	"crop_tebu",
+	"crop_kakao",
+	"crop_cengkeh",
+	"crop_durian",
+	"crop_sawit",
+	"tool_cangkul",
+	"tool_babat",
+	"tier_biasa",
+	"tier_bagus",
+	"tier_super",
+	"tier_langka",
+	"tier_sultan",
+	"currency_rupiah",
+	"ui_lock",
+	"ui_phone",
+	"ui_warning",
 }
 
 Visuals.motion = { duration = 0.22, overshoot = 1.06 }
@@ -308,6 +346,12 @@ end
 
 function Visuals.color(name: string): string?
 	return Visuals.palette[name]
+end
+
+-- Size of one square phone tab so `count` of them (each with a 4 px shadow) fit `height`, never
+-- under the 44 px touch floor nor over `max` (BUG-044: five 54 px tabs overflowed a phone).
+function Visuals.fitTile(height: number, count: number, pad: number, max: number): number
+	return math.clamp(math.floor((height - pad * (count - 1)) / count) - 4, 44, max)
 end
 
 return Visuals

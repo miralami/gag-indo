@@ -1,7 +1,7 @@
 # Map review: our village against the reference
-Written 2026-12-22 for D21, revised the same day after the owner's answers (D22). Nothing here is built. **Verdict: adjust, with one re-layout after
-Gate 1.** Keep the 800 x 800 square, river, terraces and plot code. Gather the village around an alun-alun on drivable roads, bring plots closer,
-replace the horizon.
+Written 2026-12-22 for D21, revised the same day after the owner's answers (D22) and their request for more asymmetry. Nothing here is built.
+**Verdict: adjust, with one re-layout after Gate 1.** Keep the 800 x 800 square, river, terraces and plot code. Gather the village around an off-centre
+alun-alun on winding, drivable roads, bring plots closer, replace the horizon.
 
 **Sources.** Reference: 5-second frames, cited as m:ss, and its map screen (4:20). Ours: `MapSpec.luau`, `map_layout_v1.luau`, `MAP_LAYOUT_V1.md` (git
 42679ea), shots from 2026-11-25 to 12-11. Studio was not opened, so later edits to the place are not covered. **(inferred)** = not checked.
@@ -28,40 +28,45 @@ replace the horizon.
 reference also has long walks, but it fills them and sells vehicles. Ours are long and empty. **Better than theirs already:** the Balai axis, the
 hidden Gelap alley, the river bridge, the market roof.
 
-## 3. Proposed layout: alun-alun and roads
+## 3. Proposed layout: a village that grew around its alun-alun
 ![Peta sekarang dan usulan](map_jalan_desa.png)
 
-A grass town square sits in the middle with a road on all four sides. Village office north, musala west, market south, food and guard post east: the
-usual Javanese order. **Jalan Desa** is the street from the bridge and gapura up to the square. Plots line the outer loop road; rice starts behind them.
+The square sits west of centre and is slightly crooked. Village office north, musala west, market south, food and guard post east: the usual Javanese
+order. **Jalan Desa** bends up from the bridge and gapura. The angkot road wanders between fields, and plots bunch where families would have settled.
+Coordinates below are centres, rounded; yaw follows `MapSpec` (0 = door south, 90 = east).
 
-| Item | Now (x, z) | Proposed centre (x, z) | Change |
+| Item | Now (x, z) | Proposed (x, z), yaw | Change |
 |---|---|---|---|
-| Alun-alun | plaza 120 x 120, fountain | (0, 0), grass 128 x 112 | Open grass, one banyan with a bench ring, a flagpole. Takes over the football field |
-| Balai Desa | (0, -246) | (0, -109), door south | Moves to the square, with volcano and rice behind it |
-| Pak RT; Pos Polisi | (80, -112); (-80, -112) | (58, -110); (-58, -99), doors south | Small moves, same facing. Keep about 74 x 78 free for the `kantor_polisi` compound |
-| Musala | (46, 140) | (-106, 0), door east | West side of the square |
-| Pasar + Gelap | (-82, 102); (-61, 148) | (-51, 112); (-30, 158) | Slide as one piece, same facing. The Pasar opens onto the square; the back alley stays |
-| Warung; Pos Ronda + jail | (104, 84); (-165, -45) | (103, 36); (111, -36), doors west | East side of the square. Warung needs a real model |
-| Shops and houses | none | along Jalan Desa and beside the musala | **New, facades only.** No new shop system before Gate 1 |
-| Terminal and motorbike parking | none | (-124, 136), beside the Pasar | **Reserved** paved yard, used by food carts until vehicles exist |
-| Proyek site | reserved, empty (312, 186) | (110, 131), 68 x 60 | **Reserved, empty**, see below |
-| Sawah petak | none | north z -296..-196; west and east x 272..420 | **New** flat flooded fields |
+| Alun-alun | plaza 120 x 120, fountain | about (-58, -20), 130 x 110, four uneven sides | Open grass, banyan off to one side, flagpole. Takes over the football field |
+| Balai Desa | (0, -246) | (-73, -132), 6 | On the square, volcano and rice behind |
+| Pak RT; Pos Polisi | (80, -112); (-80, -112) | (-15, -139), 6; (-126, -116), 6 | Beside the Balai. About 65 x 65 is free for the `kantor_polisi` compound (tight, check its size) |
+| Musala | (46, 140) | (-172, -38), about 65 | Turned toward the qibla, so it sits askew to the square, as real ones do |
+| Pasar + Gelap | (-82, 102); (-61, 148) | (-75, 98), 186; (-49, 142), 186 | Almost in place. A back gang (*gang tikus*) leads to the Gelap |
+| Warung; Pos Ronda + jail | (104, 84); (-165, -45) | (56, 12), 277; (54, -40), 277 | East side of the square. Warung needs a real model |
+| Shops, houses | none | Jalan Desa and scattered, all at different angles | **New, facades only.** No new shop system before Gate 1 |
+| Terminal and motorbike parking | none | (-137, 110), beside the Pasar | **Reserved** paved yard; food carts use it until vehicles exist |
+| Proyek site | reserved, empty (312, 186) | (132, -44), 68 x 60 | **Reserved, empty**, see below |
+| Sawah | none near the roads | seven uneven fields between and behind the plots | **New.** One lies inside the loop, one touches the road at the eastern bend |
+| Irrigation channel | none | winds from the terraces past the Warung to the river | **New**, about 6 wide, small bridges at each road |
 | Terraces, Kebun, Empang, river | | unchanged | Keep. Park the crop showcase at (62, 232) |
 
-- **Roads, sized for vehicles:** 20 studs wide, two 10-stud lanes, for an angkot of about 8 x 16 (assumed). Inner kerb radius 20 at corners, 6-stud
-  verge with ditch, no poles or props on the asphalt. Loop at x = +/-170, z -172 to 194; cross roads at z = +/-66; square sides at x = +/-74.
-- **Angkot loop:** one-way clockwise, about 1,410 studs, 7 stops. Traffic keeps left, so on the outer loop the door side faces the plots. Stops are
-  10 x 24 lay-bys. It avoids the bridge, whose deck is 10 wide in `MapSpec` and would need 20 before an angkot could leave the village.
-- **Ojek and parking:** ojek base beside the Pos Ronda, a second at the gapura, a motorbike pad at each plot gate. All are only paving for now.
-- **Plots:** x = +/-222 at z -140, -62, 16, 94 and 172, gates on the loop. P1 moves to the west, nearest the Pasar, because `PlotService.claim` gives
-  out the first free plot. Most neighbours are 78 studs apart (now 102 to 193). P4-P5 and P9-P10 are a map-width apart, as two pairs are today.
-- **First frame:** today P1 looks north over the terraces; here it looks west, over the new sawah and into the 16:00 sun. That sawah is required.
-- **Horizon:** no boulders or conifers. Pale ridge layers all round, one volcano north behind the Balai.
+- **Roads, sized for vehicles:** 20 studs wide, two lanes, for an angkot of about 8 x 16 (assumed). Two short links are 14 wide. Inner kerb radius at
+  least 20, 6-stud verge with ditch, nothing standing on the asphalt.
+- **Angkot loop:** one-way clockwise, about 1,780 studs, 10 stops. Traffic keeps left, so the door side faces outward, where most plots are. **Every
+  plot gate is within 75 studs (5 s) of a stop, P10 included.** The loop avoids the bridge: its deck is 10 wide in `MapSpec`, 20 needed.
+- **Ojek and parking:** bases at the Pos Ronda and the gapura, a motorbike pad at each gate. All are only paving for now.
+- **Gang:** four footpaths: back of the Pasar, east plots to the square, the sawah path to the terraces, and a diagonal across the grass.
+- **Plots, in clusters of 3, 2, 4 and 1:** P1 (-214, 27), P2 (-276, 140), P3 (-192, 150); P4 (-246, -120), P5 (-202, -212); P6 (76, -268),
+  P7 (167, -261), P8 (119, -137), P9 (258, -146); P10 (-68, 222). Two spares, (305, 72) and (266, 178), allow 12. P1 is nearest the Pasar because
+  `PlotService.claim` gives out the first free plot. Inside a cluster, plots are 85 to 140 studs apart.
+- **Cost of the clusters:** "neighbour" in code means plot number +/-1. P3-P4, P5-P6, P9-P10 and P10-P1 count as neighbours but are 240 to 490 studs
+  apart (today two pairs are about 300). To fix it, list neighbours per plot instead; that is a small gameplay change, after Gate 1.
+- **First frame:** P1's camera looks west-north-west, over sawah to the volcano on the left of the map. Pale ridges elsewhere, no boulders or conifers.
 
-**Walk times, now to new.** Plot to Pasar: P1 31 to **11 s**, average 27 to **19 s**, slowest 32 to 28 s. P1 to Warung 27 to 21 s. One gets worse: P1 to
-Balai, 15 to 23 s. Pasar to the rest of the square: musala 7 s, Warung 12, Polisi 13, Balai 16, Ronda 16, Pak RT 19.
-**Beat sheet:** players start on their plot, so 0:00 to 0:45 do not change. First sale was measured at 47 to 52 s and should land near 0:35 (target
-1:30). The raid gossip (5:23) and warung rumour (6:54) run on timers, not on position.
+**Walk times, now to new.** Plot to Pasar: P1 31 to **8 s**, average 27 to **21 s**, slowest 32 to 32 s (P7, P8). P1 to Warung 27 to 16 s, P1 to Balai
+15 to 14 s, so that weak point is gone. Pasar to Warung 11 s, musala 11, Ronda 14, Balai 16, Polisi 16, Pak RT 19.
+**Beat sheet:** players start on their plot, so 0:00 to 0:45 do not change. First sale was measured at 47 to 52 s and should land near 0:30 to 0:35
+(target 1:30). The raid gossip (5:23) and warung rumour (6:54) run on timers, not on position.
 
 **Proyek Mangkrak: what the plan already says** (`PLAN.md` §2 and §4.2, v2.1, Master Plan Phase 3). Sales tax fills a village fund, the *Dana Desa*. The
 elected Kades picks a project: irrigation, paved road, pasar roof or pos kamling. Players give crops and labour; a finished project buffs the whole
@@ -106,6 +111,13 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 - `LookDevSpawnGroundR6.luau` (run in Play) still reads the **old** `MapSpec` roads, so its patches may already miss the v1.1 roads (inferred).
 - `MusicZone` and `LeaderboardBoard` parts: no repo script creates them; look in the place. Leave `Game.plotCenter` and `Greybox.luau` (fallback world).
 
+**What curves and angles cost:**
+- Fine as is: `PlotService` builds from the anchor's full rotation, `RaidCutscene.cameraFor` accepts any facing, `MapSpec` hubs accept any yaw.
+- `map_layout_v1.luau` `steps.yards` and `gateDirection` only know four directions. Yard ground, fences and gates need a rotated version.
+- `ShippingLookR7.paintPlots` paints soil in an unrotated square, so tilted plots would show soil corners outside the beds. Needs a small fix.
+- Roads are straight Parts today. Curves need short pieces with joints, or better, a few curved road meshes; meshes also save parts on phones.
+- Crooked sawah edges look stepped in 4-stud terrain, so use flat meshes or wedges for water and bunds.
+
 **Biggest risk:** `JuraganMap` lives in the place file, not in git, and its script has never been replayed on a fresh place. Work in a copy, save a
 version first, and make phase C a new script with its own undo.
 **Phone budget:** Play held about 37,900 instances on 2026-12-10, 32,513 of them in `JuraganMap.Village`. Streaming is off (D16), so every phone loads
@@ -113,5 +125,5 @@ all of it. The owner's phone gave about 30 fps at maximum graphics (2026-11-14).
 1. Phase A must **remove more than it adds**. Clear leftover LookDev folders first, but keep the NPC rigs `NpcDress` uses.
 2. A dense street puts more in one view. Stay under about 500 draw calls and 500k triangles (project targets); measure on the phone after A and B.
 
-**For the designer:** (1) Does the picture match your alun-alun? (2) What should Proyek Mangkrak do: the Dana Desa idea above, or something else?
-(3) Should angkot one day leave over the bridge? If yes, the bridge must be twice as wide.
+**For the designer:** (1) Is this asymmetric enough? (2) What should Proyek Mangkrak do: the Dana Desa idea above, or something else? (3) Should angkot
+one day cross the bridge? If yes, it must be twice as wide.

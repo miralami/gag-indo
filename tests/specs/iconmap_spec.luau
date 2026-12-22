@@ -12,7 +12,20 @@ return function(t, Env)
 		end)
 
 		t:it("maps every crop to a slot with a fallback and an uploaded v1 id", function()
-			local crops = { "padi", "singkong", "jagung", "bawang", "cabai", "tembakau", "kopi", "tebu", "kakao", "cengkeh", "durian", "sawit" }
+			local crops = {
+				"padi",
+				"singkong",
+				"jagung",
+				"bawang",
+				"cabai",
+				"tembakau",
+				"kopi",
+				"tebu",
+				"kakao",
+				"cengkeh",
+				"durian",
+				"sawit",
+			}
 			for _, cropId in crops do
 				local entry = IconMap.crops[cropId]
 				expect(entry ~= nil):toBe(true)
@@ -67,47 +80,19 @@ return function(t, Env)
 			expect(visuals.icons.phone.text):toBe("HP")
 		end)
 
-		t:it("candidate ids cover every IconMap slot and stay off by default", function()
-			local slots = {}
-			for _, entry in IconMap.crops do slots[#slots + 1] = entry.slot end
-			for _, entry in IconMap.currency do slots[#slots + 1] = entry.slot end
-			for _, entry in IconMap.tiers do slots[#slots + 1] = entry.slot end
-			for _, entry in IconMap.phoneApps do slots[#slots + 1] = entry.slot end
-			expect(#slots):toBe(27)
-			for _, slot in slots do
-				local id = IconMap.candidateIds[slot]
-				expect(type(id) == "number" and id > 0):toBe(true)
-			end
-			expect(IconMap.usingCandidates()):toBe(false)
-		end)
-
-		t:it("turning the r3 candidates off restores the shipped v1 ids, not blanks", function()
+		t:it("installs the uploaded icon for every crop, currency, tier and phone slot", function()
 			local visuals = { icons = {} }
 			IconMap.apply(visuals)
-			IconMap.applyCandidates(visuals, true)
-			expect(visuals.icons.crop_padi.id):toBe(IconMap.candidateIds.crop_padi)
-			IconMap.applyCandidates(visuals, false)
-			expect(visuals.icons.crop_padi.id):toBe(IconMap.crops.padi.id)
-			expect(visuals.icons.crop_padi.id > 0):toBe(true)
-		end)
-
-		t:it("applyCandidates swaps all slots on and restores the shipped ids off", function()
-			local visuals = { icons = {} }
-			IconMap.apply(visuals)
-			IconMap.applyCandidates(visuals, true)
-			expect(IconMap.usingCandidates()):toBe(true)
-			local changed = 0
-			for slot, id in IconMap.candidateIds do
-				expect(visuals.icons[slot].id):toBe(id)
-				expect(type(visuals.icons[slot].text) == "string"):toBe(true) -- letter kept
-				changed += 1
+			local count = 0
+			for _, family in { IconMap.crops, IconMap.currency, IconMap.tiers, IconMap.phoneApps } do
+				for _, entry in family do
+					expect(type(entry.id) == "number" and entry.id > 0):toBe(true)
+					expect(visuals.icons[entry.slot].id):toBe(entry.id)
+					expect(type(visuals.icons[entry.slot].text) == "string"):toBe(true)
+					count += 1
+				end
 			end
-			expect(changed):toBe(27)
-			IconMap.applyCandidates(visuals, false)
-			expect(IconMap.usingCandidates()):toBe(false)
-			for slot in IconMap.candidateIds do
-				expect(visuals.icons[slot].id):toBe(IconMap.shippedId(slot))
-			end
+			expect(count):toBe(27)
 		end)
 
 		t:it("gives the HUD chips and the Lapor tab drawn icons that apply() installs", function()
@@ -118,7 +103,6 @@ return function(t, Env)
 				expect(entry):toBeTruthy()
 				expect(entry.id > 0):toBe(true)
 				expect(visuals.icons[slot].id):toBe(entry.id)
-				expect(IconMap.shippedId(slot)):toBe(entry.id)
 			end
 		end)
 	end)

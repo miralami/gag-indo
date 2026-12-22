@@ -1,7 +1,6 @@
 --!nocheck
 -- WORK_QUEUE section O item 137: water_r8_a is the shipping default, written at client boot
--- independently of the LookDev candidate appliers. Pure Lune proof of the default values, their
--- copy semantics and the safeRanges; Env harness proof of the Terrain write path. No Studio claim.
+-- from Main.client. Pure Lune proof of the default values, their copy semantics and the safeRanges; Env harness proof of the Terrain write path. No Studio claim.
 
 local fs = require("@lune/fs")
 
@@ -19,7 +18,6 @@ return function(t, Env)
 	local Data = Env.new():require("shared/ModelMapWaterR8")
 	local waterSrc = fs.readFile("src/client/World/Water.luau")
 	local mainSrc = fs.readFile("src/client/Main.client.luau")
-	local harnessSrc = fs.readFile("tools/studio/review_check_r8.luau")
 
 	local function mount(withTerrain)
 		local env = Env.new()
@@ -124,14 +122,11 @@ return function(t, Env)
 			expect(waterSrc:find("LookDev.enable", 1, true) == nil):toBe(true)
 		end)
 
-		t:it("boots next to the sky and ships a read-only harness line before WATER_SAFE", function()
+		t:it("boots right after the sky from Main.client", function()
 			local skyAt = mainSrc:find('guarded("Sky.mount"', 1, true)
 			local waterAt = mainSrc:find('guarded("Water.mount"', 1, true)
 			expect(skyAt ~= nil and waterAt ~= nil and waterAt > skyAt):toBe(true)
 			expect(mainSrc:find("local Water = require(script.Parent.World.Water)", 1, true) ~= nil):toBe(true)
-			local defaultAt = harnessSrc:find('"WATER_DEFAULT"', 1, true)
-			local safeAt = harnessSrc:find('"WATER_SAFE"', 1, true)
-			expect(defaultAt ~= nil and safeAt ~= nil and defaultAt < safeAt):toBe(true)
 		end)
 	end)
 end

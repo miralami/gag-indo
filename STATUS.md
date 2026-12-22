@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-22 · suite 2,141 passing · selene 0/0/0
+**Updated:** 2026-12-22 · suite 2,120 passing · selene 0/0/0
 
 This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
@@ -13,6 +13,9 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
+- **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are
+  gone (`LUNE-ONLY`; world, water, sky and sounds not re-checked in Play). `LookDevAssetLoader` and
+  `AssetBlocklist` stay. `src/shared/World/DayCycleLive.luau` stays as the unwired plan for D19.
 - **UI redesign (D20):** phases 1 to 4 `SEEN-IN-STUDIO` (5-tab phone panel, Toko, HUD).
 
 ## Next

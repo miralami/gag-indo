@@ -1,7 +1,6 @@
 --!strict
--- LookDevFailures: per-family load-failure counters for round-7 Studio checks (WORK_QUEUE §K).
--- Pure table module: no engine API, no asset IDs. Appliers set their count at the end of apply();
--- review_check_r7.luau reads the same module instance in the Server VM and prints CHECK lines.
+-- LookDevFailures: per-family load-failure counters for LookDevAssetLoader.
+-- Pure table module: no engine API, no asset IDs.
 -- A count is never reset by a successful load inside the same apply() call: any failure is a FAIL.
 
 local LookDevFailures = {}

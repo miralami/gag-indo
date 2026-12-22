@@ -1,6 +1,6 @@
 --!strict
--- Pure plan for the OFF-BY-DEFAULT "day_cycle" LookDev candidate (WORK_QUEUE round 3 item 25).
--- No Roblox services: the client adapter owns Heartbeat, Tweens and Instances. This module only
+-- Pure plan for the live day cycle (decision D19). Nothing requires it yet: the client adapter was
+-- removed on 2026-12-22 and has to be rebuilt when D19 ships. No Roblox services. This module only
 -- reuses DayCycle (presetFor / phaseInfo / ADZAN_SETTING_KEY) and never mutates it.
 
 local DayCycle = require(script.Parent.DayCycle)
@@ -115,7 +115,7 @@ function DayCycleLive.lampPositions(): { { number } }
 	return out
 end
 
--- Fresh plan per call. The applier ignores the LookDev-supplied plan until main adds the candidate.
+-- Fresh plan per call.
 function DayCycleLive.plan(): any
 	return {
 		id = DayCycleLive.ID,

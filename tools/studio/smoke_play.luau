@@ -1,13 +1,12 @@
 --!nocheck
 -- tools/studio/smoke_play.luau — WORK_QUEUE section N item 107: clean-Play smoke test.
--- Run once for the default look and once for full_r9. CHECK SMOKE_CLEAN = 0 violations.
+-- Run on the default look. CHECK SMOKE_CLEAN = 0 violations.
 --
 -- Luau cannot call the Roblox Studio MCP tool get_console_output (main-session only), so the
 -- main session drives this harness:
 --   1. snapshot get_console_output() right before a fresh Play (the Output log ACCUMULATES and
 --      there is no clear-console tool);
---   2. start a fresh Play — default look, or stage full_r9 via 13 LookDevReview.enableAdditive
---      calls in the Server VM;
+--   2. start a fresh Play;
 --   3. wait 60 s;
 --   4. snapshot get_console_output() again and take the MULTISET DELTA (lines emitted during the
 --      window; old stale lines are excluded, not hidden);

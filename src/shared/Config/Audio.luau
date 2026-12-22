@@ -62,7 +62,7 @@ Audio.sounds = {
 	ambience_badai = { group = "ambience", id = 9112853563, looped = true, volume = 0.45 },
 	ambience_kabut = { group = "ambience", id = 9112826489, looped = true, volume = 0.25 },
 
-	-- day-cycle time-of-day beds (LookDev candidate "day_cycle"). Built in REAPER from Wikimedia
+	-- day-cycle time-of-day beds (decision D19, not played yet). Built in REAPER from Wikimedia
 	-- Commons recordings (tools/audio/sound_build.py, sources and licences in assets/audio/SOURCES.md)
 	-- and uploaded on 2026-12-11. `adzan` is deliberately LOW and can be switched off via
 	-- Shared.Settings.AdzanSetting.

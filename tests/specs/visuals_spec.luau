@@ -38,6 +38,17 @@ return function(t, Env)
 			end
 		end)
 
+		t:it("ships all seven texture slots empty, so parts use the built-in material and colour", function()
+			for _, slot in { "bambu", "genteng", "seng", "paving", "sawah", "kertas", "tanah" } do
+				expect(Visuals.textures[slot]):toBe(0)
+			end
+			local count = 0
+			for _ in Visuals.textures do
+				count += 1
+			end
+			expect(count):toBe(7)
+		end)
+
 		t:it("matches ART.md type and spacing scale specifications", function()
 			expect(Visuals.type.display):toBe(28)
 			expect(Visuals.type.heading):toBe(18)

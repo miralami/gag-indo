@@ -1,7 +1,5 @@
 -- Water: the client shipping default for river water (WORK_QUEUE section O item 137). The
--- designer chose water_r8_a; its five Terrain values are applied at boot next to the shipping
--- sky, with NO LookDev enable call. The r8 candidate appliers stay off by default and keep their
--- own save/restore state, so enabling/disabling one restores this default.
+-- designer chose water_r8_a; its five Terrain values are applied at boot next to the sky.
 --
 -- No instance is created and no asset ID appears here. Every engine read/write is pcall-guarded.
 
@@ -27,8 +25,7 @@ function Water.defaultValues()
 	}
 end
 
--- Applied once from Main.client at startup. Independent of LookDevWaterR8.appliers.a: calling
--- that applier here would set its `applied` flag and break its later enable/disable round-trip.
+-- Applied once from Main.client at startup.
 function Water.mount()
 	local okWorkspace, workspaceService = pcall(function()
 		return game:GetService("Workspace")

@@ -19,6 +19,18 @@ return function(t, Env)
 				expect(#AudioPolicy.audit(Config.groups, Config.sounds)):toBe(0)
 			end)
 
+			t:it("ships both music beds as looping uploads in the music group", function()
+				local Config = Env.new():require("shared/Config/Audio")
+				for _, key in { "music_sawah", "music_hutan" } do
+					expect(Config.sounds[key].id > 0):toBe(true)
+					expect(Config.sounds[key].group):toBe("music")
+					expect(Config.sounds[key].looped):toBe(true)
+				end
+				-- The two Creator Store candidates that were reviewed and not shipped.
+				expect(Config.sounds.music_sawah.id ~= 9042889348):toBe(true)
+				expect(Config.sounds.music_hutan.id ~= 9048807207):toBe(true)
+			end)
+
 			t:it("flags a sound whose group is not registered", function()
 				local problems = AudioPolicy.audit({ music = 0.5 }, { s = { group = "nope", volume = 0.5, id = 1 } })
 				expect(#problems):toBeGreaterThan(0)
@@ -26,13 +38,10 @@ return function(t, Env)
 			end)
 
 			t:it("flags invalid volume and asset id", function()
-				local problems = AudioPolicy.audit(
-					{ music = 0.5 },
-					{
-						badvol = { group = "music", volume = 1.5, id = 1 },
-						badid = { group = "music", volume = 0.5, id = 1.5 },
-					}
-				)
+				local problems = AudioPolicy.audit({ music = 0.5 }, {
+					badvol = { group = "music", volume = 1.5, id = 1 },
+					badid = { group = "music", volume = 0.5, id = 1.5 },
+				})
 				expect(#problems):toBe(2)
 			end)
 

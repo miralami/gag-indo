@@ -23,7 +23,7 @@ SpawnGroundMapR6.colours = {
 	corridor = { 150, 116, 76 },
 }
 
--- Built-in material names only (LookDev.isBuiltinMaterial allowlist). No asphalt, no Slate kerb.
+-- Built-in material names only (no asset IDs). No asphalt, no Slate kerb.
 SpawnGroundMapR6.materials = {
 	path = "Ground",
 	feather = "Mud",

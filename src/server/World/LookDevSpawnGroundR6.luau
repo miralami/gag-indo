@@ -1,8 +1,8 @@
 --!nocheck
--- LookDevSpawnGroundR6: SERVER-ONLY applier for the OFF-BY-DEFAULT "spawn_ground_r6" candidate
--- (WORK_QUEUE item 45). Server-created Parts replicate to the Client viewport; no client hook.
+-- LookDevSpawnGroundR6: SERVER-ONLY applier for the shipping dirt-road ground look (WORK_QUEUE
+-- item 45). Server-created Parts replicate to the Client viewport; no client hook.
 --
--- Nothing happens until LookDev.enable("spawn_ground_r6") is called from Studio. apply() hides the
+-- Nothing happens until ShippingLookR7 calls apply() at startup. apply() hides the
 -- Greybox road/arm/ring/continuation/RoadEdge Parts, overlapping MudPatches and any FloraGrass
 -- wedge whose XZ footprint touches a flower bed or a tagged plot. It records the EXACT prior
 -- Visible/CanCollide of every hidden Instance, then builds tanah Parts over the FULL road corridor
@@ -13,7 +13,6 @@
 -- No asset IDs live here: colours/materials/heights/margins come from Shared.SpawnGroundMapR6.
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local LookDev = require(Shared.LookDev)
 local SpawnGroundMapR6 = require(Shared.SpawnGroundMapR6)
 local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
@@ -306,8 +305,6 @@ local function restore()
 		savedFolderParent = nil
 	end
 end
-
-LookDev.register("spawn_ground_r6", { apply = apply, restore = restore })
 
 LookDevSpawnGroundR6.apply = apply
 LookDevSpawnGroundR6.restore = restore

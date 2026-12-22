@@ -52,6 +52,9 @@ return function(t, Env, Fakes)
 			end,
 		}
 		env.globals.CFrame = {
+			Angles = function()
+				return cf
+			end,
 			new = function()
 				return cf
 			end,
@@ -280,9 +283,9 @@ return function(t, Env, Fakes)
 			expect(fx.data.tiles.t1 ~= nil):toBe(true)
 		end)
 
-		-- BUG-036: the crown was looked up under the crop but parented to the tile, so one was left behind
-		-- on every redraw.
-		t:it("parents the crop crown to the crop so it goes with it (BUG-036)", function()
+		-- BUG-036: a crown was parented to the tile and one was left behind on every redraw. Every piece of
+		-- a crop now hangs under the one "Crop" part.
+		t:it("hangs every crop piece under the crop so it goes with it (BUG-036)", function()
 			local fx = makeFarmEnv()
 			local made = {}
 			local new = fx.env.globals.Instance.new
@@ -292,14 +295,14 @@ return function(t, Env, Fakes)
 				return part
 			end
 			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
-			local crowns = 0
+			local pieces = 0
 			for _, part in made do
-				if part.Name == "Stem" then
-					crowns += 1
+				if part.Name == "Piece" then
+					pieces += 1
 					expect(part.Parent.Name):toBe("Crop")
 				end
 			end
-			expect(crowns):toBe(1)
+			expect(pieces):toBeAtLeast(2)
 		end)
 
 		-- BUG-035: spending, raids and lost crops never re-checked the seed floor, only join, harvest

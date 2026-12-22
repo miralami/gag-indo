@@ -96,10 +96,22 @@ local S: { [string]: { id: string, en: string } } = {
 	hud_close = { id = "Tutup", en = "Close" },
 	hud_seed_count = { id = "%s x%s", en = "%s x%s" },
 	hud_locked = { id = "Pangkat %s", en = "Rank %s" },
-	hud_tip_cash = { id = "Uangmu. Dipakai untuk bibit, alat, dan sewa buruh.", en = "Your money. Spend it on seeds, tools and farm hands." },
-	hud_tip_sack = { id = "Karung: hasil panen yang kamu bawa / kapasitasnya.", en = "Sack: crops you carry / how many it holds." },
-	hud_tip_sus = { id = "Sus: kecurigaan polisi. Di 80, kamu bisa dirazia.", en = "Sus: police suspicion. At 80 you can be raided." },
-	hud_tip_namabaik = { id = "Nama Baik: reputasimu di desa. Naik kalau membantu tetangga.", en = "Nama Baik: your standing in the village. It rises when you help neighbours." },
+	hud_tip_cash = {
+		id = "Uangmu. Dipakai untuk bibit, alat, dan sewa buruh.",
+		en = "Your money. Spend it on seeds, tools and farm hands.",
+	},
+	hud_tip_sack = {
+		id = "Karung: hasil panen yang kamu bawa / kapasitasnya.",
+		en = "Sack: crops you carry / how many it holds.",
+	},
+	hud_tip_sus = {
+		id = "Sus: kecurigaan polisi. Di 80, kamu bisa dirazia.",
+		en = "Sus: police suspicion. At 80 you can be raided.",
+	},
+	hud_tip_namabaik = {
+		id = "Nama Baik: reputasimu di desa. Naik kalau membantu tetangga.",
+		en = "Nama Baik: your standing in the village. It rises when you help neighbours.",
+	},
 	hud_phone = { id = "HP", en = "Phone" },
 	shop_buy = { id = "Beli %s (Rp %s)", en = "Buy %s (Rp %s)" },
 	shop_buy_all = { id = "Semua %s (Rp %s)", en = "All %s (Rp %s)" },
@@ -473,7 +485,10 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_tool_sack = { id = "%s: karung +%s", en = "%s: sack +%s" },
 	kit_tool_row = { id = "%s: tanam satu baris sekaligus", en = "%s: plants a whole row" },
 	kit_worn = { id = "Sedang dipakai", en = "Wearing" },
-	kit_loan_terms = { id = "Bayar Rp %s dalam %s menit, bunga %s%%/jam", en = "Pay back Rp %s in %s min, %s%% interest an hour" },
+	kit_loan_terms = {
+		id = "Bayar Rp %s dalam %s menit, bunga %s%%/jam",
+		en = "Pay back Rp %s in %s min, %s%% interest an hour",
+	},
 	kit_loan_active = { id = "Hutang Rp %s, jatuh tempo %s", en = "Owe Rp %s, due in %s" },
 	kit_loan_small = { id = "Pinjaman kecil", en = "Small loan" },
 	kit_loan_big = { id = "Pinjaman besar", en = "Big loan" },
@@ -492,9 +507,15 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_item_amplop_sub = { id = "Tutup mulut saksi", en = "Hush a witness" },
 	kit_item_jaminan_sub = { id = "Keluar sel lebih cepat", en = "Out of jail faster" },
 	kit_evidence_empty = { id = "Belum ada bukti", en = "No evidence yet" },
-	kit_evidence_empty_sub = { id = "Rekam tetangga yang curang untuk dilaporkan", en = "Record a neighbour cheating to report them" },
+	kit_evidence_empty_sub = {
+		id = "Rekam tetangga yang curang untuk dilaporkan",
+		en = "Record a neighbour cheating to report them",
+	},
 	kit_no_growing_sub = { id = "Tanam bibit dulu di lahanmu", en = "Plant seeds on your plot first" },
-	kit_no_neighbors_sub = { id = "Muncul saat tetangga lahanmu online", en = "Shows up when the plot owners next to you are online" },
+	kit_no_neighbors_sub = {
+		id = "Muncul saat tetangga lahanmu online",
+		en = "Shows up when the plot owners next to you are online",
+	},
 	kit_evidence_sub = { id = "Lapor sebelum %s menit habis", en = "Report within %s min" },
 	n_cosmetic_bought = { id = "%s dibeli!", en = "%s bought!" },
 	n_cosmetic_equipped = { id = "%s dipakai.", en = "%s equipped." },
@@ -518,6 +539,10 @@ local S: { [string]: { id: string, en: string } } = {
 	-- raid overlay
 	raid_breaking = { id = "BREAKING NEWS", en = "BREAKING NEWS" },
 	raid_title = { id = "OPERASI SAPU BERSIH", en = "OPERATION CLEAN SWEEP" },
+	raid_spectate_subtitle = {
+		id = "Rumah tetangga digerebek. Kali ini bukan kamu.",
+		en = "Your neighbour is getting raided. Not you, this time.",
+	},
 	raid_subtitle = { id = "Polisi Desa datang ke ladangmu!", en = "The Village Police are at your farm!" },
 	raid_viral_title = { id = "VIRAL", en = "VIRAL" },
 	raid_viral_subtitle = {

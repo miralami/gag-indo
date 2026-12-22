@@ -7,6 +7,7 @@
 
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local CropShapes = require(Shared.CropShapes)
 local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
@@ -76,22 +77,6 @@ local function checkSeedFloor(player: Player): boolean
 	return true
 end
 
-local function cropToken(cropId: string): string
-	if cropId == "padi" or cropId == "tebu" then
-		return "kunyit"
-	end
-	if cropId == "cabai" or cropId == "bawang" then
-		return "merah"
-	end
-	if cropId == "kopi" or cropId == "cengkeh" or cropId == "tembakau" then
-		return "bambu"
-	end
-	if cropId == "durian" or cropId == "sawit" then
-		return "daun"
-	end
-	return "padi"
-end
-
 local FarmService = {}
 
 type Pending = {
@@ -149,20 +134,8 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 		end
 		return
 	end
-	local crop = Crops.list[cropId]
-	if not crop then
+	if not Crops.list[cropId] then
 		return
-	end
-	local visual = existing
-	if not visual then
-		local p = Instance.new("Part")
-		p.Name = "Crop"
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.Material = Enum.Material.Grass
-		p.Parent = tile
-		visual = p
 	end
 	-- refreshTile always writes finite numeric attributes for a planted tile; the assertions
 	-- are type-only (GetAttribute is typed `any?`) and do not change runtime behaviour.
@@ -171,37 +144,43 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 		then "siap"
 		elseif elapsed < math.max(1, math.floor((tile:GetAttribute("GrowSeconds") :: number) / 3)) then "bibit"
 		else "tumbuh"
-	local stage = Visuals.cropStages[stageName]
-	local size = stage.stem
-	local stem = visual:FindFirstChild("Stem") :: Part?
-	if not stem then
-		stem = Instance.new("Part")
-		stem.Name = "Stem"
-		stem.Shape = Enum.PartType.Ball
-		stem.Anchored = true
-		stem.CanCollide = false
-		stem.CanQuery = false
-		stem.Parent = visual -- under the crop, so it is found again and destroyed with it (BUG-036)
+	local signature = `{cropId}|{stageName}|{hot}`
+	local visual = existing
+	if visual and visual:GetAttribute("Look") ~= signature then
+		visual:Destroy()
+		visual = nil
 	end
-	visual.Shape = Enum.PartType.Block
-	visual.Size = Vector3.new(0.35, size, 0.35)
-	visual.Material = Enum.Material.Wood
-	local crownScale = stage.crown
-	local crown = (
-		if cropId == "padi"
-				or cropId == "tebu"
-				or cropId == "jagung"
-			then Vector3.new(2.1, 0.45, 1.5)
-			else Vector3.new(1.7, 1.5, 1.7)
-	) * crownScale
-	stem.Size = crown
-	stem.Shape = Enum.PartType.Ball
-	if hot then
-		visual.Color = HOT_COLOR
-		stem.Color = if ready then HOT_COLOR else Color3.fromHex(Visuals.palette.daun)
-	else
-		visual.Color = Color3.fromHex(Visuals.palette[cropToken(cropId)])
-		stem.Color = if ready then crop.color else Color3.fromHex(Visuals.palette.daun)
+	if not visual then
+		-- The first piece is the "Crop"; the rest hang under it, so they go when it goes.
+		local root: Part? = nil
+		for index, piece in CropShapes.parts(cropId, stageName) do
+			local part = Instance.new("Part")
+			part.Name = if index == 1 then "Crop" else "Piece"
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CastShadow = false
+			part.Material = Enum.Material.SmoothPlastic
+			part.Shape = Enum.PartType[piece.shape]
+			part.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3])
+			part.Color = if hot and piece.leaf
+				then HOT_COLOR
+				else Color3.fromRGB(piece.color[1], piece.color[2], piece.color[3])
+			part.CFrame = tile.CFrame
+				* CFrame.new(piece.pos[1], tile.Size.Y / 2 + piece.pos[2], piece.pos[3])
+				* CFrame.Angles(math.rad(piece.rot[1]), math.rad(piece.rot[2]), math.rad(piece.rot[3]))
+			if root then
+				part.Parent = root
+			else
+				part.Parent = tile
+				root = part
+			end
+		end
+		visual = root
+		if not visual then
+			return
+		end
+		visual:SetAttribute("Look", signature)
 	end
 	local tier = Visuals.rarity[tierId or Tiers.default]
 	if tier and tier.effect ~= "none" then
@@ -242,8 +221,6 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 			end
 		end
 	end
-	visual.CFrame = tile.CFrame * CFrame.new(0, tile.Size.Y / 2 + size / 2, 0)
-	stem.CFrame = tile.CFrame * CFrame.new(0, tile.Size.Y / 2 + size + crown.Y / 2 - 0.2, 0)
 
 	local glow = visual:FindFirstChild("HotGlow") :: PointLight?
 	if hot and not glow then

@@ -110,6 +110,10 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		CFrame = cf * CFrame.new(-11, 3, -(rows * STEP / 2 + 3)),
 		Color = Color3.fromRGB(140, 100, 60),
 		Material = Enum.Material.Wood,
+		-- Only the floating name is shown: it hides close up (Tiles), which left a blank plank.
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
 	})
 	signPost.Parent = model
 	local sign = Props.billboard(signPost, 3, Vector2.new(220, 50), { maxDistance = 60 })

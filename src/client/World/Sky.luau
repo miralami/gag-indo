@@ -87,7 +87,7 @@ local function configureStatic()
 	Lighting.ShadowSoftness = 0.3
 	Lighting.EnvironmentDiffuseScale = 1
 	Lighting.EnvironmentSpecularScale = 0.5
-	Lighting.ExposureCompensation = 0.08
+	Lighting.ExposureCompensation = 0.15
 
 	-- LookDevSkyR6 atmosphere stack, applied with no enable call. Seasons still tween
 	-- these same properties below, so the preset wins once apply() runs. The item-242 haze floor
@@ -134,7 +134,7 @@ local function apply()
 	local cuaca = ReplicatedStorage:GetAttribute("Cuaca")
 	local preset = Seasons.skyFor(musim, cuaca)
 
-	Lighting.ExposureCompensation = 0.08
+	Lighting.ExposureCompensation = 0.15
 
 	TweenService:Create(Lighting, TWEEN, {
 		ClockTime = preset.clockTime,

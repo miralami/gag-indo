@@ -66,128 +66,140 @@ return function(t, Env, Fakes)
 
 	-- Fake world + fakes around the REAL FarmService, shared by the describes below.
 	local function setupFarm()
-			env2 = Env.new()
-			advanced = {}
-			quests = {}
-			harvested = {}
+		env2 = Env.new()
+		advanced = {}
+		quests = {}
+		harvested = {}
 
-			-- The real doPlant builds world parts; give the fake env just enough of them.
-			local cf = setmetatable({}, { __mul = function() return cf end })
-			local function newPart(name)
-				local node = { Name = name, _children = {}, _attributes = {}, CFrame = cf }
-				function node:SetAttribute(key, value)
-					self._attributes[key] = value
-				end
-				function node:GetAttribute(key)
-					return self._attributes[key]
-				end
-				function node:FindFirstChild(childName)
-					return self._children[childName]
-				end
-				function node:Destroy() end
-				return node
-			end
-			tile1 = newPart("Tile_1")
-			tile1.Size = env2.Vector3.new(6, 0.5, 6)
-			tile1.Position = env2.Vector3.new(0, 0, 0)
-			tile1._children.Prompt = { Enabled = false }
-			tile2 = newPart("Tile_2")
-			tile2.Size = env2.Vector3.new(6, 0.5, 6)
-			tile2.Position = env2.Vector3.new(0, 0, 8)
-			tile2._children.Prompt = { Enabled = false }
-			plot = { index = 1, tiles = { [1] = tile1, [2] = tile2 }, spawnCFrame = { Position = env2.Vector3.new(0, 0, 0) } }
-
-			env2.globals.Instance = { new = function(className)
-				return newPart(className)
-			end }
-			env2.globals.CFrame = { new = function()
+		-- The real doPlant builds world parts; give the fake env just enough of them.
+		local cf = setmetatable({}, {
+			__mul = function()
 				return cf
-			end }
-			env2.globals.Color3.fromHex = function()
-				return {}
+			end,
+		})
+		local function newPart(name)
+			local node = { Name = name, _children = {}, _attributes = {}, CFrame = cf }
+			function node:SetAttribute(key, value)
+				self._attributes[key] = value
 			end
-			local vectorMeta = getmetatable(env2.Vector3.new(0, 0, 0))
-			vectorMeta.__mul = function(a, b)
-				return env2.Vector3.new(a.X * b, a.Y * b, a.Z * b)
+			function node:GetAttribute(key)
+				return self._attributes[key]
 			end
+			function node:FindFirstChild(childName)
+				return self._children[childName]
+			end
+			function node:Destroy() end
+			return node
+		end
+		tile1 = newPart("Tile_1")
+		tile1.Size = env2.Vector3.new(6, 0.5, 6)
+		tile1.Position = env2.Vector3.new(0, 0, 0)
+		tile1._children.Prompt = { Enabled = false }
+		tile2 = newPart("Tile_2")
+		tile2.Size = env2.Vector3.new(6, 0.5, 6)
+		tile2.Position = env2.Vector3.new(0, 0, 8)
+		tile2._children.Prompt = { Enabled = false }
+		plot =
+			{ index = 1, tiles = { [1] = tile1, [2] = tile2 }, spawnCFrame = { Position = env2.Vector3.new(0, 0, 0) } }
 
-			local playerData = Fakes.playerData()
-			remotes = Fakes.remotes(env2)
-			env2:mock("shared/Remotes", remotes)
-			env2:mock("server/Data/PlayerData", playerData)
-			env2:mock("server/Net/Notify", Fakes.notify())
-			env2:mock("server/Net/RateLimit", Fakes.rateLimit(true))
-			env2:mock("server/Net/State", { touch = function() end })
-			env2:mock("server/Live/LiveConfig", {
-				getRuntime = function()
-					return { musim = "kemarau", anomali = "none", cuaca = "cerah" }
-				end,
-			})
-			env2:mock("server/Analytics/Analytics", {
-				track = function() end,
-				log = function() end,
-			})
-			env2:mock("server/Economy/EconomyService", {
-				hasRank = function()
-					return true
-				end,
-				sync = function() end,
-				addHarvest = function(_, cropId, quality, options)
-					table.insert(harvested, { cropId = cropId, quality = quality, options = options })
-					Produce.add(data.produce, cropId, quality, options)
-				end,
-				near = function()
-					return true
-				end,
-				refreshRank = function() end,
-				addCash = function() end,
-				trySpend = function()
-					return true
-				end,
-			})
-			env2:mock("server/Progression/AlmanakService", {
-				record = function()
-					return nil
-				end,
-			})
-			env2:mock("server/Progression/BadgeService", { award = function() end })
-			env2:mock("server/Progression/OnboardingService", {
-				advance = function(_, stepId)
-					advanced[stepId] = (advanced[stepId] or 0) + 1
-					return true
-				end,
-			})
-			env2:mock("server/Progression/QuestService", {
-				progress = function(_, action)
-					quests[action] = (quests[action] or 0) + 1
-				end,
-			})
-			env2:mock("server/Farm/PlotService", {
-				getPlotOf = function()
-					return plot
-				end,
-				getPlot = function()
-					return plot
-				end,
-				onTilePrompt = function(callback)
-					tilePrompt = callback
-				end,
-			})
-			env2:mock("server/World/Village", {
-				getPosition = function()
-					return env2.Vector3.new(0, 0, 0)
-				end,
-			})
+		env2.globals.Instance = {
+			new = function(className)
+				return newPart(className)
+			end,
+		}
+		env2.globals.CFrame = {
+			Angles = function()
+				return cf
+			end,
+			new = function()
+				return cf
+			end,
+		}
+		env2.globals.Color3.fromHex = function()
+			return {}
+		end
+		local vectorMeta = getmetatable(env2.Vector3.new(0, 0, 0))
+		vectorMeta.__mul = function(a, b)
+			return env2.Vector3.new(a.X * b, a.Y * b, a.Z * b)
+		end
 
-			Crops = env2:require("shared/Config/Crops")
-			Produce = env2:require("shared/Produce")
-			GameConfig = env2:require("shared/Config/Game")
-			ToolService = env2:require("server/Farm/ToolService")
-			StorageService = env2:require("server/Farm/StorageService")
-			FarmService = env2:require("server/Farm/FarmService")
-			player = Fakes.player(env2)
-			plot.owner = player
-			data = playerData.set(player, Fakes.newData(env2))
+		local playerData = Fakes.playerData()
+		remotes = Fakes.remotes(env2)
+		env2:mock("shared/Remotes", remotes)
+		env2:mock("server/Data/PlayerData", playerData)
+		env2:mock("server/Net/Notify", Fakes.notify())
+		env2:mock("server/Net/RateLimit", Fakes.rateLimit(true))
+		env2:mock("server/Net/State", { touch = function() end })
+		env2:mock("server/Live/LiveConfig", {
+			getRuntime = function()
+				return { musim = "kemarau", anomali = "none", cuaca = "cerah" }
+			end,
+		})
+		env2:mock("server/Analytics/Analytics", {
+			track = function() end,
+			log = function() end,
+		})
+		env2:mock("server/Economy/EconomyService", {
+			hasRank = function()
+				return true
+			end,
+			sync = function() end,
+			addHarvest = function(_, cropId, quality, options)
+				table.insert(harvested, { cropId = cropId, quality = quality, options = options })
+				Produce.add(data.produce, cropId, quality, options)
+			end,
+			near = function()
+				return true
+			end,
+			refreshRank = function() end,
+			addCash = function() end,
+			trySpend = function()
+				return true
+			end,
+		})
+		env2:mock("server/Progression/AlmanakService", {
+			record = function()
+				return nil
+			end,
+		})
+		env2:mock("server/Progression/BadgeService", { award = function() end })
+		env2:mock("server/Progression/OnboardingService", {
+			advance = function(_, stepId)
+				advanced[stepId] = (advanced[stepId] or 0) + 1
+				return true
+			end,
+		})
+		env2:mock("server/Progression/QuestService", {
+			progress = function(_, action)
+				quests[action] = (quests[action] or 0) + 1
+			end,
+		})
+		env2:mock("server/Farm/PlotService", {
+			getPlotOf = function()
+				return plot
+			end,
+			getPlot = function()
+				return plot
+			end,
+			onTilePrompt = function(callback)
+				tilePrompt = callback
+			end,
+		})
+		env2:mock("server/World/Village", {
+			getPosition = function()
+				return env2.Vector3.new(0, 0, 0)
+			end,
+		})
+
+		Crops = env2:require("shared/Config/Crops")
+		Produce = env2:require("shared/Produce")
+		GameConfig = env2:require("shared/Config/Game")
+		ToolService = env2:require("server/Farm/ToolService")
+		StorageService = env2:require("server/Farm/StorageService")
+		FarmService = env2:require("server/Farm/FarmService")
+		player = Fakes.player(env2)
+		plot.owner = player
+		data = playerData.set(player, Fakes.newData(env2))
 	end
 
 	t:describe("FarmService.commitAttempt", function()
@@ -239,7 +251,9 @@ return function(t, Env, Fakes)
 		t:it("refuses a malformed attempt without touching the save", function()
 			expect(FarmService.commitAttempt(player, nil, 0.9)):toBe(false)
 			expect(FarmService.commitAttempt(player, { tile = 1, action = "sell" }, 0.9)):toBe(false)
-			expect(FarmService.commitAttempt(player, { tile = 1, action = "plant", cropId = "padi" }, "high")):toBe(false)
+			expect(FarmService.commitAttempt(player, { tile = 1, action = "plant", cropId = "padi" }, "high")):toBe(
+				false
+			)
 			expect(data.tiles.t1):toBeNil()
 			expect(data.items.seed_padi):toBe(GameConfig.startSeeds.padi)
 		end)

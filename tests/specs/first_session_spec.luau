@@ -16,6 +16,7 @@ return function(t, Env, Fakes)
 			env:mock("server/Data/PlayerData", playerData)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Analytics/Analytics", analytics)
+			env:mock("shared/Remotes", Fakes.remotes(env))
 
 			FirstSession = env:require("server/Progression/FirstSession")
 			player = Fakes.player(env)
@@ -105,6 +106,20 @@ return function(t, Env, Fakes)
 			expect(last.funnel):toBe("first_session")
 			expect(last.step):toBe(7)
 			expect(last.name):toBe("scripted_raid")
+		end)
+
+		-- MASTER_PLAN §4 beat 5:30: the new player watches a neighbour get raided; it was only a toast.
+		t:it("plays the raid scene to a spectator, with nothing to pay", function()
+			local Remotes = env:require("shared/Remotes")
+			local sent = {}
+			Remotes.Raid_Start.FireClient = function(_, _, payload)
+				table.insert(sent, payload)
+			end
+			FirstSession.tick(player, 330)
+			FirstSession.tick(player, 335)
+			expect(#sent):toBe(1)
+			expect(sent[1].phase):toBe("spectate")
+			expect(sent[1].fine):toBeNil()
 		end)
 
 		t:it("triggers Warung rumour at 420s and sets flag", function()

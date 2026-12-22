@@ -10,7 +10,8 @@ local Onboarding = {}
 Onboarding.steps = {
 	{ id = "plant", labelKey = "tutorial_plant" },
 	{ id = "harvest", labelKey = "tutorial_harvest" },
-	{ id = "sell", labelKey = "tutorial_sell" },
+	-- `target` is the prompt tag the client draws a guide line to.
+	{ id = "sell", labelKey = "tutorial_sell", target = "PasarPrompt" },
 	{ id = "buy", labelKey = "tutorial_buy" },
 }
 

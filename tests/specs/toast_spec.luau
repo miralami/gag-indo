@@ -4,6 +4,13 @@
 return function(t, Env)
 	local expect = t.expect
 
+	t:describe("Onboarding guide", function()
+		t:it("leads a new player to the market on the sell step", function()
+			local Onboarding = Env.new():require("shared/Config/Onboarding")
+			expect(Onboarding.steps[Onboarding.index.sell].target):toBe("PasarPrompt")
+		end)
+	end)
+
 	t:describe("ToastPolicy", function()
 		t:it("merges a repeat into one counted toast and keeps two at most", function()
 			local Policy = Env.new():require("client/UI/ToastPolicy")

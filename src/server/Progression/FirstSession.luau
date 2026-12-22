@@ -128,6 +128,12 @@ function FirstSession.tick(player: Player, elapsedSessionTime: number?)
 	if not data.story.flags["beat_scripted_raid"] and elapsed >= FirstSessionConfig.scriptedRaidDelay then
 		data.story.flags["beat_scripted_raid"] = true
 		Notify.send(player, "scripted_raid_gossip")
+		-- A neighbour is raided and the new player watches: no fine, no choice, nothing changes.
+		if not player:GetAttribute("InRaid") then
+			-- Required here: SusService pulls this module in without needing any remotes.
+			local Remotes = require(Shared.Remotes)
+			Remotes.Raid_Start:FireClient(player, { phase = "spectate" })
+		end
 		Analytics.funnel(player, "first_session", 7, "scripted_raid")
 	end
 

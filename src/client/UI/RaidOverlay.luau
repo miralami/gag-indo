@@ -570,7 +570,9 @@ function RaidOverlay.mount(_lang: string)
 	end
 
 	skipButton.Activated:Connect(function()
-		if phase == "incoming" and sequence and sequence.isSkippable() then
+		if phase == "spectating" then
+			hide()
+		elseif phase == "incoming" and sequence and sequence.isSkippable() then
 			sequence.skip()
 		end
 	end)
@@ -605,6 +607,26 @@ function RaidOverlay.mount(_lang: string)
 		local isViral = payload.isViral == true
 		scrim.Visible = true
 		raidMoment.begin()
+		if phaseName == "spectate" then
+			-- The first-session beat: someone else's raid. Same scene, no buttons, gone by itself.
+			phase = "spectating"
+			pendingChoosing = nil
+			headline.Text = t("raid_title")
+			subtitle.Text = t("raid_spectate_subtitle")
+			waitLabel.Visible = false
+			countdown.Text = ""
+			fineButton.Visible = false
+			amplopButton.Visible = false
+			Audio.play("sting_raid")
+			startCutscene()
+			skipButton.Visible = true
+			task.delay(14, function()
+				if phase == "spectating" then
+					hide()
+				end
+			end)
+			return
+		end
 		headline.Text = if isViral then t("raid_viral_title") else t("raid_title")
 		subtitle.Text = if isViral then t("raid_viral_subtitle") else t("raid_subtitle")
 		fineButton.Text = t("raid_fine", payload.fine or 0)

@@ -176,45 +176,19 @@ return function(t, Env)
 				end
 			end)
 
-			t:it("gives every preset the golden-hour fields the client tweens", function()
+			-- D21: clear, homey daylight. The golden-hour default read dark and murky on a phone.
+			t:it("lights every season as a clear morning with all the fields the client tweens", function()
 				for _, musim in Seasons.musimOrder do
 					local sky = Seasons.sky[musim]
 					for _, key in { "colorShiftTop", "colorShiftBottom", "atmosphereColor", "atmosphereDecay", "tint" } do
 						expect(sky[key] ~= nil):toBe(true)
 					end
-					-- Warm late-afternoon sun: low, not noon.
-					expect(sky.clockTime):toBeAtLeast(15.5)
-					expect(sky.clockTime):toBeAtMost(18)
+					expect(sky.clockTime):toBeAtLeast(9.5)
+					expect(sky.clockTime):toBeAtMost(11)
+					expect(sky.brightness):toBeAtLeast(2.4)
+					-- Sky haze leans blue, never amber.
+					expect(sky.atmosphereColor.B):toBeGreaterThan(sky.atmosphereColor.R)
 				end
-			end)
-
-			t:it("tunes atmosphere, sun and haze toward warm golden hour senja tones", function()
-				for _, musim in Seasons.musimOrder do
-					local sky = Seasons.sky[musim]
-					expect(sky.clockTime):toBeAtLeast(16.0)
-					expect(sky.clockTime):toBeAtMost(17.0)
-					-- Warm tones: Red channel higher than Blue channel for golden hour
-					expect(sky.atmosphereColor.R):toBeGreaterThan(sky.atmosphereColor.B)
-					expect(sky.atmosphereDecay.R):toBeGreaterThan(sky.atmosphereDecay.B)
-					expect(sky.colorShiftTop.R):toBeGreaterThan(sky.colorShiftTop.B)
-					expect(sky.fogColor.R):toBeGreaterThan(sky.fogColor.B)
-				end
-			end)
-
-			t:it("tunes pancaroba golden hour sunset values", function()
-				local p = Seasons.sky.pancaroba
-				expect(p.clockTime):toBe(17.0)
-				expect(p.brightness):toBe(2.5)
-				expect(p.fogEnd):toBe(3500)
-				expect(p.fogStart):toBe(200)
-				expect(p.atmosphereDensity):toBe(0.1)
-				expect(p.atmosphereHaze):toBe(0.4)
-				expect(p.atmosphereGlare):toBe(0.35)
-				expect(p.cloudCover):toBe(0.35)
-				expect(p.saturation):toBe(0.14)
-				expect(p.contrast):toBe(0.05)
-				expect(p.bloom):toBe(0.18)
-				expect(p.sunRays):toBe(0.08)
 			end)
 
 			t:it("keeps post effects inside their real ranges", function()

@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 
 local Language = require(script.Parent.Language)
+local Guide = require(script.Parent.Feel.Guide)
 local Hud = require(script.Parent.UI.Hud)
 local Tiles = require(script.Parent.UI.Tiles)
 local Evidence = require(script.Parent.UI.Evidence)
@@ -102,6 +103,9 @@ end)
 
 -- B/Escape + default selection + hidden-frame rescue (WORK_QUEUE item 21). Start after all
 -- screens have mounted and registered themselves with NavBridge.
+guarded("Guide.start", function()
+	Guide.start()
+end)
 guarded("NavBridge.start", function()
 	NavBridge.start()
 end)

@@ -176,7 +176,7 @@ return function(t, Env)
 			expect(sky.SkyboxRt):toBe("rbxassetid://" .. ids.SkyboxRt)
 			expect(sky.SkyboxUp):toBe("rbxassetid://" .. ids.SkyboxUp)
 			expect(sky.CelestialBodiesShown):toBe(true)
-			expect(Lighting.ExposureCompensation):toBe(0.08)
+			expect(Lighting.ExposureCompensation):toBe(0.15)
 		end)
 
 		t:it("tweens atmosphere Glare in apply", function()

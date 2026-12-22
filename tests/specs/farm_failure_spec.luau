@@ -275,13 +275,11 @@ return function(t, Env, Fakes)
 			local fx = makeFarmEnv()
 			local made = {}
 			local new = fx.env.globals.Instance.new
-			fx.env.globals.Instance = {
-				new = function(className)
-					local part = new(className)
-					table.insert(made, part)
-					return part
-				end,
-			}
+			fx.env.globals.Instance.new = function(className)
+				local part = new(className)
+				table.insert(made, part)
+				return part
+			end
 			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
 			local crowns = 0
 			for _, part in made do

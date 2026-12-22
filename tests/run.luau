@@ -92,6 +92,7 @@ local specs = {
 	require("./specs/warung_neighbor_failure_spec"),
 	require("./specs/perf_switches_spec"),
 	require("./specs/sus_almanak_failure_spec"),
+	require("./specs/plot_align_spec"),
 	require("./specs/season_admin_failure_spec"),
 	require("./specs/cosmetics_leaderboard_failure_spec"),
 	require("./specs/save_reconcile_spec"),

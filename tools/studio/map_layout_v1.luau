@@ -574,8 +574,19 @@ function steps.dressing()
 	return "dressing moved: " .. table.concat(out, ", ")
 end
 
+-- A plot's front: the cardinal direction from the plot towards the village centre.
+function L.front(cx, cz)
+	local inward = -Vector3.new(cx, 0, cz).Unit
+	if math.abs(inward.X) > math.abs(inward.Z) then
+		return Vector3.new(math.sign(inward.X), 0, 0)
+	end
+	return Vector3.new(0, 0, math.sign(inward.Z))
+end
+
 -- 5. Plots: each plot folder and the furrows, crop stages and ditches near it move to the new slot.
+-- Everything but the furrows (already square to the compass) also turns with the gate (BUG-032).
 function steps.plots()
+	local PlotAlign = require(game:GetService("ReplicatedStorage").Shared.PlotAlign)
 	local folder = workspace:FindFirstChild("LookDevPlotsR8_plots_r8")
 	local out = {}
 	local olds = {}
@@ -609,21 +620,29 @@ function steps.plots()
 						end
 					end
 					if best then
-						table.insert(moves, { item, best })
+						table.insert(moves, { item, best, name:find("Furrows") ~= nil })
 					end
 				end
 			end
 		end
 	end
+	local turns = {}
 	for i, c in olds do
 		local n = L.PLOTS[i]
-		local T = CFrame.new(n[1] - c.X, 0, n[2] - c.Z)
-		transform(folder:FindFirstChild("Plot_" .. i .. "_plots_r8"), T)
+		local pf = folder:FindFirstChild("Plot_" .. i .. "_plots_r8")
+		local lintel = pf:FindFirstChild("Gate_gate_lintel_" .. i .. "_0", true)
+		if lintel then
+			local centre = Vector3.new(c.X, 0, c.Z)
+			local gate = CFrame.lookAt(centre, centre + L.front(n[1], n[2])):PointToObjectSpace(lintel.Position)
+			local yaw = PlotAlign.yaw(gate.X, gate.Z)
+			turns[i] = CFrame.new(n[1], 0, n[2]) * CFrame.Angles(0, yaw, 0) * CFrame.new(-c.X, 0, -c.Z)
+		end
+		transform(pf, turns[i] or CFrame.new(n[1] - c.X, 0, n[2] - c.Z))
 	end
 	for _, mv in moves do
 		local c = olds[mv[2]]
 		local n = L.PLOTS[mv[2]]
-		transform(mv[1], CFrame.new(n[1] - c.X, 0, n[2] - c.Z))
+		transform(mv[1], not mv[3] and turns[mv[2]] or CFrame.new(n[1] - c.X, 0, n[2] - c.Z))
 	end
 	table.insert(out, "attached parts moved: " .. #moves)
 	return table.concat(out, "\n")
@@ -1125,12 +1144,12 @@ function steps.yards()
 		local region = Region3.new(Vector3.new(cx - HALF, -4, cz - HALF), Vector3.new(cx + HALF, 2, cz + HALF))
 			:ExpandToGrid(4)
 		T:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.Ground)
-		local inward = -Vector3.new(cx, 0, cz).Unit
+		local front = L.front(cx, cz)
 		local gateSide
-		if math.abs(inward.X) > math.abs(inward.Z) then
-			gateSide = inward.X > 0 and "E" or "W"
+		if front.X ~= 0 then
+			gateSide = front.X > 0 and "E" or "W"
 		else
-			gateSide = inward.Z > 0 and "S" or "N"
+			gateSide = front.Z > 0 and "S" or "N"
 		end
 		local f = Instance.new("Folder")
 		f.Name = "Yard_P" .. i

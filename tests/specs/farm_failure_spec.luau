@@ -269,6 +269,30 @@ return function(t, Env, Fakes)
 			end
 		end)
 
+		-- BUG-036: the crown was looked up under the crop but parented to the tile, so one was left behind
+		-- on every redraw.
+		t:it("parents the crop crown to the crop so it goes with it (BUG-036)", function()
+			local fx = makeFarmEnv()
+			local made = {}
+			local new = fx.env.globals.Instance.new
+			fx.env.globals.Instance = {
+				new = function(className)
+					local part = new(className)
+					table.insert(made, part)
+					return part
+				end,
+			}
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
+			local crowns = 0
+			for _, part in made do
+				if part.Name == "Stem" then
+					crowns += 1
+					expect(part.Parent.Name):toBe("Crop")
+				end
+			end
+			expect(crowns):toBe(1)
+		end)
+
 		-- BUG-035: spending, raids and lost crops never re-checked the seed floor, only join, harvest
 		-- and tile purchase did.
 		t:it("the ready tick gives a seed to a player who has just gone broke (BUG-035)", function()

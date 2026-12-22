@@ -174,7 +174,6 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	local stage = Visuals.cropStages[stageName]
 	local size = stage.stem
 	local stem = visual:FindFirstChild("Stem") :: Part?
-	local visualParent = visual.Parent
 	if not stem then
 		stem = Instance.new("Part")
 		stem.Name = "Stem"
@@ -182,7 +181,7 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 		stem.Anchored = true
 		stem.CanCollide = false
 		stem.CanQuery = false
-		stem.Parent = visualParent
+		stem.Parent = visual -- under the crop, so it is found again and destroyed with it (BUG-036)
 	end
 	visual.Shape = Enum.PartType.Block
 	visual.Size = Vector3.new(0.35, size, 0.35)

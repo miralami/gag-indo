@@ -66,6 +66,35 @@ return function(t, Env, Fakes)
 			expect(QuestService.claimDaily(player)):toBe(false)
 		end)
 
+		-- BUG-037: every join reset a 24 h timer, so a daily player stayed on day 1.
+		t:it("counts calendar days, not 24 hours since the last join (BUG-037)", function()
+			env.wallTime = 1000 * 86400 + 20 * 3600
+			QuestService.handleLogin(player)
+			env.wallTime += 3600
+			QuestService.handleLogin(player)
+			expect(data.quests.loginStreak):toBe(1) -- same day
+			env.wallTime = 1001 * 86400 + 1 * 3600
+			QuestService.handleLogin(player)
+			expect(data.quests.loginStreak):toBe(2) -- next day, only 4 h later
+			env.wallTime = 1001 * 86400 + 23 * 3600
+			QuestService.handleLogin(player)
+			env.wallTime = 1002 * 86400 + 22 * 3600
+			QuestService.handleLogin(player)
+			expect(data.quests.loginStreak):toBe(3)
+			env.wallTime = 1005 * 86400
+			QuestService.handleLogin(player)
+			expect(data.quests.loginStreak):toBe(1) -- two whole days missed
+		end)
+
+		-- BUG-038: seed and item rewards changed the save but not what the HUD reads.
+		t:it("shows seed and item login rewards straight away (BUG-038)", function()
+			QuestService.ensure(data)
+			data.quests.loginStreak = 2
+			QuestService.claimDaily(player)
+			local reward = Quests.loginRewards[2]
+			expect(player:GetAttribute("Seed_" .. reward.crop)):toBe(reward.amount)
+		end)
+
 		t:it("progresses matching tasks and rewards claiming", function()
 			QuestService.ensure(data)
 			-- Force a specific harvest task in quests

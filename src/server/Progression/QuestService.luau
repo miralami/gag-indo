@@ -23,7 +23,13 @@ local QuestService = {}
 
 local CLAIM_RATE = 2
 
-local function blank(): { loginStreak: number, lastLoginAt: number, loginClaimedToday: boolean, lastDayKey: string, tasks: { [string]: any } }
+local function blank(): {
+	loginStreak: number,
+	lastLoginAt: number,
+	loginClaimedToday: boolean,
+	lastDayKey: string,
+	tasks: { [string]: any },
+}
 	return {
 		loginStreak = 0,
 		lastLoginAt = 0,
@@ -86,13 +92,12 @@ function QuestService.handleLogin(player: Player)
 		-- First login ever
 		quests.loginStreak = 1
 	else
-		local elapsed = now - quests.lastLoginAt
-		if elapsed > 172800 then
-			-- > 48 hours without login, streak resets
-			quests.loginStreak = 1
-		elseif elapsed >= 86400 then
-			-- Next day consecutive login
+		-- Calendar days (UTC), not time since the last join: a daily player used to stay on day 1 (BUG-037).
+		local days = math.floor(now / 86400) - math.floor(quests.lastLoginAt / 86400)
+		if days == 1 or (days > 1 and now - quests.lastLoginAt <= 172800) then
 			quests.loginStreak += 1
+		elseif days > 1 then
+			quests.loginStreak = 1
 		end
 	end
 	quests.lastLoginAt = now
@@ -127,13 +132,15 @@ function QuestService.claimDaily(player: Player): boolean
 			data.items = data.items or {}
 			local key = "seed_" .. reward.crop
 			data.items[key] = (data.items[key] or 0) + reward.amount
+			EconomyService.sync(player)
 			State.touch(player, "items")
-			Notify.send(player, "n_login_reward_seeds", reward.amount, reward.crop)
+			Notify.send(player, "n_login_reward_seeds", reward.amount, "@crop_" .. reward.crop)
 		elseif reward.type == "item" then
 			data.items = data.items or {}
 			data.items[reward.item] = (data.items[reward.item] or 0) + reward.amount
+			EconomyService.sync(player)
 			State.touch(player, "items")
-			Notify.send(player, "n_login_reward_item", reward.amount, reward.item)
+			Notify.send(player, "n_login_reward_item", reward.amount, "@item_" .. reward.item)
 		end
 	end
 

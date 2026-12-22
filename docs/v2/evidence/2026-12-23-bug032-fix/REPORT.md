@@ -1,5 +1,5 @@
 # BUG-032: crooked plot fences, ditches and crops (2026-12-23)
-Status: `SEEN-IN-STUDIO` in Play on the cloud dev place. The place was not saved by the agent.
+Status: `SEEN-IN-STUDIO` in Play on the cloud dev place. Saved to the dev place as version 655 (not published).
 
 - Before: decor 18 or 36 degrees off the bed on 8 of 10 plots (`../2026-12-23-yard-mockup/before_top.jpg`).
 - After: largest skew over all 10 plots 0.00002 degrees; gates on the front, ditches along the back (`plot1_after.jpg`, `plot2_after.jpg`).

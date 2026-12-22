@@ -44,8 +44,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 ## Waiting on the designer
 
 - **Daylight as the default look (D21):** before and after in `docs/v2/evidence/2026-12-22-daylight-trial/`.
-- **Map drawing (D22):** does `docs/v2/plan/map_jalan_desa.png` match the alun-alun you want? Proyek Mangkrak's
-  function (the Dana Desa project in `PLAN.md` §4.2, or something else), and whether angkot later cross the bridge.
+- **Map drawing (D22):** `docs/v2/plan/map_jalan_desa.png`, a village on a ridge. Open: build the slopes or the same
+  plan flat (recommended: flat first), Proyek Mangkrak's function, and whether angkot ever cross the bridge.
 - **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?
 - **BUG-030:** padi seeds sell out at 2:28 in the first session. Bigger shelf, faster restock, or keep?
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.

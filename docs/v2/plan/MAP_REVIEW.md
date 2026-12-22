@@ -1,7 +1,7 @@
 # Map review: our village against the reference
-Written 2026-12-22 for D21, revised the same day after the owner's answers (D22) and their request for more asymmetry. Nothing here is built.
-**Verdict: adjust, with one re-layout after Gate 1.** Keep the 800 x 800 square, river, terraces and plot code. Gather the village around an off-centre
-alun-alun on winding, drivable roads, bring plots closer, replace the horizon.
+Written 2026-12-22 for D21, revised after the owner's answers (D22), their wish for asymmetry, and "do what's best" on real-place references. Nothing
+here is built. **Verdict: one re-layout after Gate 1.** Keep the 800 x 800 square and plot code. The village sits on a low ridge with an alun-alun
+halfway, rice falling away on both sides, a ravine to the east and a river bend below.
 
 **Sources.** Reference: 5-second frames, cited as m:ss, and its map screen (4:20). Ours: `MapSpec.luau`, `map_layout_v1.luau`, `MAP_LAYOUT_V1.md` (git
 42679ea), shots from 2026-11-25 to 12-11. Studio was not opened, so later edits to the place are not covered. **(inferred)** = not checked.
@@ -28,50 +28,52 @@ alun-alun on winding, drivable roads, bring plots closer, replace the horizon.
 reference also has long walks, but it fills them and sells vehicles. Ours are long and empty. **Better than theirs already:** the Balai axis, the
 hidden Gelap alley, the river bridge, the market roof.
 
-## 3. Proposed layout: a village that grew around its alun-alun
+## 3. Proposed layout: a village on a ridge
 ![Peta sekarang dan usulan](map_jalan_desa.png)
 
-The square sits west of centre and is slightly crooked. Village office north, musala west, market south, food and guard post east: the usual Javanese
-order. **Jalan Desa** bends up from the bridge and gapura. The angkot road wanders between fields, and plots bunch where families would have settled.
-Coordinates below are centres, rounded; yaw follows `MapSpec` (0 = door south, 90 = east).
+**Where the ideas come from.** The mix is the team's choice; buildings stay Javanese and Sundanese. Map details come from the
+coordinator's satellite and wiki views; I only checked the linked facts.
 
-| Item | Now (x, z) | Proposed (x, z), yaw | Change |
+| Place | What we take | Source |
+|---|---|---|
+| Nagari Pariangan, West Sumatra | One road along a ridge, homes tight beside it, terraces down both sides, a wooded ravine | [Pariangan](https://wikiwand.com/en/Pariangan) (on Mount Marapi's slope; the view may be a nearby hamlet) |
+| Kampung Naga, Tasikmalaya | A hamlet in a river bend, forest hill as the horizon | [Kampung Naga](https://en.wikipedia.org/wiki/Kampung_Naga) (Ciwulan river, forest confirmed) |
+| Kotagede, Yogyakarta | Mosque west, square, market, palace; narrow gang | [Kotagede](https://en.wikipedia.org/wiki/Kotagede). There the market is north; we put the Balai north, uphill, and the Pasar south |
+| Pelican Town, Stardew Valley | Off-centre square, short walks | [Wiki](https://stardewvalleywiki.com/Pelican_Town) |
+
+| Item | Now (x, z) | Proposed (x, z), yaw (0 = door south, 90 = east) | Change |
 |---|---|---|---|
-| Alun-alun | plaza 120 x 120, fountain | about (-58, -20), 130 x 110, four uneven sides | Open grass, banyan off to one side, flagpole. Takes over the football field |
-| Balai Desa | (0, -246) | (-73, -132), 6 | On the square, volcano and rice behind |
-| Pak RT; Pos Polisi | (80, -112); (-80, -112) | (-15, -139), 6; (-126, -116), 6 | Beside the Balai. About 65 x 65 is free for the `kantor_polisi` compound (tight, check its size) |
-| Musala | (46, 140) | (-172, -38), about 65 | Turned toward the qibla, so it sits askew to the square, as real ones do |
-| Pasar + Gelap | (-82, 102); (-61, 148) | (-75, 98), 186; (-49, 142), 186 | Almost in place. A back gang (*gang tikus*) leads to the Gelap |
-| Warung; Pos Ronda + jail | (104, 84); (-165, -45) | (56, 12), 277; (54, -40), 277 | East side of the square. Warung needs a real model |
-| Shops, houses | none | Jalan Desa and scattered, all at different angles | **New, facades only.** No new shop system before Gate 1 |
-| Terminal and motorbike parking | none | (-137, 110), beside the Pasar | **Reserved** paved yard; food carts use it until vehicles exist |
-| Proyek site | reserved, empty (312, 186) | (132, -44), 68 x 60 | **Reserved, empty**, see below |
-| Sawah | none near the roads | seven uneven fields between and behind the plots | **New.** One lies inside the loop, one touches the road at the eastern bend |
-| Irrigation channel | none | winds from the terraces past the Warung to the river | **New**, about 6 wide, small bridges at each road |
-| Terraces, Kebun, Empang, river | | unchanged | Keep. Park the crop showcase at (62, 232) |
+| Alun-alun | plaza, fountain | about (18, 5), 125 x 90, crooked | Open grass, banyan off-centre. Replaces the football field |
+| Balai; Pak RT | (0, -246); (80, -112) | (4, -95), 353; (58, -89), 353 | North side, uphill, volcano behind to the left |
+| Pos Polisi | (-80, -112) | (124, -62), about 280 | North-east corner, with space for the `kantor_polisi` compound |
+| Musala | (46, 140) | (-94, -14), about 65 | West side, turned toward the qibla |
+| Pasar + Gelap | (-82, 102); (-61, 148) | (2, 109), 178; (22, 155), 178 | South side; terminal yard beside it at (64, 112) |
+| Warung; Ronda + jail | (104, 84); (-165, -45) | (123, 8), 274; (136, 48), 274 | East side. Warung needs a real model |
+| Proyek site | empty (312, 186) | (168, 134), 68 x 60 | **Reserved, empty**, see below |
+| Sawah | straight terraces far north | contour terraces on both flanks | **Replaces** the old terraces |
+| Horizon and river | rock wall; gentle river | ravine and waterfall east, forest hills south and north-west; river bends round the west hamlet | **New**. River recut, water about 8 lower, bridge stays at x 0 |
+| Kebun, Empang | north-east, south-east | unchanged | Now across the ravine, by suspension footbridge |
 
-- **Roads, sized for vehicles:** 20 studs wide, two lanes, for an angkot of about 8 x 16 (assumed). Two short links are 14 wide. Inner kerb radius at
-  least 20, 6-stud verge with ditch, nothing standing on the asphalt.
-- **Angkot loop:** one-way clockwise, about 1,780 studs, 10 stops. Traffic keeps left, so the door side faces outward, where most plots are. **Every
-  plot gate is within 75 studs (5 s) of a stop, P10 included.** The loop avoids the bridge: its deck is 10 wide in `MapSpec`, 20 needed.
-- **Ojek and parking:** bases at the Pos Ronda and the gapura, a motorbike pad at each gate. All are only paving for now.
-- **Gang:** four footpaths: back of the Pasar, east plots to the square, the sawah path to the terraces, and a diagonal across the grass.
-- **Plots, in clusters of 3, 2, 4 and 1:** P1 (-214, 27), P2 (-276, 140), P3 (-192, 150); P4 (-246, -120), P5 (-202, -212); P6 (76, -268),
-  P7 (167, -261), P8 (119, -137), P9 (258, -146); P10 (-68, 222). Two spares, (305, 72) and (266, 178), allow 12. P1 is nearest the Pasar because
-  `PlotService.claim` gives out the first free plot. Inside a cluster, plots are 85 to 140 studs apart.
-- **Cost of the clusters:** "neighbour" in code means plot number +/-1. P3-P4, P5-P6, P9-P10 and P10-P1 count as neighbours but are 240 to 490 studs
-  apart (today two pairs are about 300). To fix it, list neighbours per plot instead; that is a small gameplay change, after Gate 1.
-- **First frame:** P1's camera looks west-north-west, over sawah to the volcano on the left of the map. Pale ridges elsewhere, no boulders or conifers.
+- **Height, in flat 4-stud steps:** top hamlet +8, P5 and P6 +4, **alun-alun, all hubs and P1 stay at today's ground (0)**, riverside -4, river and
+  ravine floor about -8. Every plot and building stands on a flat pad. Roads climb 4 studs over 50 or more (8% at most).
+- **Roads:** 20 studs wide, two lanes, sized for an angkot of about 8 x 16 (assumed). Inner kerb radius at least 20, 6-stud verge with ditch.
+- **Angkot:** a there-and-back line, about 1,060 studs each way, turning circle at both ends, one-way clockwise round the square, 9 stops. Every plot
+  gate is within 75 studs (5 s) of a stop. Ojek bases at the Ronda and gapura. The line avoids the bridge (deck 10 wide in `MapSpec`, 20 needed).
+- **Plots:** P1 (-103, 104) by the Pasar, its camera facing the falling rice and the volcano; riverside P2 (-80, 247), P3 (-168, 243), P4 (-200, 124);
+  mid-slope P5 (-158, -119), P6 (-28, -174); top P7 (-165, -242), P8 (-254, -146), P9 (-292, -240); P10 (128, 222) on the lower road. Two spares
+  across the ravine need a road bridge first.
+- **Neighbours:** code treats plot number +/-1 as neighbours. P4-P5, P9-P10 and P10-P1 are 250 to 620 studs apart (today two pairs are about 300). A
+  neighbour list per plot fixes it; small gameplay change, after Gate 1.
 
-**Walk times, now to new.** Plot to Pasar: P1 31 to **8 s**, average 27 to **21 s**, slowest 32 to 32 s (P7, P8). P1 to Warung 27 to 16 s, P1 to Balai
-15 to 14 s, so that weak point is gone. Pasar to Warung 11 s, musala 11, Ronda 14, Balai 16, Polisi 16, Pak RT 19.
+**Walk times, now to new.** Plot to Pasar: P1 31 to **9 s**, average 27 to **22 s**, slowest 32 to 32 s (P9). P1 to Warung 27 to 18 s, P1 to Balai 15 to
+15 s. Pasar to Ronda 9 s, musala 10, Warung 11, Balai 15, Polisi 16, Pak RT 16. The Empang is 38 s from the Pasar.
 **Beat sheet:** players start on their plot, so 0:00 to 0:45 do not change. First sale was measured at 47 to 52 s and should land near 0:30 to 0:35
 (target 1:30). The raid gossip (5:23) and warung rumour (6:54) run on timers, not on position.
 
 **Proyek Mangkrak: what the plan already says** (`PLAN.md` §2 and §4.2, v2.1, Master Plan Phase 3). Sales tax fills a village fund, the *Dana Desa*. The
 elected Kades picks a project: irrigation, paved road, pasar roof or pos kamling. Players give crops and labour; a finished project buffs the whole
 server. If the Kades diverts the money, it stalls as a *proyek mangkrak*. Others can spot the gap on the Balai notice board and report it, and a raided
-Kades is impeached. So its function would be **a shared goal that someone can steal from**. The site is central so everyone sees its state. Until the
+Kades is impeached. So its function would be **a shared goal that someone can steal from**. The site is on the main road so everyone sees its state. Until the
 owner decides, it is a fenced empty lot: no crane, no joke sign.
 
 ## 4. "Unmistakably Indonesian" kit, best value first
@@ -81,12 +83,12 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 |---|---|---|---|
 | 1 | **Painted cloth banners:** pecel lele, soto, pulsa, "Terima Gabah" | Warung, Pasar, konter | S |
 | 2 | **Red and white:** flags on bamboo poles, bunting, painted kerbs | Jalan Desa, alun-alun | S |
-| 3 | **Street set:** power poles with sagging cables, patched concrete, a ditch with a small slab to each door | Street, loop | S |
+| 3 | **Street set:** power poles with sagging cables, patched concrete, a ditch with a small slab to each door | Whole main road | S |
 | 4 | **Gapura** with RT/RW lettering | Street entrance | M |
 | 5 | **Satirical public signs:** smiling candidate posters, "Ngebut Benjol", odd RT notices | Balai, roads | S |
 | 6 | **Warung front:** hanging sachets, glass snack case, gas and water jugs, plastic stools, bottled petrol; food cart and motorbikes outside | Warung, Pasar | M |
-| 7 | **Kampung houses:** clay-tile roof, tiled porch, low painted wall, laundry, chickens, potted plants. `rumah_desa` exists: reuse, vary paint | Street, loop | S to M |
-| 8 | **Flooded rice fields** with bunds, a hut, scarecrow strings | Sawah petak | M |
+| 7 | **Kampung houses:** clay-tile roof, tiled porch, low painted wall, laundry, chickens, potted plants. `rumah_desa` exists: reuse, vary paint | Along the road | S to M |
+| 8 | **Flooded rice fields** with bunds, a hut, scarecrow strings | Both flanks | M |
 | 9 | **Right trees, in groups:** coconut rows, banana clumps, leafy bamboo, mango; one banyan | Fields, yards, alun-alun | M |
 | 10 | **Musala** with tiered roof, loudspeaker and bedug (respectful, never a joke) | West of the alun-alun | M |
 
@@ -98,32 +100,31 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 |---|---|---|
 | **A. Before Gate 1: dressing** | Remove conifers and boulders, add backdrop; banners, flags, poles; real Warung and Polisi; park the showcase | Low. No gameplay position changes. Helps Gate 1 row G4 |
 | **B. Before Gate 1: test** | In a copy of the place, build only the alun-alun, its four roads and the hubs around it; owner compares at phone size | Medium. Easy to throw away; tests the main idea first |
-| **C. After Gate 1: re-layout** | Loop road, stops, plots, sawah petak, reserved sites | High. Re-prove rows G3 and G5, prompts, raid and jail |
-| **D. Later, not approved** | Angkot, motorcycles, Proyek function | Separate decisions. The roads and sites are ready for them |
+| **C. After Gate 1: re-layout** | Terrain, road, stops, plots, terraces, reserved sites | High. Re-prove rows G3 and G5, prompts, raid and jail. Angkot, motorcycles and the Proyek function are later, separate decisions |
 
 **Moves by itself** (found by tag in `Map.luau`): prompts `PasarPrompt`, `GelapPrompt`, `PakRTPrompt`, `PolisiPrompt`, `WarungPrompt`; `RondaAnchor`
 (jail), `PlotAnchor`, `NpcSpawn`, `PlayerSpawn`. Distance checks use these real positions.
 **Must be edited by hand:**
 - `src/server/World/MapSpec.luau`: `V1_HUBS`, `V1_NPC_SPOTS`, read by the layout script and as `Village.luau` fallbacks.
 - `src/shared/Config/RaidCutscene.luau`: `focusAnchors` has typed-in coordinates. Forget it and the raid films grass.
-- `tools/studio/map_layout_v1.luau`: `L.HUBS`, `L.RING`, `L.PLOTS`, `L.STRAIGHTS`, then rerun `steps.anchors`.
-- `tests/specs/map_v1_spec.luau` and `cutscene_sequencer_spec.luau`: assert today's positions. Pak RT and Polisi keep south doors, so the camera rules stay.
+- `tools/studio/map_layout_v1.luau`: knows one ground height and four yard directions, so phase C needs its own script; reuse `steps.anchors`.
+- `tests/specs/map_v1_spec.luau` and `cutscene_sequencer_spec.luau`: assert today's positions and south doors; Polisi will face west.
 - `LookDevSpawnGroundR6.luau` (run in Play) still reads the **old** `MapSpec` roads, so its patches may already miss the v1.1 roads (inferred).
 - `MusicZone` and `LeaderboardBoard` parts: no repo script creates them; look in the place. Leave `Game.plotCenter` and `Greybox.luau` (fallback world).
 
-**What curves and angles cost:**
-- Fine as is: `PlotService` builds from the anchor's full rotation, `RaidCutscene.cameraFor` accepts any facing, `MapSpec` hubs accept any yaw.
-- `map_layout_v1.luau` `steps.yards` and `gateDirection` only know four directions. Yard ground, fences and gates need a rotated version.
-- `ShippingLookR7.paintPlots` paints soil in an unrotated square, so tilted plots would show soil corners outside the beds. Needs a small fix.
-- Roads are straight Parts today. Curves need short pieces with joints, or better, a few curved road meshes; meshes also save parts on phones.
-- Crooked sawah edges look stepped in 4-stud terrain, so use flat meshes or wedges for water and bunds.
+**What the slope, curves and angles cost:**
+- **Terrain is the biggest new job:** steps, ravine, river recut and terraces are a full resculpt. Test one flank and one road climb in phase B.
+- **NPCs walk flat:** `NpcWalk.walkTo` keeps the starting height, so police would sink into P5 to P9 and float at the riverside. **Fix this first.**
+- `ShippingLookR7` paints soil only between Y -4 and 8, unrotated: it misses the +8 pads and shows square corners on tilted plots.
+- Already fine: `PlotService` follows the anchor's height and rotation, `RaidCutscene.cameraFor` accepts any facing, hubs keep today's height.
+- **Phones:** one mesh per terrace step and curved road, not many Parts. Slopes hide the far side, but the top hamlet sees everything: measure there.
 
-**Biggest risk:** `JuraganMap` lives in the place file, not in git, and its script has never been replayed on a fresh place. Work in a copy, save a
-version first, and make phase C a new script with its own undo.
+**Biggest risk:** `JuraganMap` lives in the place file, not in git, and its script has never been replayed on a fresh place. Work in a copy and
+save a version first.
 **Phone budget:** Play held about 37,900 instances on 2026-12-10, 32,513 of them in `JuraganMap.Village`. Streaming is off (D16), so every phone loads
-all of it. The owner's phone gave about 30 fps at maximum graphics (2026-11-14). So:
-1. Phase A must **remove more than it adds**. Clear leftover LookDev folders first, but keep the NPC rigs `NpcDress` uses.
-2. A dense street puts more in one view. Stay under about 500 draw calls and 500k triangles (project targets); measure on the phone after A and B.
+all of it. The owner's phone gave about 30 fps at maximum graphics (2026-11-14). So
+phase A must **remove more than it adds**. Clear leftover LookDev folders first, but keep the NPC rigs `NpcDress` uses.
+Stay under about 500 draw calls and 500k triangles in the square (project targets); measure on the phone after A and B.
 
-**For the designer:** (1) Is this asymmetric enough? (2) What should Proyek Mangkrak do: the Dana Desa idea above, or something else? (3) Should angkot
-one day cross the bridge? If yes, it must be twice as wide.
+**For the designer:** (1) Does this feel like a real place? (2) Is the slope worth the terrain work, or keep the same plan flat? (3) What should Proyek
+Mangkrak do? (4) Should angkot one day cross the bridge?

@@ -10,6 +10,12 @@ halfway, rice falling away on both sides, a ravine to the east and a river bend 
 **Walk times:** 16 studs/s, along road centrelines. Real players cut corners: plot 1 to Pasar computes to 31 s and was measured at 25 to 29 s (378 to
 383 studs, 2026-12-10). Compare old and new, not absolutes.
 
+**2026-12-23: the proposed drawing is now candidate V, not the ridge village.** A compact core, the alun-alun joined to the Pasar, three hamlets of
+4, 3 and 3 gardens, and one angkot loop. Section 3 below describes the earlier ridge layout and is kept for its research and risks.
+Scores, the yard-size cost and open fixes: [report](../evidence/2026-12-23-map-ideal-rounds/REPORT.md).
+
+![Candidate V](../evidence/2026-12-23-map-ideal-rounds/peta_V.jpg)
+
 ## 1 and 2. What makes their map work, and how ours compares
 | # | Principle in the reference | Frames | Ours today |
 |---|---|---|---|

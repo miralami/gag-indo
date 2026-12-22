@@ -18,12 +18,13 @@ local CameraFeel = require(script.Parent.Parent.Feel.CameraFeel)
 local CutsceneSequencer = require(script.Parent.Parent.Feel.CutsceneSequencer)
 local CutsceneState = require(script.Parent.Parent.Feel.CutsceneState)
 local NavBridge = require(script.Parent.NavBridge)
+local Language = require(script.Parent.Parent.Language)
 
 local RaidOverlay = {}
 
-function RaidOverlay.mount(lang: string)
+function RaidOverlay.mount(_lang: string)
 	local t = function(key: string, ...: any): string
-		return Strings.get(lang, key, ...)
+		return Strings.get(Language.current(), key, ...)
 	end
 
 	local gui = Theme.screenGui("RaidOverlay", 70)
@@ -222,6 +223,13 @@ function RaidOverlay.mount(lang: string)
 		Parent = lowerThird,
 	})
 	lowerThirdLabel.TextSize = 15
+	Language.bind(function()
+		breakingLabel.Text = t("raid_breaking")
+		bannerTitle.Text = t("raid_title")
+		skipButton.Text = t("raid_skip")
+		jailTitle.Text = t("jail_title")
+		lowerThirdLabel.Text = t("raid_lower_third")
+	end)
 	pcall(function()
 		(gui :: any).ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	end)

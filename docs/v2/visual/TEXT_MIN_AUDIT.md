@@ -37,12 +37,12 @@ deliberate layout.
 | `src/client/UI/Admin.luau:133` | TextSize | 13 | designer decision | locked `Visuals.type.body = 13` by `visuals_spec.luau:44` |
 | `src/client/UI/Admin.luau:162` | TextSize | 13 | designer decision | locked body=13; perf switch label in a 30 px grid cell |
 | `src/client/UI/Admin.luau:236` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Admin.luau:343` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Hud.luau:187` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
-| `src/client/UI/Hud.luau:418` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
-| `src/client/UI/Leaderboard.luau:142` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Leaderboard.luau:150` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/RaidOverlay.luau:64` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/Admin.luau:409` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/Hud.luau:188` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
+| `src/client/UI/Hud.luau:419` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
+| `src/client/UI/Leaderboard.luau:153` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/Leaderboard.luau:161` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/RaidOverlay.luau:65` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Theme.luau:262` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
 | `src/client/UI/Theme.luau:325` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
 | `src/client/UI/Theme.luau:399` | TextSize | 13 | designer decision | literal `Visuals.type.body`; locked by `visuals_spec.luau:44` |

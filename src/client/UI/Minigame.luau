@@ -11,6 +11,7 @@ local Mencangkul = require(script.Parent.Parent.Minigames.Mencangkul)
 local Babat = require(script.Parent.Parent.Minigames.Babat)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
 local NavBridge = require(script.Parent.NavBridge)
+local Language = require(script.Parent.Parent.Language)
 
 local Minigame = {}
 
@@ -21,9 +22,9 @@ type Attempt = {
 	cleanup: (() -> ())?,
 }
 
-function Minigame.mount(lang: string)
+function Minigame.mount(_lang: string)
 	local t = function(key: string, ...: any): string
-		return Strings.get(lang, key, ...)
+		return Strings.get(Language.current(), key, ...)
 	end
 
 	local gui = Theme.screenGui("Minigame", 60)
@@ -83,6 +84,9 @@ function Minigame.mount(lang: string)
 		BackgroundColor3 = Theme.panelLight,
 		Parent = card,
 	})
+	Language.bind(function()
+		auto.Text = t("mg_auto")
+	end)
 
 	local cancel = Theme.button({
 		Name = "Cancel",

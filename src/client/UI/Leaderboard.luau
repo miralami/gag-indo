@@ -10,7 +10,7 @@ local Leaderboard = require(Shared.Leaderboard)
 
 local Theme = require(script.Parent.Theme)
 local NavBridge = require(script.Parent.NavBridge)
-
+local Language = require(script.Parent.Parent.Language)
 
 local LeaderboardUI = {}
 
@@ -28,9 +28,9 @@ local function clear(holder: Instance)
 	end
 end
 
-function LeaderboardUI.mount(lang: string)
+function LeaderboardUI.mount(_lang: string)
 	local t = function(key: string, ...: any): string
-		return Strings.get(lang, key, ...)
+		return Strings.get(Language.current(), key, ...)
 	end
 
 	local gui = Theme.screenGui("Leaderboard", 12)
@@ -121,6 +121,17 @@ function LeaderboardUI.mount(lang: string)
 		end)
 		tabButtons[tab.id] = tabButton
 	end
+	Language.bind(function()
+		empty.Text = t("lb_empty")
+		close.Text = t("hud_close")
+		for _, tab in TABS do
+			tabButtons[tab.id].Text = t(tab.label)
+		end
+		local title = panel:FindFirstChild("Title") :: TextLabel?
+		if title then
+			title.Text = t("lb_title")
+		end
+	end)
 
 	local surfaceBoards: { [Instance]: { gui: SurfaceGui, frame: Frame, rows: Frame } } = {}
 

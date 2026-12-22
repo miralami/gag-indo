@@ -7,6 +7,7 @@ local Remotes = require(Shared.Remotes)
 
 require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
+local Language = require(script.Parent.Parent.Language)
 
 local Evidence = {}
 
@@ -39,9 +40,9 @@ function Evidence.getTokens(): { Token }
 	return list
 end
 
-function Evidence.mount(lang: string, gui: ScreenGui)
+function Evidence.mount(_lang: string, gui: ScreenGui)
 	local t = function(key: string, ...: any): string
-		return Strings.get(lang, key, ...)
+		return Strings.get(Language.current(), key, ...)
 	end
 
 	local offerHolder = Theme.new("Frame", {
@@ -87,72 +88,69 @@ function Evidence.mount(lang: string, gui: ScreenGui)
 		end
 	end
 
-	Remotes.Evidence_Offer.OnClientEvent:Connect(function(
-		eventId: string,
-		cheaterName: string,
-		cheatId: string,
-		expiresAt: number
-	)
-		if type(eventId) ~= "string" or offerFrames[eventId] then
-			return
+	Remotes.Evidence_Offer.OnClientEvent:Connect(
+		function(eventId: string, cheaterName: string, cheatId: string, expiresAt: number)
+			if type(eventId) ~= "string" or offerFrames[eventId] then
+				return
+			end
+			offerOrder += 1
+			local card = Theme.card({
+				Name = "Offer",
+				LayoutOrder = offerOrder,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				Parent = offerHolder,
+			}, {
+				Theme.new("UIListLayout", {
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 4),
+				}),
+			})
+			local padding = Instance.new("UIPadding")
+			padding.PaddingLeft = UDim.new(0, 8)
+			padding.PaddingRight = UDim.new(0, 8)
+			padding.PaddingTop = UDim.new(0, 6)
+			padding.PaddingBottom = UDim.new(0, 6)
+			padding.Parent = card
+
+			local title = Theme.label({
+				LayoutOrder = 1,
+				Size = UDim2.new(1, 0, 0, 22),
+				Text = t("phone_record") .. "?",
+				Font = Theme.displayFont,
+				TextColor3 = Theme.merah,
+				Parent = card,
+			})
+			title.TextSize = 18
+
+			local subtitle = Theme.label({
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, 18),
+				Text = cheaterName .. " - " .. t("cheat_" .. cheatId),
+				TextColor3 = Theme.muted,
+				Parent = card,
+			})
+			subtitle.TextSize = 14
+
+			local record = Theme.button({
+				LayoutOrder = 3,
+				Size = UDim2.new(1, 0, 0, 44),
+				Text = t("phone_record"),
+				BackgroundColor3 = Theme.malam,
+				Parent = card,
+			})
+			record.Activated:Connect(function()
+				Remotes.Evidence_Record:FireServer(eventId)
+				removeOffer(eventId)
+			end)
+
+			offerFrames[eventId] = card
+			trimOffers()
+			task.delay(math.max(0, expiresAt - os.time()), function()
+				removeOffer(eventId)
+			end)
 		end
-		offerOrder += 1
-		local card = Theme.card({
-			Name = "Offer",
-			LayoutOrder = offerOrder,
-			Size = UDim2.fromScale(1, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Parent = offerHolder,
-		}, {
-			Theme.new("UIListLayout", {
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 4),
-			}),
-		})
-		local padding = Instance.new("UIPadding")
-		padding.PaddingLeft = UDim.new(0, 8)
-		padding.PaddingRight = UDim.new(0, 8)
-		padding.PaddingTop = UDim.new(0, 6)
-		padding.PaddingBottom = UDim.new(0, 6)
-		padding.Parent = card
-
-		local title = Theme.label({
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 22),
-			Text = t("phone_record") .. "?",
-			Font = Theme.displayFont,
-			TextColor3 = Theme.merah,
-			Parent = card,
-		})
-		title.TextSize = 18
-
-		local subtitle = Theme.label({
-			LayoutOrder = 2,
-			Size = UDim2.new(1, 0, 0, 18),
-			Text = cheaterName .. " - " .. t("cheat_" .. cheatId),
-			TextColor3 = Theme.muted,
-			Parent = card,
-		})
-		subtitle.TextSize = 14
-
-		local record = Theme.button({
-			LayoutOrder = 3,
-			Size = UDim2.new(1, 0, 0, 44),
-			Text = t("phone_record"),
-			BackgroundColor3 = Theme.malam,
-			Parent = card,
-		})
-		record.Activated:Connect(function()
-			Remotes.Evidence_Record:FireServer(eventId)
-			removeOffer(eventId)
-		end)
-
-		offerFrames[eventId] = card
-		trimOffers()
-		task.delay(math.max(0, expiresAt - os.time()), function()
-			removeOffer(eventId)
-		end)
-	end)
+	)
 
 	Remotes.Evidence_Token.OnClientEvent:Connect(function(tokenId: string, cheatId: string, expiresAt: number)
 		if type(tokenId) ~= "string" or type(cheatId) ~= "string" then

@@ -20,6 +20,7 @@ local Kit = require(script.Parent.Kit)
 local NavBridge = require(script.Parent.NavBridge)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
 local MomentGuard = require(script.Parent.Parent.Feel.MomentGuard)
+local Language = require(script.Parent.Parent.Language)
 
 -- A rarity reveal holds the fidelity tier steady for about as long as its toast is on screen.
 local REVEAL_MOMENT_SECONDS = 3.6
@@ -739,6 +740,7 @@ function Hud.mount(initialLang: string?)
 	local function switchLanguage(newLang: string)
 		activeLang = newLang
 		Hud.currentLang = activeLang
+		Language.set(newLang)
 		langToggleBtn.Text = activeLang:upper()
 		buySeedsButton.Text = t("hud_buy_seeds")
 		shopTitle.Text = t("hud_shop")

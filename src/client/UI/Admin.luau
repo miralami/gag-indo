@@ -14,12 +14,12 @@ local Theme = require(script.Parent.Theme)
 local FidelityRuntime = require(script.Parent.Parent.Feel.FidelityRuntime)
 local PerfSwitches = require(script.Parent.Parent.Feel.PerfSwitches)
 local NavBridge = require(script.Parent.NavBridge)
+local Language = require(script.Parent.Parent.Language)
 
 local player = Players.LocalPlayer
 
 local Admin = {}
 
-local lang = "en"
 local gui: ScreenGui? = nil
 local panel: Frame? = nil
 local statusLabel: TextLabel? = nil
@@ -29,7 +29,7 @@ local tierDisconnect: (() -> ())? = nil
 local order = 0
 
 local function t(key: string, ...: any): string
-	return Strings.get(lang, key, ...)
+	return Strings.get(Language.current(), key, ...)
 end
 
 local function nextOrder(): number
@@ -237,23 +237,89 @@ local function build()
 	statusLabel = status
 
 	row(frame, t("admin_season"), {
-		{ text = "Hujan", width = 66, onClick = function() send("setSeason", "hujan") end },
-		{ text = "Kemarau", width = 74, onClick = function() send("setSeason", "kemarau") end },
-		{ text = "Pancaroba", width = 86, onClick = function() send("setSeason", "pancaroba") end },
-		{ text = t("admin_auto"), width = 56, onClick = function() send("setSeason", "auto") end },
+		{
+			text = "Hujan",
+			width = 66,
+			onClick = function()
+				send("setSeason", "hujan")
+			end,
+		},
+		{
+			text = "Kemarau",
+			width = 74,
+			onClick = function()
+				send("setSeason", "kemarau")
+			end,
+		},
+		{
+			text = "Pancaroba",
+			width = 86,
+			onClick = function()
+				send("setSeason", "pancaroba")
+			end,
+		},
+		{
+			text = t("admin_auto"),
+			width = 56,
+			onClick = function()
+				send("setSeason", "auto")
+			end,
+		},
 	})
 
 	row(frame, t("admin_anomaly"), {
-		{ text = "None", width = 60, onClick = function() send("setAnomaly", "none") end },
-		{ text = "El Nino", width = 72, onClick = function() send("setAnomaly", "elNino") end },
-		{ text = "La Nina", width = 72, onClick = function() send("setAnomaly", "laNina") end },
+		{
+			text = "None",
+			width = 60,
+			onClick = function()
+				send("setAnomaly", "none")
+			end,
+		},
+		{
+			text = "El Nino",
+			width = 72,
+			onClick = function()
+				send("setAnomaly", "elNino")
+			end,
+		},
+		{
+			text = "La Nina",
+			width = 72,
+			onClick = function()
+				send("setAnomaly", "laNina")
+			end,
+		},
 	})
 
 	row(frame, t("admin_cabai"), {
-		{ text = "On", width = 52, onClick = function() send("setEvent", { event = "cabai", mode = "on" }) end },
-		{ text = "Off", width = 52, onClick = function() send("setEvent", { event = "cabai", mode = "off" }) end },
-		{ text = t("admin_auto"), width = 56, onClick = function() send("setEvent", { event = "cabai", mode = "auto" }) end },
-		{ text = "Refresh", width = 68, onClick = function() send("refresh") end },
+		{
+			text = "On",
+			width = 52,
+			onClick = function()
+				send("setEvent", { event = "cabai", mode = "on" })
+			end,
+		},
+		{
+			text = "Off",
+			width = 52,
+			onClick = function()
+				send("setEvent", { event = "cabai", mode = "off" })
+			end,
+		},
+		{
+			text = t("admin_auto"),
+			width = 56,
+			onClick = function()
+				send("setEvent", { event = "cabai", mode = "auto" })
+			end,
+		},
+		{
+			text = "Refresh",
+			width = 68,
+			onClick = function()
+				send("refresh")
+			end,
+		},
 	})
 
 	row(frame, t("admin_grant"), {
@@ -396,9 +462,7 @@ local function toggle()
 	end
 end
 
-function Admin.mount(langCode: string)
-	lang = langCode
-
+function Admin.mount(_langCode: string)
 	Remotes.Admin_Result.OnClientEvent:Connect(function(result)
 		if type(result) ~= "table" then
 			return
@@ -408,16 +472,18 @@ function Admin.mount(langCode: string)
 			if data.config and data.runtime then
 				updateStatus(data.config, data.runtime)
 			elseif data.name then
-				setLog(string.format(
-					"%s - Rp %s - %s - Sus %s - NB %s - %s %s",
-					tostring(data.name),
-					Strings.formatNumber(data.cash or 0, lang),
-					tostring(data.rank),
-					tostring(data.sus),
-					tostring(data.namaBaik),
-					t("phone_inventory"),
-					tostring(data.produce)
-				))
+				setLog(
+					string.format(
+						"%s - Rp %s - %s - Sus %s - NB %s - %s %s",
+						tostring(data.name),
+						Strings.formatNumber(data.cash or 0, Language.current()),
+						tostring(data.rank),
+						tostring(data.sus),
+						tostring(data.namaBaik),
+						t("phone_inventory"),
+						tostring(data.produce)
+					)
+				)
 			elseif result.message then
 				setLog(tostring(result.message))
 			end
@@ -446,4 +512,3 @@ function Admin.mount(langCode: string)
 end
 
 return Admin
-

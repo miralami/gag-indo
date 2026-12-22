@@ -7,6 +7,7 @@ local LocalizationService = game:GetService("LocalizationService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 
+local Language = require(script.Parent.Language)
 local Hud = require(script.Parent.UI.Hud)
 local Tiles = require(script.Parent.UI.Tiles)
 local Evidence = require(script.Parent.UI.Evidence)
@@ -28,6 +29,7 @@ local State = require(script.Parent.State)
 local Tags = require(script.Parent.Chat.Tags)
 
 local lang = Strings.langFor(LocalizationService.RobloxLocaleId)
+Language.set(lang)
 
 -- Per-module error boundary. `reported` makes the "log once" guarantee explicit even if a
 -- name is ever guarded twice; the failed module is skipped and the next one still mounts.

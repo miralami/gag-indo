@@ -9,7 +9,6 @@ local ActionFeel = {}
 
 -- The client locale, supplied by Main.client at start(). Kept module-local so the pure functions
 -- above stay free of Roblox state; defaults to Indonesian when start() is not called (Lune specs).
-local lang = "id"
 
 -- -----------------------------------------------------------------------------
 -- Pure functions
@@ -17,12 +16,7 @@ local lang = "id"
 
 -- Quadratic bezier trajectory with upward arc for cash fly.
 -- Works with Vector3 or Vector2 / {X, Y} positions.
-function ActionFeel.cashFlyTrajectory(
-	startPos: any,
-	endPos: any,
-	progress: number,
-	arcHeight: number?
-): any
+function ActionFeel.cashFlyTrajectory(startPos: any, endPos: any, progress: number, arcHeight: number?): any
 	local t = math.clamp(progress, 0, 1)
 	local oneMinusT = 1 - t
 
@@ -117,6 +111,7 @@ local shakeToken = 0
 -- Current fidelity tier settings and the pure scale math. Both fall back safely (nil settings means
 -- Sedang defaults in TierScale), so a missing runtime never breaks a burst.
 local TierScale = require(script.Parent.TierScale)
+local Language = require(script.Parent.Parent.Language)
 
 local function tierSettings(): any
 	local ok, settings = pcall(function()
@@ -397,7 +392,7 @@ function ActionFeel.onSell(earnedAmount: number, originPosition: any?)
 		label.Position = UDim2.fromOffset(startPos.X, startPos.Y)
 		label.Size = UDim2.fromOffset(140, 32)
 		label.BackgroundTransparency = 1
-		label.Text = Strings.get(lang, "gain_label", math.floor(earnedAmount or 0))
+		label.Text = Strings.get(Language.current(), "gain_label", math.floor(earnedAmount or 0))
 		label.TextColor3 = Color3.fromRGB(255, 215, 0)
 		label.TextSize = 18
 		label.Font = Enum.Font.GothamBold
@@ -426,11 +421,8 @@ function ActionFeel.onSell(earnedAmount: number, originPosition: any?)
 								TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 								{ Size = UDim2.new(0, 0, 0, 34) }
 							)
-							local down = TweenService:Create(
-								cashChip,
-								TweenInfo.new(0.12),
-								{ Size = UDim2.new(0, 0, 0, 30) }
-							)
+							local down =
+								TweenService:Create(cashChip, TweenInfo.new(0.12), { Size = UDim2.new(0, 0, 0, 30) })
 							up:Play()
 							up.Completed:Connect(function()
 								down:Play()
@@ -450,12 +442,11 @@ function ActionFeel.onSell(earnedAmount: number, originPosition: any?)
 end
 
 -- Binds to relevant attribute changes / remotes / events.
-function ActionFeel.start(langCode: string?)
+function ActionFeel.start(_langCode: string?)
 	if started then
 		return
 	end
 	started = true
-	lang = Strings.langFor(langCode or "id")
 
 	local remotes = getRemotes()
 	if remotes and remotes.Notify then

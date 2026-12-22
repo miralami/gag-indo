@@ -6,11 +6,11 @@ local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
+local Language = require(script.Parent.Parent.Language)
 
 local Tags = {}
 
 -- Supplied by Main.client at mount(); defaults to Indonesian for specs that call mount() bare.
-local lang = "id"
 
 -- Returns e.g. "[Juragan][Ordal] " or nil when the sender has no tag.
 local function prefixFor(source: TextSource?): string?
@@ -23,10 +23,10 @@ local function prefixFor(source: TextSource?): string?
 	end
 	local labels: { string } = {}
 	if player:GetAttribute("Rank") == "juragan" then
-		table.insert(labels, Strings.get(lang, "tag_juragan"))
+		table.insert(labels, Strings.get(Language.current(), "tag_juragan"))
 	end
 	if player:GetAttribute("Pass_Ordal") then
-		table.insert(labels, Strings.get(lang, "tag_ordal"))
+		table.insert(labels, Strings.get(Language.current(), "tag_ordal"))
 	end
 	if #labels == 0 then
 		return nil
@@ -34,8 +34,7 @@ local function prefixFor(source: TextSource?): string?
 	return "[" .. table.concat(labels, "][") .. "] "
 end
 
-function Tags.mount(langCode: string?)
-	lang = Strings.langFor(langCode or "id")
+function Tags.mount(_langCode: string?)
 	TextChatService.OnIncomingMessage = function(message: TextChatMessage)
 		local prefix = prefixFor(message.TextSource)
 		if not prefix then

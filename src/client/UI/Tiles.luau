@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 local Theme = require(script.Parent.Theme)
+local Language = require(script.Parent.Parent.Language)
 
 local player = Players.LocalPlayer
 local PROMPT_DISTANCE = 10 -- matches PlotService/Props prompt defaults
@@ -25,9 +26,9 @@ local function formatTime(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
-function Tiles.mount(lang: string)
+function Tiles.mount(_lang: string)
 	local function t(key: string, ...: any): string
-		return Strings.get(lang, key, ...)
+		return Strings.get(Language.current(), key, ...)
 	end
 
 	-- [tile] = connections to clean up when it streams out
@@ -65,19 +66,28 @@ function Tiles.mount(lang: string)
 		end
 		local tile = instance :: BasePart
 		local connections = {}
-		table.insert(connections, tile.AttributeChanged:Connect(function()
-			applyPrompt(tile)
-		end))
-		table.insert(connections, tile.ChildAdded:Connect(function(child)
-			if child.Name == "Prompt" then
+		table.insert(
+			connections,
+			tile.AttributeChanged:Connect(function()
 				applyPrompt(tile)
-			end
-		end))
+			end)
+		)
+		table.insert(
+			connections,
+			tile.ChildAdded:Connect(function(child)
+				if child.Name == "Prompt" then
+					applyPrompt(tile)
+				end
+			end)
+		)
 		local plot = tile.Parent
 		if plot then
-			table.insert(connections, plot:GetAttributeChangedSignal("OwnerUserId"):Connect(function()
-				applyPrompt(tile)
-			end))
+			table.insert(
+				connections,
+				plot:GetAttributeChangedSignal("OwnerUserId"):Connect(function()
+					applyPrompt(tile)
+				end)
+			)
 		end
 		tracked[tile] = connections
 		applyPrompt(tile)
@@ -141,6 +151,17 @@ function Tiles.mount(lang: string)
 	player:GetAttributeChangedSignal("BribePrice"):Connect(function()
 		for _, prompt in CollectionService:GetTagged("PakRTPrompt") do
 			localizePrompt(prompt)
+		end
+	end)
+
+	Language.bind(function()
+		for tile in tracked do
+			applyPrompt(tile)
+		end
+		for tag in staticPrompts do
+			for _, prompt in CollectionService:GetTagged(tag) do
+				localizePrompt(prompt)
+			end
 		end
 	end)
 

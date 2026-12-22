@@ -33,18 +33,34 @@ return function(t, Env, Fakes)
 			})
 			env:mock("server/Analytics/Analytics", Fakes.analytics())
 			env:mock("server/Economy/EconomyService", { sync = function() end })
-			env:mock("server/Progression/AlmanakService", { record = function() return nil end })
+			env:mock("server/Progression/AlmanakService", {
+				record = function()
+					return nil
+				end,
+			})
 			env:mock("server/Progression/BadgeService", { award = function() end })
-			env:mock("server/Progression/OnboardingService", { advance = function() return true end })
+			env:mock("server/Progression/OnboardingService", {
+				advance = function()
+					return true
+				end,
+			})
 			env:mock("server/Progression/QuestService", { progress = function() end })
 			env:mock("server/Farm/PlotService", {
-				getPlotOf = function() return nil end,
-				getPlot = function() return nil end,
-				claim = function() return nil end,
+				getPlotOf = function()
+					return nil
+				end,
+				getPlot = function()
+					return nil
+				end,
+				claim = function()
+					return nil
+				end,
 				onTilePrompt = function() end,
 			})
 			env:mock("server/World/Village", {
-				getPosition = function() return Vector3.new(0, 0, 0) end,
+				getPosition = function()
+					return Vector3.new(0, 0, 0)
+				end,
 				onPasar = function() end,
 			})
 
@@ -69,8 +85,13 @@ return function(t, Env, Fakes)
 			expect(data.cash):toBe(0)
 		end)
 
-		t:it("does not grant when cash is above zero", function()
-			data.cash = 1
+		t:it("grants when cash cannot buy a seed (BUG-035)", function()
+			data.cash = Crops.list.padi.seedCost - 1
+			expect(FarmService.checkSeedFloor(player)):toBe(true)
+		end)
+
+		t:it("does not grant when the player can buy a seed", function()
+			data.cash = Crops.list.padi.seedCost
 			expect(FarmService.checkSeedFloor(player)):toBe(false)
 			expect(Inventory.getSeed(data, "padi")):toBe(0)
 		end)

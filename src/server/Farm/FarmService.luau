@@ -39,8 +39,8 @@ local OWNED_COLOR = Color3.fromRGB(105, 72, 45)
 local LOCKED_COLOR = Color3.fromRGB(100, 100, 100)
 local HOT_COLOR = Color3.fromRGB(120, 200, 80)
 
--- BUG-004 seed floor (decision D-G3, option A). A player with no cash, no seed of any kind and
--- no planted tile is stuck, so they get exactly 1 padi seed, once per session. Never cash.
+-- BUG-004 seed floor (decision D-G3, option A). A player who cannot pay for a padi seed, holds no
+-- seed of any kind and has no planted tile is stuck, so they get exactly 1 padi seed, once per session. Never cash.
 -- Weak keys: the record goes away with the Player object, so a rejoin is a new session.
 local seedFloorGranted: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
 local SEED_FLOOR_CROP = "padi"
@@ -55,8 +55,8 @@ local function hasAnySeed(data): boolean
 	return false
 end
 
--- Called on join, after a harvest, and after a tile purchase: the only paths here that can
--- leave a player with nothing to spend or plant. Returns true when the seed was granted.
+-- Called on join, after a harvest, after a tile purchase and every second (spending, raids and lost
+-- crops can also leave a player with nothing: BUG-035). Returns true when the seed was granted.
 local function checkSeedFloor(player: Player): boolean
 	if seedFloorGranted[player] then
 		return false
@@ -65,7 +65,7 @@ local function checkSeedFloor(player: Player): boolean
 	if not data then
 		return false
 	end
-	if data.cash > 0 or hasAnySeed(data) or next(data.tiles or {}) ~= nil then
+	if data.cash >= Crops.list[SEED_FLOOR_CROP].seedCost or hasAnySeed(data) or next(data.tiles or {}) ~= nil then
 		return false
 	end
 	seedFloorGranted[player] = true
@@ -77,10 +77,18 @@ local function checkSeedFloor(player: Player): boolean
 end
 
 local function cropToken(cropId: string): string
-	if cropId == "padi" or cropId == "tebu" then return "kunyit" end
-	if cropId == "cabai" or cropId == "bawang" then return "merah" end
-	if cropId == "kopi" or cropId == "cengkeh" or cropId == "tembakau" then return "bambu" end
-	if cropId == "durian" or cropId == "sawit" then return "daun" end
+	if cropId == "padi" or cropId == "tebu" then
+		return "kunyit"
+	end
+	if cropId == "cabai" or cropId == "bawang" then
+		return "merah"
+	end
+	if cropId == "kopi" or cropId == "cengkeh" or cropId == "tembakau" then
+		return "bambu"
+	end
+	if cropId == "durian" or cropId == "sawit" then
+		return "daun"
+	end
 	return "padi"
 end
 
@@ -159,7 +167,10 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	-- refreshTile always writes finite numeric attributes for a planted tile; the assertions
 	-- are type-only (GetAttribute is typed `any?`) and do not change runtime behaviour.
 	local elapsed = math.max(0, os.time() - (tile:GetAttribute("PlantedAt") :: number))
-	local stageName = if ready then "siap" elseif elapsed < math.max(1, math.floor((tile:GetAttribute("GrowSeconds") :: number) / 3)) then "bibit" else "tumbuh"
+	local stageName = if ready
+		then "siap"
+		elseif elapsed < math.max(1, math.floor((tile:GetAttribute("GrowSeconds") :: number) / 3)) then "bibit"
+		else "tumbuh"
 	local stage = Visuals.cropStages[stageName]
 	local size = stage.stem
 	local stem = visual:FindFirstChild("Stem") :: Part?
@@ -177,7 +188,13 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	visual.Size = Vector3.new(0.35, size, 0.35)
 	visual.Material = Enum.Material.Wood
 	local crownScale = stage.crown
-	local crown = (if cropId == "padi" or cropId == "tebu" or cropId == "jagung" then Vector3.new(2.1, 0.45, 1.5) else Vector3.new(1.7, 1.5, 1.7)) * crownScale
+	local crown = (
+		if cropId == "padi"
+				or cropId == "tebu"
+				or cropId == "jagung"
+			then Vector3.new(2.1, 0.45, 1.5)
+			else Vector3.new(1.7, 1.5, 1.7)
+	) * crownScale
 	stem.Size = crown
 	stem.Shape = Enum.PartType.Ball
 	if hot then
@@ -233,7 +250,7 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	if hot and not glow then
 		local light = Instance.new("PointLight")
 		light.Name = "HotGlow"
-			light.Color = Color3.fromHex(Visuals.palette.daun)
+		light.Color = Color3.fromHex(Visuals.palette.daun)
 		light.Brightness = 1.4
 		light.Range = 9
 		light.Parent = visual
@@ -408,14 +425,7 @@ local function revealHarvest(player: Player, cropId: string, tier: string, disco
 	end
 end
 
-local function doHarvest(
-	player: Player,
-	data,
-	plot,
-	index: number,
-	harvestQuality: number,
-	destination: string?
-)
+local function doHarvest(player: Player, data, plot, index: number, harvestQuality: number, destination: string?)
 	local entry = data.tiles[tileKey(index)]
 	if not entry then
 		return
@@ -438,7 +448,11 @@ local function doHarvest(
 	local risks = SeasonsConfig.risks
 	if risks and not FirstSession.isProtectedHarvest(player, data) then
 		-- Banjir in hujan/badai drenching palawija
-		if (runtime.cuaca == "hujan" or runtime.cuaca == "badai") and crop.family == "palawija" and math.random() < risks.banjirChance then
+		if
+			(runtime.cuaca == "hujan" or runtime.cuaca == "badai")
+			and crop.family == "palawija"
+			and math.random() < risks.banjirChance
+		then
 			data.tiles[tileKey(index)] = nil
 			refreshTile(player, data, plot, index)
 			Notify.send(player, "n_crop_banjir", "@crop_" .. entry.crop)
@@ -735,25 +749,31 @@ function FarmService.stealWater(attacker: Player, victim: Player): boolean
 	end
 	local shift = Cheats.list.curi_air.shiftSeconds or 30
 	local now = os.time()
-	local attackerAffected = 0
-	local victimAffected = 0
-
-	for index, entry in attackerData.tiles do
-		if now < tileReadyAt(entry) then
-			entry.plantedAt -= shift
-			attackerAffected += 1
-			refreshTile(attacker, attackerData, attackerPlot, tonumber(string.sub(index, 2)) or 0)
+	local function growingKeys(data): { string }
+		local keys = {}
+		for index, entry in data.tiles do
+			if now < tileReadyAt(entry) then
+				table.insert(keys, index)
+			end
 		end
+		return keys
 	end
-	for index, entry in victimData.tiles do
-		if now < tileReadyAt(entry) then
-			entry.plantedAt += shift
-			victimAffected += 1
-			refreshTile(victim, victimData, victimPlot, tonumber(string.sub(index, 2)) or 0)
-		end
+	local attackerKeys = growingKeys(attackerData)
+	local victimKeys = growingKeys(victimData)
+	-- BUG-034: check both sides before moving anything; false means nothing happened.
+	if #attackerKeys == 0 or #victimKeys == 0 then
+		return false
 	end
 
-	return attackerAffected > 0 and victimAffected > 0
+	for _, index in attackerKeys do
+		attackerData.tiles[index].plantedAt -= shift
+		refreshTile(attacker, attackerData, attackerPlot, tonumber(string.sub(index, 2)) or 0)
+	end
+	for _, index in victimKeys do
+		victimData.tiles[index].plantedAt += shift
+		refreshTile(victim, victimData, victimPlot, tonumber(string.sub(index, 2)) or 0)
+	end
+	return true
 end
 
 -- RaidService confiscates hot produce (GDD §4, §5.3).
@@ -828,7 +848,24 @@ function FarmService.refresh(player: Player)
 	refreshAll(player)
 end
 
--- Exposed for tests; the game calls it from join, harvest and tile purchase.
+-- One pass of the once-a-second loop: ripen due tiles, and catch a player who has just gone broke.
+function FarmService.tick()
+	local now = os.time()
+	for player, tiles in growing do
+		local data = PlayerData.get(player)
+		local plot = PlotService.getPlotOf(player)
+		if data and plot then
+			for index, readyAt in tiles do
+				if now >= readyAt then
+					refreshTile(player, data, plot, index)
+				end
+			end
+			checkSeedFloor(player)
+		end
+	end
+end
+
+-- Exposed for tests; the game calls it from join, harvest, tile purchase and tick.
 function FarmService.checkSeedFloor(player: Player): boolean
 	return checkSeedFloor(player)
 end
@@ -868,18 +905,7 @@ function FarmService.start()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			local now = os.time()
-			for player, tiles in growing do
-				local data = PlayerData.get(player)
-				local plot = PlotService.getPlotOf(player)
-				if data and plot then
-					for index, readyAt in tiles do
-						if now >= readyAt then
-							refreshTile(player, data, plot, index)
-						end
-					end
-				end
-			end
+			FarmService.tick()
 		end
 	end)
 end

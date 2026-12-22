@@ -12,12 +12,29 @@ return function(t, Env, Fakes)
 		local notify = Fakes.notify()
 		local rateLimit = Fakes.rateLimit(true)
 
-		local cf = setmetatable({}, { __mul = function() return cf end })
+		local cf = setmetatable({}, {
+			__mul = function()
+				return cf
+			end,
+		})
 		local function newPart(name)
-			local node = { Name = name, _children = {}, _attributes = {}, CFrame = cf, Size = env.Vector3.new(6, 0.5, 6), Position = env.Vector3.new(0, 0, 0) }
-			function node:SetAttribute(k, v) self._attributes[k] = v end
-			function node:GetAttribute(k) return self._attributes[k] end
-			function node:FindFirstChild(n) return self._children[n] end
+			local node = {
+				Name = name,
+				_children = {},
+				_attributes = {},
+				CFrame = cf,
+				Size = env.Vector3.new(6, 0.5, 6),
+				Position = env.Vector3.new(0, 0, 0),
+			}
+			function node:SetAttribute(k, v)
+				self._attributes[k] = v
+			end
+			function node:GetAttribute(k)
+				return self._attributes[k]
+			end
+			function node:FindFirstChild(n)
+				return self._children[n]
+			end
 			function node:Destroy() end
 			return node
 		end
@@ -25,29 +42,55 @@ return function(t, Env, Fakes)
 		tile1._children.Prompt = { Enabled = false }
 		local tile2 = newPart("Tile_2")
 		tile2._children.Prompt = { Enabled = false }
-		local plot = { index = 1, tiles = { [1] = tile1, [2] = tile2 }, spawnCFrame = { Position = env.Vector3.new(0, 0, 0) } }
+		local plot =
+			{ index = 1, tiles = { [1] = tile1, [2] = tile2 }, spawnCFrame = { Position = env.Vector3.new(0, 0, 0) } }
 		local tilePrompt
 
-		env.globals.Instance = { new = function(className) return newPart(className) end }
-		env.globals.CFrame = { new = function() return cf end }
-		env.globals.Color3.fromHex = function() return {} end
+		env.globals.Instance = {
+			new = function(className)
+				return newPart(className)
+			end,
+		}
+		env.globals.CFrame = {
+			new = function()
+				return cf
+			end,
+		}
+		env.globals.Color3.fromHex = function()
+			return {}
+		end
 		local vectorMeta = getmetatable(env.Vector3.new(0, 0, 0))
-		vectorMeta.__mul = function(a, b) return env.Vector3.new(a.X * b, a.Y * b, a.Z * b) end
+		vectorMeta.__mul = function(a, b)
+			return env.Vector3.new(a.X * b, a.Y * b, a.Z * b)
+		end
 
 		env:mock("shared/Remotes", remotes)
 		env:mock("server/Data/PlayerData", playerData)
 		env:mock("server/Net/Notify", notify)
 		env:mock("server/Net/RateLimit", rateLimit)
 		env:mock("server/Net/State", { touch = function() end })
-		env:mock("server/Live/LiveConfig", { getRuntime = function() return { musim = "kemarau", anomali = "none", cuaca = "cerah" } end })
-		env:mock("server/Analytics/Analytics", { track = function(...) table.insert(harvested, { kind = "track", args = table.pack(...) }) end, log = function() end })
+		env:mock("server/Live/LiveConfig", {
+			getRuntime = function()
+				return { musim = "kemarau", anomali = "none", cuaca = "cerah" }
+			end,
+		})
+		env:mock("server/Analytics/Analytics", {
+			track = function(...)
+				table.insert(harvested, { kind = "track", args = table.pack(...) })
+			end,
+			log = function() end,
+		})
 		env:mock("server/Economy/EconomyService", {
-			hasRank = function() return true end,
+			hasRank = function()
+				return true
+			end,
 			sync = function() end,
 			addHarvest = function(_, cropId, quality, options)
 				table.insert(harvested, { cropId = cropId, quality = quality, options = options })
 			end,
-			near = function() return true end,
+			near = function()
+				return true
+			end,
 			refreshRank = function() end,
 			addCash = function() end,
 			trySpend = function(_, amount)
@@ -55,14 +98,36 @@ return function(t, Env, Fakes)
 				return amount ~= nil
 			end,
 		})
-		env:mock("server/Progression/AlmanakService", { record = function() return nil end })
+		env:mock("server/Progression/AlmanakService", {
+			record = function()
+				return nil
+			end,
+		})
 		env:mock("server/Progression/BadgeService", { award = function() end })
-		env:mock("server/Progression/OnboardingService", { advance = function(_, step) advanced[step] = (advanced[step] or 0) + 1 end })
-		env:mock("server/Progression/QuestService", { progress = function(_, action) quests[action] = (quests[action] or 0) + 1 end })
+		env:mock("server/Progression/OnboardingService", {
+			advance = function(_, step)
+				advanced[step] = (advanced[step] or 0) + 1
+			end,
+		})
+		env:mock("server/Progression/QuestService", {
+			progress = function(_, action)
+				quests[action] = (quests[action] or 0) + 1
+			end,
+		})
 		env:mock("server/Farm/PlotService", {
-			getPlotOf = function() return plot end,
-			getPlot = function() return plot end,
-			onTilePrompt = function(cb) tilePrompt = cb end,
+			getPlotOf = function()
+				return plot
+			end,
+			getPlot = function()
+				return plot
+			end,
+			onTilePrompt = function(cb)
+				tilePrompt = cb
+			end,
+			claim = function()
+				return plot
+			end,
+			teleportToPlot = function() end,
 		})
 
 		local Produce = env:require("shared/Produce")
@@ -88,7 +153,9 @@ return function(t, Env, Fakes)
 			StorageService = StorageService,
 			FarmService = FarmService,
 			harvested = harvested,
-			getTilePrompt = function() return tilePrompt end,
+			getTilePrompt = function()
+				return tilePrompt
+			end,
 		}
 	end
 
@@ -114,8 +181,12 @@ return function(t, Env, Fakes)
 			expect(fx.FarmService.commitAttempt(fx.player, nil, 1)):toBe(false)
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = "1", action = "plant" }, 1)):toBe(false)
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "water" }, 1)):toBe(false)
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 0 / 0)):toBe(false)
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, "1")):toBe(false)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 0 / 0)):toBe(
+				false
+			)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, "1")):toBe(
+				false
+			)
 			expect(fx.data.items.seed_padi):toBe(seeds)
 			expect(next(fx.data.tiles or {}) == nil):toBe(true)
 		end)
@@ -127,7 +198,9 @@ return function(t, Env, Fakes)
 			for _ = 1, fx.GameConfig.sackBaseCapacity do
 				fx.Produce.add(fx.data.produce, "jagung", 1)
 			end
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(true)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(
+				true
+			)
 			local entry = fx.data.tiles.t1
 			entry.plantedAt = fx.env.wallTime - entry.growSeconds
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, 1)):toBe(false)
@@ -180,6 +253,35 @@ return function(t, Env, Fakes)
 			local otherData = fx.playerData.set(other, Fakes.newData(fx.env))
 			-- No plot for other in this mock -> should fail.
 			expect(fx.FarmService.stealWater(fx.player, other)):toBe(false)
+		end)
+
+		-- BUG-034: the shift was applied before both sides were checked, so a one-sided Curi Air gave free
+		-- growth or froze a neighbour's crops, with no cooldown because it returned false.
+		t:it("stealWater changes nothing unless both farms have growing crops (BUG-034)", function()
+			for _, side in { "attacker", "victim" } do
+				local fx = makeFarmEnv()
+				local other = Fakes.player(fx.env)
+				local otherData = fx.playerData.set(other, Fakes.newData(fx.env))
+				local data = if side == "attacker" then fx.data else otherData
+				data.tiles = { t1 = { crop = "padi", plantedAt = fx.env.wallTime, growSeconds = 600, quality = 1 } }
+				expect(fx.FarmService.stealWater(fx.player, other)):toBe(false)
+				expect(data.tiles.t1.plantedAt):toBe(fx.env.wallTime)
+			end
+		end)
+
+		-- BUG-035: spending, raids and lost crops never re-checked the seed floor, only join, harvest
+		-- and tile purchase did.
+		t:it("the ready tick gives a seed to a player who has just gone broke (BUG-035)", function()
+			local fx = makeFarmEnv()
+			fx.env.globals.task.spawn = function() end
+			fx.FarmService.start()
+			fx.data.cash = 100
+			fx.data.items = {}
+			fx.player.CharacterAdded = { Connect = function() end }
+			fx.playerData.fireLoaded(fx.player, fx.data)
+			fx.data.cash = 9
+			fx.FarmService.tick()
+			expect(fx.data.items.seed_padi):toBe(1)
 		end)
 
 		-- item 19: `tiles` has dynamic keys, so SaveSanitize deliberately skips it. A damaged
@@ -344,17 +446,23 @@ return function(t, Env, Fakes)
 		t:it("R2: double plant on the same tile is rejected and costs one seed", function()
 			local fx = makeFarmEnv()
 			local seeds = fx.data.items.seed_padi
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(true)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(
+				true
+			)
 			local afterFirst = fx.data.items.seed_padi
 			expect(afterFirst):toBe(seeds - 1)
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(false)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(
+				false
+			)
 			expect(fx.data.items.seed_padi):toBe(afterFirst)
 		end)
 
 		t:it("R2: double harvest pays out once", function()
 			local fx = makeFarmEnv()
 			fx.env.globals.task.spawn = function() end
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(true)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(
+				true
+			)
 			local entry = fx.data.tiles.t1
 			entry.plantedAt = fx.env.wallTime - entry.growSeconds
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, 1)):toBe(true)
@@ -371,7 +479,9 @@ return function(t, Env, Fakes)
 		t:it("R2: clock skew (planted in the future) never ripens early", function()
 			local fx = makeFarmEnv()
 			fx.env.globals.task.spawn = function() end
-			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(true)
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)):toBe(
+				true
+			)
 			local entry = fx.data.tiles.t1
 			entry.plantedAt = fx.env.wallTime + 3600
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, 1)):toBe(false)
@@ -399,9 +509,28 @@ return function(t, Env, Fakes)
 			env:mock("server/Data/PlayerData", playerData)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Net/RateLimit", Fakes.rateLimit(true))
-			env:mock("server/Farm/FarmService", { readyTiles = function() return {} end, harvestToStorage = function() return false end })
-			env:mock("server/Farm/StorageService", { used = function() return 0 end, capacity = function() return 40 end })
-			env:mock("server/Economy/EconomyService", { trySpend = function() return true end, sync = function() end })
+			env:mock("server/Farm/FarmService", {
+				readyTiles = function()
+					return {}
+				end,
+				harvestToStorage = function()
+					return false
+				end,
+			})
+			env:mock("server/Farm/StorageService", {
+				used = function()
+					return 0
+				end,
+				capacity = function()
+					return 40
+				end,
+			})
+			env:mock("server/Economy/EconomyService", {
+				trySpend = function()
+					return true
+				end,
+				sync = function() end,
+			})
 			local WorkerService = env:require("server/Farm/WorkerService")
 			local player = Fakes.player(env)
 			expect(WorkerService.hire(player)):toBe(false)
@@ -418,15 +547,37 @@ return function(t, Env, Fakes)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Net/RateLimit", rateLimit)
 			env:mock("server/Analytics/Analytics", Fakes.analytics())
-			env:mock("server/Events/CabaiEvent", { multiplier = function() return 1 end, isActive = function() return false end, start = function() end })
-			env:mock("server/World/Village", { getPosition = function() return env.Vector3.new(0, 0, 0) end, onPasar = function() end })
-			env:mock("server/Season/SeasonService", { growSeconds = function(base) return base end, musim = function() return "hujan" end })
+			env:mock("server/Events/CabaiEvent", {
+				multiplier = function()
+					return 1
+				end,
+				isActive = function()
+					return false
+				end,
+				start = function() end,
+			})
+			env:mock("server/World/Village", {
+				getPosition = function()
+					return env.Vector3.new(0, 0, 0)
+				end,
+				onPasar = function() end,
+			})
+			env:mock("server/Season/SeasonService", {
+				growSeconds = function(base)
+					return base
+				end,
+				musim = function()
+					return "hujan"
+				end,
+			})
 			local ToolService = env:require("server/Farm/ToolService")
 			local player = Fakes.player(env)
 			expect(ToolService.growMultiplier(nil)):toBe(1)
 			expect(ToolService.plantBonus(nil)):toBe(0)
 			expect(ToolService.buy(player, "cangkul")):toBe(false)
-			rateLimit.allow = function() return false end
+			rateLimit.allow = function()
+				return false
+			end
 			playerData.set(player, Fakes.newData(env))
 			expect(ToolService.buy(player, "cangkul")):toBe(false)
 		end)

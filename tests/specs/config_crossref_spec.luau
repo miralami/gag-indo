@@ -10,9 +10,26 @@ return function(t, Env)
 
 	-- Config modules that name each other's ids. Read by path so the walkers below see every table.
 	local CONFIG_MODULES = {
-		"Almanak", "Badges", "Cheats", "Cosmetics", "Crops", "FirstSession", "Game", "Law", "Market",
-		"Onboarding", "Pinjol", "Products", "Quests", "Seasons", "Shop", "Tiers", "Tools", "Traits",
-		"Worker", "WorldConstants",
+		"Almanak",
+		"Badges",
+		"Cheats",
+		"Cosmetics",
+		"Crops",
+		"FirstSession",
+		"Game",
+		"Law",
+		"Market",
+		"Onboarding",
+		"Pinjol",
+		"Products",
+		"Quests",
+		"Seasons",
+		"Shop",
+		"Tiers",
+		"Tools",
+		"Traits",
+		"Worker",
+		"WorldConstants",
 	}
 
 	-- Consumables a Products or Quests grant may name as an inventory item.
@@ -105,7 +122,10 @@ return function(t, Env)
 				for musim, families in Shop.chanceBySeason do
 					for family, chance in families do
 						if not (isFinite(chance) and chance >= 0 and chance <= 1) then
-							table.insert(problems, "chanceBySeason." .. musim .. "." .. family .. "=" .. tostring(chance))
+							table.insert(
+								problems,
+								"chanceBySeason." .. musim .. "." .. family .. "=" .. tostring(chance)
+							)
 						end
 					end
 				end
@@ -281,7 +301,13 @@ return function(t, Env)
 				local problems = {}
 				local function check(owner, key)
 					local entry = Strings.raw[key]
-					if type(entry) ~= "table" or type(entry.id) ~= "string" or entry.id == "" or type(entry.en) ~= "string" or entry.en == "" then
+					if
+						type(entry) ~= "table"
+						or type(entry.id) ~= "string"
+						or entry.id == ""
+						or type(entry.en) ~= "string"
+						or entry.en == ""
+					then
 						table.insert(problems, owner .. " -> " .. tostring(key))
 					end
 				end
@@ -432,7 +458,10 @@ return function(t, Env)
 						end
 						seen[tier.id] = true
 						if not (isFinite(tier.cost) and tier.cost > previousCost) then
-							table.insert(problems, lineId .. "." .. tostring(tier.id) .. " cost " .. tostring(tier.cost))
+							table.insert(
+								problems,
+								lineId .. "." .. tostring(tier.id) .. " cost " .. tostring(tier.cost)
+							)
 						end
 						previousCost = if isFinite(tier.cost) then tier.cost else previousCost
 						local following = line.tiers[index + 1]
@@ -455,6 +484,15 @@ return function(t, Env)
 				expect(report(problems)):toBe("")
 			end)
 
+			-- BUG-039: Traktor took Rp 1,500 for a `row` effect nothing read.
+			t:it("sells no tool whose effect the game does not read (BUG-039)", function()
+				for _, lineId in Tools.order do
+					for _, tier in Tools.list[lineId].tiers do
+						expect(tier.plantBonus or tier.grow or tier.sack):toBeTruthy()
+					end
+				end
+			end)
+
 			t:it("keeps Tools.order and Tools.list in step", function()
 				local count = 0
 				for _ in Tools.list do
@@ -470,7 +508,13 @@ return function(t, Env)
 				local problems = {}
 				local function check(owner, key)
 					local entry = Strings.raw[key]
-					if type(entry) ~= "table" or type(entry.id) ~= "string" or entry.id == "" or type(entry.en) ~= "string" or entry.en == "" then
+					if
+						type(entry) ~= "table"
+						or type(entry.id) ~= "string"
+						or entry.id == ""
+						or type(entry.en) ~= "string"
+						or entry.en == ""
+					then
 						table.insert(problems, owner .. " -> " .. tostring(key))
 					end
 				end
@@ -491,10 +535,33 @@ return function(t, Env)
 			-- Keys whose numeric value is a price, time, count, chance or size. Matched on the key
 			-- or any ancestor key, so `baseLimitByRank.gurem` and `seeds.padi` are covered too.
 			local VALUE_KEY_PATTERNS = {
-				"[Cc]ost", "[Pp]rice", "[Ss]econds$", "[Dd]elay", "[Dd]uration", "[Ii]nterval", "[Cc]ooldown",
-				"[Aa]mount", "[Tt]arget", "[Cc]ash", "[Ww]age", "[Ff]ee", "[Hh]arvests", "[Cc]hance",
-				"[Ll]imit", "[Cc]apacity", "[Mm]in", "[Mm]ax", "[Ss]eeds", "^sack$", "[Cc]ount$", "[Ss]ize",
-				"[Dd]ays$", "^tilesOwned", "^lifetimeEarned", "[Mm]ultiplier", "[Ss]tack",
+				"[Cc]ost",
+				"[Pp]rice",
+				"[Ss]econds$",
+				"[Dd]elay",
+				"[Dd]uration",
+				"[Ii]nterval",
+				"[Cc]ooldown",
+				"[Aa]mount",
+				"[Tt]arget",
+				"[Cc]ash",
+				"[Ww]age",
+				"[Ff]ee",
+				"[Hh]arvests",
+				"[Cc]hance",
+				"[Ll]imit",
+				"[Cc]apacity",
+				"[Mm]in",
+				"[Mm]ax",
+				"[Ss]eeds",
+				"^sack$",
+				"[Cc]ount$",
+				"[Ss]ize",
+				"[Dd]ays$",
+				"^tilesOwned",
+				"^lifetimeEarned",
+				"[Mm]ultiplier",
+				"[Ss]tack",
 			}
 
 			local function matches(key)

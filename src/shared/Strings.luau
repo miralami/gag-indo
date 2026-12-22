@@ -468,7 +468,7 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_price_sub_up = { id = "Lagi mahal, bagus untuk jual", en = "High today, good time to sell" },
 	kit_price_sub_down = { id = "Lagi murah, tahan dulu", en = "Low today, better to wait" },
 	kit_worker_sub = { id = "Merawat lahanmu %s menit", en = "Tends your plots for %s min" },
-	kit_tool_plant = { id = "%s: tanam %s%% lebih cepat", en = "%s: plant %s%% faster" },
+	kit_tool_plant = { id = "%s: kualitas tanam +%s%%", en = "%s: +%s%% planting quality" },
 	kit_tool_grow = { id = "%s: tumbuh %s%% lebih cepat", en = "%s: grows %s%% faster" },
 	kit_tool_sack = { id = "%s: karung +%s", en = "%s: sack +%s" },
 	kit_tool_row = { id = "%s: tanam satu baris sekaligus", en = "%s: plants a whole row" },

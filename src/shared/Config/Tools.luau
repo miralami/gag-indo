@@ -4,14 +4,14 @@
 --   cangkul  planting quality bonus (better rarity rolls)
 --   gembor   growth speed multiplier
 --   karung   +sack capacity
---   traktor  reserved for row planting (the 1-click flow already covers most of it)
+--   (traktor, row planting, is not sold until the game can plant a row: BUG-039)
 --
 -- `data.tools[lineId] = tierId`. The next tier is the one after the owned one; unknown/missing
 -- tiers fall back to no bonus, so a save from a future config never crashes a player.
 
 local Tools = {}
 
-Tools.order = { "cangkul", "gembor", "karung", "traktor" }
+Tools.order = { "cangkul", "gembor", "karung" }
 
 Tools.list = {
 	cangkul = {
@@ -36,13 +36,6 @@ Tools.list = {
 		tiers = {
 			{ id = "besar", cost = 200, sack = 20 },
 			{ id = "gerobak", cost = 800, sack = 60 },
-		},
-	},
-	traktor = {
-		label = "tool_traktor",
-		rank = "juragan",
-		tiers = {
-			{ id = "traktor", cost = 1500, row = true },
 		},
 	},
 }

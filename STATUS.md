@@ -42,6 +42,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Waiting on the designer
 
+- **Target game:** `docs/v2/plan/TARGET_GAME.md` describes the owner's reference. Answer its section 8 (look
+  only or new jobs too, inland or coast, UI style, satire) before any of it becomes work.
 - **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?
 - **BUG-030:** padi seeds sell out at 2:28 in the first session. Bigger shelf, faster restock, or keep?
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.

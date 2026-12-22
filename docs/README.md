@@ -10,6 +10,7 @@ current. **Snapshot** docs were true on their date: check them before relying on
 | [v2/plan/MASTER_PLAN.md](v2/plan/MASTER_PLAN.md) | Direction, MVP, quality bar, gates, definition of done |
 | [v2/plan/DECISIONS.md](v2/plan/DECISIONS.md) | What the designer has decided |
 | [v2/plan/PLAN.md](v2/plan/PLAN.md) | Feature reference, v2.0 to v2.3 |
+| [v2/plan/TARGET_GAME.md](v2/plan/TARGET_GAME.md) | The owner's reference game, analysed; not scope until decided |
 | [v2/plan/TECH.md](v2/plan/TECH.md) | Saves, state, map tags, LiveConfig, systems, tests |
 | [v2/plan/TOOLS.md](v2/plan/TOOLS.md) | Asset pipeline, upload routes, licences |
 | [v2/plan/ANALYTICS.md](v2/plan/ANALYTICS.md) | Events and the questions they answer |

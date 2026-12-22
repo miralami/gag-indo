@@ -10,7 +10,7 @@ local SWEET_WIDTH = 0.18
 local FILL_SECONDS = 1.6
 
 -- parent: a framed play area. Returns a cleanup function.
-function Babat.play(parent: Frame, t: (string, ...any) -> string, onFinish: (number) -> ()): () -> ()
+function Babat.play(parent: Frame, _t: (string, ...any) -> string, onFinish: (number) -> ()): () -> ()
 	local bar = Theme.new("Frame", {
 		Name = "Bar",
 		AnchorPoint = Vector2.new(0.5, 0.5),

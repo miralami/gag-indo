@@ -39,6 +39,7 @@ type Raid = {
 	deadline: number,
 	jailUntil: number?,
 	returnCFrame: CFrame?,
+	respawn: RBXScriptConnection?,
 	token: number,
 }
 
@@ -147,7 +148,13 @@ local function resetRaid(player: Player, raid: Raid, outcome: string)
 	if susApi then
 		susApi.set(player, Law.raidResetSus)
 	end
-	CutsceneHooks.emitRaid({ kind = "raid", player = player, phase = finalState, isViral = raid.isViral, outcome = outcome })
+	CutsceneHooks.emitRaid({
+		kind = "raid",
+		player = player,
+		phase = finalState,
+		isViral = raid.isViral,
+		outcome = outcome,
+	})
 	Remotes.Raid_End:FireClient(player, outcome)
 	Notify.send(player, "n_raid_over", Law.raidResetSus)
 	if outcome ~= "jail" then
@@ -162,6 +169,10 @@ function RaidService.releaseFromJail(player: Player): boolean
 		return false
 	end
 	raid.jailUntil = nil
+	if raid.respawn then
+		raid.respawn:Disconnect()
+		raid.respawn = nil
+	end
 	raids[player] = nil
 	player:SetAttribute("InJail", false)
 	local character = player.Character
@@ -189,13 +200,30 @@ local function sendToJail(player: Player, raid: Raid)
 	raid.jailUntil = os.time() + Law.jailSeconds
 	setState(raid, "jail")
 	player:SetAttribute("InJail", true)
-	if character and root then
-		raid.returnCFrame = root.CFrame
-		root.CFrame = CFrame.new(Village.getPosition("ronda") + Vector3.new(0, 2, 0))
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local function hold(body: Model)
+		local bodyRoot = body:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not bodyRoot then
+			return
+		end
+		bodyRoot.CFrame = CFrame.new(Village.getPosition("ronda") + Vector3.new(0, 2, 0))
+		local humanoid = body:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			humanoid.WalkSpeed = 0
 		end
+	end
+	if character and root then
+		raid.returnCFrame = root.CFrame
+		hold(character)
+	end
+	-- A reset respawns at the plot (FarmService, after 0.2 s); put the prisoner back (BUG-046).
+	if player.CharacterAdded then
+		raid.respawn = player.CharacterAdded:Connect(function(body)
+			task.delay(0.5, function()
+				if raid.jailUntil ~= nil then
+					hold(body)
+				end
+			end)
+		end)
 	end
 	Remotes.Jail_State:FireClient(player, Law.jailSeconds)
 

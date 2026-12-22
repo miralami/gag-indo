@@ -193,6 +193,39 @@ return function(t, Env, Fakes)
 			expect(fx.farm.confiscateCalls):toBe(confiscated)
 		end)
 
+		-- BUG-046: resetting in jail respawned the player free at their plot.
+		t:it("a reset in jail puts the player back at the post, unable to walk (BUG-046)", function()
+			local fx = makeRaid({ cash = 0 })
+			local added
+			fx.player.CharacterAdded = {
+				Connect = function(_, callback)
+					added = callback
+					return {
+						Disconnect = function()
+							added = nil
+						end,
+					}
+				end,
+			}
+			startChoosing(fx)
+			fx.remotes.Raid_Choose.OnServerEvent:Fire(fx.player, "denda")
+			local humanoid = { WalkSpeed = 16 }
+			local root = { CFrame = "plot" }
+			added({
+				FindFirstChild = function()
+					return root
+				end,
+				FindFirstChildOfClass = function()
+					return humanoid
+				end,
+			})
+			fx.env:advance(1)
+			expect(root.CFrame ~= "plot"):toBe(true)
+			expect(humanoid.WalkSpeed):toBe(0)
+			expect(fx.RaidService.releaseFromJail(fx.player)):toBe(true)
+			expect(added):toBe(nil)
+		end)
+
 		t:it("a raid on a player with no plot and no character still starts without error", function()
 			local fx = makeRaid()
 			fx.player.Character = nil

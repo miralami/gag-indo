@@ -45,7 +45,7 @@ function Babat.play(parent: Frame, t: (string, ...any) -> string, onFinish: (num
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.78),
 		Size = UDim2.fromScale(0.7, 0.16),
-		Text = t("mg_babat_hint"),
+		Text = "", -- the overlay above already shows the hint (BUG-045)
 		Parent = parent,
 	})
 
@@ -114,7 +114,8 @@ function Babat.play(parent: Frame, t: (string, ...any) -> string, onFinish: (num
 		if finished then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch
 		then
 			if holding then
@@ -130,7 +131,8 @@ function Babat.play(parent: Frame, t: (string, ...any) -> string, onFinish: (num
 		if finished then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch
 		then
 			holding = false

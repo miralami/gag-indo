@@ -35,7 +35,8 @@ hills, and distant mountains.
 
 ## Reference images
 
-The references (signpost, bridge, store picks, mood photos) are in git history:
+The references (signpost, bridge, store picks) are in git history; the four mood photos were never committed
+and exist only in the owner's backup folder (see the end of `STATUS.md`):
 `git show 42679ea:docs/v2/visual/refs/REFERENCES.md` describes each one, and
 `git show 42679ea:docs/v2/visual/refs/<file> > <temp file>` restores an image to compare against.
 Earlier verdicts: `docs/v2/archive/PROVISIONAL_VERDICTS.md` (the "Designer" column is the designer's own

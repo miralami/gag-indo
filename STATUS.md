@@ -51,4 +51,6 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 `assets/blender/pasar_gelap_blockout.blend`, `assets/blender/export/lengkap.fbx` and
 `docs/improvements/Tips 3d model.txt`. Leave them alone unless the owner says otherwise.
 
-A full copy of the repo from before the cleanup is in `..\gamereversetest_backup_2026-12-21`.
+A full copy of the repo from before the cleanup is in `..\gamereversetest_backup_2026-12-21`. It is the only
+copy of `.claude/skills` (Blender skills), `.claude/agents` and `docs/v2/visual/refs/mood`, which git never
+tracked, so keep it until those are saved elsewhere.

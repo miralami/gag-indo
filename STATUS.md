@@ -10,6 +10,7 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
   v3, F2 admin panel. Covered by specs.
 - **Map v1.1:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
+  The map exists only in the cloud dev place (132087524375529); the local `.rbxl` is an old one without it.
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
@@ -31,7 +32,7 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 | Row | State |
 |---|---|
 | G3 beat sheet, G5 timings, Q2 clean Output, Q3 no dead ends, Q4 broke player | done, `SEEN-IN-STUDIO` |
-| G2 / Q1 no blocker or major bug | none open; the closed list has two phone re-checks left (BUG-008, BUG-009) |
+| G2 / Q1 no blocker or major bug | BUG-031 open (bare ambient walkers); two phone re-checks left (BUG-008, BUG-009) |
 | Q8 regression tests | `LUNE-ONLY` |
 | G4 no placeholders | assets are in; the phone-size sweep has not been run |
 | G4b text readable on a phone | swept 2026-12-11, BUG-028 and BUG-029 fixed; row not closed yet |
@@ -42,8 +43,9 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Waiting on the designer
 
-- **Target game:** `docs/v2/plan/TARGET_GAME.md` describes the owner's reference. Answer its section 8 (look
-  only or new jobs too, inland or coast, UI style, satire) before any of it becomes work.
+- **Daylight as the default look (D21):** before and after in `docs/v2/evidence/2026-12-22-daylight-trial/`.
+- **Map layout:** `docs/v2/plan/MAP_REVIEW.md` proposes one main street, closer plots and a new horizon.
+  Recommended: dressing and horizon now, a six-hub street test in a copy of the place, full re-layout after Gate 1.
 - **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?
 - **BUG-030:** padi seeds sell out at 2:28 in the first session. Bigger shelf, faster restock, or keep?
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.

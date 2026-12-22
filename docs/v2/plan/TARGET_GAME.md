@@ -84,11 +84,14 @@ Our side is from the last saved screenshots (2026-12-10 and 11) and the docs, no
 **Phone risk:** the recording's desktop client used 1.8 to 2.6 GB of memory. A world that size needs
 streaming (ours is off, D16) and a budget measured on a real phone before we commit to it.
 
-## 8. Questions for the designer
+## 8. The designer's answers (2026-12-22, D21)
 
-| Question | Recommendation |
+| Question | Answer |
 |---|---|
-| Only the look, or also the way of playing (carry, haul, vehicles, many jobs)? | Look now, one physical job after Gate 1 |
-| Keep the inland sawah village, or move to a coast with piers? | Keep inland; it is our own identity |
-| Keep the D20 sticker UI, or go dark and flat? | Keep D20 until a mockup of both is compared |
-| Keep the satire as the headline? | Yes |
+| Only the look, or the way of playing too? | **The look first.** It is how the game should look: homey and clearly Indonesian. Details are welcome to borrow and improve |
+| Inland village or coast with piers? | **Inland.** |
+| D20 UI or dark flat panels? | **Our UI.** |
+| Satire as the headline? | **Yes.** |
+
+The map design is also liked and ours is to be re-evaluated against it. Section 7's later steps (physical
+jobs, vehicles) are not approved as work.

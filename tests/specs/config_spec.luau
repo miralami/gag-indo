@@ -263,6 +263,13 @@ return function(t, Env)
 				expect(Law.namaBaikStart):toBeAtMost(Law.namaBaikMax)
 			end)
 
+			-- BUG-041: a harvest result under the server floor was dropped without a word.
+			t:it("holds a fast minigame result until the server will take it (BUG-041)", function()
+				local Game = Env.new():require("shared/Config/Game")
+				expect(Game.minigameSendDelay(0.2) + 0.2):toBeAtLeast(Game.minigameMinSeconds)
+				expect(Game.minigameSendDelay(Game.minigameMinSeconds + 1)):toBe(0)
+			end)
+
 			t:it("needs at least two distinct reporters for a viral report", function()
 				expect(Law.viralReporters):toBeAtLeast(2)
 			end)

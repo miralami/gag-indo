@@ -82,13 +82,7 @@ local function offerTo(player: Player, event: CheatEvent)
 end
 
 -- Create a reportable event and offer it to witnesses (and always to the victim).
-function EvidenceService.logCheat(
-	cheater: Player,
-	cheatId: string,
-	value: number,
-	position: Vector3?,
-	victim: Player?
-)
+function EvidenceService.logCheat(cheater: Player, cheatId: string, value: number, position: Vector3?, victim: Player?)
 	local data = PlayerData.get(cheater)
 	if not data then
 		return
@@ -255,6 +249,7 @@ local function report(player: Player, tokenId: string): boolean
 	cheaterData.stats.timesReported = (cheaterData.stats.timesReported or 0) + 1
 
 	if countRecentReporters(cheater.UserId, now) >= Law.viralReporters then
+		reportersByCheater[cheater.UserId] = nil -- one case, one raid (BUG-042)
 		RaidService.start(cheater, true)
 	end
 

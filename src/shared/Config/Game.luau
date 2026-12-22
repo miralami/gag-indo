@@ -32,6 +32,11 @@ Game.autoQuality = 0.9
 -- Minigames (GDD §3.3, TECH.md §5)
 Game.minigameMinSeconds = 0.8 -- a Farm_Complete faster than this is ignored (3 quick taps are OK)
 Game.minigameMaxSeconds = 30
+
+-- How long the client holds a result so the server does not drop it as too fast (BUG-041).
+function Game.minigameSendDelay(elapsed: number): number
+	return math.max(0, Game.minigameMinSeconds + 0.1 - elapsed)
+end
 Game.autoRatePerSecond = 2
 
 -- Price of the NEXT tile when you already own `owned` tiles.

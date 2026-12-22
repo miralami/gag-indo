@@ -211,14 +211,17 @@ return function(t, Env, Fakes)
 			expect(fx.log.transfers[1].to):toBe(fx.witness)
 		end)
 
-		t:it("witnesses inside the evidence radius get an offer; a far player does not, but a far victim always does", function()
-			local fx = makeEvidence()
-			newCase(fx, 100)
-			expect(offerTo(fx, fx.witness) ~= nil):toBe(true)
-			expect(offerTo(fx, fx.far)):toBeNil()
-			fx.EvidenceService.logCheat(fx.cheater, "curi_air", 100, nil, fx.far)
-			expect(offerTo(fx, fx.far) ~= nil):toBe(true)
-		end)
+		t:it(
+			"witnesses inside the evidence radius get an offer; a far player does not, but a far victim always does",
+			function()
+				local fx = makeEvidence()
+				newCase(fx, 100)
+				expect(offerTo(fx, fx.witness) ~= nil):toBe(true)
+				expect(offerTo(fx, fx.far)):toBeNil()
+				fx.EvidenceService.logCheat(fx.cheater, "curi_air", 100, nil, fx.far)
+				expect(offerTo(fx, fx.far) ~= nil):toBe(true)
+			end
+		)
 
 		t:it("reporting from outside the police radius is refused and keeps the token for a retry", function()
 			local fx = makeEvidence()
@@ -246,29 +249,32 @@ return function(t, Env, Fakes)
 			expect(#fx.log.transfers):toBe(2)
 		end)
 
-		t:it("rate-limited record and report calls do nothing, and the same calls work once the limit clears", function()
-			local fx = makeEvidence()
-			newCase(fx, 100)
-			local eventId = offerTo(fx, fx.reporter)
-			fx.rateLimit.allow = function()
-				return false
-			end
-			recordEvent(fx, fx.reporter, eventId)
-			expect(#fx.log.tokens):toBe(0)
+		t:it(
+			"rate-limited record and report calls do nothing, and the same calls work once the limit clears",
+			function()
+				local fx = makeEvidence()
+				newCase(fx, 100)
+				local eventId = offerTo(fx, fx.reporter)
+				fx.rateLimit.allow = function()
+					return false
+				end
+				recordEvent(fx, fx.reporter, eventId)
+				expect(#fx.log.tokens):toBe(0)
 
-			fx.rateLimit.allow = function()
-				return true
-			end
-			recordEvent(fx, fx.reporter, eventId)
-			expect(#fx.log.tokens):toBe(1)
+				fx.rateLimit.allow = function()
+					return true
+				end
+				recordEvent(fx, fx.reporter, eventId)
+				expect(#fx.log.tokens):toBe(1)
 
-			fx.rateLimit.allow = function()
-				return false
+				fx.rateLimit.allow = function()
+					return false
+				end
+				reportToken(fx, fx.reporter, tokenTo(fx, fx.reporter))
+				expect(#fx.log.transfers):toBe(0)
+				expect(#fx.log.removes):toBe(0)
 			end
-			reportToken(fx, fx.reporter, tokenTo(fx, fx.reporter))
-			expect(#fx.log.transfers):toBe(0)
-			expect(#fx.log.removes):toBe(0)
-		end)
+		)
 
 		t:it("a cheater who left pays nothing: the token is dropped, with no cooldown, Nama Baik or Sus", function()
 			local fx = makeEvidence()
@@ -303,44 +309,61 @@ return function(t, Env, Fakes)
 			expect(#fx.log.tokens):toBe(1)
 		end)
 
-		t:it("the first reporter is paid once, Nama Baik and Sus land once, and later reports pay nothing more", function()
-			local fx = makeEvidence()
-			newCase(fx, 100)
-			local reporterBefore = fx.playerData.get(fx.reporter).cash
-			local witnessBefore = fx.playerData.get(fx.witness).cash
+		t:it(
+			"the first reporter is paid once, Nama Baik and Sus land once, and later reports pay nothing more",
+			function()
+				local fx = makeEvidence()
+				newCase(fx, 100)
+				local reporterBefore = fx.playerData.get(fx.reporter).cash
+				local witnessBefore = fx.playerData.get(fx.witness).cash
 
-			recordEvent(fx, fx.reporter, offerTo(fx, fx.reporter))
-			reportToken(fx, fx.reporter, tokenTo(fx, fx.reporter))
-			recordEvent(fx, fx.witness, offerTo(fx, fx.witness))
-			reportToken(fx, fx.witness, tokenTo(fx, fx.witness))
+				recordEvent(fx, fx.reporter, offerTo(fx, fx.reporter))
+				reportToken(fx, fx.reporter, tokenTo(fx, fx.reporter))
+				recordEvent(fx, fx.witness, offerTo(fx, fx.witness))
+				reportToken(fx, fx.witness, tokenTo(fx, fx.witness))
 
-			expect(#fx.log.transfers):toBe(1)
-			expect(fx.log.transfers[1].moved):toBe(50)
-			expect(fx.cheaterData.cash):toBe(150)
-			expect(fx.playerData.get(fx.reporter).cash - reporterBefore):toBe(50)
-			expect(fx.playerData.get(fx.witness).cash):toBe(witnessBefore)
-			expect(#fx.log.namaBaik):toBe(1)
-			expect(fx.log.namaBaik[1].amount):toBe(fx.Law.namaBaikPerReport)
-			expect(#fx.log.sus):toBe(1)
-			expect(fx.log.sus[1].amount):toBe(fx.Law.cheaterSusPerReport)
-			expect(fx.cheaterData.stats.timesReported):toBe(2)
-			expect(fx.playerData.get(fx.reporter).stats.reportsMade):toBe(1)
-			expect(fx.playerData.get(fx.witness).stats.reportsMade):toBe(1)
-		end)
+				expect(#fx.log.transfers):toBe(1)
+				expect(fx.log.transfers[1].moved):toBe(50)
+				expect(fx.cheaterData.cash):toBe(150)
+				expect(fx.playerData.get(fx.reporter).cash - reporterBefore):toBe(50)
+				expect(fx.playerData.get(fx.witness).cash):toBe(witnessBefore)
+				expect(#fx.log.namaBaik):toBe(1)
+				expect(fx.log.namaBaik[1].amount):toBe(fx.Law.namaBaikPerReport)
+				expect(#fx.log.sus):toBe(1)
+				expect(fx.log.sus[1].amount):toBe(fx.Law.cheaterSusPerReport)
+				expect(fx.cheaterData.stats.timesReported):toBe(2)
+				expect(fx.playerData.get(fx.reporter).stats.reportsMade):toBe(1)
+				expect(fx.playerData.get(fx.witness).stats.reportsMade):toBe(1)
+			end
+		)
 
-		t:it("two different reporters inside the viral window start one viral raid; one reporter twice does not", function()
+		t:it(
+			"two different reporters inside the viral window start one viral raid; one reporter twice does not",
+			function()
+				local fx = makeEvidence()
+				reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, 100))
+				expect(#fx.log.raids):toBe(0)
+
+				fx.env:advance(fx.Law.reportCooldown + 1)
+				reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, 100))
+				expect(#fx.log.raids):toBe(0)
+
+				reportToken(fx, fx.witness, witnessed(fx, fx.witness, 100))
+				expect(#fx.log.raids):toBe(1)
+				expect(fx.log.raids[1].player):toBe(fx.cheater)
+				expect(fx.log.raids[1].isViral):toBe(true)
+			end
+		)
+
+		-- BUG-042: the reporter list survived the raid, so each later report started another one.
+		t:it("one later report after a viral raid does not start a second one (BUG-042)", function()
 			local fx = makeEvidence()
 			reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, 100))
-			expect(#fx.log.raids):toBe(0)
-
-			fx.env:advance(fx.Law.reportCooldown + 1)
-			reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, 100))
-			expect(#fx.log.raids):toBe(0)
-
 			reportToken(fx, fx.witness, witnessed(fx, fx.witness, 100))
 			expect(#fx.log.raids):toBe(1)
-			expect(fx.log.raids[1].player):toBe(fx.cheater)
-			expect(fx.log.raids[1].isViral):toBe(true)
+			fx.env:advance(fx.Law.reportCooldown + 1)
+			reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, 100))
+			expect(#fx.log.raids):toBe(1)
 		end)
 
 		t:it("a reporter whose save has no cooldowns table is repaired, paid once and put on cooldown", function()
@@ -360,21 +383,24 @@ return function(t, Env, Fakes)
 			expect(ok):toBe(true)
 		end)
 
-		t:it("NaN or negative cheat values pay nothing, and the cheater's cash never becomes NaN or negative", function()
-			local fx = makeEvidence()
-			local reporterBefore = fx.playerData.get(fx.reporter).cash
-			for _, bad in { -5, 0 / 0, -math.huge } do
-				fx.env:advance(fx.Law.reportCooldown + 1)
-				reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, bad))
+		t:it(
+			"NaN or negative cheat values pay nothing, and the cheater's cash never becomes NaN or negative",
+			function()
+				local fx = makeEvidence()
+				local reporterBefore = fx.playerData.get(fx.reporter).cash
+				for _, bad in { -5, 0 / 0, -math.huge } do
+					fx.env:advance(fx.Law.reportCooldown + 1)
+					reportToken(fx, fx.reporter, witnessed(fx, fx.reporter, bad))
+				end
+				for _, transfer in fx.log.transfers do
+					expect(isFinite(transfer.moved)):toBe(true)
+					expect(transfer.moved > 0):toBe(true)
+				end
+				expect(#fx.log.transfers):toBe(0)
+				expect(fx.cheaterData.cash == fx.cheaterData.cash):toBe(true)
+				expect(fx.cheaterData.cash >= 0):toBe(true)
+				expect(fx.playerData.get(fx.reporter).cash):toBe(reporterBefore)
 			end
-			for _, transfer in fx.log.transfers do
-				expect(isFinite(transfer.moved)):toBe(true)
-				expect(transfer.moved > 0):toBe(true)
-			end
-			expect(#fx.log.transfers):toBe(0)
-			expect(fx.cheaterData.cash == fx.cheaterData.cash):toBe(true)
-			expect(fx.cheaterData.cash >= 0):toBe(true)
-			expect(fx.playerData.get(fx.reporter).cash):toBe(reporterBefore)
-		end)
+		)
 	end)
 end

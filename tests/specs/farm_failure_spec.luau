@@ -269,6 +269,17 @@ return function(t, Env, Fakes)
 			end
 		end)
 
+		-- BUG-040: the farm hand moved oplosan crops into the gudang, where raids do not look.
+		t:it("the farm hand leaves a hot crop on its tile (BUG-040)", function()
+			local fx = makeFarmEnv()
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
+			local entry = fx.data.tiles.t1
+			entry.plantedAt = fx.env.wallTime - entry.growSeconds
+			entry.hot = true
+			expect(fx.FarmService.harvestToStorage(fx.player, 1)):toBe(false)
+			expect(fx.data.tiles.t1 ~= nil):toBe(true)
+		end)
+
 		-- BUG-036: the crown was looked up under the crop but parented to the tile, so one was left behind
 		-- on every redraw.
 		t:it("parents the crop crown to the crop so it goes with it (BUG-036)", function()

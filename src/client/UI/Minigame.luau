@@ -4,6 +4,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 local Remotes = require(Shared.Remotes)
+local GameConfig = require(Shared.Config.Game)
 
 local Theme = require(script.Parent.Theme)
 local Mencangkul = require(script.Parent.Parent.Minigames.Mencangkul)
@@ -139,6 +140,7 @@ function Minigame.mount(lang: string)
 
 		local attempt: Attempt = { action = action, tile = tile, cropId = cropId, cleanup = nil }
 		current = attempt
+		local startedAt = os.clock()
 
 		local function onFinish(score: number)
 			if current ~= attempt then
@@ -154,7 +156,12 @@ function Minigame.mount(lang: string)
 				playArea = nil
 			end
 			scrim.Visible = false
-			Remotes.Farm_Complete:FireServer(score)
+			task.delay(GameConfig.minigameSendDelay(os.clock() - startedAt), function()
+				-- A newer minigame replaces the server's pending attempt; never finish it with this score.
+				if current == nil then
+					Remotes.Farm_Complete:FireServer(score)
+				end
+			end)
 			local quality = 0.8 + 0.5 * math.clamp(score, 0, 1)
 			Theme.toast(t("mg_score", string.format("%.2f", quality)), Theme.green)
 
@@ -165,9 +172,7 @@ function Minigame.mount(lang: string)
 			end
 		end
 
-		attempt.cleanup = if isPlant
-			then Mencangkul.play(area, t, onFinish)
-			else Babat.play(area, t, onFinish)
+		attempt.cleanup = if isPlant then Mencangkul.play(area, t, onFinish) else Babat.play(area, t, onFinish)
 	end
 
 	auto.Activated:Connect(function()

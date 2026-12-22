@@ -830,7 +830,8 @@ function FarmService.harvestToStorage(player: Player, index: number): boolean
 		return false
 	end
 	local entry = data.tiles[tileKey(index)]
-	if not entry or not Crops.list[entry.crop] then
+	-- Hot (oplosan) crops stay on the tile: raids do not search the gudang (BUG-040).
+	if not entry or not Crops.list[entry.crop] or entry.hot then
 		return false
 	end
 	if os.time() < tileReadyAt(entry) then

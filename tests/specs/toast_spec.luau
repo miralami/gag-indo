@@ -4,6 +4,15 @@
 return function(t, Env)
 	local expect = t.expect
 
+	t:describe("Player text", function()
+		-- A note to developers ("A wink at dramatic Indonesian TV news.") shipped in the raid banner.
+		t:it("keeps developer notes out of what players read", function()
+			local source = require("@lune/fs").readFile("src/shared/Strings.luau")
+			expect(source:find("A wink at", 1, true)):toBeNil()
+			expect(source:find("TODO", 1, true)):toBeNil()
+		end)
+	end)
+
 	t:describe("Onboarding guide", function()
 		t:it("leads a new player to the market on the sell step", function()
 			local Onboarding = Env.new():require("shared/Config/Onboarding")

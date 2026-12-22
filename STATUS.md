@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-23 · suite 2,140 passing · selene 0/0/0
+**Updated:** 2026-12-23 · suite 2,148 passing · selene 0/0/0
 
 This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
@@ -21,8 +21,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Next
 
-1. **Fresh first session end to end** (10 minutes, phone size) on the synced scripts: set the string attribute `FreshSaveStore` on
-   `ServerStorage` before Play. The first 3 minutes are `SEEN-IN-STUDIO` 2026-12-23; raid, warung rumour and rank-up are not.
+1. **Rank-up at 9:00** is not reached: a fresh player earned about Rp 570 in ten minutes (seed stock, BUG-030) and Petani
+   needs 1,000. Balance call for the designer. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play.
 2. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback
    (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder.
@@ -43,7 +43,6 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Waiting on the designer
 
-- **Daylight as the default look (D21):** before and after in `docs/v2/evidence/2026-12-22-daylight-trial/`.
 - **Map drawing (D22):** candidate V, `docs/v2/evidence/2026-12-23-map-ideal-rounds/` (compact core, three hamlets). 54-stud
   garden yards accepted (D23). Open: build slopes or flat first (recommended: flat), and Proyek Mangkrak's function.
 - **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?

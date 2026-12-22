@@ -613,6 +613,7 @@ function RaidOverlay.mount(_lang: string)
 			pendingChoosing = nil
 			headline.Text = t("raid_title")
 			subtitle.Text = t("raid_spectate_subtitle")
+			lowerThirdLabel.Text = t("raid_spectate_lower_third")
 			waitLabel.Visible = false
 			countdown.Text = ""
 			fineButton.Visible = false
@@ -628,6 +629,7 @@ function RaidOverlay.mount(_lang: string)
 			return
 		end
 		headline.Text = if isViral then t("raid_viral_title") else t("raid_title")
+		lowerThirdLabel.Text = t("raid_lower_third")
 		subtitle.Text = if isViral then t("raid_viral_subtitle") else t("raid_subtitle")
 		fineButton.Text = t("raid_fine", payload.fine or 0)
 
@@ -678,6 +680,7 @@ function RaidOverlay.mount(_lang: string)
 		amplopButton.Visible = false
 		NavBridge.rescue() -- choices hid: never leave selection stuck on a hidden button
 		waitLabel.Visible = true
+		countdownToken += 1 -- stop a running countdown writing over the outcome
 		countdown.Text = ""
 		local key = "raid_outcome_" .. tostring(outcome)
 		waitLabel.Text = t(key)

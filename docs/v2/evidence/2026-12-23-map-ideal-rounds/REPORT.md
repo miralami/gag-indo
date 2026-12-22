@@ -14,3 +14,5 @@ Method: 3 fresh Sonnet judges per round (phone player / village native / level d
 **Cost:** V needs garden yards of 54 studs, not 76 (`tools/studio/map_layout_v1.luau:1113`, `YARD_HALF` 38 to 27). The 34-stud planting bed is unchanged. At 76 the drawing has 28 overlaps.
 **Open in V:** east rice field has no channel; Terminal does not touch the road; three yards look alike; road reads as an oval.
 **Not checked:** slopes, landmark visibility in 3D, anything in Studio. South bridge is the only vehicle entrance; `kantor_polisi` compound does not fit.
+
+Owner accepted 54-stud yards on 2026-12-23 (D23). Player area plan, to scale and not built: `area_pemain.jpg`.

@@ -1,4 +1,4 @@
--- MotorController: drives the motorbike this player sits on. The seat already turns keyboard, thumbstick and
+-- MotorController: drives the motorbike or becak this player sits on. The seat already turns keyboard, thumbstick and
 -- gamepad into throttle and steer, and Jump gets off, so there are no buttons of our own. MotorService does the
 -- seating and parking; without it (feature off) no seat carries MotorScale and this module stays idle.
 
@@ -20,7 +20,8 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	local root = model.PrimaryPart
 	local align = root and root:FindFirstChild("Tegak") :: AlignOrientation?
 	local scale = model:GetAttribute("MotorScale")
-	if not root or not align or type(scale) ~= "number" then
+	local kind = Config.kinds[model.Name]
+	if not root or not align or not kind or type(scale) ~= "number" then
 		return
 	end
 
@@ -34,9 +35,9 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	local heading = math.atan2(ahead.X, ahead.Z)
 	local speed, steer, pitch = 0, 0, 0
 	local lean, leanRate, dive, diveRate = 0, 0, 0, 0
-	local balance = Config.balance
-	local height = Config.body.centreHeight * scale
-	local wheel = Config.body.wheel * scale
+	local drive, balance = kind.drive, kind.balance
+	local height = kind.body.centreHeight * scale
+	local wheel = kind.body.wheel * scale
 
 	local function groundAt(offset: Vector3): number?
 		local hit = workspace:Raycast(root.Position + offset, Vector3.new(0, -PROBE * scale, 0), params)
@@ -54,11 +55,11 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 		local forward = Vector3.new(math.sin(heading), 0, math.cos(heading))
 		speed = MotorRide.afterCollision(speed, velocity:Dot(forward))
 		local before = speed -- after any crash, so hitting a wall does not count as braking
-		speed = MotorRide.speed(speed, seat.ThrottleFloat, dt, Config.drive)
+		speed = MotorRide.speed(speed, seat.ThrottleFloat, dt, drive)
 		local acceleration = (speed - before) / dt
 		-- ease the steering, so a key press leans in instead of snapping
 		steer += (seat.SteerFloat - steer) * math.min(1, dt * 8)
-		local turned = MotorRide.turn(speed, steer, dt, Config.drive)
+		local turned = MotorRide.turn(speed, steer, dt, drive)
 		heading += turned
 		forward = Vector3.new(math.sin(heading), 0, math.cos(heading))
 		local right = Vector3.new(-forward.Z, 0, forward.X)

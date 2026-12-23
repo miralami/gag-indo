@@ -121,4 +121,10 @@ function MotorRide.enginePitch(speed: number, engine: Engine): number
 	return engine.idle
 end
 
+-- Where a foot is on its pedal's circle, as height and distance ahead of the crank. Side is 1 or -1: the feet are
+-- always opposite each other. A growing angle rolls the bike forward.
+function MotorRide.pedal(angle: number, side: number, radius: number): (number, number)
+	return math.cos(angle) * radius * side, math.sin(angle) * radius * side
+end
+
 return MotorRide

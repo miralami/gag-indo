@@ -10,8 +10,8 @@ return function(t, Env)
 			local env = Env.new()
 			MotorRide = env:require("shared/MotorRide")
 			Config = env:require("shared/Config/Motor")
-			drive = Config.drive
-			balance = Config.balance
+			drive = Config.kinds.motor_bebek.drive
+			balance = Config.kinds.motor_bebek.balance
 		end)
 
 		local function run(speed, throttle, seconds)
@@ -99,15 +99,17 @@ return function(t, Env)
 		end)
 
 		t:it("keeps the collider off the road at full lean", function()
-			local angle, size = math.rad(balance.maxLean), Config.body.size
-			local lowest = Config.body.centreHeight * math.cos(angle)
-				- size.Y / 2 * math.cos(angle)
-				- size.X / 2 * math.sin(angle)
-			expect(lowest > 0.2):toBe(true)
+			for _, kind in Config.kinds do
+				local angle, size = math.rad(kind.balance.maxLean), kind.body.size
+				local lowest = kind.body.centreHeight * math.cos(angle)
+					- size.Y / 2 * math.cos(angle)
+					- size.X / 2 * math.sin(angle)
+				expect(lowest > 0.2):toBe(true)
+			end
 		end)
 
 		t:it("the engine climbs through every gear and drops back at each change", function()
-			local engine = Config.engine
+			local engine = Config.kinds.motor_bebek.engine
 			expect(MotorRide.enginePitch(0, engine)):toBeNear(engine.idle, 1e-9)
 			expect(MotorRide.enginePitch(drive.maxSpeed, engine)):toBeNear(engine.high, 1e-9)
 			expect(MotorRide.enginePitch(500, engine)):toBeNear(engine.high, 1e-9)
@@ -118,6 +120,27 @@ return function(t, Env)
 				expect(MotorRide.enginePitch(change, engine)):toBeNear(engine.low, 1e-9)
 			end
 			expect(engine.gears[#engine.gears]):toBe(drive.maxSpeed)
+		end)
+
+		t:it("the becak is slower than the motorbike but faster than walking, and rolls out of the corner", function()
+			local becak = Config.kinds.becak
+			expect(becak.drive.maxSpeed > 16 and becak.drive.maxSpeed < drive.maxSpeed):toBe(true)
+			local rate = MotorRide.turn(20, 1, 1 / 60, becak.drive) * 60
+			local lean = MotorRide.lean(20, rate, becak.balance)
+			expect(lean < 0):toBe(true)
+			expect(math.abs(lean) <= math.rad(becak.balance.maxLean)):toBe(true)
+		end)
+
+		t:it("keeps the feet on opposite sides of the pedal circle", function()
+			for _, angle in { 0, 1, 2.5, 6 } do
+				local up, ahead = MotorRide.pedal(angle, 1, 0.5)
+				local otherUp, otherAhead = MotorRide.pedal(angle, -1, 0.5)
+				expect(up):toBeNear(-otherUp, 1e-9)
+				expect(ahead):toBeNear(-otherAhead, 1e-9)
+				expect(math.sqrt(up * up + ahead * ahead)):toBeNear(0.5, 1e-9)
+			end
+			local _, ahead = MotorRide.pedal(0.1, 1, 0.5)
+			expect(ahead > 0):toBe(true) -- a foot at the top moves forward
 		end)
 
 		t:it("lifts the nose uphill, within limits", function()

@@ -1,7 +1,8 @@
--- MotorEffects: what a moving motorbike looks and sounds like, on every client and for every rider. It only
+-- MotorEffects: what a moving motorbike or becak looks and sounds like, on every client and for every rider. It only
 -- watches how far each tagged bike moved since the last frame, so it needs nothing from the server or the driver.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -13,9 +14,11 @@ local MotorEffects = {}
 local JUMP = 20 -- moved further than this in one frame: put somewhere else, not driven
 
 type Look = {
+	kind: Config.Kind,
 	root: BasePart,
-	wheels: { { weld: Weld, home: CFrame } },
-	angle: number,
+	wheels: { { weld: Weld, home: CFrame, radius: number, angle: number } },
+	feet: { { spot: Attachment, home: Vector3, side: number } },
+	pedalling: number,
 	last: Vector3,
 	speed: number,
 	sound: Sound?,
@@ -24,30 +27,44 @@ type Look = {
 local looks: { [Model]: Look } = {}
 
 local function gather(model: Model): Look?
+	local kind = Config.kinds[model.Name]
 	local root = model:FindFirstChild("Rangka")
-	if not root or not root:IsA("BasePart") then
+	if not kind or not root or not root:IsA("BasePart") then
 		return nil -- not streamed in yet
 	end
 	local wheels = {}
 	for _, child in model:GetChildren() do
 		local weld = child.Name == "Roda" and child:FindFirstChild("Putar")
-		if weld and weld:IsA("Weld") then
-			table.insert(wheels, { weld = weld, home = weld.C0 })
+		if weld and weld:IsA("Weld") and child:IsA("BasePart") then
+			table.insert(wheels, { weld = weld, home = weld.C0, radius = child.Size.Y / 2, angle = 0 })
 		end
 	end
-	if #wheels < 2 then
+	if #wheels < #kind.wheels then
 		return nil
 	end
-	return { root = root, wheels = wheels, angle = 0, last = root.Position, speed = 0, sound = nil }
+	local feet = {}
+	for name, side in { PedalLeft = 1, PedalRight = -1 } do
+		local spot = root:FindFirstChild(name)
+		if spot and spot:IsA("Attachment") then
+			table.insert(feet, { spot = spot, home = spot.Position, side = side })
+		end
+	end
+	return {
+		kind = kind,
+		root = root,
+		wheels = wheels,
+		feet = feet,
+		pedalling = 0,
+		last = root.Position,
+		speed = 0,
+		sound = nil,
+	}
 end
 
-local function engine(look: Look): Sound
+local function makeSound(look: Look, name: string, id: number): Sound
 	local sound = Instance.new("Sound")
-	sound.Name = "Mesin"
-	sound.SoundId = "rbxassetid://" .. Config.engine.soundId
-	sound.Looped = true
-	sound.Volume = 0
-	sound.PlaybackSpeed = Config.engine.idle
+	sound.Name = name
+	sound.SoundId = "rbxassetid://" .. id
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = 12
 	sound.RollOffMaxDistance = 110
@@ -56,24 +73,60 @@ local function engine(look: Look): Sound
 	return sound
 end
 
+-- What the sound should be now: an engine idles and climbs through its gears, a becak only rattles as it rolls.
+local function wanted(look: Look, ridden: boolean): (number, number)
+	local full, engine = look.kind.sound.volume, look.kind.engine
+	if engine then
+		if ridden then
+			return full, MotorRide.enginePitch(look.speed, engine)
+		end
+		return 0, engine.idle * 0.6
+	end
+	local pace = math.clamp(look.speed / look.kind.drive.maxSpeed, 0, 1)
+	return if ridden then full * math.min(1, pace * 2) else 0, 0.75 + 0.45 * pace
+end
+
 local function hear(look: Look, ridden: boolean, dt: number)
+	local volume, pitch = wanted(look, ridden)
 	local sound = look.sound
 	if ridden and not sound then
-		sound = engine(look)
+		sound = makeSound(look, "Mesin", look.kind.sound.id)
 		look.sound = sound
+		sound.Looped = true
+		sound.Volume = 0
+		sound.PlaybackSpeed = pitch
 		sound:Play()
+		if look.kind.sound.bell then
+			local bell = makeSound(look, "Bel", look.kind.sound.bell)
+			bell.Volume = look.kind.sound.volume
+			bell:Play()
+			Debris:AddItem(bell, 6)
+		end
 	end
 	if not sound then
 		return
 	end
 	local ease = math.min(1, dt * 9)
-	local loud = if ridden then Config.engine.volume else 0
-	sound.Volume += (loud - sound.Volume) * ease
-	local pitch = if ridden then MotorRide.enginePitch(look.speed, Config.engine) else Config.engine.idle * 0.6
+	sound.Volume += (volume - sound.Volume) * ease
 	sound.PlaybackSpeed += (pitch - sound.PlaybackSpeed) * ease
 	if not ridden and sound.Volume < 0.01 then
 		sound:Destroy()
 		look.sound = nil
+	end
+end
+
+local function roll(look: Look, along: number, scale: number)
+	for _, wheel in look.wheels do
+		wheel.angle = (wheel.angle + along / wheel.radius) % (2 * math.pi)
+		wheel.weld.C0 = wheel.home * CFrame.Angles(wheel.angle, 0, 0)
+	end
+	local pedals = look.kind.pedals
+	if pedals then
+		look.pedalling = (look.pedalling + along / look.wheels[1].radius * pedals.ratio) % (2 * math.pi)
+		for _, foot in look.feet do
+			local up, ahead = MotorRide.pedal(look.pedalling, foot.side, pedals.radius * scale)
+			foot.spot.Position = foot.home + Vector3.new(0, up, ahead)
+		end
 	end
 end
 
@@ -85,11 +138,7 @@ local function update(model: Model, look: Look, dt: number)
 	look.speed += (math.abs(along) / dt - look.speed) * math.min(1, dt * 12)
 	if math.abs(along) > 1e-3 then
 		local scale = model:GetAttribute("MotorScale")
-		local radius = Config.wheels.radius * (if type(scale) == "number" then scale else 1)
-		look.angle = (look.angle + along / radius) % (2 * math.pi)
-		for _, wheel in look.wheels do
-			wheel.weld.C0 = wheel.home * CFrame.Angles(look.angle, 0, 0)
-		end
+		roll(look, along, if type(scale) == "number" then scale else 1)
 	end
 	local seat = model:FindFirstChild("Jok")
 	hear(look, seat ~= nil and seat:IsA("VehicleSeat") and seat.Occupant ~= nil, dt)

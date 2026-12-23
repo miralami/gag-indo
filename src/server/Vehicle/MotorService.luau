@@ -1,4 +1,5 @@
--- MotorService: makes the parked motorbikes of the village rideable (Config/Motor, off by default).
+-- MotorService: makes the parked motorbikes and becak of the village rideable (Config/Motor, off by default).
+-- "Bike" below means either; what differs between them is its kind in the config.
 --
 -- A parked bike is anchored. Its prompt seats the player on the server; the rider's client then drives it
 -- (client/Vehicle/MotorController), because the rider owns its physics as they own their character's. Getting off
@@ -20,6 +21,7 @@ local MotorWheels = require(script.Parent.MotorWheels)
 local MotorService = {}
 
 type Bike = {
+	kind: Config.Kind,
 	model: Model,
 	root: BasePart,
 	seat: VehicleSeat,
@@ -84,24 +86,32 @@ local function stepAside(bike: Bike, player: Player)
 	end
 end
 
--- Hands on the bars. Only R15 characters have the joints for it; an R6 rider already sits with both arms ahead.
+-- Hands on the bars, and feet on the pedals where there are any. Only R15 characters have the joints for it; an
+-- R6 rider already sits with both arms ahead.
+local function reachFor(humanoid: Humanoid, limb: Instance?, tip: Instance?, target: Instance?)
+	if limb and tip and target then
+		local reach = Instance.new("IKControl")
+		reach.Name = "PegangSetang"
+		reach.Type = Enum.IKControlType.Position
+		reach.ChainRoot = limb
+		reach.EndEffector = tip
+		reach.Target = target
+		reach.SmoothTime = 0.05
+		reach.Parent = humanoid
+	end
+end
+
 local function hold(bike: Bike, humanoid: Humanoid)
 	local character = humanoid.Parent
 	if humanoid.RigType ~= Enum.HumanoidRigType.R15 or not character then
 		return
 	end
 	for _, side in { "Left", "Right" } do
-		local arm, hand = character:FindFirstChild(side .. "UpperArm"), character:FindFirstChild(side .. "Hand")
-		if arm and hand then
-			local reach = Instance.new("IKControl")
-			reach.Name = "PegangSetang"
-			reach.Type = Enum.IKControlType.Position
-			reach.ChainRoot = arm
-			reach.EndEffector = hand
-			reach.Target = bike.root:FindFirstChild("Setang" .. side)
-			reach.SmoothTime = 0.1
-			reach.Parent = humanoid
+		local function limb(name: string): Instance?
+			return character:FindFirstChild(side .. name)
 		end
+		reachFor(humanoid, limb("UpperArm"), limb("Hand"), bike.root:FindFirstChild("Setang" .. side))
+		reachFor(humanoid, limb("UpperLeg"), limb("Foot"), bike.root:FindFirstChild("Pedal" .. side))
 	end
 end
 
@@ -132,7 +142,7 @@ local function park(bike: Bike)
 		return
 	end
 	local ahead = root.CFrame:VectorToWorldSpace(Vector3.zAxis)
-	local height = ground.Position.Y + Config.body.centreHeight * bike.scale
+	local height = ground.Position.Y + bike.kind.body.centreHeight * bike.scale
 	settle(
 		bike,
 		CFrame.new(root.Position.X, height, root.Position.Z) * CFrame.Angles(0, math.atan2(ahead.X, ahead.Z), 0)
@@ -193,11 +203,12 @@ local function onOccupant(bike: Bike)
 		bike.root:SetNetworkOwner(player)
 	end)
 	hold(bike, humanoid)
-	Notify.send(player, "n_motor_ride")
+	Notify.send(player, bike.kind.notice)
 end
 
 -- Turn a parked model into a bike: one collider that carries everything else, a seat and a prompt.
-local function prepare(model: Model)
+local function prepare(model: Model, kind: Config.Kind)
+	local shape = kind.body
 	local scale = model:GetScale()
 	local base = model:GetPivot()
 	local pieces = {}
@@ -212,8 +223,8 @@ local function prepare(model: Model)
 	root.Transparency = 1
 	root.CastShadow = false
 	root.Anchored = true
-	root.Size = Config.body.size * scale
-	root.CFrame = base * CFrame.new(0, Config.body.centreHeight * scale, 0)
+	root.Size = shape.size * scale
+	root.CFrame = base * CFrame.new(0, shape.centreHeight * scale, 0)
 	root.CustomPhysicalProperties = PhysicalProperties.new(1, 0, 0, 100, 1) -- slides along walls, does not bounce
 	root.Parent = model
 
@@ -228,9 +239,9 @@ local function prepare(model: Model)
 	seat.Size = Vector3.new(1.1, 0.4, 1.4) * scale
 	-- a seat looks along -Z, the bike along +Z
 	seat.CFrame = base
-		* CFrame.new(0, Config.body.seatHeight * scale, -Config.body.seatBack * scale)
+		* CFrame.new(0, shape.seatHeight * scale, -shape.seatBack * scale)
 		* CFrame.Angles(0, math.pi, 0)
-		* CFrame.Angles(-math.rad(Config.body.seatTilt), 0, 0)
+		* CFrame.Angles(-math.rad(shape.seatTilt), 0, 0)
 	seat.Parent = model
 	table.insert(pieces, seat)
 
@@ -246,15 +257,21 @@ local function prepare(model: Model)
 		piece.Anchored = false
 	end
 	model.PrimaryPart = root
-	MotorWheels.attach(model, root, scale)
+	MotorWheels.attach(model, root, kind, scale)
 
 	-- the rider's right is -X, because the bike looks along +Z
-	local grip = Config.body.grip
-	for side, x in { Left = grip.X, Right = -grip.X } do
+	local grip, pedals = shape.grip, kind.pedals
+	for side, sign in { Left = 1, Right = -1 } do
 		local bar = Instance.new("Attachment")
 		bar.Name = "Setang" .. side
-		bar.Position = Vector3.new(x, grip.Y - Config.body.centreHeight, grip.Z) * scale
+		bar.Position = Vector3.new(grip.X * sign, grip.Y - shape.centreHeight, grip.Z) * scale
 		bar.Parent = root
+		if pedals then
+			local pedal = Instance.new("Attachment") -- client/Vehicle/MotorEffects moves it round
+			pedal.Name = "Pedal" .. side
+			pedal.Position = Vector3.new(pedals.apart * sign, pedals.height - shape.centreHeight, -pedals.back) * scale
+			pedal.Parent = root
+		end
 	end
 
 	-- the rider's client switches this on and turns it; it keeps the bike upright
@@ -270,11 +287,12 @@ local function prepare(model: Model)
 	align.Enabled = false
 	align.Parent = root
 
-	local prompt = Props.prompt(root, "Motor", "Naik")
+	local prompt = Props.prompt(root, kind.prompt.object, "Naik")
 	prompt.MaxActivationDistance = Config.reach
-	CollectionService:AddTag(prompt, "MotorPrompt") -- client/UI/Tiles puts it in the player's language
+	CollectionService:AddTag(prompt, kind.prompt.tag) -- client/UI/Tiles puts it in the player's language
 
 	local bike: Bike = {
+		kind = kind,
 		model = model,
 		root = root,
 		seat = seat,
@@ -328,11 +346,12 @@ function MotorService.start()
 		return
 	end
 	for _, model in workspace:GetDescendants() do
-		if model:IsA("Model") and model.Name == Config.modelName then
-			prepare(model)
+		local kind = Config.kinds[model.Name]
+		if kind and model:IsA("Model") then
+			prepare(model, kind)
 		end
 	end
-	print(`[MotorService] {#bikes} motorbikes ready`)
+	print(`[MotorService] {#bikes} motorbikes and becak ready`)
 	task.spawn(function()
 		while true do
 			task.wait(0.5)

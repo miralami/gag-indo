@@ -1,4 +1,4 @@
--- MotorWheels: the turning wheels of a motorbike. The village model is one mesh with its wheels baked in, so
+-- MotorWheels: the turning wheels of a motorbike or becak. The village model is one mesh with its wheels baked in, so
 -- each baked wheel gets a slightly larger one made of parts around it. The axle's weld "Putar" is what
 -- client/Vehicle/MotorEffects turns; everything else hangs on the axle.
 
@@ -29,8 +29,10 @@ local function piece(name: string, size: Vector3, colour: Color3, material: Enum
 	return part
 end
 
-local function build(model: Model, root: BasePart, offset: CFrame, scale: number)
-	local radius, width = Config.wheels.radius * scale, Config.wheels.width * scale
+local function build(model: Model, root: BasePart, kind: Config.Kind, wheel: Config.Wheel, scale: number)
+	local radius, width = wheel.radius * scale, wheel.width * scale
+	local look = kind.look
+	local offset = CFrame.new(Vector3.new(wheel.x, wheel.radius - kind.body.centreHeight, wheel.z) * scale)
 	local axle = piece("Roda", Vector3.new(width, radius * 2, radius * 2), TYRE, Enum.Material.Plastic, true)
 	axle.CFrame = root.CFrame * offset
 	local weld = Instance.new("Weld")
@@ -53,19 +55,18 @@ local function build(model: Model, root: BasePart, offset: CFrame, scale: number
 		hold.Parent = part
 		part.Parent = axle
 	end
-	layer("Velg", 0.03, 0.66, nil, nil, CHROME)
-	layer("Celah", 0.06, 0.54, nil, nil, GAP)
-	for spoke = 0, 2 do
-		layer("Jari", 0.09 + spoke * 0.004, 0.56, 0.075, spoke * math.pi / 3, CHROME)
+	layer("Velg", 0.03, look.rim, nil, nil, CHROME)
+	layer("Celah", 0.06, look.rim - 0.1, nil, nil, GAP)
+	for spoke = 0, look.spokes - 1 do
+		layer("Jari", 0.09 + spoke * 0.004, look.rim - 0.08, look.spoke, spoke * math.pi / look.spokes, CHROME)
 	end
-	layer("As", 0.13, 0.17, nil, nil, CHROME)
+	layer("As", 0.13, 0.17, nil, nil, look.hub)
 	axle.Parent = model
 end
 
-function MotorWheels.attach(model: Model, root: BasePart, scale: number)
-	local down = (Config.wheels.radius - Config.body.centreHeight) * scale
-	for _, along in { Config.wheels.front, Config.wheels.back } do
-		build(model, root, CFrame.new(0, down, along * scale), scale)
+function MotorWheels.attach(model: Model, root: BasePart, kind: Config.Kind, scale: number)
+	for _, wheel in kind.wheels do
+		build(model, root, kind, wheel, scale)
 	end
 end
 

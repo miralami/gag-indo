@@ -12,6 +12,9 @@ local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
 
 local SusService = {}
 
+-- What Pak RT mutters when your Sus is high but not yet worth a letter.
+SusService.GOSSIP = { "n_gossip", "n_gossip_2", "n_gossip_3", "n_gossip_4", "n_gossip_5" }
+
 -- The saved Sus as a clamped whole number; a damaged (non-number or NaN) value reads as 0.
 local function current(data): number
 	local sus = data.sus
@@ -95,7 +98,7 @@ function SusService.start()
 
 				local sus = data.sus or 0
 				if sus >= Law.gossipSus and sus < Law.letterSus and math.random() < 0.35 then
-					Notify.send(player, "n_gossip")
+					Notify.send(player, SusService.GOSSIP[math.random(#SusService.GOSSIP)])
 				end
 
 				if sus >= Law.raidChanceSus and math.random() < Law.raidChance then

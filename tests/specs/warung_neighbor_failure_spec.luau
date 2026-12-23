@@ -11,12 +11,10 @@
 return function(t, Env, Fakes)
 	local expect = t.expect
 
-	local RUMOR_KEYS = {
-		warung_rumor_1 = true,
-		warung_rumor_2 = true,
-		warung_rumor_3 = true,
-		warung_rumor_4 = true,
-	}
+	local RUMOR_KEYS = {}
+	for i = 1, 12 do
+		RUMOR_KEYS["warung_rumor_" .. i] = true
+	end
 
 	-- ---------------------------------------------------------------------------
 	-- WarungService
@@ -114,14 +112,16 @@ return function(t, Env, Fakes)
 		t:it("rumor rolls only ever produce listed keys and no warnings are raised", function()
 			local fx = makeWarung()
 			local seen = {}
-			for _ = 1, 200 do
+			for _ = 1, 600 do
 				fx.nongkrong()
 			end
 			for _, item in fx.notify.sent do
 				expect(RUMOR_KEYS[item.key]):toBe(true)
 				seen[item.key] = true
 			end
-			expect(seen.warung_rumor_1 and seen.warung_rumor_2 and seen.warung_rumor_3 and seen.warung_rumor_4):toBe(true)
+			for key in RUMOR_KEYS do
+				expect(seen[key]):toBe(true)
+			end
 			expect(#fx.env.warnings):toBe(0)
 		end)
 	end)

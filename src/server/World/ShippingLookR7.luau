@@ -148,6 +148,11 @@ end
 
 local function run()
 	applySky()
+	-- The road strips and repainted pads below belong to the greybox layout. The designer map paints its
+	-- own roads and yards into the terrain, and the strips drew a second, older ring road on top of them.
+	if Map.isDesignerWorld() then
+		return
+	end
 	applyGround()
 
 	local terrain, anchors

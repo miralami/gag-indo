@@ -57,6 +57,9 @@ A Studio-only defect is `BLOCKED` until track C or track H runs it and saves evi
 | BUG-031 | major | C | Found 2026-12-22 in Play on the cloud dev place: the 8 `AmbientWalkerR8_*` rigs in `JuraganMap.Village` walk the roads as bare, undressed default bodies. A placeholder in plain view (Gate 1 row G4). Rojo was off, so re-check on synced scripts. | fixed 2026-12-23 — the walkers are parked in `ServerStorage.ParkedLayout`, `SEEN-IN-STUDIO` (`docs/v2/evidence/2026-12-23-studio-verify/`); lasts once the dev place is saved |
 | BUG-047 | major | C | Found 2026-12-23 by the owner: four full-width notifications stacked over the middle of the screen and the HUD showed every counter even at zero. | fixed 2026-12-23 — `SEEN-IN-STUDIO` (`docs/v2/evidence/2026-12-23-studio-verify/`), `toast_spec` |
 | BUG-048 | major | C | Found 2026-12-23 trying the player area: the plot name sign stood between the spawn point and the bed. | fixed 2026-12-23 — `SEEN-IN-STUDIO` (`docs/v2/evidence/2026-12-23-studio-verify/`) |
+| BUG-027 | minor | C | A walking player sat down on `seated_r8` bench seats by the Pak RT road. | fixed 2026-12-23: the benches were parked by the village tidy, no `Seat` is left in the map — `SEEN-IN-STUDIO` |
+| BUG-049 | major | C | Every Play start laid the greybox ring road (108 parts) over the real map. | fixed 2026-12-23: `ShippingLookR7` stops after the sky on a designer map — `SEEN-IN-STUDIO` |
+| BUG-050 | major | U | Touch and mouse players got the gamepad selection frame, a thick white box that stayed on the seed bar after a raid. | fixed 2026-12-23: `NavBridge` selects only when `PreferredInput` is Gamepad — `SEEN-IN-STUDIO` |
 
 ## BUG-004 resolution
 

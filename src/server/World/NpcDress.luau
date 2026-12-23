@@ -2,9 +2,9 @@
 -- NpcDress: gives the three working NPCs (Pak RT, police, tengkulak) the dressed R15 body that the
 -- map already shows at their spot, instead of the NpcFactory box rig standing on top of it.
 --
--- Map layout v1.1 keeps every earlier LookDev folder in Workspace.JuraganMap.Village (owner's call),
--- so each NpcSpawn spot had a box rig plus one to four dressed rigs of the same person. At bind time,
--- in the designer world only, this module:
+-- The dressed rigs live in Workspace.JuraganMap.Village (the older duplicates were parked by the village
+-- tidy of 2026-12-23, so every `hide` list is empty today). At bind time, in the designer world only,
+-- this module:
 --   * moves the named dressed rig onto the NpcSpawn pivot and tags it NpcSpawn with the same role,
 --     so Village wraps it (name tag, speech, PivotTo walk; every rig part is anchored);
 --   * parks the box rig and the listed same-role duplicates in ServerStorage.NpcDressHidden.
@@ -23,17 +23,11 @@ NpcDress.HIDDEN_FOLDER = "NpcDressHidden"
 NpcDress.PLAN = {
 	pakrt = {
 		promote = { folder = "LookDevModelsNpcsR7_npcs_r7", name = "R7_pak_rt" },
-		hide = {
-			{ folder = "LookDevModelsNpcsR6_npcs_r6", name = "R6_pak_rt" },
-		},
+		hide = {},
 	},
 	polisi = {
 		promote = { folder = "LookDevModelsNpcsR7_npcs_r7", name = "R7_polisi" },
-		hide = {
-			{ folder = "LookDevModelsNpcsR6_npcs_r6", name = "R6_polisi" },
-			{ folder = "LookDevModelsNpcsR5_npcs_r5", name = "R5_polisi" },
-			{ folder = "LookDevSpawnDressingR5_spawn_r5", name = "R5_polisi" },
-		},
+		hide = {},
 	},
 	tengkulak = {
 		promote = { folder = "LookDevModelsNpcsR8_npcs_r8", name = "R8_tengkulak" },

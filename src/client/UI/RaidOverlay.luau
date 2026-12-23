@@ -89,7 +89,7 @@ function RaidOverlay.mount(_lang: string)
 	padding.PaddingBottom = UDim.new(0, 12)
 	padding.Parent = card
 
-	Icons.make("raid", {
+	Icons.make("report", {
 		Position = UDim2.new(0, 0, 0, 8),
 		Size = UDim2.fromOffset(28, 28),
 		Color = Theme.merah,
@@ -165,6 +165,8 @@ function RaidOverlay.mount(_lang: string)
 		Visible = false,
 		Parent = scrim,
 	})
+
+	Theme.capScaledText(card) -- one text size for both buttons, instead of each filling its own box
 
 	-- Pos Ronda countdown
 	local jailBar = Theme.card({
@@ -383,7 +385,8 @@ function RaidOverlay.mount(_lang: string)
 			local framed = RaidCutscene.cameraFor(shot, progress, CutsceneState.focusOffset(shot.focus))
 			if framed then
 				eye = Vector3.new(framed.eye.x, framed.eye.y, framed.eye.z)
-				target = Vector3.new(framed.target.x, framed.target.y, framed.target.z)
+				-- aim below the head, so the face sits above the lower third instead of behind it
+				target = Vector3.new(framed.target.x, framed.target.y - 1.6, framed.target.z)
 			elseif shot.kind == "establish" then
 				local dolly = if type(shot.dolly) == "number" then shot.dolly else 0
 				eye = base + Vector3.new(0, 16, 34 + dolly * progress)
@@ -581,8 +584,11 @@ function RaidOverlay.mount(_lang: string)
 		local isViral = payload.isViral == true
 		phase = "choosing"
 		skipButton.Visible = false
-		waitLabel.Visible = true
-		waitLabel.Text = t("raid_choose")
+		-- The question takes the subtitle's line: at phone height the buttons cover the wait label.
+		waitLabel.Visible = false
+		if not isViral then
+			subtitle.Text = t("raid_choose")
+		end
 		amplopButton.Visible = true
 		if isViral then
 			amplopButton.Text = t("raid_amplop_blocked")
@@ -660,8 +666,7 @@ function RaidOverlay.mount(_lang: string)
 		phase = "resolving"
 		fineButton.Active = false
 		amplopButton.Active = false
-		waitLabel.Visible = true
-		waitLabel.Text = t("raid_wait")
+		subtitle.Text = t("raid_wait")
 		countdown.Text = ""
 		Remotes.Raid_Choose:FireServer(choice)
 	end
@@ -679,6 +684,7 @@ function RaidOverlay.mount(_lang: string)
 		fineButton.Visible = false
 		amplopButton.Visible = false
 		NavBridge.rescue() -- choices hid: never leave selection stuck on a hidden button
+		subtitle.Text = ""
 		waitLabel.Visible = true
 		countdownToken += 1 -- stop a running countdown writing over the outcome
 		countdown.Text = ""

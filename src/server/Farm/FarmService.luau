@@ -32,12 +32,13 @@ local OnboardingService = require(script.Parent.Parent.Progression.OnboardingSer
 local QuestService = require(script.Parent.Parent.Progression.QuestService)
 local BadgeService = require(script.Parent.Parent.Progression.BadgeService)
 local PlotService = require(script.Parent.PlotService)
+local CropModels = require(script.Parent.CropModels)
 local SeasonsConfig = require(Shared.Config.Seasons)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
 
-local OWNED_COLOR = Color3.fromRGB(105, 72, 45)
-local LOCKED_COLOR = Color3.fromRGB(100, 100, 100)
+local OWNED_COLOR = Color3.fromRGB(204, 142, 92)
+local LOCKED_COLOR = Color3.fromRGB(196, 186, 156)
 local HOT_COLOR = Color3.fromRGB(120, 200, 80)
 
 -- BUG-004 seed floor (decision D-G3, option A). A player who cannot pay for a padi seed, holds no
@@ -149,6 +150,11 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	if visual and visual:GetAttribute("Look") ~= signature then
 		visual:Destroy()
 		visual = nil
+	end
+	local template = if visual then nil else CropModels.template(cropId, stageName, hot)
+	if template then
+		visual = CropModels.plant(tile, template)
+		visual:SetAttribute("Look", signature)
 	end
 	if not visual then
 		-- The first piece is the "Crop"; the rest hang under it, so they go when it goes.

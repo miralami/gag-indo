@@ -64,11 +64,31 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		Name = "Base",
 		Size = Vector3.new(cols * STEP + 4, 0.4, rows * STEP + 4),
 		CFrame = cf * CFrame.new(0, 0.7, 0),
-		Color = Color3.fromRGB(90, 140, 60),
-		Material = Enum.Material.Grass,
+		Color = Color3.fromRGB(172, 128, 86),
+		Material = Enum.Material.Ground,
 	})
 	base.Parent = model
 	model.PrimaryPart = base
+
+	-- A plank kerb round the bed, so it reads as a raised garden bed instead of a slab on the soil.
+	local width, depth = cols * STEP + 4, rows * STEP + 4
+	for _, side in
+		{
+			{ x = 0, z = -depth / 2, w = width + 0.8, d = 0.8 },
+			{ x = 0, z = depth / 2, w = width + 0.8, d = 0.8 },
+			{ x = -width / 2, z = 0, w = 0.8, d = depth - 0.8 },
+			{ x = width / 2, z = 0, w = 0.8, d = depth - 0.8 },
+		}
+	do
+		local plank = Props.part({
+			Name = "Kerb",
+			Size = Vector3.new(side.w, 0.9, side.d),
+			CFrame = cf * CFrame.new(side.x, 0.75, side.z),
+			Color = Color3.fromRGB(134, 88, 50),
+			Material = Enum.Material.WoodPlanks,
+		})
+		plank.Parent = model
+	end
 
 	local tiles = {}
 	for i = 1, GameConfig.tilesBuilt do
@@ -102,12 +122,11 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		tiles[i] = tile
 	end
 
-	-- Sign on the side facing the village center, off to one side: dead centre it stood between the
-	-- spawn point and the bed
+	-- Name over the fence beside the gate (D23): nearer the bed it covered the front tiles' labels.
 	local signPost = Props.part({
 		Name = "SignPost",
 		Size = Vector3.new(6, 3, 0.4),
-		CFrame = cf * CFrame.new(-11, 3, -(rows * STEP / 2 + 3)),
+		CFrame = cf * CFrame.new(-17, 2.5, -(rows * STEP / 2 + 12)),
 		Color = Color3.fromRGB(140, 100, 60),
 		Material = Enum.Material.Wood,
 		-- Only the floating name is shown: it hides close up (Tiles), which left a blank plank.

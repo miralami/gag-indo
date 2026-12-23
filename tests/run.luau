@@ -96,6 +96,8 @@ local specs = {
 	require("./specs/language_spec"),
 	require("./specs/toast_spec"),
 	require("./specs/crop_shapes_spec"),
+	require("./specs/crop_models_spec"),
+	require("./specs/village_tidy_spec"),
 	require("./specs/season_admin_failure_spec"),
 	require("./specs/cosmetics_leaderboard_failure_spec"),
 	require("./specs/save_reconcile_spec"),

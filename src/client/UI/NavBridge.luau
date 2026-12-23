@@ -5,6 +5,7 @@
 
 local GuiService = game:GetService("GuiService")
 local ContextActionService = game:GetService("ContextActionService")
+local UserInputService = game:GetService("UserInputService")
 
 local Navigation = require(script.Parent.Navigation)
 
@@ -33,7 +34,16 @@ local function isVisible(token: any): boolean
 	return true
 end
 
+-- The selection frame is a gamepad cursor. Set for a touch or mouse player it is just a thick white box
+-- round a button, and after a raid it stayed on the seed bar for good.
+local function usesGamepad(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+end
+
 local function setSelected(token: any?)
+	if token ~= nil and not usesGamepad() then
+		token = nil
+	end
 	if GuiService.SelectedObject ~= token then
 		GuiService.SelectedObject = token
 	end
@@ -44,6 +54,13 @@ end
 -- returns "keep"; a nil target with no screens open is a no-op.
 local function rescue(): string
 	local current = GuiService.SelectedObject
+	if not usesGamepad() then
+		-- keyboard UI navigation may still select something itself; only a hidden pick is dropped
+		if current ~= nil and not isVisible(current) then
+			setSelected(nil)
+		end
+		return "no-gamepad"
+	end
 	local target, reason = nav:rescue(current, isVisible)
 	if target ~= current then
 		setSelected(target)
@@ -57,12 +74,15 @@ function NavBridge.rescue()
 	return rescue()
 end
 
-function NavBridge.register(id: string, opts: {
-	root: GuiObject,
-	default: any,
-	onClose: (() -> ())?,
-	closable: boolean?,
-})
+function NavBridge.register(
+	id: string,
+	opts: {
+		root: GuiObject,
+		default: any,
+		onClose: (() -> ())?,
+		closable: boolean?,
+	}
+)
 	nav:register(id, {
 		root = opts.root,
 		default = opts.default,
@@ -128,6 +148,14 @@ function NavBridge.start()
 	-- The engine can move the selection (gamepad D-pad, a button being hidden). Rescue whenever
 	-- the property changes so it never points into a hidden frame.
 	GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(rescue)
+	-- Picking up or putting down the controller mid-screen shows or clears the cursor.
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		if usesGamepad() then
+			rescue()
+		else
+			setSelected(nil)
+		end
+	end)
 end
 
 -- Exposed read-only for the Studio verification pass (no mutation of game state).

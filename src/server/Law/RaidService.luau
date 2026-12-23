@@ -117,6 +117,11 @@ local function policeReturn()
 	for _, npc in Village.police do
 		task.spawn(function()
 			npc:walkTo(npc.homeCFrame.Position, 16)
+			-- back at the post: face the way they stood, unless another raid already sent them off
+			local model = npc.model
+			if model and (model:GetPivot().Position - npc.homeCFrame.Position).Magnitude < 1 then
+				model:PivotTo(npc.homeCFrame)
+			end
 		end)
 	end
 end
@@ -359,7 +364,12 @@ function RaidService.start(player: Player, isViral: boolean)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local target = if plot then plot.spawnCFrame.Position elseif root then root.Position else Vector3.new(0, 0, 0)
-	task.spawn(policeGoTo, target, if isViral then "VIRAL! Buka, Pak!" else "Operasi! Buka ladangnya!")
+	-- The officers leave when their own close-up is over; sent off at once, the camera showed an empty porch.
+	task.delay(RaidCutscene.endOf("zoom3"), function()
+		if raids[player] == raid and isActive(raid) then
+			policeGoTo(target, if isViral then "VIRAL! Buka, Pak!" else "Operasi! Buka ladangnya!")
+		end
+	end)
 
 	task.delay(INCOMING_SECONDS, function()
 		local current = raids[player]

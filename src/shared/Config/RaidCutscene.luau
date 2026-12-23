@@ -75,7 +75,11 @@ end
 -- itself (head height).
 -- Returns nil when the focus has no anchor, the shot kind has no camera ("letter", "establish"),
 -- or the shot is not a table, so the caller keeps its player-relative fallback.
-function RaidCutscene.cameraFor(shot: any, progress: number?, yawDegrees: number?): { eye: { x: number, y: number, z: number }, target: { x: number, y: number, z: number } }?
+function RaidCutscene.cameraFor(
+	shot: any,
+	progress: number?,
+	yawDegrees: number?
+): { eye: { x: number, y: number, z: number }, target: { x: number, y: number, z: number } }?
 	if type(shot) ~= "table" then
 		return nil
 	end
@@ -120,6 +124,18 @@ function RaidCutscene.totalDuration(): number
 	local total = 0
 	for _, shot in RaidCutscene.shots do
 		total += shot.duration
+	end
+	return total
+end
+
+-- Seconds from the start until the named shot is over (the whole timeline for an unknown id).
+function RaidCutscene.endOf(id: string): number
+	local total = 0
+	for _, shot in RaidCutscene.shots do
+		total += shot.duration
+		if shot.id == id then
+			return total
+		end
 	end
 	return total
 end

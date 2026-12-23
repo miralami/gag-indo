@@ -48,7 +48,7 @@ end
 Game.rankOrder = { "gurem", "petani", "juragan" }
 Game.rankIndex = { gurem = 1, petani = 2, juragan = 3 }
 Game.rankRequirements = {
-	petani = { lifetimeEarned = 1000, tilesOwned = 0 },
+	petani = { lifetimeEarned = 450, tilesOwned = 0 },
 	juragan = { lifetimeEarned = 10000, tilesOwned = 12 },
 }
 

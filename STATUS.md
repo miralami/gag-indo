@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-23 · suite 2,148 passing · selene 0/0/0
+**Updated:** 2026-12-23 · suite 2,154 passing · selene 0/0/0
 
 This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
@@ -12,6 +12,9 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 - **Map v1.1:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
   The map exists only in the cloud dev place (132087524375529); the local `.rbxl` is an old one without it.
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
+- **Village tidy (2026-12-23):** houses, roads, yards, hubs, trees and volcanoes composed by `tools/studio/village_tidy.luau`,
+  run after `map_layout_v1`; `SEEN-IN-STUDIO` at phone size (`docs/v2/evidence/2026-12-23-village-tidy/`). It replaces that tool's
+  yards, forest, roads and dressing steps, so do not rerun those.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are
@@ -21,8 +24,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Next
 
-1. **Rank-up at 9:00** is not reached: a fresh player earned about Rp 570 in ten minutes (seed stock, BUG-030) and Petani
-   needs 1,000. Balance call for the designer. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play.
+1. **Rank-up at 9:00:** Petani now needs Rp 450 (D24, was 1,000; a fresh player earned about 570 in ten minutes). Confirm in one full
+   nine-minute run. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 2. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback
    (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder.
@@ -45,10 +48,10 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 - **Map drawing (D22):** candidate V, `docs/v2/evidence/2026-12-23-map-ideal-rounds/` (compact core, three hamlets). 54-stud
   garden yards accepted (D23). Open: build slopes or flat first (recommended: flat), and Proyek Mangkrak's function.
-- **BUG-027:** disable the four bench `Seat`s that catch walking players, or keep sitting as a feature?
 - **BUG-030:** padi seeds sell out at 2:28 in the first session. Bigger shelf, faster restock, or keep?
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.
-- The horizon needs a real mountain mesh or skybox; the script-built ridges were rejected.
+- Volcano horizon, house colours and hub signs: agent's choice, yes or no.
+- Own tree, bush and motorbike models: the bought ones were parked as too rough. Making them means uploading to the owner's account.
 - Fonts chosen on a phone; pass and product IDs and prices (D9).
 - Ten Indonesian copy edits proposed for `Strings.luau`, in `docs/v2/archive/WORK_QUEUE.md`, "Round 3 item 19".
 

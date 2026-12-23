@@ -123,6 +123,7 @@ def paint_atlas():
     paint("durian_leaf", ["1f4c1e", "356c22", "789a30"], "leaf", "b4c060")
     paint("palm", ["1f5a20", "3d8226", "8ab434"], "blade", "d4d86a")
     paint("onion_leaf", ["9cc47a", "3f8c48", "2c6e3a"], "blade", "a8d088")
+    paint("core", ["2a5a26", "376c2c", "4a8034"], "leaf", "5a9040")
     # stems and wood
     paint("bark", ["4e3420", "6e4c2e", "8a6840"], "bark", "3a2616")
     paint("cassava_stem", ["7a6248", "a08a66", "8a9a54"], "bark", "4c3826")
@@ -136,7 +137,7 @@ def paint_atlas():
     paint("chili", ["8c0c10", "d8181a", "f03a1c"], "fruit", "ffb090")
     paint("cherry", ["7c0a1c", "cc1428", "ee3a28"], "fruit", "ffc0b0")
     paint("cherry_young", ["c85a14", "ea8c1c", "f4b030"], "fruit", "ffe0a0")
-    paint("cob", ["f4a400", "ffd000", "ffe628"], "cob", "fff8b0")
+    paint("cob", ["ffc81e", "ffdc3c", "fff070"], "cob", "fffac8")
     paint("husk", ["7aa436", "b4cc5c", "e4e49c"], "blade", "f4f0c0")
     paint("onion", ["8a1450", "c42a74", "e0609c"], "fruit", "ffd0e8")
     paint("pod", ["b4240e", "e2581a", "f4a01c"], "pod", "ffd060", "7a1808")
@@ -290,31 +291,42 @@ class Mesh:
                     uvrows.append([pair[0][1], pair[1][1]])
                 self.grid(rows, uvrows, cell, False)
 
-    def card(self, base, direction, length, width, cell, fold=0.22, droop=0.12):
-        """Cheap leaf: 4 triangles a side."""
+    def quad(self, base, direction, length, width, cell, fold=0.22, droop=0.2):
+        """Cheap folded leaf: 2 triangles a side."""
         d = direction.normalized()
         side, normal = ortho(d)
         if normal.z < 0:
             side, normal = -side, -normal
-        mid = base + d * length * 0.45 - UP * droop * length * 0.3
+        mid = base + d * length * 0.45 - UP * droop * length * 0.3 + normal * fold * width
         tip = base + d * length - UP * droop * length
-        lift = normal * fold * width
-        a, b = mid + side * width / 2 + lift, mid - side * width / 2 + lift
+        a, b = mid + side * width / 2, mid - side * width / 2
         for back in (False, True):
             off = -normal * 0.012 if back else V(0, 0, 0)
-            tris = [
-                ((base, (0.5, 0)), (a, (1, 0.45)), (mid, (0.5, 0.45))),
-                ((mid, (0.5, 0.45)), (a, (1, 0.45)), (tip, (0.5, 1))),
-                ((base, (0.5, 0)), (mid, (0.5, 0.45)), (b, (0, 0.45))),
-                ((mid, (0.5, 0.45)), (tip, (0.5, 1)), (b, (0, 0.45))),
-            ]
-            for tri in tris:
-                pts = [p + off for p, _ in tri]
-                uvs = [uv for _, uv in tri]
-                if back:
-                    pts.reverse()
-                    uvs.reverse()
-                self.face(pts, uvs, cell, False)
+            for tri in (((base, (0.5, 0)), (a, (1, 0.45)), (tip, (0.5, 1))), ((base, (0.5, 0)), (tip, (0.5, 1)), (b, (0, 0.45)))):
+                line = tri[::-1] if back else tri
+                self.face([q + off for q, _ in line], [uv for _, uv in line], cell, False)
+
+    def strap(self, base, direction, length, width, cell, droop=0.3, segs=2):
+        """Flat two-sided blade that narrows to a point: 2 * segs - 1 triangles a side."""
+        d = direction.normalized()
+        side, normal = ortho(d)
+        marks = []
+        for k in range(segs):
+            t = k / segs
+            q = base + d * length * t - UP * droop * length * t * t
+            w = width * (0.6 + 1.1 * t * (1 - t) * 2) / 2
+            marks.append((q + side * w, q - side * w, t))
+        tip = base + d * length - UP * droop * length
+        for back in (False, True):
+            off = -normal * 0.012 if back else V(0, 0, 0)
+            shapes = []
+            for (a0, b0, t0), (a1, b1, t1) in zip(marks, marks[1:]):
+                shapes.append(((a0, (1, t0)), (a1, (1, t1)), (b1, (0, t1)), (b0, (0, t0))))
+            a0, b0, t0 = marks[-1]
+            shapes.append(((a0, (1, t0)), (tip, (0.5, 1)), (b0, (0, t0))))
+            for shape in shapes:
+                line = shape[::-1] if back else shape
+                self.face([q + off for q, _ in line], [uv for _, uv in line], cell, False)
 
     def blob(self, centre, rx, rz, cell, sides=8, rings=5, axis=UP, rib=0.0, point=0.0, smooth=True):
         """Ellipsoid along `axis`; `rib` adds long ribs, `point` sharpens the far end."""
@@ -349,11 +361,10 @@ class Mesh:
             self.face([a, b, top], [(u0, 0.5), (u1, 0.5), ((u0 + u1) / 2, 1)], cell, True)
             self.face([b, a, bottom], [(u1, 0.5), (u0, 0.5), ((u0 + u1) / 2, 0)], cell, True)
 
-    def spiky(self, centre, rx, rz, spike, cell):
+    def spiky(self, centre, rx, rz, spike, cell, count=46):
         """Smooth round body studded with separate thorns (durian, oil palm bunch)."""
-        self.blob(centre, rx, rz, cell, sides=10, rings=7)
+        self.blob(centre, rx, rz, cell, sides=8, rings=5)
         golden = math.pi * (3 - 5**0.5)
-        count = 46
         for i in range(count):
             z = 1 - 2 * (i + 0.5) / count
             s = math.sqrt(1 - z * z)
@@ -361,7 +372,7 @@ class Mesh:
             point = centre + V(n.x * rx, n.y * rx, n.z * rz) * 0.94
             normal = V(n.x / rx, n.y / rx, n.z / rz).normalized()
             side, other = ortho(normal)
-            foot = [point + (side * math.cos(k * math.tau / 3) + other * math.sin(k * math.tau / 3)) * rx * 0.26 for k in range(3)]
+            foot = [point + (side * math.cos(k * math.tau / 3) + other * math.sin(k * math.tau / 3)) * rx * 0.32 for k in range(3)]
             apex = point + normal * (spike + rx * 0.06)
             for k in range(3):
                 self.face([foot[k], foot[(k + 1) % 3], apex], [(0.2, 0.45), (0.8, 0.45), (0.5, 0.98)], cell, False)
@@ -384,372 +395,346 @@ def spots(m, layout, jitter=0.2):
     return [V(x + m.r(-jitter, jitter), y + m.r(-jitter, jitter), 0) for x, y in layout]
 
 
-SIX = [(-1.6, -1.4), (0.1, -1.7), (1.7, -1.2), (-1.5, 1.2), (0.2, 1.4), (1.6, 1.5)]
-FOUR = [(-1.35, -1.3), (1.35, -1.1), (-1.2, 1.35), (1.4, 1.3)]
-THREE = [(-1.3, -0.9), (1.35, -0.7), (0.0, 1.3)]
-
 # ---------------------------------------------------------------------------- crops
-# Each builder takes (mesh, ripe). Unripe = green growing stage, lighter budget.
+# Each builder takes (mesh, ripe). Unripe = lower, leafier and without fruit, on a lighter budget.
+# Budget per tile: ripe 1500 triangles, growing 700, seedling 300 (checked in main).
+
+
+def rows_of(n, reach):
+    """n x n plants, every other row shifted so no row hides behind the one in front."""
+    step = 2 * reach / (n - 1)
+    return [(-reach + i * step + step * (0.25 if j % 2 else -0.25), -reach + j * step) for j in range(n) for i in range(n)]
+
+
+FIVE = [(-1.55, -1.4), (1.5, -1.5), (0.0, 0.1), (-1.5, 1.55), (1.55, 1.45)]
+NINE = rows_of(3, 1.85)
 
 
 def padi(m, ripe):
-    seven = SIX + [(0.1, -0.1)]
-    for p in spots(m, seven if ripe else SIX):
+    """Sixteen tight upright clumps in rows, like transplanted rice; gold and bowed when ripe."""
+    for p in spots(m, rows_of(4, 1.95), 0.12):
         turn = m.r(0, 6)
-        blades = 5 if ripe else 7
+        blades = 4 if ripe else 6
         for i in range(blades):
             a = turn + i * math.tau / blades
-            m.leaf(
-                p + polar(a, 0.1), polar(a, m.r(0.25, 0.6), 1), m.r(1.8, 2.6), 0.23,
-                "rice_leaf" if ripe else "fresh", droop=m.r(0.15, 0.4), segs=3, shape="blade",
-            )
-        if not ripe:
-            continue
-        for i in range(4):
-            a = turn + 0.6 + i * math.tau / 4 + m.r(-0.3, 0.3)
-            top = p + polar(a, 0.4, m.r(2.6, 3.2))
-            m.tube(bent(p, p + V(0, 0, 2.0), top, 3), [0.05, 0.045, 0.04, 0.035], 3, "rice_leaf", cap=False)
-            # drooping panicle: a knotted string of grain that bends right over
-            path = bent(top, top + polar(a, 0.7, 0.5), top + polar(a, 0.85, m.r(-1.15, -0.8)), 5)
-            m.tube(path, [0.04, 0.16, 0.09, 0.17, 0.09, 0.01], 4, "rice", smooth=False, cap=False)
+            m.strap(p + polar(a, 0.08), polar(a, m.r(0.12, 0.42), 1), m.r(2.2, 2.9), 0.27,
+                    "rice_leaf" if ripe else ("fresh" if i % 3 else "blade"), droop=m.r(0.1, 0.3))
+        for i in range(3 if ripe else 0):
+            a = turn + 0.7 + i * math.tau / 3 + m.r(-0.3, 0.3)
+            top = p + polar(a, 0.3, m.r(2.7, 3.3))
+            m.strap(p, top - p, (top - p).length, 0.12, "rice_leaf", droop=0, segs=1)
+            path = [top, top + polar(a, 0.32, 0.12), top + polar(a, 0.62, -0.42), top + polar(a, 0.66, -1.15)]
+            m.tube(path, [0.06, 0.17, 0.2, 0.0], 3, "rice", smooth=False, cap=False)
 
 
-def cassava_leaf(m, p, a, size, ripe):
-    """Palmate leaf on a red petiole; fingers spread in a tilted plane facing out."""
-    hub = p + polar(a, size * 0.75, size * m.r(0.15, 0.4))
-    m.tube(bent(p, p + polar(a, size * 0.2, size * 0.45), hub, 3), [0.055, 0.05, 0.045, 0.04], 3, "red_stem", cap=False)
-    out = polar(a, 1.0, -0.35).normalized()
+def cassava_leaf(m, p, a, size, cell, up):
+    """Palmate leaf: a red petiole and six broad fingers in a plane tilted outward."""
+    hub = p + polar(a, size * 0.8, size * up)
+    m.strap(p, hub - p, (hub - p).length, 0.13, "red_stem", droop=0, segs=1)
+    out = polar(a, 1.0, -0.45).normalized()
     side = out.cross(UP).normalized()
-    fingers = 7 if ripe else 5
-    for i in range(fingers):
-        f = (i / (fingers - 1) - 0.5) * 4.4
-        direction = out * math.cos(f) + side * math.sin(f)
-        direction.z += 0.12
-        reach = size * (1.05 - 0.16 * abs(f))
-        m.card(hub, direction, reach, size * 0.29, "cassava" if ripe else "fresh", fold=0.12, droop=0.2)
+    for i in range(6):
+        f = (i - 2.5) * 0.92
+        d = out * math.cos(f) + side * math.sin(f) + UP * 0.1
+        m.quad(hub, d, size * (1.15 - 0.1 * abs(f)), size * 0.42, cell, fold=0.1, droop=0.22)
 
 
 def singkong(m, ripe):
-    layout = [(-1.6, -0.7), (0.35, -1.5), (1.55, 0.5), (-0.45, 1.45)]
-    for p in spots(m, layout if ripe else THREE, 0.12):
-        h = m.r(2.5, 3.4)
+    for n, p in enumerate(spots(m, FIVE, 0.12)):
+        h = m.r(3.4, 4.2)
         top = p + V(m.r(-0.25, 0.25), m.r(-0.25, 0.25), h)
-        path = bent(p, (p + top) / 2 + V(m.r(-0.2, 0.2), m.r(-0.2, 0.2), 0), top, 8)
-        radii = [(0.16 - 0.008 * i) * (1.35 if i % 2 else 1.0) for i in range(9)]
-        m.tube(path, radii, 5, "cassava_stem", smooth=False)
-        count = 7 if ripe else 5
+        m.tube([p, p.lerp(top, 0.5) + V(m.r(-0.15, 0.15), 0, 0), top], [0.2, 0.16, 0.08], 4, "cassava_stem", cap=False)
+        count = 7 if ripe else 4
         turn = m.r(0, 6)
         for i in range(count):
-            a = turn + i * 2.4
-            at = path[8 - (i % 4)]
-            cassava_leaf(m, at, a, m.r(1.05, 1.3), ripe)
+            t = i / (count - 1)
+            cell = "fresh" if t > 0.75 or (not ripe and i % 2) else "cassava"
+            cassava_leaf(m, p.lerp(top, 0.52 + 0.46 * t), turn + i * 2.39996, 1.25 - 0.4 * t, cell, 0.1 + 0.55 * t)
         if ripe:
-            for i in range(3):
-                a = -math.pi / 2 + (i - 1) * 1.25 + m.r(-0.25, 0.25)
+            # Tubers heaved out of the soil, thick and blunt, no two alike.
+            for i in range(2 + n % 2):
+                a = -math.pi / 2 + (i - 0.8) * 1.5 + m.r(-0.35, 0.35)
+                ln, fat = m.r(0.95, 1.45), m.r(0.2, 0.3)
+                bend = m.r(-0.18, 0.18)
                 m.tube(
-                    [p + V(0, 0, 0.28), p + polar(a, 0.28, 0.24), p + polar(a, 0.66, 0.15), p + polar(a, 0.92, 0.04)],
-                    [0.12, 0.22, 0.2, 0.05], 6, "tuber",
+                    [p + V(0, 0, 0.42), p + polar(a, ln * 0.35, 0.34), p + polar(a + bend, ln * 0.8, 0.2), p + polar(a + bend * 1.6, ln, 0.1)],
+                    [fat * 0.55, fat * 1.1, fat, fat * 0.45], 5, "tuber",
                 )
 
 
 def jagung(m, ripe):
-    for p in spots(m, [(-1.6, -0.6), (0.4, -1.45), (1.6, 0.55), (-0.4, 1.45)], 0.12):
+    for n, p in enumerate(spots(m, FIVE + [(0.1, -1.95)] if ripe else FIVE, 0.12)):
         h = m.r(4.0, 4.5)
         top = p + V(m.r(-0.15, 0.15), m.r(-0.15, 0.15), h)
-        m.tube([p, p.lerp(top, 0.33), p.lerp(top, 0.66), top], [0.19, 0.16, 0.13, 0.08], 6, "green_stem")
+        m.tube([p, p.lerp(top, 0.5), top], [0.2, 0.15, 0.08], 4, "green_stem", cap=False)
         turn = m.r(0, 6)
-        for i in range(6 if ripe else 7):
-            a = turn + i * 2.6
-            t = 0.1 + i * 0.14
-            m.leaf(
-                p.lerp(top, t), polar(a, 0.8, 0.8), m.r(1.9, 2.4) * (1 - 0.3 * t), 0.56,
-                "corn_leaf" if ripe else "fresh", droop=0.55, fold=0.3, segs=4, shape="blade",
-            )
+        for i in range(6):
+            t = 0.1 + i * 0.15
+            m.leaf(p.lerp(top, t), polar(turn + i * 2.7, 0.8, 0.95), m.r(2.0, 2.5) * (1 - 0.3 * t), 0.6,
+                   "corn_leaf" if ripe or i < 3 else "fresh", droop=0.6, fold=0.3, segs=2, shape="blade")
         if not ripe:
             continue
-        for i, t in enumerate((0.36, 0.57)):
-            a = -math.pi / 2 + (-0.85 if i else 0.85) + m.r(-0.35, 0.35)
-            root = p.lerp(top, t)
-            axis = polar(a, 0.45, 1).normalized()
-            centre = root + axis * 0.65 + polar(a, 0.22)
-            m.blob(centre, 0.37, 0.76, "cob", sides=8, rings=6, axis=axis, point=0.3)
-            for spread in (-2.1, 2.1, math.pi):
-                off = polar(a + spread, 0.28)
-                m.leaf(root + off * 0.4, axis + off * 0.95, 1.05, 0.46, "husk", droop=0.06, fold=0.35, segs=2)
-            for _ in range(3):
-                m.card(centre + axis * 0.78, axis + V(m.r(-0.7, 0.7), m.r(-0.7, 0.7), 0), 0.42, 0.1, "kakao_new", droop=0.6)
+        for i in range(1 + n % 2):
+            a = -math.pi / 2 + (0.7 if i else -0.4) + m.r(-0.5, 0.5)
+            root = p.lerp(top, 0.38 + 0.2 * i)
+            axis = polar(a, 0.5, 1).normalized()
+            m.blob(root + axis * 0.78 + polar(a, 0.18), 0.3, 0.72, "cob", sides=7, rings=4, axis=axis, point=0.35)
+            for spread in (-1.9, 0.0, 1.9):  # peeled husk hugging the lower half
+                off = polar(a + spread, 0.24)
+                m.quad(root + off * 0.4, axis + off * 1.5, 1.0, 0.62, "husk", fold=-0.2, droop=0.0)
         for i in range(5):
-            a = i * math.tau / 5
-            m.tube(bent(top, top + polar(a, 0.15, 0.5), top + polar(a, 0.55, m.r(0.45, 0.8)), 3),
-                   [0.045, 0.065, 0.05, 0.015], 3, "tassel", smooth=False, cap=False)
+            m.strap(top, polar(i * math.tau / 5, 0.55, 1), 0.95, 0.13, "tassel", droop=0.35)
 
 
 def bawang(m, ripe):
-    layout = [(-1.8, -1.6), (0, -1.75), (1.8, -1.55), (-0.95, 0.05), (0.95, 0.1), (-1.8, 1.65), (0, 1.75), (1.8, 1.55)]
-    for p in spots(m, layout, 0.12):
+    for p in spots(m, NINE, 0.12):
         turn = m.r(0, 6)
-        bulbs = 3
-        for i in range(bulbs):
-            a = turn + i * math.tau / bulbs
-            c = p + polar(a, 0.3, 0.3)
-            axis = polar(a, 0.3, 1)
-            if ripe:
-                m.blob(c, 0.34, 0.37, "onion", sides=7, rings=4, axis=axis, point=0.55)
-        leaves = 7 if ripe else 5
+        if ripe:
+            for i in range(3):
+                a = turn + i * math.tau / 3
+                m.blob(p + polar(a, 0.33, 0.32), 0.37, 0.4, "onion", sides=6, rings=3, axis=polar(a, 0.3, 1), point=0.5)
+        leaves = 5 if ripe else 6
         for i in range(leaves):
             a = turn + i * math.tau / leaves + m.r(-0.2, 0.2)
-            root = p + polar(a, 0.14, 0.42 if ripe else 0.0)
-            end = root + polar(a, m.r(0.25, 0.75), m.r(1.3, 2.0))
-            m.tube(bent(root, root + polar(a, 0.05, 1.2), end, 3), [0.085, 0.095, 0.065, 0.008], 4,
-                   "onion_leaf" if ripe else "fresh", cap=False)
+            root = p + polar(a, 0.14, 0.45 if ripe else 0.0)
+            tip = root + polar(a, m.r(0.4, 0.95), m.r(1.5, 2.2))
+            m.tube([root, root + polar(a, 0.12, 1.1), tip], [0.09, 0.11, 0.0], 3, "onion_leaf" if ripe or i % 2 else "fresh", cap=False)
 
 
 def cabai(m, ripe):
-    for p in spots(m, [(-1.6, -0.6), (0.4, -1.45), (1.6, 0.55), (-0.4, 1.45)] if ripe else THREE, 0.12):
-        m.tube([p, p + V(0, 0, 1.0), p + V(0, 0, 2.0)], [0.14, 0.11, 0.07], 5, "green_stem")
-        for i in range(4):
-            a = i * math.tau / 4 + m.r(-0.3, 0.3)
-            m.tube([p + V(0, 0, 0.8), p + polar(a, 0.5, 1.6), p + polar(a, 0.75, 2.4)], [0.07, 0.05, 0.02], 3, "green_stem")
-        leaves = 40 if ripe else 36
+    for p in spots(m, FIVE, 0.12):
+        m.tube([p, p + V(0, 0, 1.7)], [0.14, 0.08], 4, "green_stem", cap=False)
+        for i in range(3):
+            a = i * math.tau / 3 + m.r(-0.3, 0.3)
+            m.strap(p + V(0, 0, 0.8), polar(a, 0.6, 1.3), 1.5, 0.12, "green_stem", droop=0, segs=1)
+        leaves = 24 if ripe else 26
         for i in range(leaves):
             a = i * 2.39996
             t = (i + 0.5) / leaves
-            z = 1.0 + 2.2 * t
-            reach = 0.85 * math.sin(math.pi * (0.2 + 0.72 * t))
-            m.card(p + polar(a, reach * 0.35, z), polar(a, 1, m.r(-0.1, 0.6)), m.r(0.72, 0.95), 0.48,
-                   "chili_leaf" if ripe else "fresh")
-        if not ripe:
-            continue
-        for i in range(8):
+            reach = 0.95 * math.sin(math.pi * (0.25 + 0.65 * t))
+            m.quad(p + polar(a, reach * 0.3, 1.0 + 2.1 * t), polar(a, 1, m.r(-0.1, 0.55)), m.r(0.85, 1.1), 0.62,
+                   "chili_leaf" if ripe or i % 3 else "fresh")
+        for i in range(8 if ripe else 0):
             a = i * math.tau / 8 + m.r(-0.3, 0.3)
-            z = m.r(1.35, 2.7)
-            reach = 0.95 * math.sin(math.pi * (0.2 + 0.72 * (z - 1.0) / 2.2)) + 0.1
-            c = p + polar(a, reach, z)
-            path = [c, c + polar(a, 0.1, -0.22), c + polar(a, 0.14, -0.6), c + polar(a, 0.05, -0.98)]
-            m.tube(path, [0.07, 0.15, 0.11, 0.008], 5, "chili", cap=False)
-            m.tube([c + V(0, 0, 0.16), c], [0.035, 0.08], 4, "green_stem", cap=False)
+            c = p + polar(a, m.r(0.85, 1.05), m.r(1.35, 2.75))
+            m.tube([c + V(0, 0, 0.12), c, c + polar(a, 0.16, -1.05)], [0.05, 0.17, 0.0], 4, "chili", cap=False)
 
 
 def tembakau(m, ripe):
-    for p in spots(m, [(-1.55, -0.7), (0.45, -1.4), (1.55, 0.6), (-0.4, 1.4)] if ripe else THREE, 0.1):
-        m.tube([p, p + V(0, 0, 1.2), p + V(0, 0, 2.6)], [0.17, 0.13, 0.08], 6, "green_stem")
-        count = 10 if ripe else 8
+    """Big paddle leaves stacked up a stalk; the lowest turn yellow when it is time to pick."""
+    for p in spots(m, FIVE if ripe else FIVE[:2] + [(0.0, 1.3)], 0.1):
+        m.tube([p, p + V(0, 0, 3.0)], [0.17, 0.08], 4, "green_stem", cap=False)
+        count = 9 if ripe else 8
         turn = m.r(0, 6)
         for i in range(count):
             t = i / (count - 1)
-            a = turn + i * 2.39996
-            old = ripe and i < 3
-            cell = "tobacco_old" if old else ("tobacco" if ripe else "fresh")
-            m.leaf(
-                p + V(0, 0, 0.3 + 2.4 * t), polar(a, 1.0, 0.25 + 1.3 * t * t),
-                1.95 - 0.85 * t, 1.65 - 0.75 * t, cell,
-                droop=0.42 - 0.32 * t, fold=0.14, segs=5, wave=0.1,
-            )
-        if ripe:
-            for i in range(5):
-                c = p + polar(i * 1.3, 0.16 if i else 0, 2.95 + 0.1 * (i % 2))
-                m.tube([p + V(0, 0, 2.5), c], [0.035, 0.025], 3, "green_stem", cap=False)
-                m.gem(c + V(0, 0, 0.06), 0.11, "clove", 1.3)
+            cell = "tobacco_old" if ripe and i < 4 else ("tobacco" if ripe or i < 5 else "fresh")
+            m.leaf(p + V(0, 0, 0.35 + 2.4 * t), polar(turn + i * 2.39996, 1.0, 0.35 + 1.3 * t * t),
+                   2.0 - 0.8 * t, 1.5 - 0.55 * t, cell, droop=0.45 - 0.32 * t, fold=0.16, segs=3)
+        for i in range(6 if ripe else 0):
+            m.quad(p + V(0, 0, 2.95), polar(i * 1.05, 0.55, 0.8), 0.5, 0.3, "clove", fold=0.3, droop=0)
+
+
+def canopy(m, centre, rx, rz, count, length, width, cells, droop=0.3):
+    """Dark inner mass with leaves standing on it, so few leaves make a full crown."""
+    m.blob(centre, rx * 0.72, rz * 0.72, "core", sides=6, rings=4)
+    for i in range(count):
+        t = (i + 0.5) / count
+        nz = 1 - 1.8 * t
+        a = i * 2.39996
+        s = math.sqrt(max(0.0, 1 - nz * nz))
+        base = centre + V(math.cos(a) * s * rx * 0.62, math.sin(a) * s * rx * 0.62, nz * rz * 0.72)
+        out = V(math.cos(a) * s, math.sin(a) * s, nz * 0.55 + m.r(-0.15, 0.3))
+        if out.xy.length < 0.3:
+            out.x += 0.5
+        out = out.normalized() + polar(a + 1.6, m.r(-0.4, 0.4))
+        m.quad(base, out, length * m.r(0.85, 1.15), width, cells[i % len(cells)], droop=droop)
 
 
 def kopi(m, ripe):
-    m.tube([V(0, 0, 0), V(0.05, 0, 1.4), V(-0.05, 0.05, 2.9), V(0, 0, 4.2)], [0.3, 0.22, 0.15, 0.06], 7, "bark")
-    count = 13 if ripe else 7
-    leaf = "coffee_leaf" if ripe else "fresh"
+    """A round shrub with arching branches; red cherries sit in rings along them."""
+    m.tube([V(0, 0, 0), V(0.05, 0, 1.8), V(0, 0, 4.0)], [0.3, 0.2, 0.06], 5, "bark", cap=False)
+    cells = ["coffee_leaf"] if ripe else ["coffee_leaf", "fresh"]
+    m.blob(V(0, 0, 2.3), 1.15, 1.6, "core", sides=7, rings=4)
+    count = 12 if ripe else 7
     for i in range(count):
         t = i / (count - 1)
         a = i * 2.39996
-        root = V(0, 0, 0.9 + 3.0 * t)
-        reach = 2.8 - 1.55 * t
-        end = root + polar(a, reach, 0.05 + 0.5 * t)
-        path = bent(root, root + polar(a, reach * 0.55, 0.85), end, 6)
-        m.tube(path, taper(0.09, 0.02, 6), 3, "bark")
-        for k in range(1, 7):
+        root = V(0, 0, 0.7 + 3.0 * t)
+        reach = 2.45 - 1.2 * t
+        path = bent(root, root + polar(a, reach * 0.55, 0.9), root + polar(a, reach, 0.1 + 0.5 * t), 4)
+        m.tube([path[0], path[2], path[4]], [0.1, 0.07, 0.0], 3, "bark", cap=False)
+        for k in range(1, 5):
             for s in (-1, 1):
-                if ripe and k in (2, 3) and s > 0:
-                    continue
-                m.card(path[k], polar(a + s * 1.1, 1, 0.15), 0.9 - 0.03 * k, 0.56, leaf, droop=0.3)
-        m.card(path[6], polar(a, 1, 0.3), 0.65, 0.4, leaf)
-        if ripe:
-            for k in (2, 3, 4):
-                for j in range(3):
-                    q = path[k] + polar(a + 2.1 * j + k, 0.15, 0.02 - 0.09 * (j % 2))
-                    m.gem(q, 0.17, "cherry" if (j + k) % 4 else "cherry_young", 1.15)
-    crown(m, V(0, 0, 3.0), 1.1, 1.3, 36 if ripe else 18, 0.85, 0.55, leaf)
+                m.quad(path[k], polar(a + s * 1.05, 1, 0.2), 1.0, 0.72, cells[(i + k) % len(cells)], droop=0.3)
+        for k in (1, 2, 3) if ripe else ():
+            for j in range(2):
+                q = path[k] + polar(a + math.pi * j + 1.57, 0.2, 0.06)
+                m.gem(q, 0.2, "cherry" if (i + j + k) % 5 else "cherry_young", 1.1)
+    for i in range(9):
+        m.quad(V(0, 0, 3.7), polar(i * 2.39996, 1, 0.3 + 0.12 * i), 0.95, 0.55, cells[i % len(cells)])
 
 
 def tebu(m, ripe):
-    layout = [(-1.7, -1.3), (0.1, -1.6), (1.7, -1.1), (-0.8, 0.1), (0.95, 0.4), (-1.6, 1.5), (0.3, 1.6), (1.7, 1.6)]
-    for n, p in enumerate(spots(m, layout[:4] + layout[5:] if ripe else SIX[:5], 0.15)):
+    for p in spots(m, rows_of(4, 1.95)[1::2] + FIVE if ripe else FIVE + [(0.1, -1.9)], 0.2):
         h = m.r(4.2, 5.0)
-        top = p + V(m.r(-0.3, 0.3), m.r(-0.3, 0.3), h)
-        path, radii = [p], [0.24]
-        for k in range(1, 5 if ripe else 1):
-            z = k / 5
-            for dz, r in ((-0.012, 0.22), (0.0, 0.31), (0.02, 0.22)):
-                path.append(p.lerp(top, z + dz))
-                radii.append(r if ripe else r * 0.8)
-        path.append(top)
-        radii.append(0.13)
-        m.tube(path, radii, 6, "cane" if ripe else "green_stem", smooth=False)
+        top = p + V(m.r(-0.35, 0.35), m.r(-0.35, 0.35), h)
+        if ripe:
+            m.tube([p, p.lerp(top, 0.5), top], [0.27, 0.27, 0.17], 5, "cane", smooth=False, cap=False)
+        else:
+            m.tube([p, top], [0.2, 0.12], 4, "green_stem", cap=False)
         turn = m.r(0, 6)
         for i in range(6 if ripe else 7):
-            a = turn + i * 2.4
-            root = top - V(0, 0, 0.12 * i) if i else top
-            m.leaf(root, polar(a, 0.55, 1.0 - 0.06 * i), m.r(2.3, 3.0), 0.4,
-                   "cane_leaf" if ripe else "fresh", droop=m.r(0.45, 0.7), segs=4 if ripe else 3, shape="blade")
-
-
-def crown(m, centre, rx, rz, count, length, width, cell, droop=0.3, alt=None):
-    """Leaf cards spread over an ellipsoid shell (golden spiral) with a few inside."""
-    for i in range(count):
-        t = (i + 0.5) / count
-        nz = 1 - 1.85 * t
-        a = i * 2.39996
-        s = math.sqrt(max(0.0, 1 - nz * nz))
-        depth = 0.62 if i % 3 else 0.9
-        base = centre + V(math.cos(a) * s * rx * depth, math.sin(a) * s * rx * depth, nz * rz * depth)
-        outward = V(math.cos(a) * s, math.sin(a) * s, nz * 0.4 + m.r(-0.25, 0.25))
-        if outward.xy.length < 0.3:
-            outward.x += 0.6
-        outward = outward.normalized() + polar(a + 1.6, m.r(-0.5, 0.5))
-        m.card(base, outward, length * m.r(0.85, 1.15), width, alt if alt and i % 9 == 4 else cell, droop=droop)
+            root = p.lerp(top, 1 - 0.05 * i if ripe else 0.95 - 0.1 * i)
+            m.strap(root, polar(turn + i * 2.4, 0.5, 1.0), m.r(2.4, 3.1), 0.42,
+                    "cane_leaf" if ripe or i % 2 else "fresh", droop=m.r(0.5, 0.75), segs=3)
 
 
 def kakao(m, ripe):
-    fork = V(0, 0, 3.7)
-    m.tube([V(0, 0, 0), V(0.05, 0.02, 1.3), V(-0.04, 0, 2.6), fork], [0.46, 0.34, 0.31, 0.26], 8, "bark")
-    ends = []
-    for i in range(5):
-        a = i * math.tau / 5 + 0.5
-        end = fork + polar(a, 1.9, m.r(0.9, 1.5))
-        ends.append(end)
-        m.tube(bent(fork, fork + polar(a, 0.6, 1.1), end, 4), taper(0.17, 0.04, 4), 4, "bark")
-    ends.append(V(0, 0, 5.7))
-    m.tube([fork, ends[-1]], [0.2, 0.05], 4, "bark")
-    leaf, alt = ("kakao_leaf", "kakao_new") if ripe else ("fresh", None)
-    for e in ends:
-        crown(m, e, 1.45, 0.95, 24 if ripe else 17, 1.15, 0.55, leaf, droop=0.45, alt=alt)
+    """Short dark trunk hung with big orange pods under a low umbrella of drooping leaves."""
+    fork = V(0, 0, 3.5)
+    m.tube([V(0, 0, 0), V(0.06, 0.02, 1.7), fork], [0.48, 0.34, 0.27], 6, "bark", cap=False)
+    cells = ["kakao_leaf"] * 5 + ["kakao_new"] if ripe else ["kakao_leaf", "fresh"]
+    for i in range(4):
+        a = i * math.tau / 4 + 0.6
+        end = fork + polar(a, 1.45, 1.3 + 0.25 * (i % 2))
+        m.tube([fork - V(0, 0, 0.2), end], [0.18, 0.08], 3, "bark", cap=False)
+        canopy(m, end, 1.35, 0.9, 20 if ripe else 11, 1.4, 0.72, cells, droop=0.5)
+    canopy(m, V(0, 0, 5.6), 1.4, 0.8, 16 if ripe else 9, 1.35, 0.72, cells, droop=0.45)
     if ripe:
-        # big pods straight on the trunk, the thing that says cacao
-        pods = [(-2.3, 1.15), (-0.75, 2.0), (-2.45, 2.95), (0.7, 1.0), (2.2, 2.2), (3.6, 1.5)]
-        for i, (a, z) in enumerate(pods):
-            c = V(0, 0, z) + polar(a, 0.76)
-            m.blob(c, 0.4, 0.68, "pod", sides=12, rings=6, axis=polar(a, 0.2, 1), rib=0.09, point=0.45)
-            m.tube([V(0, 0, z + 0.85) + polar(a, 0.2), c + V(0, 0, 0.62)], [0.07, 0.07], 3, "green_stem", cap=False)
+        for a, z in ((-2.3, 1.1), (-0.8, 1.75), (-2.0, 2.65), (0.6, 0.95), (0.5, 2.6), (2.1, 1.9), (3.5, 1.2)):
+            m.blob(V(0, 0, z) + polar(a, 0.72), 0.36, 0.64, "pod", sides=8, rings=4, axis=polar(a, 0.25, 1), rib=0.08, point=0.45)
 
 
 def cengkeh(m, ripe):
-    m.tube([V(0, 0, 0), V(0, 0, 1.0), V(0, 0, 3.5), V(0, 0, 6.2)], [0.32, 0.25, 0.14, 0.04], 7, "bark")
-    for a in (0.3, 2.4, 4.5):
-        m.tube([V(0, 0, 0.5), polar(a, 0.6, 1.7), polar(a, 1.0, 2.8)], [0.14, 0.09, 0.03], 4, "bark")
-    cell = "clove_leaf" if ripe else "fresh"
-    tiers = 9
-    for j in range(tiers):
-        t = j / (tiers - 1)
-        z = 1.6 + 4.6 * t
-        radius = 2.3 * (1 - t) + 0.4
-        count = max(6, int((24 if ripe else 13) * (1 - 0.7 * t)))
-        for i in range(count):
-            a = i * math.tau / count + j * 0.7
-            base = polar(a, radius * m.r(0.4, 0.6), z + m.r(-0.25, 0.25))
-            m.card(base, polar(a, 1, m.r(-0.2, 0.45)), radius * 0.4 + 0.4, 0.66, cell, droop=0.25)
-        if ripe and j < tiers - 1:
-            clusters = max(3, int(9 * (1 - t) + 1))
-            for i in range(clusters):
-                a = i * math.tau / clusters + j * 1.9 + 0.3
-                c = polar(a, radius * 0.97 + 0.08, z + m.r(0.0, 0.35))
-                for k in range(4):
-                    q = c + polar(k * 2.1, 0.13 if k else 0, 0.13 if not k else m.r(-0.06, 0.06))
-                    m.gem(q, 0.09, "husk" if (i + j) % 3 == 0 else "clove", 1.8)
-    crown(m, V(0, 0, 3.2), 0.9, 1.6, 24 if ripe else 10, 0.9, 0.6, cell)
-    for i in range(7):
-        m.card(V(0, 0, 6.0), polar(i * 0.9, 0.55, 1), 0.75, 0.4, cell, droop=0.05)
+    """A narrow cone, dense to the ground, dotted with pink bud clusters."""
+    m.tube([V(0, 0, 0), V(0, 0, 1.4)], [0.32, 0.26], 5, "bark", cap=False)
+    m.tube([V(0, 0, 0.9), V(0, 0, 1.5), V(0, 0, 4.0), V(0, 0, 6.3)], [0.3, 1.35, 0.8, 0.0], 7, "core", cap=False)
+    cells = ["clove_leaf"] if ripe else ["clove_leaf", "fresh"]
+    count = 112 if ripe else 72
+    for i in range(count):
+        t = i / (count - 1)
+        z = 1.2 + 4.9 * (1 - math.sqrt(1 - t))
+        radius = 1.75 * (1 - (z - 1.2) / 5.2) + 0.1
+        a = i * 2.39996
+        m.quad(polar(a, radius * 0.7, z), polar(a, 1, m.r(0.05, 0.6)), 0.5 + radius * 0.5, 0.72, cells[i % len(cells)], droop=0.25)
+    for i in range(30 if ripe else 0):
+        t = (i + 0.5) / 30
+        z = 1.5 + 4.3 * (1 - math.sqrt(1 - t))
+        radius = 2.35 * (1 - (z - 1.2) / 5.2) + 0.22
+        c = polar(i * 2.39996 + 1.2, radius, z + 0.25)
+        for k in range(3):
+            q = c + polar(k * 2.1, 0.13)
+            m.tube([q - V(0, 0, 0.12), q + V(0, 0, 0.18), q + V(0, 0, 0.36)], [0.03, 0.13, 0.0], 3, "clove" if i % 4 else "husk", cap=False)
+    for i in range(6):
+        m.quad(V(0, 0, 6.0), polar(i * 1.05, 0.45, 1), 0.8, 0.45, cells[i % len(cells)], droop=0.05)
 
 
 def durian(m, ripe):
-    top = V(0, 0, 6.9)
-    m.tube([V(0, 0, 0), V(0, 0, 0.5), V(0.1, 0.05, 2.8), V(-0.05, 0, 5.0), top],
-           [0.62, 0.4, 0.3, 0.24, 0.08], 8, "bark")
-    ends = []
+    """Tall and open: a high crown with three or four huge spiky fruit hanging clear below it."""
+    m.tube([V(0, 0, 0), V(0, 0, 0.6), V(0.1, 0.05, 3.2), V(0, 0, 6.2)], [0.66, 0.42, 0.32, 0.12], 6, "bark", cap=False)
+    cells = ["durian_leaf"] if ripe else ["durian_leaf", "fresh"]
     for i in range(4):
         a = -math.pi / 2 + (-1.15, 0.45, 2.3, -2.6)[i]
-        z = 4.7 + 0.25 * (i % 2)
-        end = V(0, 0, z) + polar(a, 2.35, 0.85)
-        ends.append((V(0, 0, z), a, end))
-        m.tube(bent(V(0, 0, z - 0.2), V(0, 0, z + 0.4) + polar(a, 1.2, 0.5), end, 5), taper(0.17, 0.04, 5), 5, "bark")
-    leaf = "durian_leaf" if ripe else "fresh"
-    for _, a, end in ends:
-        crown(m, end + V(0, 0, 0.3), 1.15, 0.75, 22 if ripe else 17, 1.1, 0.62, leaf, droop=0.3)
-    crown(m, top - V(0, 0, 0.2), 1.75, 1.05, 40 if ripe else 26, 1.15, 0.66, leaf)
+        z = 4.5 + 0.25 * (i % 2)
+        end = V(0, 0, z) + polar(a, 1.75, 1.0)
+        m.tube([V(0, 0, z - 0.2), end], [0.2, 0.08], 3, "bark", cap=False)
+        canopy(m, end + V(0, 0, 0.35), 1.35, 0.8, 18 if ripe else 11, 1.15, 0.7, cells)
+    canopy(m, V(0, 0, 6.9), 1.6, 1.0, 26 if ripe else 13, 1.2, 0.72, cells)
     if ripe:
-        # three big fruit hung well apart, clear of the leaves
-        for a, out, z, size in ((-2.6, 1.55, 3.9, 1.0), (-1.15, 1.45, 3.0, 1.08), (0.1, 1.7, 4.15, 0.94)):
+        for a, out, z, size in ((-2.5, 1.4, 3.35, 1.0), (-1.1, 1.45, 2.6, 1.1), (0.15, 1.5, 3.6, 0.95), (1.9, 1.4, 3.0, 1.0)):
             c = V(0, 0, z) + polar(a, out)
-            m.tube([V(0, 0, z + 1.25) + polar(a, 0.2), c + V(0, 0, 0.7 * size)], [0.09, 0.07], 4, "green_stem", cap=False)
-            m.spiky(c, 0.62 * size, 0.74 * size, 0.27, "durian")
+            m.tube([c + V(0, 0, 1.75), c + V(0, 0, 0.6 * size)], [0.07, 0.07], 3, "green_stem", cap=False)
+            m.spiky(c, 0.62 * size, 0.76 * size, 0.27, "durian", 30)
 
 
 def sawit(m, ripe):
-    h = 3.9
-    m.tube([V(0, 0, 0), V(0, 0, 0.4), V(0, 0, 2.0), V(0, 0, h)], [0.82, 0.63, 0.57, 0.6], 9, "palm_trunk", smooth=False)
-    # stubs of cut fronds give the rough trunk
-    for i in range(30 if ripe else 10):
-        t = i / (30 if ripe else 10)
+    h = 3.6
+    m.tube([V(0, 0, 0), V(0, 0, 0.45), V(0, 0, 2.0), V(0, 0, h)], [0.86, 0.64, 0.57, 0.64], 7, "palm_trunk", smooth=False)
+    stubs = 18 if ripe else 9
+    for i in range(stubs):  # stubs of cut fronds give the rough trunk
         a = i * 2.39996
-        base = polar(a, 0.52, 0.35 + t * (h - 0.6))
-        side = polar(a + math.pi / 2, 0.24)
-        tip = base + polar(a, 0.36, 0.42)
-        for tri in ((base - side, base + side, tip), (base + side, base + UP * 0.4, tip), (base + UP * 0.4, base - side, tip)):
+        base = polar(a, 0.5, 0.35 + i / stubs * (h - 0.7))
+        side, tip = polar(a + math.pi / 2, 0.3), base + polar(a, 0.42, 0.5)
+        for tri in ((base - side, base + side, tip), (base + side, base + UP * 0.45, tip), (base + UP * 0.45, base - side, tip)):
             m.face(list(tri), [(0.1, 0.1), (0.9, 0.1), (0.5, 0.9)], "palm_trunk", False)
-    crown_base = V(0, 0, h + 0.1)
+    root = V(0, 0, h)
     count = 11 if ripe else 7
+    cells = ["palm"] if ripe else ["palm", "fresh"]
     for i in range(count):
-        a = i * math.tau / count + (0.0 if i % 2 else 0.2) - math.pi / 2 + math.tau / count / 2
+        a = i * math.tau / count - math.pi / 2 + math.tau / count / 2
         high = i % 2
-        mid = crown_base + polar(a, 1.2, 2.9 if high else 1.7)
-        end = crown_base + polar(a, 3.0, 1.6 if high else 0.35)
-        path = bent(crown_base, mid, end, 8)
-        m.tube(path, taper(0.13, 0.015, 8), 3, "green_stem", cap=False)
+        path = bent(root, root + polar(a, 1.2, 3.2 if high else 2.0), root + polar(a, 3.1, 1.7 if high else 0.2), 6)
+        m.tube([path[0], path[2], path[4], path[6]], [0.14, 0.1, 0.06, 0.0], 3, "green_stem", cap=False)
         side = polar(a + math.pi / 2)
-        for k in range(1, 9, 1) if ripe else (1, 2, 4, 5, 6, 8):
+        for k in range(1, 7):
             forward = (path[k] - path[k - 1]).normalized()
-            length = 1.2 * math.sin(math.pi * (0.15 + 0.75 * k / 8.5)) + 0.15
+            length = 1.35 * math.sin(math.pi * (0.2 + 0.68 * k / 6))
             for s in (-1, 1):
-                m.card(path[k], side * s + forward * 0.7 - UP * 0.25, length, 0.34, "palm" if ripe else "fresh", droop=0.25)
-        m.card(path[8], end - path[7], 0.7, 0.24, "palm" if ripe else "fresh")
-    for i in range(3):
-        m.tube([crown_base, crown_base + polar(i * 2.1, 0.4, 2.3)], [0.14, 0.01], 3, "blade", cap=False)
-    if ripe:
-        for i, a in enumerate((-2.35, -0.75, 1.55)):
-            c = V(0, 0, h - 0.35 - 0.2 * (i % 2)) + polar(a, 0.95)
-            m.spiky(c, 0.55, 0.66, 0.27, "palm_fruit")
+                m.quad(path[k], side * s + forward * 0.75 - UP * 0.3, length, 0.5, cells[(i + k) % len(cells)], droop=0.25)
+        m.quad(path[6], path[6] - path[5], 0.8, 0.35, cells[0])
+    for i, a in enumerate((-2.35, -0.75, 1.55) if ripe else ()):
+        m.spiky(V(0, 0, h - 0.4 - 0.2 * (i % 2)) + polar(a, 0.98), 0.6, 0.7, 0.27, "palm_fruit", 24)
+
+
+# Seedlings, one per crop family. "bibit" stays the plain one the game falls back to.
+def mound(m, p, size=0.5):
+    m.blob(p + V(0, 0, 0.02), size, 0.2, "tuber", sides=6, rings=3, smooth=False)
 
 
 def bibit(m, ripe):
-    for p in spots(m, [(-1.3, -0.9), (1.3, -0.6), (0.0, 1.25)], 0.1):
-        m.blob(p + V(0, 0, 0.02), 0.5, 0.17, "tuber", sides=8, rings=3, smooth=False)
-        m.tube([p, p + V(0.02, 0, 0.3), p + V(0, 0, 0.55)], [0.08, 0.065, 0.05], 5, "green_stem")
-        a = m.r(-0.5, 0.5)
-        for side in (0, math.pi):
-            m.leaf(p + V(0, 0, 0.5), polar(a + side, 1, 0.75), 0.8, 0.5, "fresh", droop=0.3, fold=0.2, segs=4)
+    """Broad seed leaves: singkong, cabai, tembakau."""
+    for p in spots(m, FIVE, 0.1):
+        mound(m, p, 0.42)
+        m.tube([p, p + V(0, 0, 0.75)], [0.08, 0.05], 3, "green_stem", cap=False)
+        a = m.r(0, 6)
+        for i in range(4):
+            m.quad(p + V(0, 0, 0.5 + 0.2 * (i % 2)), polar(a + i * math.pi / 2, 1, 0.7), 0.85, 0.55, "fresh", fold=0.25)
 
 
-# name: (builder, ripe height, max footprint width)
+def bibit_rumput(m, ripe):
+    """Straight young blades in rows: padi, jagung, tebu, bawang."""
+    for p in spots(m, rows_of(4, 1.9), 0.1):
+        a = m.r(0, 6)
+        for i in range(3):
+            m.strap(p, polar(a + i * 2.1, 0.32, 1), m.r(1.1, 1.5), 0.24, "fresh", droop=0.2, segs=2)
+
+
+def bibit_pohon(m, ripe):
+    """One sapling tied to a stake: kopi, kakao, cengkeh, durian."""
+    mound(m, V(0, 0, 0), 1.0)
+    m.tube([V(0.35, 0.1, 0), V(0.3, 0.1, 2.0)], [0.09, 0.08], 4, "palm_trunk")
+    m.tube([V(0, 0, 0), V(0.05, 0, 1.0), V(0, 0, 1.8)], [0.1, 0.08, 0.04], 4, "bark", cap=False)
+    m.tube([V(0.17, 0.05, 1.1), V(0.17, 0.05, 1.22)], [0.24, 0.24], 5, "husk", cap=False)
+    for i in range(16):
+        t = i / 15
+        m.quad(V(0, 0, 0.75 + 1.05 * t), polar(i * 2.39996, 1, 0.25 + 0.9 * t), 1.5 - 0.4 * t, 0.8, "fresh" if i % 3 else "clove_leaf")
+
+
+def bibit_sawit(m, ripe):
+    """A low rosette of narrow fronds."""
+    mound(m, V(0, 0, 0), 1.0)
+    for i in range(9):
+        m.leaf(V(0, 0, 0.1), polar(i * math.tau / 9, 0.75, 1), 2.1 + 0.3 * (i % 2), 0.5, "palm" if i % 2 else "fresh",
+               droop=0.4, fold=0.3, segs=2, shape="blade")
+
+
+# name: (builder, ripe height, growing height, max footprint width)
 CROPS = {
-    "padi": (padi, 3.2, 5.2),
-    "singkong": (singkong, 4.2, 5.2),
-    "jagung": (jagung, 5.2, 5.2),
-    "bawang": (bawang, 2.4, 5.2),
-    "cabai": (cabai, 3.4, 5.2),
-    "tembakau": (tembakau, 3.8, 5.2),
-    "kopi": (kopi, 4.6, 6.0),
-    "tebu": (tebu, 6.2, 5.2),
-    "kakao": (kakao, 6.4, 6.4),
-    "cengkeh": (cengkeh, 6.8, 5.6),
-    "durian": (durian, 8.0, 6.4),
-    "sawit": (sawit, 7.5, 6.4),
+    "padi": (padi, 3.8, 2.7, 5.6),
+    "singkong": (singkong, 5.0, 2.9, 5.7),
+    "jagung": (jagung, 5.8, 3.4, 5.6),
+    "bawang": (bawang, 3.0, 2.2, 5.5),
+    "cabai": (cabai, 3.8, 2.5, 5.5),
+    "tembakau": (tembakau, 4.4, 2.5, 5.7),
+    "kopi": (kopi, 5.0, 3.0, 6.0),
+    "tebu": (tebu, 6.6, 4.0, 5.7),
+    "kakao": (kakao, 7.0, 4.2, 6.4),
+    "cengkeh": (cengkeh, 7.4, 4.4, 5.4),
+    "durian": (durian, 8.4, 5.0, 6.4),
+    "sawit": (sawit, 7.4, 4.4, 6.6),
 }
+SEEDLINGS = {"bibit": (bibit, 1.5), "bibit_rumput": (bibit_rumput, 1.5), "bibit_pohon": (bibit_pohon, 2.5), "bibit_sawit": (bibit_sawit, 1.7)}
 
 
 def make_object(name, builder, ripe, height, width, material):
@@ -790,15 +775,17 @@ def main():
     material.use_backface_culling = True  # Roblox culls back faces; show the same thing here
 
     objects = []
-    for name, (builder, height, width) in CROPS.items():
+    for name, (builder, height, young, width) in CROPS.items():
         objects.append(make_object(name, builder, True, height, width, material))
-        objects.append(make_object(name + "_tumbuh", builder, False, height * 0.6, width * 0.85, material))
-    objects.append(make_object("bibit", bibit, False, 0.9, 5.2, material))
+        objects.append(make_object(name + "_tumbuh", builder, False, young, width * 0.88, material))
+    for name, (builder, height) in SEEDLINGS.items():
+        objects.append(make_object(name, builder, False, height, 5.2, material))
 
     for obj in objects:
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
         d = obj.dimensions
-        print(f"STAT {obj.name:16s} tris={tris:5d} size={d.x:.2f} x {d.y:.2f} x {d.z:.2f}")
+        limit = 300 if obj.name.startswith("bibit") else 700 if obj.name.endswith("_tumbuh") else 1500
+        print(f"STAT {obj.name:16s} tris={tris:5d} size={d.x:.2f} x {d.y:.2f} x {d.z:.2f} {'OVER' if tris > limit else 'ok'}")
 
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(HERE, "crops.glb"), export_format="GLB", export_yup=True,

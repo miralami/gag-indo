@@ -1,14 +1,29 @@
 --!strict
 -- CropModels: real meshes for the crops, when the place has them. ServerStorage.CropModels holds one MeshPart
 -- per look, made in assets/crops and sized for a whole 6-stud tile: "<cropId>" (ripe), "<cropId>_tumbuh"
--- (growing) and "bibit" (every seedling). A look without a mesh and an oplosan crop (its sick green is a part
+-- (growing), a seedling per family (SEEDLING) and "bibit" (every other seedling). A look without a mesh and an oplosan crop (its sick green is a part
 -- colour, which a textured mesh cannot show) keep the plain CropShapes look, so a place without the folder plays.
 
 local CropModels = {}
 
 CropModels.FOLDER = "CropModels"
 
--- Young plants are drawn larger than their meshes, so a planted tile reads from the garden gate.
+-- Seedlings by the shape of the plant. A place without the family's mesh shows "bibit".
+CropModels.SEEDLING = {
+	padi = "bibit_rumput",
+	jagung = "bibit_rumput",
+	bawang = "bibit_rumput",
+	tebu = "bibit_rumput",
+	kopi = "bibit_pohon",
+	kakao = "bibit_pohon",
+	cengkeh = "bibit_pohon",
+	durian = "bibit_pohon",
+	sawit = "bibit_sawit",
+}
+
+-- The first set of young plants was too small to read from the garden gate, so those meshes are drawn larger.
+-- The set from issue #14 is already the right size: a mesh at or above READS_FROM keeps its own.
+CropModels.READS_FROM = { bibit = 1.4, padi_tumbuh = 2.5, bawang_tumbuh = 2, cabai_tumbuh = 2.3 }
 CropModels.BIGGER = {
 	bibit = Vector3.new(1.1, 1.7, 1.1),
 	padi_tumbuh = Vector3.new(1.3, 1.4, 1.3),
@@ -37,9 +52,22 @@ function CropModels.template(cropId: string, stage: string, hot: boolean): any?
 	end
 	local ok, found = pcall(function(): any
 		local folder = game:GetService("ServerStorage"):FindFirstChild(CropModels.FOLDER)
-		return folder and folder:FindFirstChild(look)
+		if not folder then
+			return nil
+		end
+		local family = if stage == "bibit" then CropModels.SEEDLING[cropId] else nil
+		return (family and folder:FindFirstChild(family)) or folder:FindFirstChild(look)
 	end)
 	return if ok and found then found else nil
+end
+
+-- How much larger than its mesh a look is drawn.
+function CropModels.scaleFor(look: string, meshHeight: number): Vector3
+	local bigger = CropModels.BIGGER[look]
+	if bigger and meshHeight < CropModels.READS_FROM[look] then
+		return bigger
+	end
+	return Vector3.new(1, 1, 1)
 end
 
 -- Quarter turns by tile number, so six tiles of one crop do not look stamped.
@@ -51,10 +79,7 @@ end
 -- Stands the mesh on the tile. The caller owns it.
 function CropModels.plant(tile: any, template: any): any
 	local part = template:Clone()
-	local bigger = CropModels.BIGGER[part.Name]
-	if bigger then
-		part.Size *= bigger
-	end
+	part.Size *= CropModels.scaleFor(part.Name, part.Size.Y)
 	part.Name = "Crop"
 	part.Anchored = true
 	part.CanCollide = false

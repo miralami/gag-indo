@@ -22,6 +22,24 @@ return function(t, Env)
 			expect(CropModels.template("padi", "siap", false)):toBeNil()
 		end)
 
+		t:it("gives every seedling family a real crop", function()
+			local Crops = Env.new():require("shared/Config/Crops")
+			for cropId, look in CropModels.SEEDLING do
+				expect(Crops.list[cropId] ~= nil):toBe(true)
+				expect(string.sub(look, 1, 6)):toBe("bibit_")
+			end
+		end)
+
+		t:it("draws only the small first set of young plants larger", function()
+			for look, height in { bibit = 0.9, padi_tumbuh = 1.92, bawang_tumbuh = 1.44, cabai_tumbuh = 2.04 } do
+				expect(CropModels.scaleFor(look, height).Y > 1.1):toBe(true)
+			end
+			for look, height in { bibit = 1.5, padi_tumbuh = 2.7, bawang_tumbuh = 2.2, cabai_tumbuh = 2.5 } do
+				expect(CropModels.scaleFor(look, height).Y):toBe(1)
+			end
+			expect(CropModels.scaleFor("durian", 8).Y):toBe(1)
+		end)
+
 		t:it("turns neighbouring tiles differently, in quarter turns", function()
 			for index = 1, 12 do
 				expect(CropModels.turn(index) % 90):toBe(0)

@@ -810,13 +810,16 @@ function Hud.mount(initialLang: string?)
 			local top = statsTop + stats.AbsoluteSize.Y + 6
 			tutorialCard.AnchorPoint = Vector2.new(1, 0)
 			tutorialCard.Position = UDim2.new(1, -8, 0, top)
+			Theme.setToastTop(top + if tutorialCard.Visible then tutorialCard.AbsoluteSize.Y + 6 else 0)
 		else
 			tutorialCard.AnchorPoint = Vector2.new(0.5, 0)
 			tutorialCard.Position = UDim2.new(0.5, 0, 0, 8)
+			Theme.setToastTop(84)
 		end
 	end
 	stats:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
 	tutorialCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
+	tutorialCard:GetPropertyChangedSignal("Visible"):Connect(placeGuide)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeGuide)
 	eventChip:GetPropertyChangedSignal("Visible"):Connect(placeGuide)
 	placeGuide()

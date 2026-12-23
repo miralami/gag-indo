@@ -8,6 +8,14 @@ local CropModels = {}
 
 CropModels.FOLDER = "CropModels"
 
+-- Young plants are drawn larger than their meshes, so a planted tile reads from the garden gate.
+CropModels.BIGGER = {
+	bibit = Vector3.new(1.1, 1.7, 1.1),
+	padi_tumbuh = Vector3.new(1.3, 1.4, 1.3),
+	bawang_tumbuh = Vector3.new(1.25, 1.5, 1.25),
+	cabai_tumbuh = Vector3.new(1.35, 1.2, 1.35),
+}
+
 -- The mesh a crop needs at a stage, or nil when it must keep its part-built look.
 function CropModels.lookName(cropId: string, stage: string, hot: boolean): string?
 	if hot then
@@ -43,6 +51,10 @@ end
 -- Stands the mesh on the tile. The caller owns it.
 function CropModels.plant(tile: any, template: any): any
 	local part = template:Clone()
+	local bigger = CropModels.BIGGER[part.Name]
+	if bigger then
+		part.Size *= bigger
+	end
 	part.Name = "Crop"
 	part.Anchored = true
 	part.CanCollide = false

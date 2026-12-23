@@ -6,7 +6,9 @@ Status: `SEEN-IN-STUDIO`, cloud dev place, Play at iPhone 14 size. Design: `plan
 - One asphalt loop with an angkot driving it, terminal, three hamlets, terraces, irrigation, river bridge. `overview.jpg`, `bridge.jpg`.
 - Villagers walk the footpaths and stand at the stalls: scenery on the client (`VillageLife`), 60 fps with memory flat over 108 s.
 - Walked by the character: plot to market 15.6 s, then warung, police, Pak RT and Bang Jago; every prompt showed at 11 to 12 studs.
-- Garden: tilled soil, weeds on unopened tiles, 12 crop meshes. `crops.jpg`. Bang Jago's den is no longer a black box: `den.jpg`.
-- First session on foot: first sale at 0:46. Petani came at 5:11 with Rp 450, so it now needs Rp 750 (D24); not yet rerun.
-- Blind visual test, one Sonnet judge: round 1 scored 3.0 of 5, before the den, rest huts, signs, soil, side walls, villagers and calmer light.
-- 60 fps on this PC at phone size, about 490,000 triangles in view from the garden. Not measured on a real phone.
+- Garden: tilled soil, weeds on unopened tiles, 12 crop meshes. Bang Jago's den is no longer a black box: `den.jpg`.
+- Rank-up: a bot on a fresh save with real grow times and walking pauses sold first at 1:03 and reached Petani (Rp 750, D24) at 5:02. It plays faster than a person.
+- Blind visual test, one Sonnet judge per round: 3.0, 3.1, then 3.4 of 5 with village set 3 (gate 4.3, market 4.1, empty square 2.5, crops 3.0).
+- After 3.4: the square got a paved round, benches, banners, volleyball and a snack corner; lit torches, bigger seedlings, lighter grass. `alun.jpg`, `crops.jpg`.
+- The lock-up holds a jailed player and lets them out; its countdown no longer covers the HUD. `cell.jpg`, `gate.jpg`.
+- 60 fps on this PC at phone size, 492,000 triangles and 387 draw calls from the garden. Not measured on a real phone.

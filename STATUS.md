@@ -17,7 +17,7 @@ This is the only record of project state: replace lines, do not append history. 
   `SEEN-IN-STUDIO` at phone size (`docs/v2/evidence/2026-12-23-village-v2/`). It replaces `map_layout_v1` and `village_tidy`: do not
   rerun those. To move something, edit the plan, run `python tools/studio/village_plan_check.py`, then rerun the builder.
   The map is in the Team Create place; the last saved version, 669, is still the old map.
-- **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), up from 450 which came at 5:11, full run still to redo; no smeared outlines left, one full tile
+- **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), reached at 5:02 by a fast bot; no smeared outlines left, one full tile
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
@@ -28,20 +28,11 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Next
 
-1. **Map v2, round 3 (in progress):** blind visual test scored 3.0, then 3.1 of 5; target about 4. The code for this round is committed
-   but **not yet built in the place** (`UNVERIFIED`): the builder needs the models from `assets/village_set3/`, which are finished.
-   The new `pos_ronda` faces +Z, the old one faced -Z. The market front (`pasar_muka`) and crop polish are with Ragun on the board. Steps:
-   1. Upload the GLB (Open Cloud, as the other sets), insert as `ServerStorage.ImportSet3`, add its ID to `village_install.luau` and `ASSET_MANIFEST.md`.
-   2. `python tools/studio/glb_centres.py <glb> <boxes.json>` gives the data for `Install.more("ImportSet3", centres, boxes)`. `petak`,
-      `singkong` and `singkong_tumbuh` belong in `CropModels`: add the two singkong names to `GARDEN` in the installer first.
-   3. In `village_build.luau` set `RONDA_SIGN`, `RONDA_CELL`, `GAPURA_Y`, `GAPURA_D` from `boxes.json`; drop the `DindingDalam` parts if the new
-      `pasar_samping` has its own inside face; put the ronda size in `MapSpec.V1_HUBS`; ronda `scale = 1` in the plan.
-   4. Place becak, lapak_bunga, rumpun_semak, pagar_bambu and pohon_kamboja in `village_plan.luau` along the main paths; run the plan checker.
-   5. Copy the three `village_*.luau` tools into `src/server/World/` as ModuleScripts for Rojo, run all steps but `park`, read `steps.check()`,
-      then remove the copies (the string spec fails while they are there).
-   6. One Play at phone size, about six shots, one judging agent. Batch the fixes; no capture after every change.
-2. **Rank-up:** redo one full fresh run with Rp 750 (D24); Rp 450 came at 5:11 with the bigger padi shelf. Fresh runs: string attribute
-   `FreshSaveStore` on `ServerStorage` before Play, cleared after.
+1. **Map v2, next round:** round 3 is built and `SEEN-IN-STUDIO`: blind visual score 3.0, 3.1, 3.4 of 5 (target about 4), before the square was filled.
+   Weakest now: crops and trees, which are Ragun's issues on the board. To rebuild: copy `tools/studio/village_{plan,build,install}.luau` to
+   `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
+2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
+   attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
 4. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 

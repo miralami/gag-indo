@@ -172,13 +172,14 @@ function RaidOverlay.mount(_lang: string)
 	local jailBar = Theme.card({
 		Name = "Jail",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 74),
-		Size = UDim2.new(0.5, 0, 0, 56),
+		-- low on the screen, above the seed bar: the top belongs to the money, the goal and the news banner
+		Position = UDim2.new(0.5, 0, 1, -128),
+		Size = UDim2.new(0.42, 0, 0, 40),
 		BackgroundColor3 = Theme.bambu,
 		Visible = false,
 		Parent = gui,
 	}, {
-		Theme.new("UISizeConstraint", { MinSize = Vector2.new(240, 52), MaxSize = Vector2.new(420, 64) }),
+		Theme.new("UISizeConstraint", { MinSize = Vector2.new(240, 38), MaxSize = Vector2.new(380, 44) }),
 	})
 	local jailTitle = Theme.label({
 		Size = UDim2.new(0.4, 0, 1, 0),
@@ -187,7 +188,9 @@ function RaidOverlay.mount(_lang: string)
 		TextColor3 = Theme.ink,
 		Parent = jailBar,
 	})
-	jailTitle.TextSize = 14
+	jailTitle.TextScaled = false
+	jailTitle.TextWrapped = false
+	jailTitle.TextSize = 16
 	local jailTime = Theme.label({
 		Position = UDim2.new(0.4, 0, 0, 0),
 		Size = UDim2.new(0.58, 0, 1, 0),
@@ -195,7 +198,8 @@ function RaidOverlay.mount(_lang: string)
 		TextColor3 = Theme.ink,
 		Parent = jailBar,
 	})
-	jailTime.TextSize = 14
+	jailTime.TextScaled = false
+	jailTime.TextSize = 15
 
 	-- Letter slam: the card scales down from oversize onto the screen.
 	local cardScale = Theme.new("UIScale", { Scale = 1, Parent = card })

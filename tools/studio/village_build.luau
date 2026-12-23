@@ -506,7 +506,9 @@ function Builder.new(plan)
 				local wobble = math.noise(x / 17, z / 17, 3.3) * 1.5
 				for _, r in near.roads do
 					local reach = r.width / 2 + (r.kind == "aspal" and 2.5 or wobble)
-					if lineDistance(x, z, r.points, r.closed) < reach then
+					-- a footpath that crosses paving stays paved
+					local paved = mat == M.Pavement and r.kind ~= "aspal"
+					if not paved and lineDistance(x, z, r.points, r.closed) < reach then
 						mat = M.Ground
 					end
 				end
@@ -562,8 +564,8 @@ function Builder.new(plan)
 
 	-- Drawn surface = cell floor + 2 + 4 * occupancy (measured 2026-12-23), so occupancy = (h - 2 - floor) / 4.
 	function steps.terrain(from, to)
-		T:SetMaterialColor(M.Grass, Color3.fromRGB(106, 134, 66))
-		T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(80, 116, 54))
+		T:SetMaterialColor(M.Grass, Color3.fromRGB(112, 150, 76))
+		T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(90, 132, 62))
 		T:SetMaterialColor(M.Ground, Color3.fromRGB(150, 110, 72))
 		T:SetMaterialColor(M.Mud, Color3.fromRGB(98, 76, 48))
 		T:SetMaterialColor(M.Rock, Color3.fromRGB(112, 116, 118))
@@ -662,7 +664,19 @@ function Builder.new(plan)
 	-- Degrees from a model's own pivot to its front: the market and the black market were built facing -Z.
 	local FRONT = { pasar = 180 }
 	-- Where the watch post's blank board and its cell are, from boxes.json of village_set3.
-	local RONDA_SIGN, RONDA_CELL = Vector3.new(0, 11, 11.4), Vector3.new(11, 1.6, 0)
+	local RONDA_SIGN, RONDA_CELL = Vector3.new(0, 12.7, 11.4), Vector3.new(10.45, 2.4, -4.9)
+	local KIOSKS = {
+		"SAYUR SEGAR",
+		"TOKO KELONTONG",
+		"BUMBU DAPUR",
+		"SEWA KIOS",
+		"SEMBAKO",
+		"AYAM POTONG",
+		"PULSA & TOKEN",
+		"IKAN ASIN",
+		"KREDIT PANCI",
+		"JUAL KARUNG",
+	}
 	-- How far in front of the hub centre its NPC stands: MapSpec.v1Front, half the depth plus five.
 	local DOOR = { polisi = 23.5, pakrt = 30 }
 	-- Studs of foundation below the floor, at scale 1: these two models stand on a slab that belongs in the ground.
@@ -863,16 +877,22 @@ function Builder.new(plan)
 			anchorAll(wall)
 			wall:PivotTo(pf * CFrame.new(side * 50.4, 0, -0.5) * CFrame.Angles(0, side == 1 and 0 or math.pi, 0))
 			wall.Parent = k
-			-- the dressing has no inside face, so the market gets a plain plaster wall behind it
+			-- five cloth banners over the kiosks, at the heights in boxes.json
+			for i, z in { 35, 15, -5, -15, -35 } do
+				local words = KIOSKS[side == 1 and i or i + 5]
+				local face = wall:GetPivot() * CFrame.new(-0.98, 14.85, z) * CFrame.Angles(0, math.rad(90), 0)
+				signText(k, words, face, 7.2, 1.9)
+			end
+			-- a plain plaster wall for the people inside the market
 			part(
 				k,
 				"DindingDalam",
 				Vector3.new(0.6, 21.4, 79.6),
-				pf * CFrame.new(side * 48.2, 10.7, -0.5),
+				pf * CFrame.new(side * 47.6, 10.7, -0.5),
 				M.Plaster,
 				Color3.fromRGB(232, 222, 200)
 			)
-			part(k, "LisKayu", Vector3.new(0.9, 0.9, 79.6), pf * CFrame.new(side * 47.9, 11, -0.5), M.Wood, WOOD_DARK)
+			part(k, "LisKayu", Vector3.new(0.9, 0.9, 79.6), pf * CFrame.new(side * 47.3, 11, -0.5), M.Wood, WOOD_DARK)
 		end
 
 		for _, d in hubModel("pasar"):GetDescendants() do
@@ -910,6 +930,12 @@ function Builder.new(plan)
 			2.4,
 			Color3.fromRGB(74, 104, 52)
 		)
+		-- the name board of every village office: low, wide, on two posts in the front yard
+		local yard = bf * CFrame.new(-9 * bal.scale, 0, 13.6 * bal.scale + 7)
+		board(k, "BALAI DESA", yard * CFrame.new(0, 5.2, 0), 17, 3.6, Color3.fromRGB(74, 104, 52))
+		for _, side in { -7.4, 7.4 } do
+			post(k, "TiangPapan", yard * CFrame.new(side, 0, -0.6), 7.6, 0.7, M.Wood, WOOD_DARK)
+		end
 		flagpole(k, bf * CFrame.new(12 * bal.scale, 0, 18 * bal.scale))
 
 		-- Pos ronda: the watch post with the lock-up in it; a caught player lands inside the cell
@@ -1032,7 +1058,19 @@ function Builder.new(plan)
 			end
 			for _, s in { -10.8 / 2 - 0.4, 10.8 / 2 + 0.4 } do
 				local q = cf * Vector3.new(s, 0, YARD)
-				place(tpl("obor"), f, q.X, q.Z, p.yaw)
+				local torch = place(tpl("obor"), f, q.X, q.Z, p.yaw)
+				local flame =
+					part(torch, "Api", Vector3.one, CFrame.new(q.X, GROUND + 6.3, q.Z), M.SmoothPlastic, WOOD_DARK, {
+						Transparency = 1,
+						CanCollide = false,
+						CanQuery = false,
+						CanTouch = false,
+						CastShadow = false,
+					})
+				local fire = Instance.new("Fire")
+				fire.Size, fire.Heat = 3, 5
+				fire.Color, fire.SecondaryColor = Color3.fromRGB(255, 170, 60), Color3.fromRGB(230, 80, 30)
+				fire.Parent = flame
 			end
 			local function put(name, lx, lz, yaw, h, y)
 				local q = cf * Vector3.new(lx, 0, lz)
@@ -1225,7 +1263,7 @@ function Builder.new(plan)
 		lapak_bunga = { "lapak_bunga" },
 		rumpun_semak = { "rumpun_semak" },
 		pagar_bambu = { "pagar_bambu" },
-		kamboja = { "pohon_kamboja" },
+		kamboja = { "pohon_kamboja", 9 },
 		bale = { "saung" },
 		saung = { "saung" },
 		ayam_jago = { "ayam_jago", 2.8 },
@@ -1315,7 +1353,7 @@ function Builder.new(plan)
 	end
 
 	-- Middle height and full thickness of the gate's big board, from boxes.json of village_set3.
-	local GAPURA_Y, GAPURA_D = 18, 2.4
+	local GAPURA_Y, GAPURA_D = 17.65, 5.44
 	local CHALK = Color3.fromRGB(206, 190, 158)
 	local WHITE = Color3.fromRGB(240, 240, 236)
 
@@ -1455,6 +1493,79 @@ function Builder.new(plan)
 		return n
 	end
 
+	-- Umbul-umbul: a leaning bamboo pole with a long cloth in the colours of a village fair.
+	local CLOTH = {
+		{ Color3.fromRGB(232, 62, 52), Color3.fromRGB(255, 250, 238) },
+		{ Color3.fromRGB(255, 200, 60), Color3.fromRGB(232, 62, 52) },
+		{ Color3.fromRGB(70, 176, 104), Color3.fromRGB(255, 220, 100) },
+		{ Color3.fromRGB(64, 140, 220), Color3.fromRGB(255, 250, 238) },
+	}
+	local function banner(parent, p, n)
+		local g = child(parent, "Umbul", "Model")
+		g.Name = "Umbul_" .. n
+		local cf = yawFrame(p.x, p.z, p.yaw) * CFrame.Angles(math.rad(3), 0, 0)
+		post(g, "Bambu", cf, 13, 0.32, M.Wood, Color3.fromRGB(176, 158, 84))
+		local pair = CLOTH[(n - 1) % #CLOTH + 1]
+		for i = 1, 4 do
+			local w = 2.3 - i * 0.3
+			local colour = pair[(i - 1) % 2 + 1]
+			local face = cf * CFrame.new(w / 2 + 0.15, 13.6 - i * 2.2, 0)
+			part(
+				g,
+				"Kain",
+				Vector3.new(w, 2.2, 0.1),
+				face,
+				M.SmoothPlastic,
+				colour,
+				{ CanCollide = false, CastShadow = false }
+			)
+		end
+	end
+
+	-- A volleyball net and its chalk court: what an alun-alun is for in the afternoon.
+	local function volleyball(parent, p)
+		local g = child(parent, "Voli", "Model")
+		local cf = yawFrame(p.x, p.z, p.yaw)
+		local W, D = 18, 32
+		for _, side in { -1, 1 } do
+			post(
+				g,
+				"TiangNet",
+				cf * CFrame.new(side * (W / 2 + 0.8), 0, 0),
+				8.4,
+				0.45,
+				M.Metal,
+				Color3.fromRGB(196, 52, 44)
+			)
+			part(
+				g,
+				"Garis",
+				Vector3.new(0.4, 0.12, D),
+				cf * CFrame.new(side * W / 2, 0.05, 0),
+				M.Sand,
+				CHALK,
+				{ CanCollide = false }
+			)
+			part(
+				g,
+				"Garis",
+				Vector3.new(W, 0.12, 0.4),
+				cf * CFrame.new(0, 0.05, side * D / 2),
+				M.Sand,
+				CHALK,
+				{ CanCollide = false }
+			)
+		end
+		local look = { CanCollide = false, CastShadow = false }
+		for i, y in { 8, 7.2, 6.4, 5.6, 4.8 } do
+			local thick = i == 1 and 0.45 or 0.14
+			part(g, "Net", Vector3.new(W + 1.6, thick, thick), cf * CFrame.new(0, y, 0), M.Fabric, WHITE, look)
+		end
+		for i = 0, 18 do
+			part(g, "Net", Vector3.new(0.14, 3.2, 0.14), cf * CFrame.new(-W / 2 + i, 6.4, 0), M.Fabric, WHITE, look)
+		end
+	end
+
 	function steps.street()
 		local k = desa("Jalan")
 		local zebra = crossings(k)
@@ -1463,7 +1574,7 @@ function Builder.new(plan)
 				fieldLines(k, a.points)
 			end
 		end
-		local unknown = {}
+		local unknown, umbul = {}, 0
 		for _, l in plan.lamps do
 			-- the lamp's arm reaches along its front
 			place(tpl("lampu_jalan"), k, l[1], l[2], l[3])
@@ -1472,6 +1583,11 @@ function Builder.new(plan)
 			local def = PROPS[p.kind]
 			if p.kind == "tiang_bendera" then
 				flagpole(k, yawFrame(p.x, p.z, p.yaw))
+			elseif p.kind == "umbul" then
+				umbul += 1
+				banner(k, p, umbul)
+			elseif p.kind == "voli" then
+				volleyball(k, p)
 			elseif p.kind == "gawang" then
 				goal(k, p)
 			elseif p.kind == "proyek_rangka" then
@@ -1869,7 +1985,13 @@ function Builder.new(plan)
 				local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
 				-- a prompt sits on a counter: aim a little in front of it, towards the plot side
 				local away = (Vector3.new(from.X, 0, from.Z) - Vector3.new(target.X, 0, target.Z)).Unit
-				path:ComputeAsync(from, tag == "PasarPrompt" and Vector3.new(-3, 3, 6) or target + away * 5)
+				local spot = target + away * 5
+				if tag == "PasarPrompt" then
+					spot = Vector3.new(-3, 3, 6)
+				elseif tag == "WarungPrompt" then
+					spot = target -- it hangs between the two stalls
+				end
+				path:ComputeAsync(from, spot)
 				if path.Status == Enum.PathStatus.Success then
 					local length, w = 0, path:GetWaypoints()
 					for n = 2, #w do

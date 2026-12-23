@@ -6,7 +6,8 @@ with Lune. This file is always loaded, so it holds only rules; facts about the c
 
 ## Start here
 
-1. Read `STATUS.md`: what works, what is open, what is next. It is the only tracker.
+1. Read `STATUS.md`: what works, what is open, what is next. It is the only record of project state.
+   Who does what is on the GitHub board (link in `CONTRIBUTING.md`): one issue per task.
 2. Find out who you work for: `gh api user --jq .login` (fallback `git config user.name`).
    - `miralami` is the owner: the rules below apply as written.
    - Anyone else is a contributor: read `CONTRIBUTING.md` before starting; it overrides this file. In
@@ -48,7 +49,8 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
 - **Commit and push finished work without waiting to be asked:** topical commits, files staged by name,
   no attribution lines. The owner's agents push to `main`.
 - **Tracking:** when a task changes what is done, open or next, edit `STATUS.md` in the same commit.
-  Replace stale lines instead of appending; git log is the history.
+  Replace stale lines instead of appending; git log is the history. If the task has a GitHub issue, close it with
+  `Closes #N` in the commit. Do not take an issue assigned to someone else.
 - **Player text** lives in `src/shared/Strings.luau` with `id` and `en`. An en-us Studio client shows
   English by design.
 - **Designer choices** (balance, look, naming): take the safest reversible default, add it to "Waiting on

@@ -1,0 +1,41 @@
+name: Bug
+description: Ada yang rusak atau aneh di game
+labels: ["bug"]
+body:
+  - type: textarea
+    id: apa
+    attributes:
+      label: Apa yang terjadi
+      description: Repo ini publik. Jangan tulis key, token, atau data pribadi.
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk mengulang
+      placeholder: "1. Masuk dengan save baru\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: harusnya
+    attributes:
+      label: Seharusnya bagaimana
+  - type: dropdown
+    id: parah
+    attributes:
+      label: Seberapa parah
+      options:
+        - "blocker: crash, macet, uang atau item hilang atau dobel"
+        - "major: mengganggu pemain di sesi biasa"
+        - "minor: sisanya"
+    validations:
+      required: true
+  - type: input
+    id: perangkat
+    attributes:
+      label: Perangkat
+      placeholder: Studio PC, atau merek HP
+  - type: textarea
+    id: bukti
+    attributes:
+      label: Screenshot atau Output

@@ -76,6 +76,7 @@ local COLLIDERS = {
 	semak_a = {},
 	semak_b = {},
 	padi_petak = {},
+	-- these two are the old models: run kendaraan_install.luau afterwards to put the 2026-12-24 ones in their place
 	motor_bebek = { { Vector3.new(1.8, 3.6, 7), Vector3.new(0, 1.8, 0) } },
 	angkot = { { Vector3.new(7.6, 8.4, 16.8), Vector3.new(0, 4.2, 0) } },
 	bangku = { { Vector3.new(7, 1.8, 2), Vector3.new(0, 0.9, 0) } },

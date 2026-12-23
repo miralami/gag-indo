@@ -38,7 +38,8 @@ This is the only record of project state: replace lines, do not append history. 
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
    attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
-   a raid taking the rider off; the owner got off without trouble in Studio. `UNVERIFIED`: a real phone, and two players on one becak.
+   a raid taking the rider off; the owner got off without trouble in Studio. The motorbike has new meshes since; getting on and a short
+   drive re-checked. `UNVERIFIED`: a longer drive on the new one, a real phone, and two players on one becak.
 4. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
 5. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 
@@ -58,6 +59,9 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Waiting on the designer
 
+- **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
+  version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
+  licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
 - **Bigger private plots (proposal, nothing built):** `docs/v2/visual/mockups/denah_lahan_besar.jpg` and
   `denah_isi_lahan.jpg`: ten 88 x 88 plots outside the channels, livestock and processing zones. Longer walk to
   the market; livestock is after launch in the plan.
@@ -73,7 +77,8 @@ This is the only record of project state: replace lines, do not append history. 
 ## Left uncommitted on the owner's machine
 
 `assets/blender/pasar_gelap_blockout.blend`, `assets/blender/export/lengkap.fbx` and
-`docs/improvements/Tips 3d model.txt`. Leave them alone unless the owner says otherwise.
+`docs/improvements/Tips 3d model.txt`. Also not in git, because this repo is public: `assets/kendaraan/refs/` (the owner's photos and
+the motorbike's base file, which the build script needs) and `assets/kendaraan/motor.glb`. Leave them alone unless the owner says otherwise.
 
 A full copy of the repo from before the cleanup is in `..\gamereversetest_backup_2026-12-21`. It is the only
 copy of `.claude/skills` (Blender skills), `.claude/agents` and `docs/v2/visual/refs/mood`, which git never

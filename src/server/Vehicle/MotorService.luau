@@ -217,13 +217,20 @@ end
 -- Turn a parked model into a bike: one collider that carries everything else, a seat and a prompt.
 local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	local shape = kind.body
-	local moving = template ~= nil and MotorMesh.swapMesh(model, template)
+	local moving = kind.mesh == nil or (template ~= nil and MotorMesh.swapMesh(model, template))
 	local pedals = if moving then kind.pedals else nil
 	local scale = model:GetScale()
 	local base = model:GetPivot()
+	local wheels: { [Instance]: boolean } = {}
+	for _, wheel in kind.wheels do
+		local own = MotorWheels.find(model, wheel)
+		if own then
+			wheels[own] = true
+		end
+	end
 	local pieces = {}
 	for _, piece in model:GetDescendants() do
-		if piece:IsA("BasePart") then
+		if piece:IsA("BasePart") and not wheels[piece] then
 			table.insert(pieces, piece)
 		end
 	end
@@ -392,7 +399,7 @@ function MotorService.start()
 		local template = MotorMesh.takeTemplate(kind)
 		if template then
 			templates[name] = template
-		else
+		elseif kind.mesh then
 			print(`[MotorService] no "{kind.mesh}" in this place: {name} keeps its baked stand or pedals`)
 		end
 	end

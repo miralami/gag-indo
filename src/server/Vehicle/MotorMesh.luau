@@ -1,6 +1,7 @@
--- MotorMesh: the parked motorbike and becak are one mesh each, stand and pedals included, and Roblox cannot cut those
--- out (the meshes are not closed solids). A ridden one wears a second mesh without them (assets/motor_jalan,
--- assets/becak_kayuh), and MotorStand and MotorPedals add moving ones. A place without that mesh keeps the parked one.
+-- MotorMesh: the parked becak is one mesh, pedals included, and Roblox cannot cut those out (the mesh is not a closed
+-- solid). A ridden one wears a second mesh without them (assets/becak_kayuh), and MotorPedals adds moving ones. A place
+-- without that mesh keeps the parked one. The motorbike needs none of this: its wheels are meshes of their own and its
+-- stand is always added (`mesh = nil` in Config/Motor).
 
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -15,6 +16,9 @@ end
 -- Take the imported mesh out of the world, or nil when this place does not have it.
 function MotorMesh.takeTemplate(kind: Config.Kind): MeshPart?
 	local name = kind.mesh
+	if not name then
+		return nil
+	end
 	local found = ServerStorage:FindFirstChild(name, true) or workspace:FindFirstChild(name, true)
 	local mesh = found and findMesh(found)
 	if found and mesh then

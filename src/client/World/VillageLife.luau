@@ -1,0 +1,219 @@
+--!strict
+-- VillageLife: villagers who stand about or walk the footpaths, and an angkot going round the village. Scenery
+-- on this client only: nothing here is a target, a prompt or saved, and nothing collides.
+--
+-- The place supplies it all in ReplicatedStorage.VillageLife (tools/studio/village_build.luau, step "life"):
+--   Templates   rigs and vehicles by name
+--   Routes      one Configuration per traveller: Template, Kind "walk" | "idle" | "drive", Points (JSON list of
+--               { x, z }), Closed, Speed, Lane, Start (0 to 1 along the line), Yaw, Floor, StopAt (studs along the line), StopFor (seconds)
+-- A place without the folder has no villagers and no error.
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local PathLine = require(Shared.PathLine)
+
+local VillageLife = {}
+
+local GROUND = 0.5
+local WALK_ANIMATION = "rbxassetid://507777826" -- Roblox's own R15 walk and idle
+local IDLE_ANIMATION = "rbxassetid://507766388"
+local SEEN_WITHIN = 260 -- studs from the camera: further away a walker is not moved until it comes near again
+local SEEN_DRIVING = 900 -- a vehicle shows from much further, so it never stands frozen on the road
+local GIVE_WAY = 15 -- the angkot waits for a player this close in front of it
+
+type Traveller = {
+	model: Model,
+	line: PathLine.Line,
+	kind: string,
+	speed: number,
+	travelled: number,
+	floor: number,
+	height: number,
+	yaw: number,
+	stopAt: number?,
+	stopFor: number,
+	waiting: number,
+	stopped: boolean,
+	track: AnimationTrack?,
+}
+
+local function lowest(model: Model): number
+	local low = math.huge
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 1 and not part:FindFirstAncestorWhichIsA("Accessory") then
+			low = math.min(low, part.Position.Y - part.Size.Y / 2)
+		end
+	end
+	return low
+end
+
+local function animate(model: Model, id: string, speed: number): AnimationTrack?
+	local humanoid = model:FindFirstChildWhichIsA("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root then
+		return nil
+	end
+	-- the root holds the figure in place; the limbs must be free for the animation to move them
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = part == root
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+		end
+	end
+	humanoid.EvaluateStateMachine = false
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoid
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = id
+	local ok, track = pcall(function()
+		return (animator :: Animator):LoadAnimation(animation)
+	end)
+	if not ok or not track then
+		return nil
+	end
+	track.Looped = true
+	track:Play(0)
+	track:AdjustSpeed(speed)
+	return track
+end
+
+local function place(traveller: Traveller)
+	local x, z, dx, dz = PathLine.at(traveller.line, traveller.travelled)
+	local yaw = if traveller.kind == "idle" then math.rad(traveller.yaw) else math.atan2(dx, dz)
+	-- rigs look along -Z, the vehicle's front is +Z
+	local turn = if traveller.kind == "drive" then yaw else yaw + math.pi
+	traveller.model:PivotTo(CFrame.new(x, traveller.floor + traveller.height, z) * CFrame.Angles(0, turn, 0))
+end
+
+local function build(route: Instance, templates: Instance, parent: Instance): Traveller?
+	local template = templates:FindFirstChild(tostring(route:GetAttribute("Template")))
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local ok, points = pcall(function()
+		return HttpService:JSONDecode(route:GetAttribute("Points") :: string)
+	end)
+	if not ok or type(points) ~= "table" or #points < 1 then
+		return nil
+	end
+	local kind = tostring(route:GetAttribute("Kind"))
+	local line = PathLine.new(points, route:GetAttribute("Closed") == true)
+	local lane = route:GetAttribute("Lane")
+	if type(lane) == "number" and lane ~= 0 then
+		line = PathLine.offset(line, lane)
+	end
+	local model = template:Clone()
+	model.Name = route.Name
+	local height = if kind == "drive" then 0 else model:GetPivot().Position.Y - lowest(model)
+	local speed = tonumber(route:GetAttribute("Speed")) or 5
+	model.Parent = parent
+	local track = nil
+	if kind ~= "drive" then
+		track = animate(
+			model,
+			if kind == "walk" then WALK_ANIMATION else IDLE_ANIMATION,
+			if kind == "walk" then speed / 9 else 1
+		)
+	end
+	local traveller: Traveller = {
+		model = model,
+		line = line,
+		kind = kind,
+		speed = if kind == "idle" then 0 else speed,
+		travelled = (tonumber(route:GetAttribute("Start")) or 0) * line.length,
+		floor = tonumber(route:GetAttribute("Floor")) or GROUND,
+		height = height,
+		yaw = tonumber(route:GetAttribute("Yaw")) or 0,
+		stopAt = tonumber(route:GetAttribute("StopAt")),
+		stopFor = tonumber(route:GetAttribute("StopFor")) or 6,
+		waiting = 0,
+		stopped = false,
+		track = track,
+	}
+	place(traveller)
+	return traveller
+end
+
+-- Is this client's player standing just in front of the vehicle?
+local function inTheWay(traveller: Traveller): boolean
+	local character = Players.LocalPlayer and Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	local x, z, dx, dz = PathLine.at(traveller.line, traveller.travelled)
+	local rx, rz = root.Position.X - x, root.Position.Z - z
+	local ahead = rx * dx + rz * dz
+	local aside = math.abs(rx * dz - rz * dx)
+	return ahead > 0 and ahead < GIVE_WAY and aside < 6
+end
+
+local function step(traveller: Traveller, dt: number)
+	if traveller.speed <= 0 then
+		return
+	end
+	if traveller.waiting > 0 then
+		traveller.waiting -= dt
+		return
+	end
+	if traveller.kind == "drive" and inTheWay(traveller) then
+		return
+	end
+	local before = traveller.travelled % traveller.line.length
+	traveller.travelled += traveller.speed * dt
+	local stopAt = traveller.stopAt
+	if stopAt then
+		local after = traveller.travelled % traveller.line.length
+		if before < stopAt and after >= stopAt then
+			traveller.waiting = traveller.stopFor
+		end
+	end
+end
+
+function VillageLife.start()
+	task.spawn(function()
+		local folder = ReplicatedStorage:WaitForChild("VillageLife", 15)
+		local templates = folder and folder:FindFirstChild("Templates")
+		local routes = folder and folder:FindFirstChild("Routes")
+		if not templates or not routes then
+			return
+		end
+		local parent = Instance.new("Folder")
+		parent.Name = "VillageLife"
+		parent.Parent = workspace
+		local travellers: { Traveller } = {}
+		for _, route in routes:GetChildren() do
+			local ok, traveller = pcall(build, route, templates, parent)
+			if ok and traveller then
+				table.insert(travellers, traveller)
+			elseif not ok then
+				warn(`[VillageLife] {route.Name}: {tostring(traveller)}`)
+			end
+			task.wait() -- one figure a frame, so joining does not hitch
+		end
+		RunService.Heartbeat:Connect(function(dt)
+			local camera = workspace.CurrentCamera
+			local eye = if camera then camera.CFrame.Position else Vector3.zero
+			for _, traveller in travellers do
+				step(traveller, dt)
+				if traveller.speed > 0 then
+					local x, z = PathLine.at(traveller.line, traveller.travelled)
+					local reach = if traveller.kind == "drive" then SEEN_DRIVING else SEEN_WITHIN
+					if (Vector3.new(x, GROUND, z) - eye).Magnitude < reach then
+						place(traveller)
+					end
+				end
+			end
+		end)
+	end)
+end
+
+return VillageLife

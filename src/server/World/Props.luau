@@ -75,6 +75,11 @@ function Props.outline(label: TextLabel)
 	end
 end
 
+-- The part of a name before its subtitle ("Pak RT · Ketua RT 01" -> "Pak RT").
+function Props.shortName(text: string): string
+	return (string.match(text, "^(.-)%s*·") or text)
+end
+
 -- options: { name: string?, alwaysOnTop: boolean?, maxDistance: number? }
 function Props.billboard(
 	parent: Instance,

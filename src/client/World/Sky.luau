@@ -79,15 +79,18 @@ local function skyInstance(): Sky
 	return found :: Sky
 end
 
+-- Below zero on purpose: at +0.15 the whole village looked overexposed (owner, 2026-12-23).
+local EXPOSURE = -0.16
+
 -- Fixed look values. Lighting.Technology (Future) cannot be set from a script: it is saved in the
 -- place file (Studio > Lighting > Technology), see docs/v2/plan/TECH.md.
 local function configureStatic()
 	skyInstance()
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.3
-	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentDiffuseScale = 0.7
 	Lighting.EnvironmentSpecularScale = 0.5
-	Lighting.ExposureCompensation = 0.15
+	Lighting.ExposureCompensation = EXPOSURE
 
 	-- LookDevSkyR6 atmosphere stack, applied with no enable call. Seasons still tween
 	-- these same properties below, so the preset wins once apply() runs. The item-242 haze floor
@@ -134,7 +137,7 @@ local function apply()
 	local cuaca = ReplicatedStorage:GetAttribute("Cuaca")
 	local preset = Seasons.skyFor(musim, cuaca)
 
-	Lighting.ExposureCompensation = 0.15
+	Lighting.ExposureCompensation = EXPOSURE
 
 	TweenService:Create(Lighting, TWEEN, {
 		ClockTime = preset.clockTime,

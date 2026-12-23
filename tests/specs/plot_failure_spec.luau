@@ -208,7 +208,7 @@ return function(t, Env, Fakes)
 			fx.env.services.Players.PlayerRemoving:Fire(player)
 			expect(plot.owner):toBe(nil)
 			expect(plot.model:GetAttribute("OwnerUserId")):toBe(0)
-			expect(plot.sign.Text):toBe(Strings.get("id", "plot_empty"))
+			expect(plot.sign.Text):toBe("") -- an empty plot shows no floating name
 			expect(plot.tiles[1]:GetAttribute("State")):toBe("noowner")
 			expect(fx.PlotService.getPlotOf(player)):toBe(nil)
 			-- Leaving twice (duplicate PlayerRemoving) is harmless.

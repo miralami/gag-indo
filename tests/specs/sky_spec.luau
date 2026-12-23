@@ -176,7 +176,7 @@ return function(t, Env)
 			expect(sky.SkyboxRt):toBe("rbxassetid://" .. ids.SkyboxRt)
 			expect(sky.SkyboxUp):toBe("rbxassetid://" .. ids.SkyboxUp)
 			expect(sky.CelestialBodiesShown):toBe(true)
-			expect(Lighting.ExposureCompensation):toBe(0.15)
+			expect(Lighting.ExposureCompensation):toBeLessThan(0) -- above zero the village looked overexposed
 		end)
 
 		t:it("tweens atmosphere Glare in apply", function()

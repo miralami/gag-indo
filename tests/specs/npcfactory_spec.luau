@@ -128,7 +128,7 @@ return function(t, Env)
 			NpcFactory.wrap(model, { name = "Pak RT", subtitle = "Ketua RT 01" })
 			NpcFactory.wrap(model)
 			local label = findChild(findChild(anchorOf(model), "NameTag"), "Label")
-			expect(label.Text):toBe("Pak RT · Ketua RT 01")
+			expect(label.Text):toBe("Pak RT") -- the subtitle ran off a phone screen
 		end)
 
 		t:it("returns the same label objects from the second wrap", function()

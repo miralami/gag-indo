@@ -1168,11 +1168,27 @@ return {
 	},
 	-- people with a reason to be where they are (rigs already in the place), and the fallback spawn
 	people = {
+		{ model = "R7_pedagang", x = -5, z = 8, yaw = 160 },
+		{ model = "R8_ibu_warung", x = 89.5, z = 14, yaw = -90 },
 		{ model = "R8_bapak_ojek", x = 96, z = 56, yaw = 180 },
 		{ model = "R8_anak_anak", x = 214, z = 158, yaw = 90 },
 		{ model = "R8_debt_collector", x = -96, z = 134, yaw = -90 },
 		{ model = "R7_petani", x = -322, z = 142, yaw = 90 },
 		{ model = "R7_petani_wanita", x = -186, z = 54, yaw = 60 },
+	},
+	-- people on the move: along a road by name, or between points
+	walkers = {
+		{ model = "R7_petani_wanita", road = "gang_barat", lane = 2, start = 0.1 },
+		{ model = "R7_petani", road = "gang_balai", lane = -2, start = 0.5, speed = 4.4 },
+		{ model = "R8_ibu_warung", road = "gang_timur", lane = 2, start = 0.3 },
+		{ model = "R8_anak_anak", road = "gang_selatan", lane = -1.5, start = 0.6, speed = 7 },
+		{ model = "R8_bapak_ojek", road = "gang_musala", lane = 1.5, start = 0.2, speed = 4.6 },
+		{ model = "R7_petani", road = "jalan_timur", lane = 4, start = 0.4 },
+		{ model = "R7_petani_wanita", points = { { 0, 6 }, { 0, 50 } }, start = 0.3, speed = 4 },
+		{ model = "R7_pedagang", road = "gang_empang", lane = 2, start = 0.7 },
+	},
+	drivers = {
+		{ model = "angkot", road = "lingkar", lane = 5, speed = 17, wait = 9, stop = { 146, 60 } },
 	},
 	spawn = { x = 0, z = -62, yaw = 0 },
 	signs = {

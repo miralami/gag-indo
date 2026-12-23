@@ -33,6 +33,7 @@ local QuestService = require(script.Parent.Parent.Progression.QuestService)
 local BadgeService = require(script.Parent.Parent.Progression.BadgeService)
 local PlotService = require(script.Parent.PlotService)
 local CropModels = require(script.Parent.CropModels)
+local TileSoil = require(script.Parent.TileSoil)
 local SeasonsConfig = require(Shared.Config.Seasons)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
@@ -301,6 +302,9 @@ local function refreshTile(player: Player, data, plot, index: number)
 			tile:SetAttribute("State", "locked")
 			prompt.Enabled = false
 		end
+		if TileSoil.dress(tile, tile:GetAttribute("State")) then
+			tile.Transparency = 1
+		end
 		if growing[player] then
 			growing[player][index] = nil
 		end
@@ -309,6 +313,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 
 	tile.Color = OWNED_COLOR
 	tile.Transparency = 0
+	TileSoil.dress(tile, "empty")
 	prompt.Enabled = true
 
 	if entry == nil then

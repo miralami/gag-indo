@@ -202,11 +202,11 @@ function Builder.new(plan)
 	end
 
 	-- Words on a board that a model already has: an invisible sheet with the text on both sides.
-	local function signText(parent, text, cf, w, h)
+	local function signText(parent, text, cf, w, h, thick)
 		local face = board(parent, text, cf, w, h)
 		face.Transparency = 1
 		face.CanCollide, face.CastShadow = false, false
-		face.Size = Vector3.new(w, h, 0.1)
+		face.Size = Vector3.new(w, h, thick or 0.1)
 		for _, d in parent:GetChildren() do
 			if d.Name == "PapanNama" and (d.Position - cf.Position).Magnitude < 0.1 then
 				d:Destroy()
@@ -506,6 +506,12 @@ function Builder.new(plan)
 						mat = M.Ground
 					end
 				end
+				for _, home in near.houses do
+					local dx, dz = math.sin(math.rad(home.yaw)), math.cos(math.rad(home.yaw))
+					if inBox(x, z, home.x + dx * 18.5, home.z + dz * 18.5, home.yaw, 27 + wobble * 2, 9 + wobble) then
+						mat = M.Ground
+					end
+				end
 				for _, p in near.plots do
 					if inBox(x, z, p.x, p.z, p.yaw, YARD * 2, YARD * 2) then
 						mat = M.Ground
@@ -564,7 +570,7 @@ function Builder.new(plan)
 		for cx = from or X0, (to or X1) - C, C do
 			for cz = Z0, Z1 - C, C do
 				local x1, z1 = cx + C, cz + C
-				local near = { areas = {}, roads = {}, plots = {}, channels = {} }
+				local near = { areas = {}, roads = {}, plots = {}, channels = {}, houses = {} }
 				for _, a in plan.areas do
 					if touches(rectOf(a.points, 2), cx, x1, cz, z1) then
 						table.insert(near.areas, a)
@@ -578,6 +584,11 @@ function Builder.new(plan)
 				for _, p in plan.plots do
 					if touches(rectOf({ { p.x, p.z } }, 40), cx, x1, cz, z1) then
 						table.insert(near.plots, p)
+					end
+				end
+				for _, h in plan.houses do
+					if touches(rectOf({ { h.x, h.z } }, 40), cx, x1, cz, z1) then
+						table.insert(near.houses, h)
 					end
 				end
 				for _, c in channels do
@@ -654,7 +665,6 @@ function Builder.new(plan)
 	-- What belongs to a hub and moves (and spreads) with it: { path under JuraganMap, hub, keep feet on the ground }.
 	local CARRIED = {
 		{ "LogicAnchors.Prompt_pasar", "pasar" },
-		{ "Village.LookDevModelsNpcsR7_npcs_r7.R7_pedagang", "pasar" },
 		{ "LogicAnchors.Prompt_gelap", "gelap" },
 		{ "LogicAnchors.NpcSpawn_tengkulak", "gelap" },
 		{ "Village.LookDevModelsNpcsR8_npcs_r8.R8_tengkulak", "gelap" },
@@ -922,7 +932,6 @@ function Builder.new(plan)
 		stand(L.NpcSpawn_polisi, lf * CFrame.new(4.5, 0, DOOR.polisi))
 		stand(at("Village.LookDevModelsNpcsR7_npcs_r7.R7_polisi"), lf * CFrame.new(4.5, 0, DOOR.polisi))
 		L.Prompt_warung.CFrame = wf * CFrame.new(0, 3, 13.4 * ws + 11)
-		stand(at("Village.LookDevModelsNpcsR8_npcs_r8.R8_ibu_warung"), wf * CFrame.new(0, 0, 13.4 * ws + 3))
 		for _, path in
 			{
 				"LogicAnchors.NpcSpawn_pakrt",
@@ -979,7 +988,7 @@ function Builder.new(plan)
 			put("prop_crate_v2", 23.6, -23.6, 6, 2.8)
 			put("prop_crate_v2", 23.5, -23.6, -10, 2.3, GROUND + 2.8)
 			put("prop_karung_v2", 23.4, -19, 90, 2)
-			put("pisang", -22.8, -22.8, i * 40, 10)
+			put("pisang2", -22.8, -22.8, i * 40, 10)
 		end
 		return "plots " .. #plan.plots
 	end
@@ -989,7 +998,7 @@ function Builder.new(plan)
 	local KITS = {
 		jemuran = {
 			{ "R5_jemuran", -19.5, -3, 90, 6.8 },
-			{ "pisang", -18, -13, 40, 10 },
+			{ "pisang2", -18, -13, 40, 10 },
 			{ "prop_barrel_v2", 16.6, -6, 0, 3.2 },
 			{ "prop_crate_v2", 16.8, -2.2, 8, 2.6 },
 		},
@@ -1000,8 +1009,8 @@ function Builder.new(plan)
 		},
 		kebun = {
 			{ "mangga", 19, -12, 70, 16 },
-			{ "pisang", -18, -12, 0, 11 },
-			{ "pisang", -19, -3.5, 130, 9 },
+			{ "pisang2", -18, -12, 0, 11 },
+			{ "pisang2", -19, -3.5, 130, 9 },
 			{ "prop_karung_v2", 16.6, -1, 90, 2 },
 		},
 		peti = {
@@ -1012,7 +1021,7 @@ function Builder.new(plan)
 		},
 		gerobak = {
 			{ "prop_gerobak_v2", -19, 3, 0, 7 },
-			{ "pisang", 18.5, -12.5, 60, 11 },
+			{ "pisang2", 18.5, -12.5, 60, 11 },
 			{ "prop_karung_v2", -16.6, -5.5, 90, 2 },
 			{ "prop_barrel_v2", -16.6, -9.6, 0, 3.2 },
 		},
@@ -1031,8 +1040,23 @@ function Builder.new(plan)
 			for _, s in { -10.6, 10.6 } do
 				fencePanel(g, cf * CFrame.new(s, 0, 19.5))
 			end
-			local p = cf * Vector3.new(-13.4, 0, 17.6)
-			place(tpl(i % 2 == 0 and "semak_a" or "semak_b"), g, p.X, p.Z, i * 70)
+			local function put(name, x, z, yaw)
+				local p = cf * Vector3.new(x, 0, z)
+				return place(tpl(name), g, p.X, p.Z, h.yaw + (yaw or 0))
+			end
+			put(i % 2 == 0 and "semak_a" or "semak_b", -13.4, 17.4, i * 70)
+			put("pot_bunga", 10.6, 16.6)
+			if i % 3 ~= 0 then
+				put("pagar_hidup", 16.6, 9.6, 90)
+				put("pagar_hidup", 16.6, 1.4, 90)
+			end
+			if i % 3 == 0 then
+				put("ayam_betina", -4, 24.5, 60)
+				put("anak_ayam", -6, 25.6, 30)
+				put("kandang", -17.6, 8, 90)
+			elseif i % 3 == 1 then
+				put("ayam_jago", 5, 23, -50)
+			end
 			if i % 5 == 0 then
 				task.wait()
 			end
@@ -1139,7 +1163,16 @@ function Builder.new(plan)
 		jemuran = { "R5_jemuran", 6.8 },
 		motor = { "motor_bebek" },
 		angkot = { "angkot" },
-		bale = { "StreetFurn_bale_01", 10 },
+		bale = { "saung" },
+		saung = { "saung" },
+		ayam_jago = { "ayam_jago" },
+		ayam_betina = { "ayam_betina" },
+		anak_ayam = { "anak_ayam" },
+		pot_bunga = { "pot_bunga" },
+		pagar_hidup = { "pagar_hidup" },
+		meja_warung = { "meja_warung" },
+		kandang = { "kandang" },
+		gerobak_bakso = { "gerobak_bakso" },
 		bangku = { "bangku" },
 		menara_air = { "menara_air" },
 		kentongan = { "gardu_kentongan" },
@@ -1181,56 +1214,44 @@ function Builder.new(plan)
 		end
 	end
 
-	-- A name on a post with arrow plates: the old signposts, rebuilt with the new directions.
+	-- A signpost with three big arrow boards: always the market, then the two nearest places you are not already at.
+	local PLACES = {
+		{ "PASAR", "pasar" },
+		{ "BALAI DESA", "balai" },
+		{ "WARUNG", "warung" },
+		{ "POLSEK", "polisi" },
+		{ "MUSALA", "musala" },
+		{ "POS RONDA", "ronda" },
+	}
+	-- Where the blank face of a signpost board is: middle along the board, height; its width, height, thickness.
+	local PAPAN = { X = 4.2, Y = 0, W = 6.2, H = 1.7, D = 0.7 }
 	local function signpost(parent, x, z)
-		local g = Instance.new("Model")
+		local g = place(tpl("penunjuk"), parent, x, z, 0)
 		g.Name = "Penunjuk"
-		local steel, plate = Color3.fromRGB(36, 84, 62), Color3.fromRGB(34, 112, 74)
-		post(g, "Tiang", yawFrame(x, z, 0), 13, 0.6, M.Metal, steel)
 		local targets = {}
-		for _, t in
-			{
-				{ "Pasar", "pasar" },
-				{ "Balai Desa", "balai" },
-				{ "Warung", "warung" },
-				{ "Polsek", "polisi" },
-				{ "Musala", "musala" },
-			}
-		do
+		for i, t in PLACES do
 			local h = plan.hubs[t[2]]
 			local d = math.sqrt((h.x - x) ^ 2 + (h.z - z) ^ 2)
-			table.insert(targets, { t[1], h.x - x, h.z - z, d })
-		end
-		for i = 1, #targets do
-			local t = targets[i]
-			local dir = Vector3.new(t[2], 0, t[3]).Unit
-			local c = CFrame.lookAt(Vector3.new(x, 12.6 - i * 1.65, z), Vector3.new(x, 12.6 - i * 1.65, z) + dir)
-				* CFrame.Angles(0, math.rad(90), 0)
-				* CFrame.new(-3.1, 0, 0)
-			-- after the turn the plate's -X points at the target
-			local p = part(g, "Pelat", Vector3.new(6, 1.4, 0.2), c, M.Metal, plate)
-			for _, side in { Enum.NormalId.Front, Enum.NormalId.Back } do
-				local gui = Instance.new("SurfaceGui")
-				gui.Face = side
-				gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-				gui.PixelsPerStud = 50
-				gui.LightInfluence = 1
-				gui.Parent = p
-				local l = Instance.new("TextLabel")
-				l.Size = UDim2.fromScale(0.92, 0.82)
-				l.Position = UDim2.fromScale(0.04, 0.09)
-				l.BackgroundTransparency = 1
-				l.Font = Enum.Font.FredokaOne
-				l.TextScaled = true
-				l.TextColor3 = Color3.fromRGB(250, 248, 236)
-				-- the arrow points at the target on both faces
-				l.Text = side == Enum.NormalId.Back and "‹ " .. t[1] or t[1] .. " ›"
-				l.Parent = gui
+			if i == 1 or d > 60 then
+				table.insert(targets, { t[1], h.x - x, h.z - z, i == 1 and 0 or d })
 			end
 		end
-		g.Parent = parent
+		table.sort(targets, function(a, b)
+			return a[4] < b[4]
+		end)
+		for i, y in { 8.6, 6.2, 3.9 } do
+			local t = targets[i]
+			-- the board's own +X points at the place
+			local cf = CFrame.new(x, GROUND + y, z) * CFrame.Angles(0, math.atan2(-t[3], t[2]), 0)
+			local b = tpl("penunjuk_papan"):Clone()
+			anchorAll(b)
+			b:PivotTo(cf)
+			b.Parent = g
+			signText(g, t[1], cf * CFrame.new(PAPAN.X, PAPAN.Y, 0), PAPAN.W, PAPAN.H, PAPAN.D)
+		end
 	end
 
+	local CHALK = Color3.fromRGB(206, 190, 158)
 	local WHITE = Color3.fromRGB(240, 240, 236)
 
 	-- Proyek mangkrak: a frame somebody stopped paying for. Columns with bare rebar, half a slab, a board.
@@ -1277,20 +1298,8 @@ function Builder.new(plan)
 		end
 	end
 
-	-- A goal, its mouth along the frame's X.
-	local function goal(parent, cf)
-		for _, x in { -6.5, 6.5 } do
-			post(parent, "Gawang", cf * CFrame.new(x, 0, 0), 7, 0.5, M.Wood, WHITE)
-		end
-		part(
-			parent,
-			"Mistar",
-			Vector3.new(13.5, 0.5, 0.5),
-			cf * CFrame.new(0, 7, 0),
-			M.Wood,
-			WHITE,
-			{ Shape = Enum.PartType.Cylinder }
-		)
+	local function goal(parent, p)
+		place(tpl("gawang_bambu"), parent, p.x, p.z, p.yaw)
 	end
 
 	-- Chalk lines just inside the football field's own area.
@@ -1304,7 +1313,7 @@ function Builder.new(plan)
 				Vector3.new(sx, 0.12, sz),
 				CFrame.new(cx + x, GROUND + 0.05, cz + z),
 				M.Sand,
-				WHITE,
+				CHALK,
 				{ CanCollide = false }
 			)
 		end
@@ -1399,7 +1408,7 @@ function Builder.new(plan)
 			if p.kind == "tiang_bendera" then
 				flagpole(k, yawFrame(p.x, p.z, p.yaw))
 			elseif p.kind == "gawang" then
-				goal(k, yawFrame(p.x, p.z, p.yaw))
+				goal(k, p)
 			elseif p.kind == "proyek_rangka" then
 				abandonedFrame(k, yawFrame(p.x, p.z, p.yaw))
 			elseif def then
@@ -1444,7 +1453,7 @@ function Builder.new(plan)
 
 	-- 9. Trees: the composed ones, then groves outside the village ----------------------------------------
 
-	local TREE = { kelapa = 30, beringin = 34, beringin_kecil = 22, mangga = 18, randu = 32, pisang = 11, bambu = 20 }
+	local TREE = { kelapa = 30, beringin = 34, beringin_kecil = 22, mangga = 18, randu = 32, pisang2 = 13, bambu = 20 }
 
 	-- Is there anything at this spot a wild tree must not stand on?
 	local function blocked(x, z, r)
@@ -1511,11 +1520,19 @@ function Builder.new(plan)
 		local rng = Random.new(20261224)
 		for i, t in plan.trees do
 			local y = surface(t.x, t.z) or GROUND
-			local kind = t.kind
+			local kind = t.kind == "pisang" and "pisang2" or t.kind
 			if kind == "beringin" and (t.h or 34) < 26 then
 				kind = "beringin_kecil"
 			end
-			place(tpl(kind), k, t.x, t.z, i * 47, t.h or TREE[kind], y - 0.25)
+			place(
+				tpl(kind),
+				k,
+				t.x,
+				t.z,
+				i * 47,
+				(t.h and t.h * (kind == "pisang2" and 1.2 or 1)) or TREE[kind],
+				y - 0.25
+			)
 		end
 		local cells, count = {}, {}
 		local function near(x, z, r)
@@ -1579,12 +1596,31 @@ function Builder.new(plan)
 						local a = rng:NextNumber(0, 2 * math.pi)
 						local bx, bz = x + math.cos(a) * 10, z + math.sin(a) * 10
 						if not blocked(bx, bz, 3) and not near(bx, bz, 7) then
-							add("pisang", bx, bz)
+							add("pisang2", bx, bz)
 						end
 					end
 				end
 			end
 		end
+		-- grass and wildflowers in loose patches, so a lawn is not one flat colour
+		tries = 0
+		local tufts = 0
+		while tufts < 420 and tries < 6000 do
+			tries += 1
+			local x, z = rng:NextNumber(-300, 320), rng:NextNumber(-300, 310)
+			if math.noise(x / 26, z / 26, 8.8) > 0.02 and not blocked(x, z, -2) then
+				local y = surface(x, z)
+				if y and y > 0 then
+					local turn, name = rng:NextNumber(0, 360), rng:NextNumber() < 0.6 and "rumput_a" or "rumput_b"
+					place(tpl(name), k, x, z, turn, nil, y - 0.1):ScaleTo(rng:NextNumber(0.8, 1.35))
+					tufts += 1
+					if tufts % 40 == 0 then
+						task.wait()
+					end
+				end
+			end
+		end
+		count.rumput = tufts
 		local out = {}
 		for kind, n in count do
 			table.insert(out, kind .. " " .. n)
@@ -1592,9 +1628,30 @@ function Builder.new(plan)
 		return "trees: planned " .. #plan.trees .. ", " .. table.concat(out, ", ")
 	end
 
-	-- 10. People who are not tied to a hub, sounds, spawn ----------------------------------------------------
+	-- 10. Life: the people who are not tied to a hub become templates for the client's VillageLife, which stands them
+	-- at their spot or walks them along a footpath; an angkot drives the loop. Also sounds and the spawn.
+
+	-- Height of whatever a person would stand on here (the market has a raised floor).
+	local solid = RaycastParams.new()
+	solid.FilterType = Enum.RaycastFilterType.Exclude
+	local function floorAt(x, z)
+		solid.FilterDescendantsInstances = { map.LogicAnchors, map.Village }
+		local hit = workspace:Raycast(Vector3.new(x, 9, z), Vector3.new(0, -12, 0), solid)
+		return hit and hit.Position.Y or GROUND
+	end
+
+	local function roadLine(name)
+		for _, r in plan.roads do
+			if r.name == name then
+				return r
+			end
+		end
+		error("no road called " .. name)
+	end
 
 	function steps.people()
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local HttpService = game:GetService("HttpService")
 		local r7, r8 = map.Village.LookDevModelsNpcsR7_npcs_r7, map.Village.LookDevModelsNpcsR8_npcs_r8
 		-- the rigs carry raw model names; only the working NPCs show one, on their own billboard
 		for _, folder in { r7, r8 } do
@@ -1605,9 +1662,86 @@ function Builder.new(plan)
 				end
 			end
 		end
+		local life = child(ReplicatedStorage, "VillageLife")
+		local templates = child(life, "Templates")
+		local old = life:FindFirstChild("Routes")
+		if old then
+			old:Destroy()
+		end
+		local routes = child(life, "Routes")
+		local function template(name)
+			local m = templates:FindFirstChild(name)
+			if not m then
+				m = r7:FindFirstChild(name) or r8:FindFirstChild(name) or tpl(name):Clone()
+				m.Parent = templates
+				for _, d in m:GetDescendants() do
+					if d:IsA("LuaSourceContainer") then
+						d:Destroy()
+					elseif d:IsA("BasePart") then
+						d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+					end
+				end
+			end
+			return m
+		end
+		local n = 0
+		local function route(props)
+			n += 1
+			template(props.Template)
+			local c = Instance.new("Configuration")
+			c.Name = props.Kind .. "_" .. n
+			for k, v in props do
+				c:SetAttribute(k, k == "Points" and HttpService:JSONEncode(v) or v)
+			end
+			c.Parent = routes
+		end
 		for _, p in plan.people or {} do
-			local m = r7:FindFirstChild(p.model) or r8:FindFirstChild(p.model)
-			stand(m, yawFrame(p.x, p.z, p.yaw))
+			route({
+				Template = p.model,
+				Kind = "idle",
+				Points = { { p.x, p.z } },
+				Yaw = p.yaw,
+				Floor = floorAt(p.x, p.z),
+			})
+		end
+		for _, w in plan.walkers or {} do
+			local points = w.points or roadLine(w.road).points
+			route({
+				Template = w.model,
+				Kind = "walk",
+				Points = points,
+				Closed = w.closed == true,
+				Speed = w.speed or 5,
+				Lane = w.lane or 0,
+				Start = w.start or 0,
+				Floor = floorAt(points[1][1], points[1][2]),
+			})
+		end
+		for _, d in plan.drivers or {} do
+			local r = roadLine(d.road)
+			-- the stop is the point of the line nearest to the place it serves
+			local best, along, sum = math.huge, 0, 0
+			for i, q in r.points do
+				local prev = r.points[i - 1]
+				if prev then
+					sum += math.sqrt((q[1] - prev[1]) ^ 2 + (q[2] - prev[2]) ^ 2)
+				end
+				local away = (q[1] - d.stop[1]) ^ 2 + (q[2] - d.stop[2]) ^ 2
+				if away < best then
+					best, along = away, sum
+				end
+			end
+			route({
+				Template = d.model,
+				Kind = "drive",
+				Points = r.points,
+				Closed = r.closed == true,
+				Speed = d.speed,
+				Lane = d.lane,
+				StopAt = along,
+				StopFor = d.wait,
+				Floor = GROUND + 0.15,
+			})
 		end
 		local spawn = map.LogicAnchors.Spawn
 		local s = plan.spawn
@@ -1629,7 +1763,7 @@ function Builder.new(plan)
 				p.Position = Vector3.new(q.x, 2, q.z)
 			end
 		end
-		return "people " .. #(plan.people or {})
+		return "travellers " .. n
 	end
 
 	-- Checks ------------------------------------------------------------------------------------------------

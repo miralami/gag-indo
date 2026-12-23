@@ -100,6 +100,8 @@ local specs = {
 	require("./specs/village_tidy_spec"),
 	require("./specs/tile_label_spec"),
 	require("./specs/map_v2_spec"),
+	require("./specs/path_line_spec"),
+	require("./specs/tile_soil_spec"),
 	require("./specs/season_admin_failure_spec"),
 	require("./specs/cosmetics_leaderboard_failure_spec"),
 	require("./specs/save_reconcile_spec"),

@@ -136,8 +136,9 @@ function Install.set(centres)
 			bulb.Anchored, bulb.CanCollide, bulb.CastShadow = true, false, false
 			bulb.Size = Vector3.one * 0.9
 			bulb.CFrame = CFrame.new(0, 9.9, 3)
-			bulb.Material = Enum.Material.Neon
-			bulb.Color = Color3.fromRGB(255, 226, 158)
+			-- not neon: by day it burned a white hole into every close shot
+			bulb.Material = Enum.Material.SmoothPlastic
+			bulb.Color = Color3.fromRGB(255, 240, 206)
 			bulb.Parent = m
 		end
 		m.PrimaryPart = nil

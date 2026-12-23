@@ -176,16 +176,18 @@ return function(t, Env)
 				end
 			end)
 
-			-- D21: clear, homey daylight. The golden-hour default read dark and murky on a phone.
-			t:it("lights every season as a clear morning with all the fields the client tweens", function()
+			-- D21: clear, homey daylight. The golden-hour default read dark and murky on a phone, and the mid-morning
+			-- one that replaced it was too bright: a mid-afternoon sun sits between them.
+			t:it("lights every season as a clear afternoon with all the fields the client tweens", function()
 				for _, musim in Seasons.musimOrder do
 					local sky = Seasons.sky[musim]
 					for _, key in { "colorShiftTop", "colorShiftBottom", "atmosphereColor", "atmosphereDecay", "tint" } do
 						expect(sky[key] ~= nil):toBe(true)
 					end
-					expect(sky.clockTime):toBeAtLeast(9.5)
-					expect(sky.clockTime):toBeAtMost(11)
+					expect(sky.clockTime):toBeAtLeast(14.5)
+					expect(sky.clockTime):toBeAtMost(16)
 					expect(sky.brightness):toBeAtLeast(2.4)
+					expect(sky.brightness):toBeAtMost(2.7)
 					-- Sky haze leans blue, never amber.
 					expect(sky.atmosphereColor.B):toBeGreaterThan(sky.atmosphereColor.R)
 				end

@@ -72,6 +72,14 @@ function NpcFactory.wrap(model: Model, info: { name: string?, subtitle: string?,
 			nameTag.Text = displayName .. (if opts.subtitle then " · " .. opts.subtitle else "")
 			nameTag.TextColor3 = Color3.fromRGB(255, 236, 180)
 		end
+		-- One short name, small and only from nearby: "Pak RT · Ketua RT 01" ran off a phone screen and hid the man.
+		nameTag.Text = Props.shortName(nameTag.Text)
+		nameTag.TextSize = 16
+		local tagGui = nameTag.Parent :: any
+		if tagGui then
+			tagGui.MaxDistance = 45
+			tagGui.StudsOffset = Vector3.new(0, 3.7, 0)
+		end
 		Props.outline(nameTag)
 		nameLabel = nameTag
 

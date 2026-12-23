@@ -11,6 +11,7 @@ local Strings = require(Shared.Strings)
 local Props = require(script.Parent.Parent.World.Props)
 local Map = require(script.Parent.Parent.World.Map)
 local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
+local TileSoil = require(script.Parent.TileSoil)
 
 local TILE_SIZE = 6
 local TILE_GAP = 1.5
@@ -119,6 +120,9 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		end)
 		Props.billboard(tile, 4, Vector2.new(140, 40), { name = "Status", maxDistance = 70 })
 		tile.Parent = model
+		if TileSoil.dress(tile, "noowner") then
+			tile.Transparency = 1
+		end
 		tiles[i] = tile
 	end
 
@@ -136,7 +140,8 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 	})
 	signPost.Parent = model
 	local sign = Props.billboard(signPost, 3, Vector2.new(220, 50), { maxDistance = 60 })
-	sign.Text = Strings.get("id", "plot_empty")
+	-- an empty plot says nothing: ten floating "Lahan Kosong" labels covered the village
+	sign.Text = ""
 
 	model.Parent = world
 
@@ -219,7 +224,7 @@ function PlotService.release(player: Player)
 	StreamingHints.releaseOwner(plot.model, player)
 	plot.owner = nil
 	plot.model:SetAttribute("OwnerUserId", 0)
-	plot.sign.Text = Strings.get("id", "plot_empty")
+	plot.sign.Text = ""
 	for _, tile in plot.tiles do
 		local crop = tile:FindFirstChild("Crop")
 		if crop then
@@ -231,7 +236,7 @@ function PlotService.release(player: Player)
 		tile:SetAttribute("Price", nil)
 		tile:SetAttribute("Hot", false)
 		tile.Color = Color3.fromRGB(100, 100, 100)
-		tile.Transparency = 0.6
+		tile.Transparency = if TileSoil.dress(tile, "noowner") then 1 else 0.6
 		local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
 		if prompt then
 			prompt.Enabled = false

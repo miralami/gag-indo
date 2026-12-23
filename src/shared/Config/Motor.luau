@@ -1,7 +1,7 @@
 --!strict
--- Rideable village vehicles: the motorbike and the becak, an extra next to the MVP (D26). OFF until getting off with
--- the phone's jump button and two players on one becak are seen working. To try them in Studio without touching this file: set the boolean attribute
--- `NaikMotor` on ServerStorage before Play. The attribute is ignored in a published server.
+-- Rideable village vehicles: the motorbike and the becak, an extra next to the MVP (D26). On since the owner tried them
+-- 2026-12-24; `enabled = false` turns them back into scenery. While it is off, the boolean attribute `NaikMotor` on
+-- ServerStorage still switches them on for a Studio Play.
 --
 -- `kinds` is keyed by the name of the model in the map. Lengths in studs, angles in degrees, for a model at
 -- scale 1; MotorService multiplies them by the model's own scale. A model's pivot is the middle of its base and
@@ -44,7 +44,7 @@ export type Kind = {
 
 local Motor = {}
 
-Motor.enabled = false
+Motor.enabled = true
 Motor.previewAttribute = "NaikMotor"
 
 local kinds: { [string]: Kind } = {}

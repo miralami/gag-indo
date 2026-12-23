@@ -20,6 +20,7 @@ local NESTED = {
 	quests = true,
 	worker = true,
 	gudang = true,
+	jemuran = true,
 	debt = true,
 	shop = true,
 	tutorial = true,

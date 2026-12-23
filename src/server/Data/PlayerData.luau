@@ -7,6 +7,7 @@
 --   v3  v2 PLAN §7.1 foundation: produce as stacks keyed by crop + tier + trait,
 --       generic items[itemId] = count, plus tools/gudang/debt/quests/almanak/story and
 --       reserved housing/prestige fields so v2.1-v2.3 need no migration.
+--   v4  the drying floor: jemuran = { stacks, sun }.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -18,7 +19,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 3
+local CURRENT_VERSION = 4
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -62,6 +63,8 @@ local TEMPLATE = {
 	-- Hired buruh tani (v2 PLAN §3.4): unix time the shift ends.
 	worker = { hiredUntil = 0 },
 	gudang = { capacity = GameConfig.gudangBaseCapacity, stacks = {} },
+	-- Drying floor (Config/Jemuran): produce stacks and the seconds of sun they have had.
+	jemuran = { stacks = {}, sun = 0 },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -245,6 +248,13 @@ local function migrate(data)
 		end
 
 		data.version = 3
+	end
+	if data.version < 4 then
+		-- v4 adds the drying floor; nothing older is changed.
+		if type(data.jemuran) ~= "table" then
+			data.jemuran = { stacks = {}, sun = 0 }
+		end
+		data.version = 4
 	end
 end
 

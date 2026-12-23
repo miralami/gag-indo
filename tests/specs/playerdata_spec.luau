@@ -44,13 +44,25 @@ return function(t, Env)
 			t:it("upgrades a v1 save all the way to the current version", function()
 				local data = { harvest = {} }
 				PlayerData.migrate(data)
-				expect(data.version):toBe(3)
+				expect(data.version):toBe(PlayerData.CURRENT_VERSION)
+			end)
+
+			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
+				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
+				PlayerData.migrate(old)
+				expect(old.version):toBe(4)
+				expect(old.jemuran):toEqual({ stacks = {}, sun = 0 })
+				expect(old.cash):toBe(321)
+				expect(old.produce["padi|biasa|"].count):toBe(2)
+				old.jemuran.sun = 12
+				PlayerData.migrate(old)
+				expect(old.jemuran.sun):toBe(12)
 			end)
 
 			t:it("leaves an up-to-date save on the same version", function()
-				local data = { version = 3, produce = {} }
+				local data = { version = PlayerData.CURRENT_VERSION, produce = {} }
 				PlayerData.migrate(data)
-				expect(data.version):toBe(3)
+				expect(data.version):toBe(PlayerData.CURRENT_VERSION)
 			end)
 
 			t:it("is idempotent", function()
@@ -58,7 +70,7 @@ return function(t, Env)
 				PlayerData.migrate(data)
 				local first = table.clone(data.produce[Produce.key("padi", "biasa", {})])
 				PlayerData.migrate(data)
-				expect(data.version):toBe(3)
+				expect(data.version):toBe(PlayerData.CURRENT_VERSION)
 				expect(data.produce[Produce.key("padi", "biasa", {})].count):toBe(first.count)
 			end)
 		end)
@@ -106,7 +118,7 @@ return function(t, Env)
 			t:it("skips malformed sack entries instead of crashing", function()
 				local data = { version = 1, harvest = { padi = "broken" } }
 				PlayerData.migrate(data)
-				expect(data.version):toBe(3)
+				expect(data.version):toBe(PlayerData.CURRENT_VERSION)
 				expect(next(data.produce)):toBeNil()
 			end)
 		end)

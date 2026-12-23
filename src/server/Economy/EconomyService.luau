@@ -9,6 +9,7 @@ local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
 local Tiers = require(Shared.Config.Tiers)
+local Traits = require(Shared.Config.Traits)
 local Remotes = require(Shared.Remotes)
 local Inventory = require(Shared.Inventory)
 local Produce = require(Shared.Produce)
@@ -216,6 +217,7 @@ function EconomyService.sellAll(player: Player, channel: string)
 			-- Harga Cabai Meroket and the rarity tier multiply the base price. Minigame quality
 			-- does not (M1): it nudges the rarity roll instead of the payout.
 			local unit = crop.sellPrice * CabaiEvent.multiplier(stack.crop) * Tiers.multiplier(stack.tier)
+				* Traits.multiplier(stack.traits)
 			if Produce.isHot(stack) then
 				hotValue += unit * stack.count
 			else

@@ -31,6 +31,7 @@ MCP `search_asset` (Creator Store, free filter) and each was loaded in a Play So
 | `sfx_river` | 9118187543 | River Water 1 (SFX) | ProSoundEffects | 27.019 s | Creator Store, free | same (verified `IsLoaded = true`, len 27.019 s in Client Play VM on 2026-11-21) | designer to confirm |
 | `sfx_wind` | 116565742544806 | The Wind (Ambience Version) | APMOfficial | 96.752 s | Creator Store, free | same (verified `IsLoaded = true`, len 96.752 s in Client Play VM on 2026-11-21) | designer to confirm |
 | `sfx_kentongan` | 9046655769 | Oriental Gong 4 - Remastered | APMOfficial | 21.107 s | Creator Store, free | same (verified `IsLoaded = true`, len 21.107 s in Client Play VM on 2026-11-21) | designer to confirm |
+| `Motor.engine` (`Config/Motor`) | 9112787430 | Go Kart Engine Constant 1 (SFX) | ProSoundEffects | 27.009 s | Creator Store, free | same (verified `IsLoaded = true`, len 27.009 s in Client Play VM on 2026-12-23); motorbike preview only | designer to confirm |
 
 The six `sfx_*` rows were added in round 9 item 92 (2026-11-21) after a fresh Creator Store free-audio
 `search_asset` (Studio MCP, `scope=creator_store`, `assetType=Audio`, `priceFilter=free`). Each ID was

@@ -26,6 +26,8 @@ export type Balance = {
 	diveDamping: number,
 }
 
+export type Engine = { idle: number, low: number, high: number, gears: { number } }
+
 local SPRING_STEP = 1 / 60 -- a slow frame is cut into steps this long, so the springs never blow up
 
 -- May bikes be ridden here? The preview attribute only counts inside Studio.
@@ -103,6 +105,20 @@ end
 -- Nose up or down in radians, from the ground height under each wheel. Rotation about X: negative lifts the front.
 function MotorRide.pitch(front: number, back: number, wheelbase: number): number
 	return math.clamp(-math.atan2(front - back, wheelbase), -math.rad(35), math.rad(35))
+end
+
+-- Playback speed of the engine sound: it climbs through each gear and drops back at the change.
+function MotorRide.enginePitch(speed: number, engine: Engine): number
+	local pace = math.abs(speed)
+	local from = 0
+	for gear, top in engine.gears do
+		if pace < top or gear == #engine.gears then
+			local bottom = if gear == 1 then engine.idle else engine.low
+			return bottom + (engine.high - bottom) * math.clamp((pace - from) / (top - from), 0, 1)
+		end
+		from = top
+	end
+	return engine.idle
 end
 
 return MotorRide

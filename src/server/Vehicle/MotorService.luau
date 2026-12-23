@@ -15,6 +15,7 @@ local MotorRide = require(Shared.MotorRide)
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Notify = require(script.Parent.Parent.Net.Notify)
 local Props = require(script.Parent.Parent.World.Props)
+local MotorWheels = require(script.Parent.MotorWheels)
 
 local MotorService = {}
 
@@ -83,8 +84,40 @@ local function stepAside(bike: Bike, player: Player)
 	end
 end
 
+-- Hands on the bars. Only R15 characters have the joints for it; an R6 rider already sits with both arms ahead.
+local function hold(bike: Bike, humanoid: Humanoid)
+	local character = humanoid.Parent
+	if humanoid.RigType ~= Enum.HumanoidRigType.R15 or not character then
+		return
+	end
+	for _, side in { "Left", "Right" } do
+		local arm, hand = character:FindFirstChild(side .. "UpperArm"), character:FindFirstChild(side .. "Hand")
+		if arm and hand then
+			local reach = Instance.new("IKControl")
+			reach.Name = "PegangSetang"
+			reach.Type = Enum.IKControlType.Position
+			reach.ChainRoot = arm
+			reach.EndEffector = hand
+			reach.Target = bike.root:FindFirstChild("Setang" .. side)
+			reach.SmoothTime = 0.1
+			reach.Parent = humanoid
+		end
+	end
+end
+
+local function letGo(player: Player?)
+	local character = player and player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	for _, child in if humanoid then humanoid:GetChildren() else {} do
+		if child.Name == "PegangSetang" then
+			child:Destroy()
+		end
+	end
+end
+
 local function park(bike: Bike)
 	local player = bike.rider
+	letGo(player)
 	bike.rider = nil
 	bike.leftAt = os.clock()
 	local root = bike.root
@@ -159,6 +192,7 @@ local function onOccupant(bike: Bike)
 	pcall(function()
 		bike.root:SetNetworkOwner(player)
 	end)
+	hold(bike, humanoid)
 	Notify.send(player, "n_motor_ride")
 end
 
@@ -196,6 +230,7 @@ local function prepare(model: Model)
 	seat.CFrame = base
 		* CFrame.new(0, Config.body.seatHeight * scale, -Config.body.seatBack * scale)
 		* CFrame.Angles(0, math.pi, 0)
+		* CFrame.Angles(-math.rad(Config.body.seatTilt), 0, 0)
 	seat.Parent = model
 	table.insert(pieces, seat)
 
@@ -211,6 +246,16 @@ local function prepare(model: Model)
 		piece.Anchored = false
 	end
 	model.PrimaryPart = root
+	MotorWheels.attach(model, root, scale)
+
+	-- the rider's right is -X, because the bike looks along +Z
+	local grip = Config.body.grip
+	for side, x in { Left = grip.X, Right = -grip.X } do
+		local bar = Instance.new("Attachment")
+		bar.Name = "Setang" .. side
+		bar.Position = Vector3.new(x, grip.Y - Config.body.centreHeight, grip.Z) * scale
+		bar.Parent = root
+	end
 
 	-- the rider's client switches this on and turns it; it keeps the bike upright
 	local pivot = Instance.new("Attachment")
@@ -240,6 +285,7 @@ local function prepare(model: Model)
 		leftAt = 0,
 	}
 	model:SetAttribute("MotorScale", scale) -- what MotorController recognises a bike by
+	CollectionService:AddTag(model, "Motor") -- client/Vehicle/MotorEffects turns its wheels and runs its engine
 	prompt.Triggered:Connect(function(player)
 		mount(bike, player)
 	end)

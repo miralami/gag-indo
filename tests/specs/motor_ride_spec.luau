@@ -106,6 +106,20 @@ return function(t, Env)
 			expect(lowest > 0.2):toBe(true)
 		end)
 
+		t:it("the engine climbs through every gear and drops back at each change", function()
+			local engine = Config.engine
+			expect(MotorRide.enginePitch(0, engine)):toBeNear(engine.idle, 1e-9)
+			expect(MotorRide.enginePitch(drive.maxSpeed, engine)):toBeNear(engine.high, 1e-9)
+			expect(MotorRide.enginePitch(500, engine)):toBeNear(engine.high, 1e-9)
+			expect(MotorRide.enginePitch(-5, engine)):toBeNear(MotorRide.enginePitch(5, engine), 1e-9)
+			for gear = 1, #engine.gears - 1 do
+				local change = engine.gears[gear]
+				expect(MotorRide.enginePitch(change - 0.01, engine) > engine.high - 0.01):toBe(true)
+				expect(MotorRide.enginePitch(change, engine)):toBeNear(engine.low, 1e-9)
+			end
+			expect(engine.gears[#engine.gears]):toBe(drive.maxSpeed)
+		end)
+
 		t:it("lifts the nose uphill, within limits", function()
 			expect(MotorRide.pitch(1, 0, 5) < 0):toBe(true)
 			expect(MotorRide.pitch(0, 1, 5) > 0):toBe(true)

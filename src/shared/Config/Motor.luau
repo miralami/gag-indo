@@ -40,8 +40,28 @@ Motor.body = {
 	size = Vector3.new(1.6, 2.6, 6.8), -- the collider; it floats above the ground so kerbs do not stop it
 	centreHeight = 2.3,
 	seatHeight = 3,
-	seatBack = 1.1, -- behind the middle
+	seatBack = 0.55, -- behind the middle
+	seatTilt = 12, -- degrees the rider bends forward to the bars
+	grip = Vector3.new(1.3, 4.35, 1.4), -- where a hand holds the bar, from the middle of the base
 	wheel = 2.35, -- each wheel's distance from the middle
+}
+
+-- Turning wheels, drawn over the ones baked into the mesh: just larger than those (1.19 by 0.55), and narrow
+-- enough to stay inside the fork.
+Motor.wheels = {
+	radius = 1.21,
+	width = 0.57,
+	front = 2.43,
+	back = -2.28,
+}
+
+Motor.engine = {
+	soundId = 9112787430, -- Go Kart Engine Constant 1, ProSoundEffects (ASSET_MANIFEST.md)
+	volume = 0.5,
+	idle = 0.6, -- playback speed standing still
+	low = 0.8, -- just after a gear change
+	high = 1.35, -- just before the next one
+	gears = { 13, 27, 42 }, -- top speed of each gear
 }
 
 Motor.reach = 10 -- prompt distance

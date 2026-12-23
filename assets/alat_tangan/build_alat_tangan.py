@@ -4,7 +4,7 @@
 
 Writes textures/alat_tangan.png, alat_tangan.blend, alat_tangan.glb and boxes.json.
 1 Blender unit = 1 stud. Hand tools: the origin is the middle of the right-hand grip, Z runs along the grip and +Y (Roblox -Z) points
-away from the player, so a Tool whose Handle is this mesh needs no Grip offset. `karung_pikul` has its origin on the shoulder.
+away from the player. A MeshPart is centred on its own box, so Tool.Grip must lead from the mesh middle to this origin. `karung_pikul` has its origin on the shoulder.
 `traktor_tangan` stands on z = 0 with its origin between the handle grips; its wheels are a second mesh around their own axle.
 """
 

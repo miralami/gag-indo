@@ -931,12 +931,12 @@ function Builder.new(plan)
 			Color3.fromRGB(74, 104, 52)
 		)
 		-- the name board of every village office: low, wide, on two posts in the front yard
-		local yard = bf * CFrame.new(-9 * bal.scale, 0, 13.6 * bal.scale + 7)
+		local yard = bf * CFrame.new(10 * bal.scale, 0, 13.6 * bal.scale + 9)
 		board(k, "BALAI DESA", yard * CFrame.new(0, 5.2, 0), 17, 3.6, Color3.fromRGB(74, 104, 52))
 		for _, side in { -7.4, 7.4 } do
 			post(k, "TiangPapan", yard * CFrame.new(side, 0, -0.6), 7.6, 0.7, M.Wood, WOOD_DARK)
 		end
-		flagpole(k, bf * CFrame.new(12 * bal.scale, 0, 18 * bal.scale))
+		flagpole(k, bf * CFrame.new(-12 * bal.scale, 0, 18 * bal.scale))
 
 		-- Pos ronda: the watch post with the lock-up in it; a caught player lands inside the cell
 		local ron, rf = plan.hubs.ronda, hubFrame("ronda")
@@ -1506,19 +1506,14 @@ function Builder.new(plan)
 		local cf = yawFrame(p.x, p.z, p.yaw) * CFrame.Angles(math.rad(3), 0, 0)
 		post(g, "Bambu", cf, 13, 0.32, M.Wood, Color3.fromRGB(176, 158, 84))
 		local pair = CLOTH[(n - 1) % #CLOTH + 1]
-		for i = 1, 4 do
-			local w = 2.3 - i * 0.3
-			local colour = pair[(i - 1) % 2 + 1]
-			local face = cf * CFrame.new(w / 2 + 0.15, 13.6 - i * 2.2, 0)
-			part(
-				g,
-				"Kain",
-				Vector3.new(w, 2.2, 0.1),
-				face,
-				M.SmoothPlastic,
-				colour,
-				{ CanCollide = false, CastShadow = false }
-			)
+		-- one narrow cloth down the pole, in seven short lengths that taper and drift outwards
+		for i = 1, 7 do
+			local w = 1.5 - i * 0.14
+			local colour = pair[i <= 3 and 1 or i <= 6 and 2 or 1]
+			local drift = CFrame.Angles(0, 0, math.rad(i * 1.6)) + Vector3.new(i * i * 0.022, 0, 0)
+			local look = { CanCollide = false, CastShadow = false }
+			local face = cf * CFrame.new(w / 2 + 0.16, 13.2 - i * 1.32, 0) * drift
+			part(g, "Kain", Vector3.new(w, 1.36, 0.06), face, M.SmoothPlastic, colour, look)
 		end
 	end
 

@@ -252,7 +252,7 @@ function Hud.mount(initialLang: string?)
 		namaBaikLabel.Text = tostring(player:GetAttribute("NamaBaik") or 50)
 		-- Only what says something is on screen: an empty sack, no suspicion and an untouched
 		-- reputation are noise (the phone panel still shows them).
-		sackChip.Visible = (player:GetAttribute("HarvestCount") or 0) > 0
+		sackChip.Visible = (player:GetAttribute("HarvestCount") or 0) > 0 and not player:GetAttribute("InJail")
 		susChip.Visible = sus > 0
 		namaBaikChip.Visible = (player:GetAttribute("NamaBaik") or Law.namaBaikStart) ~= Law.namaBaikStart
 	end
@@ -314,7 +314,7 @@ function Hud.mount(initialLang: string?)
 	local function peekGoal()
 		goalToken += 1
 		local mine = goalToken
-		tutorialCard.Visible = true
+		tutorialCard.Visible = not player:GetAttribute("InJail")
 		task.delay(8, function()
 			if mine == goalToken and not string.find(shownGoal, "tutorial", 1, true) then
 				tutorialCard.Visible = false
@@ -756,6 +756,19 @@ function Hud.mount(initialLang: string?)
 		refreshSeeds()
 		refreshShop()
 	end
+
+	-- In the lock-up there is nothing to plant, carry or walk to: only the countdown stays.
+	local function refreshJail()
+		local jailed = player:GetAttribute("InJail") == true
+		seedBar.Visible = not jailed
+		refreshStats()
+		if jailed then
+			tutorialCard.Visible = false
+		else
+			peekGoal()
+		end
+	end
+	player:GetAttributeChangedSignal("InJail"):Connect(refreshJail)
 
 	local function switchLanguage(newLang: string)
 		activeLang = newLang

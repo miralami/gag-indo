@@ -54,7 +54,7 @@ function Guide.start()
 		local position = tag and targetPosition(tag)
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not step or not position or not root then
+		if not step or not position or not root or player:GetAttribute("InJail") then
 			clear()
 			return
 		end

@@ -9,6 +9,7 @@ Status: `SEEN-IN-STUDIO`, cloud dev place, Play at iPhone 14 size. Design: `plan
 - Garden: tilled soil, weeds on unopened tiles, 12 crop meshes. Bang Jago's den is no longer a black box: `den.jpg`.
 - Rank-up: a bot on a fresh save with real grow times and walking pauses sold first at 1:03 and reached Petani (Rp 750, D24) at 5:02. It plays faster than a person.
 - Blind visual test, one Sonnet judge per round: 3.0, 3.1, then 3.4 of 5 with village set 3 (gate 4.3, market 4.1, empty square 2.5, crops 3.0).
-- After 3.4: the square got a paved round, benches, banners, volleyball and a snack corner; lit torches, bigger seedlings, lighter grass. `alun.jpg`, `crops.jpg`.
-- The lock-up holds a jailed player and lets them out; its countdown no longer covers the HUD. `cell.jpg`, `gate.jpg`.
+- A second judge after those changes: 3.3 (gate 3.9, pos ronda 3.7, square 3.2; crops 2.4, vegetation 2.6). Then fewer, slimmer banners and a readable BALAI DESA board.
+- Added after 3.4: the square got a paved round, benches, banners, volleyball and a snack corner; lit torches, bigger seedlings, lighter grass. `alun.jpg`, `crops.jpg`.
+- The lock-up holds a jailed player and lets them out; its countdown no longer covers the HUD. The camera at the cell front is `UNVERIFIED`. `cell.jpg`, `gate.jpg`.
 - 60 fps on this PC at phone size, 492,000 triangles and 387 draw calls from the garden. Not measured on a real phone.

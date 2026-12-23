@@ -2,6 +2,7 @@
 -- The server owns the state machine; this module only presents it and sends Raid_Choose.
 -- Refactored for W2: palette tokens from Theme, display font, Icons, no hardcoded RGB.
 
+local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -172,8 +173,8 @@ function RaidOverlay.mount(_lang: string)
 	local jailBar = Theme.card({
 		Name = "Jail",
 		AnchorPoint = Vector2.new(0.5, 0),
-		-- low on the screen, above the seed bar: the top belongs to the money, the goal and the news banner
-		Position = UDim2.new(0.5, 0, 1, -128),
+		-- low on the screen, where the seed bar was: the top belongs to the money and the news banner
+		Position = UDim2.new(0.5, 0, 1, -64),
 		Size = UDim2.new(0.42, 0, 0, 40),
 		BackgroundColor3 = Theme.bambu,
 		Visible = false,
@@ -703,9 +704,27 @@ function RaidOverlay.mount(_lang: string)
 		end)
 	end)
 
+	-- While jailed the camera stands before the barred front of the cell; from behind, posts and roof hid the
+	-- prisoner. Set again on every countdown tick, because the raid scene hands the camera back later.
+	local cellCamera = false
+	local function faceCell()
+		local cell = CollectionService:GetTagged("RondaAnchor")[1]
+		local camera = workspace.CurrentCamera
+		if cell and cell:IsA("BasePart") and camera then
+			local eye = cell.Position + Vector3.new(0, 3, 0) - cell.CFrame.LookVector * 13
+			cellCamera = true
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = CFrame.lookAt(eye, cell.Position + Vector3.new(0, 1.8, 0))
+		end
+	end
+
 	Remotes.Jail_State.OnClientEvent:Connect(function(secondsLeft: number)
 		if type(secondsLeft) ~= "number" or secondsLeft <= 0 then
 			jailBar.Visible = false
+			if cellCamera and workspace.CurrentCamera then
+				cellCamera = false
+				workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+			end
 			return
 		end
 		if not jailBar.Visible then
@@ -713,6 +732,7 @@ function RaidOverlay.mount(_lang: string)
 		end
 		jailBar.Visible = true
 		jailTime.Text = t("jail_time", math.ceil(secondsLeft))
+		faceCell()
 	end)
 
 	-- WORK_QUEUE item 21: the raid overlay is a forced timed choice, so it is deliberately NOT

@@ -28,7 +28,8 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Next
 
-1. **Map v2, next round:** round 3 is built and `SEEN-IN-STUDIO`: blind visual score 3.0, 3.1, 3.4 of 5 (target about 4), before the square was filled.
+1. **Map v2, next round:** round 3 is built and `SEEN-IN-STUDIO`: blind visual scores 3.0, 3.1, 3.4, 3.3 of 5 (target about 4).
+   `UNVERIFIED`: the jail camera at the front of the cell (last code change, not seen in Play).
    Weakest now: crops and trees, which are Ragun's issues on the board. To rebuild: copy `tools/studio/village_{plan,build,install}.luau` to
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string

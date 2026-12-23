@@ -1,0 +1,28 @@
+name: Tugas kode, UI, atau tes
+description: Pekerjaan untuk satu PR
+body:
+  - type: textarea
+    id: konteks
+    attributes:
+      label: Konteks
+      description: Fitur gameplay baru menunggu Gate 1 lolos.
+    validations:
+      required: true
+  - type: textarea
+    id: kerjakan
+    attributes:
+      label: Yang dikerjakan
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: selesai
+    attributes:
+      label: Selesai kalau
+      value: "- "
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: File terkait

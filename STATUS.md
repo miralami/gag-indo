@@ -2,7 +2,8 @@
 
 **Updated:** 2026-12-23 · suite 2,167 passing · selene 0/0/0
 
-This is the only tracker. Keep it to the current state: replace lines, do not append history.
+This is the only record of project state: replace lines, do not append history. Tasks per person are on the
+[GitHub board](https://github.com/miralami/gag-indo/projects).
 
 ## What works
 
@@ -28,8 +29,8 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 ## Next
 
 1. **Map v2, round 3 (in progress):** blind visual test scored 3.0, then 3.1 of 5; target about 4. The code for this round is committed
-   but **not yet built in the place** (`UNVERIFIED`): the builder now needs models from `assets/village_set3/`, which a Sonnet agent was making.
-   When `village_set3.glb` and `boxes.json` exist:
+   but **not yet built in the place** (`UNVERIFIED`): the builder needs the models from `assets/village_set3/`, which are finished.
+   The new `pos_ronda` faces +Z, the old one faced -Z. The market front (`pasar_muka`) and crop polish are with Ragun on the board. Steps:
    1. Upload the GLB (Open Cloud, as the other sets), insert as `ServerStorage.ImportSet3`, add its ID to `village_install.luau` and `ASSET_MANIFEST.md`.
    2. `python tools/studio/glb_centres.py <glb> <boxes.json>` gives the data for `Install.more("ImportSet3", centres, boxes)`. `petak`,
       `singkong` and `singkong_tumbuh` belong in `CropModels`: add the two singkong names to `GARDEN` in the installer first.

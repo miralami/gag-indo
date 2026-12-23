@@ -2,6 +2,8 @@
 
 <!-- Satu atau dua kalimat. -->
 
+Closes #
+
 ## Area
 
 - [ ] Kode / gameplay / tooling (Willy)

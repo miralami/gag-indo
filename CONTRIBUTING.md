@@ -14,6 +14,17 @@ wajib mengikuti file ini. Kondisi proyek dan pekerjaan berikutnya ada di `STATUS
 - CI (workflow **Tests**, job `unit`) harus hijau: `lune run tests/run.luau` dan `selene src`.
 - Branch `track/*` adalah branch lama agen dan tidak dipakai lagi. Jangan push ke sana.
 
+## Ambil tugas
+
+Semua tugas ada di board [Juragan Desa](https://github.com/miralami/gag-indo/projects). Willy dan Ragun punya tab sendiri di sana.
+
+1. Ambil kartu **Siap dikerjakan** milikmu dengan prioritas tertinggi. Tugas tanpa nama boleh diambil siapa saja:
+   assign ke diri sendiri dulu.
+2. Geser ke **Dikerjakan**. Satu tugas aktif per orang.
+3. Buka PR dengan `Closes #nomor`, lalu geser kartunya ke **Review**. Kartu pindah ke **Selesai** saat issue tertutup.
+4. Kalau tertahan, tulis alasannya di issue dan tambah label `butuh owner`.
+5. Menemukan bug? Buat issue dengan template **Bug**. Repo ini publik: jangan menulis key, token, atau data pribadi.
+
 ## Branch
 
 - Willy: `willy/<topik>`, contoh `willy/fix-bribe-cooldown`.
@@ -35,8 +46,7 @@ wajib mengikuti file ini. Kondisi proyek dan pekerjaan berikutnya ada di `STATUS
 
 Dua orang jangan mengubah file yang sama di waktu yang sama. Kalau harus, bilang dulu di chat.
 Fitur gameplay baru belum boleh dimulai sebelum Gate 1 lolos (`docs/v2/plan/MASTER_PLAN.md` §4);
-tugas yang cocok diambil: bug terbuka di `docs/testing/BUGS.md`, baris terbuka di `docs/testing/GATE1.md`,
-atau pekerjaan yang diberikan @miralami.
+ambil tugas dari board (lihat "Ambil tugas").
 
 ## Setup
 

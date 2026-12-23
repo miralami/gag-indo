@@ -1,0 +1,28 @@
+name: Model 3D atau peta
+description: Model Blender, tekstur, atau perubahan peta
+labels: ["area: 3d-map"]
+body:
+  - type: textarea
+    id: apa
+    attributes:
+      label: Model atau tempat apa
+    validations:
+      required: true
+  - type: input
+    id: ukuran
+    attributes:
+      label: Ukuran dalam stud dan batas segitiga
+      description: "Aturan skala ada di docs/v2/visual/ART.md, bagian Scale."
+      placeholder: 8 x 6 x 4 stud, maksimal 1.000 segitiga
+  - type: textarea
+    id: acuan
+    attributes:
+      label: Gambar acuan
+      description: Belum punya? Tulis apa yang dibutuhkan, nanti @miralami yang membuat gambarnya.
+  - type: textarea
+    id: selesai
+    attributes:
+      label: Selesai kalau
+      value: "- GLB, .blend, dan tekstur ada di assets/\n- Render dengan orang sebagai pembanding ada di PR\n- "
+    validations:
+      required: true

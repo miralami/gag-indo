@@ -677,17 +677,12 @@ function Builder.new(plan)
 		"KREDIT PANCI",
 		"JUAL KARUNG",
 	}
-	-- How far in front of the hub centre its NPC stands: MapSpec.v1Front, half the depth plus five.
-	local DOOR = { polisi = 23.5, pakrt = 30 }
 	-- Studs of foundation below the floor, at scale 1: these two models stand on a slab that belongs in the ground.
 	local SINK = { pasar = 4.93 }
 
 	-- What belongs to a hub and moves (and spreads) with it: { path under JuraganMap, hub, keep feet on the ground }.
 	local CARRIED = {
 		{ "LogicAnchors.Prompt_pasar", "pasar" },
-		{ "LogicAnchors.Prompt_pakrt", "pakrt" },
-		{ "LogicAnchors.NpcSpawn_pakrt", "pakrt" },
-		{ "Village.LookDevModelsNpcsR7_npcs_r7.R7_pak_rt", "pakrt" },
 	}
 
 	local function at(path)
@@ -828,6 +823,20 @@ function Builder.new(plan)
 		m:PivotTo(m:GetPivot() + Vector3.new(0, (y or cf.Y) - lo, 0))
 	end
 
+	-- The redesigned hubs are whole models made by script (assets/desa_hubs), already at their final size.
+	local function dressed(name, parent, key)
+		local m = tpl("Hub_" .. name):Clone()
+		m:PivotTo(hubFrame(key))
+		m.Parent = parent
+		return m
+	end
+
+	-- Words on the blank board called `name` of such a model.
+	local function words(m, parent, text, key, name, ink)
+		local size = m:GetAttribute("Size_" .. name)
+		signText(parent, text, hubFrame(key) * CFrame.new(m:GetAttribute("Sign_" .. name)), size.X, size.Y, nil, ink)
+	end
+
 	function steps.hubs()
 		remember()
 		local k = desa("Hub")
@@ -838,7 +847,7 @@ function Builder.new(plan)
 				old.Parent = parkFolder()
 			end
 		end
-		for _, key in { "pasar", "pakrt", "balai", "alun" } do
+		for _, key in { "pasar", "alun" } do
 			local h, m = plan.hubs[key], hubModel(key == "alun" and "plaza" or key)
 			if h and m then
 				m:ScaleTo(h.scale or m:GetScale())
@@ -928,30 +937,33 @@ function Builder.new(plan)
 		stand(L.NpcSpawn_tengkulak, gf * CFrame.new(6.5, 0.45, 4.6))
 		stand(at("Village.LookDevModelsNpcsR8_npcs_r8.R8_tengkulak"), gf * CFrame.new(6.5, 0.45, 4.6))
 
-		-- Pak RT's model brings its own strip of road, which leads nowhere on this map
-		for _, d in hubModel("pakrt"):GetDescendants() do
-			if d.Name == "RumahPakRT_Aspal" then
-				d.Transparency, d.CanCollide, d.CanQuery = 1, false, false
+		-- Balai desa and Pak RT stay in Hubs: the game hides its greybox hub for each MapHub model there
+		local built = {}
+		for _, key in { "balai", "pakrt" } do
+			local old = hubModel(key)
+			if old then
+				if old.Name == "Hub_" .. key then
+					old:Destroy()
+				else
+					old.Parent = parkFolder()
+				end
 			end
+			built[key] = dressed(key, map.Hubs, key)
+			built[key]:SetAttribute("MapHub", key)
 		end
-
-		-- Balai desa
-		local bal, bf = plan.hubs.balai, hubFrame("balai")
-		board(
+		local bal = built.balai
+		words(bal, k, "BALAI DESA", "balai", "name")
+		-- the ranking board: the client draws the leaderboard on the tagged part
+		local size = bal:GetAttribute("Size_ranking")
+		local ranking = part(
 			k,
-			"BALAI DESA",
-			bf * CFrame.new(0, 9.4 * bal.scale, 13.6 * bal.scale),
-			16,
-			2.4,
-			Color3.fromRGB(74, 104, 52)
+			"PapanPeringkat",
+			Vector3.new(size.X, size.Y, 0.2),
+			hubFrame("balai") * CFrame.new(bal:GetAttribute("Sign_ranking")) * CFrame.Angles(0, math.pi, 0),
+			M.WoodPlanks,
+			Color3.fromRGB(122, 79, 46)
 		)
-		-- the name board of every village office: low, wide, on two posts in the front yard
-		local yard = bf * CFrame.new(10 * bal.scale, 0, 13.6 * bal.scale + 9)
-		board(k, "BALAI DESA", yard * CFrame.new(0, 5.2, 0), 17, 3.6, Color3.fromRGB(74, 104, 52))
-		for _, side in { -7.4, 7.4 } do
-			post(k, "TiangPapan", yard * CFrame.new(side, 0, -0.6), 7.6, 0.7, M.Wood, WOOD_DARK)
-		end
-		flagpole(k, bf * CFrame.new(-12 * bal.scale, 0, 18 * bal.scale))
+		CollectionService:AddTag(ranking, "LeaderboardBoard")
 
 		-- Pos ronda: the watch post with the lock-up in it; a caught player lands inside the cell
 		local ron, rf = plan.hubs.ronda, hubFrame("ronda")
@@ -964,79 +976,26 @@ function Builder.new(plan)
 		local cards = rf * Vector3.new(-13, 0, 17)
 		place(tpl("meja_warung"), k, cards.X, cards.Z, ron.yaw + 25)
 
-		-- Polsek: a bigger village house in police blue
-		local pol, lf = plan.hubs.polisi, hubFrame("polisi")
-		local ps = pol.scale
+		local lf, wf, mf, pf2 = hubFrame("polisi"), hubFrame("warung"), hubFrame("musala"), hubFrame("pakrt")
+
 		local pm = child(k, "Polsek", "Model")
-		local blue = Color3.fromRGB(38, 66, 112)
-		house(pm, pol.x, pol.z, pol.yaw, ps, blue, Color3.fromRGB(236, 238, 240), "KantorPolisi")
-		board(pm, "POLSEK DESA", lf * CFrame.new(0, 9.5 * ps, 14.2 * ps), 14, 2.1, blue)
-		flagpole(pm, lf * CFrame.new(-13 * ps, 0, 18 * ps))
+		words(dressed("polsek", pm, "polisi"), pm, "POLSEK DESA", "polisi", "name")
 
-		-- Warung: house with two market stalls as its counter
-		local war, wf = plan.hubs.warung, hubFrame("warung")
-		local ws = war.scale
 		local wm = child(k, "Warung", "Model")
-		house(wm, war.x, war.z, war.yaw, ws, TRIM.toska, WALL.kuning, "RumahWarung")
-		stall(wm, "L1", wf * CFrame.new(-5.2, 0, 13.4 * ws + 6), 1)
-		stall(wm, "L2", wf * CFrame.new(5.2, 0, 13.4 * ws + 6), 1)
-		board(wm, "WARUNG BU TINI", wf * CFrame.new(0, 13.6, 13.4 * ws + 12), 15, 2.1, SIGN_RED)
-		for _, side in { -8.2, 8.2 } do
-			post(wm, "TiangPapan", wf * CFrame.new(side, 0, 13.4 * ws + 12), 14.6, 0.5, M.Wood, WOOD_DARK)
-		end
+		words(dressed("warung", wm, "warung"), wm, "WARUNG BU TINI", "warung", "name")
 
-		for _, side in { -13, 13 } do
-			local q = wf * Vector3.new(side, 0, 13.4 * ws + 5)
-			place(tpl("meja_warung"), wm, q.X, q.Z, war.yaw + side)
-		end
-
-		-- Musala: green and white, dome on the ridge, loudspeakers on a pole
-		local mus, mf = plan.hubs.musala, hubFrame("musala")
-		local ms = mus.scale
 		local mm = child(k, "Musala", "Model")
-		local green = Color3.fromRGB(40, 122, 82)
-		house(mm, mus.x, mus.z, mus.yaw, ms, green, Color3.fromRGB(246, 246, 240), "RumahMusala")
-		local apex = mf * CFrame.new(0, 20.9 * ms, -3.4 * ms)
-		post(mm, "LeherKubah", apex * CFrame.new(0, -1.6, 0), 3, 6.2, M.Concrete, Color3.fromRGB(244, 242, 232))
-		part(
-			mm,
-			"Kubah",
-			Vector3.one * 7.2,
-			apex * CFrame.new(0, 3, 0),
-			M.SmoothPlastic,
-			Color3.fromRGB(40, 132, 88),
-			{ Shape = Enum.PartType.Ball }
-		)
-		post(mm, "Mustaka", apex * CFrame.new(0, 6.4, 0), 2.6, 0.3, M.Metal, Color3.fromRGB(226, 190, 84))
-		board(mm, "MUSALA AL-IKHLAS", mf * CFrame.new(0, 9.4 * ms, 14.2 * ms), 13, 1.8, green)
-		local toa = mf * CFrame.new(15.5 * ms, 0, 9 * ms)
-		post(mm, "TiangToa", toa, 20, 0.45, M.Metal, Color3.fromRGB(190, 194, 196))
-		for _, a in { 35, 145 } do
-			part(
-				mm,
-				"Toa",
-				Vector3.new(2.1, 1.8, 1.8),
-				toa * CFrame.new(0, 19.4, 0) * CFrame.Angles(0, math.rad(a), 0) * CFrame.new(1.2, 0, 0),
-				M.SmoothPlastic,
-				Color3.fromRGB(232, 232, 228),
-				{ Shape = Enum.PartType.Cylinder }
-			)
-		end
+		words(dressed("musala", mm, "musala"), mm, "MUSALA AL-IKHLAS", "musala", "name")
 
-		-- The two built hubs have no model to carry their logic: put it at the door.
-		L.Prompt_polisi.CFrame = lf * CFrame.new(0, 3, 14 * ps + 3)
-		stand(L.NpcSpawn_polisi, lf * CFrame.new(4.5, 0, DOOR.polisi))
-		stand(at("Village.LookDevModelsNpcsR7_npcs_r7.R7_polisi"), lf * CFrame.new(4.5, 0, DOOR.polisi))
-		L.Prompt_warung.CFrame = wf * CFrame.new(0, 3, 13.4 * ws + 11)
-		for _, path in
-			{
-				"LogicAnchors.NpcSpawn_pakrt",
-				"Village.LookDevModelsNpcsR7_npcs_r7.R7_pak_rt",
-			}
-		do
-			stand(at(path), hubFrame("pakrt") * CFrame.new(4.5, 0, DOOR.pakrt))
-		end
-		L.Prompt_pakrt.CFrame = hubFrame("pakrt") * CFrame.new(4.5, 3, DOOR.pakrt + 2)
+		-- Prompts and NPCs, at the spots the models were made for: the desk, the warung table, the money table
+		local L2 = map.LogicAnchors
+		L2.Prompt_polisi.CFrame = lf * CFrame.new(-3, 4.5, 8)
+		stand(L2.NpcSpawn_polisi, lf * CFrame.new(3, 1.2, 5.5))
+		stand(at("Village.LookDevModelsNpcsR7_npcs_r7.R7_polisi"), lf * CFrame.new(3, 1.2, 5.5))
+		L2.Prompt_warung.CFrame = wf * CFrame.new(8.4, 4.5, 7.2)
+		stand(L2.NpcSpawn_pakrt, pf2 * CFrame.new(7, 1.2, 6))
+		stand(at("Village.LookDevModelsNpcsR7_npcs_r7.R7_pak_rt"), pf2 * CFrame.new(7, 1.2, 6))
+		L2.Prompt_pakrt.CFrame = pf2 * CFrame.new(11.8, 4.5, 8)
 		return "hubs placed"
 	end
 
@@ -1998,8 +1957,6 @@ function Builder.new(plan)
 				local spot = target + away * 5
 				if tag == "PasarPrompt" then
 					spot = Vector3.new(-3, 3, 6)
-				elseif tag == "WarungPrompt" then
-					spot = target -- it hangs between the two stalls
 				end
 				path:ComputeAsync(from, spot)
 				if path.Status == Enum.PathStatus.Success then

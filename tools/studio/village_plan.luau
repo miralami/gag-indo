@@ -624,12 +624,12 @@ return {
 	hubs = {
 		pasar = { x = 0, z = 40, yaw = 180, scale = 1 },
 		gelap = { x = -63, z = 128, yaw = -90, scale = 0.9 },
-		balai = { x = -48, z = -174, yaw = 6, scale = 1.8 },
-		pakrt = { x = 44, z = -176, yaw = -6, scale = 0.7 },
+		balai = { x = -48, z = -174, yaw = 6, scale = 1 },
+		pakrt = { x = 44, z = -176, yaw = -6, scale = 1 },
 		ronda = { x = -52, z = 268, yaw = 90, scale = 1 },
-		polisi = { x = 102, z = -60, yaw = -90, scale = 1.4 },
-		warung = { x = 108.6, z = 14, yaw = -90, scale = 1.2 },
-		musala = { x = -214, z = -104, yaw = 90, scale = 1.2 },
+		polisi = { x = 102, z = -60, yaw = -90, scale = 1 },
+		warung = { x = 108.6, z = 14, yaw = -90, scale = 1 },
+		musala = { x = -214, z = -104, yaw = 90, scale = 1 },
 	},
 	plots = {
 		{ x = -177.5, z = 122, yaw = -176 },
@@ -1529,7 +1529,7 @@ return {
 	-- people with a reason to be where they are (rigs already in the place), and the fallback spawn
 	people = {
 		{ model = "R7_pedagang", x = -5, z = 8, yaw = 160 },
-		{ model = "R8_ibu_warung", x = 89.5, z = 14, yaw = -90 },
+		{ model = "R8_ibu_warung", x = 101.6, z = 10, yaw = -90 },
 		{ model = "R8_bapak_ojek", x = 96, z = 56, yaw = 180 },
 		{ model = "R8_anak_anak", x = 214, z = 158, yaw = 90 },
 		{ model = "R8_anak_anak", x = 36, z = -75, yaw = 180 },

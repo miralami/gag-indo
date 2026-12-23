@@ -61,7 +61,7 @@ This is the only record of project state: replace lines, do not append history. 
 - **Filler houses:** look at `assets/rumah_warga/preview/sheet.jpg`, then approve the Studio import. The four-kampung
   grouping: yes or no.
 - **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".
-- **Redesign of balai desa, Pak RT, warung, musala and polsek (2026-12-24):** waiting for the owner's Gemini reference pictures; prompts given in chat. Nothing modelled yet.
+- **Redesigned hubs (2026-12-24):** balai desa, Pak RT, warung, musala and polsek from your references are in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-hub-redesign/`); say what to change. `UNVERIFIED`: prompt pop-ups, the ranking board, phone size; the camera passes through their walls. The police poster is plain stripes (no face), and Pak RT's house has no name sign.
 - **Padi shelf (BUG-030):** raised to 8 to 14 seeds per restock (was 2 to 10) so a new player is not left waiting. Yes or no.
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.
 - House colours, hub signs and the market front: agent's choice, yes or no.

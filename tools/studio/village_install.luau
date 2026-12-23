@@ -15,6 +15,7 @@ Install.assets = {
 	ImportMuka = 117867325759578,
 	ImportSet2 = 97824381898284,
 	ImportSet3 = 73838422962833,
+	ImportHubs = 118416975121155,
 }
 
 local function take(importName, folderName)
@@ -287,6 +288,48 @@ function Install.market(centres)
 	m:SetAttribute("SetModel", true)
 	m.Parent = set
 	return #m:GetChildren()
+end
+
+-- The five redesigned hubs (assets/desa_hubs, data in hubs_data.luau) become VillageSet models Hub_<name>: one
+-- mesh, box colliders, and attributes for the sign boards and spots. A model's pivot is the centre of its
+-- footprint on the ground, front +Z. The data is in Blender axes (z up, front -y).
+function Install.hubs(data)
+	local source = assert(ServerStorage:FindFirstChild("ImportHubs"), "ImportHubs is not in ServerStorage")
+	local set = ServerStorage.VillageSet
+	local function at(x, y, z)
+		return Vector3.new(x, z, -y)
+	end
+	local count = 0
+	for name, info in data do
+		local mesh = source:FindFirstChild("hub_" .. name, true)
+		assert(mesh and mesh:IsA("MeshPart"), "no mesh for " .. name)
+		local old = set:FindFirstChild("Hub_" .. name)
+		if old then
+			old:Destroy()
+		end
+		local model = Instance.new("Model")
+		model.Name = "Hub_" .. name
+		mesh.Anchored, mesh.CanCollide, mesh.CanQuery, mesh.CanTouch = true, false, false, false
+		mesh.CFrame = CFrame.new(at(table.unpack(info.centre))) * HALF
+		mesh.Parent = model
+		for _, b in info.boxes do
+			local box = Instance.new("Part")
+			box.Name = "Collider"
+			box.Size = Vector3.new(b[1], b[3], b[2])
+			box.Position = at(b[4], b[5], b[6])
+			box.Anchored, box.Transparency, box.CastShadow, box.CanTouch = true, 1, false, false
+			box.Parent = model
+		end
+		for key, s in info.signs do
+			model:SetAttribute("Sign_" .. key, at(s[1], s[2], s[3]))
+			model:SetAttribute("Size_" .. key, Vector2.new(s[4], s[5]))
+		end
+		model.WorldPivot = CFrame.new()
+		model.Parent = set
+		count += 1
+	end
+	source:Destroy()
+	return count
 end
 
 return Install

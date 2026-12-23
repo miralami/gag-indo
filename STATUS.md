@@ -58,6 +58,9 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Waiting on the designer
 
+- **Bigger private plots (proposal, nothing built):** `docs/v2/visual/mockups/denah_lahan_besar.jpg` and
+  `denah_isi_lahan.jpg`: ten 88 x 88 plots outside the channels, livestock and processing zones. Longer walk to
+  the market; livestock is after launch in the plan.
 - **Kampung and the five filler houses:** walk through them and say what to move or change.
 - **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".
 - **Redesigned hubs (2026-12-24):** balai desa, Pak RT, warung, musala and polsek from your references are in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-hub-redesign/`); say what to change. Prompts and the ranking board `SEEN-IN-STUDIO` in Play (no ranking rows yet). `UNVERIFIED`: phone size. The camera passes through their walls. The police poster is plain stripes (no face), and Pak RT's house has no name sign.

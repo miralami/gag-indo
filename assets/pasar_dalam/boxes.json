@@ -1,0 +1,831 @@
+{
+ "frame": "x right, y up, z toward the front; studs from each model origin",
+ "boards": [
+  {
+   "item": "lapak_sayur",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_bumbu",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_ikan",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_daging",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_kelontong",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_baju",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "lapak_bibit",
+   "centre": [
+    0,
+    8.95,
+    5.4
+   ],
+   "size": [
+    4.9,
+    1.0
+   ],
+   "facing": "+Z"
+  },
+  {
+   "item": "meja_timbang",
+   "centre": [
+    0,
+    10.4,
+    -1.06
+   ],
+   "size": [
+    9.0,
+    1.4
+   ],
+   "facing": "+Z"
+  }
+ ],
+ "colliders": {
+  "lapak_sayur": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.8,
+     2.15
+    ],
+    "size": [
+     9.2,
+     3.6,
+     2.5
+    ]
+   }
+  ],
+  "lapak_bumbu": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.8,
+     2.15
+    ],
+    "size": [
+     9.2,
+     3.6,
+     2.5
+    ]
+   }
+  ],
+  "lapak_ikan": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.95,
+     1.65
+    ],
+    "size": [
+     9.2,
+     3.9,
+     3.9
+    ]
+   }
+  ],
+  "lapak_daging": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.8,
+     2.15
+    ],
+    "size": [
+     9.2,
+     3.6,
+     2.5
+    ]
+   }
+  ],
+  "lapak_kelontong": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.8,
+     2.15
+    ],
+    "size": [
+     9.2,
+     3.6,
+     2.5
+    ]
+   }
+  ],
+  "lapak_baju": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.5,
+     2.2
+    ],
+    "size": [
+     9.2,
+     3.0,
+     2.0
+    ]
+   }
+  ],
+  "lapak_bibit": [
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.7,
+     4.5,
+     -3.6
+    ],
+    "size": [
+     0.5,
+     9,
+     0.5
+    ]
+   },
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.3,
+     2.5
+    ],
+    "size": [
+     9.2,
+     2.6,
+     1.8
+    ]
+   }
+  ],
+  "meja_timbang": [
+   {
+    "name": "meja",
+    "centre": [
+     0.0,
+     1.8,
+     -0.0
+    ],
+    "size": [
+     9.0,
+     3.6,
+     2.6
+    ]
+   },
+   {
+    "name": "karung",
+    "centre": [
+     -6.0,
+     1.2,
+     -0.3
+    ],
+    "size": [
+     2.0,
+     2.4,
+     2.0
+    ]
+   },
+   {
+    "name": "karung",
+    "centre": [
+     -5.8,
+     1.2,
+     2.1
+    ],
+    "size": [
+     2.0,
+     2.4,
+     2.0
+    ]
+   },
+   {
+    "name": "karung",
+    "centre": [
+     6.0,
+     1.2,
+     -0.2
+    ],
+    "size": [
+     2.0,
+     2.4,
+     2.0
+    ]
+   },
+   {
+    "name": "karung",
+    "centre": [
+     6.1,
+     1.2,
+     2.2
+    ],
+    "size": [
+     2.0,
+     2.4,
+     2.0
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     -4.6,
+     5.0,
+     -1.5
+    ],
+    "size": [
+     0.4,
+     10,
+     0.4
+    ]
+   },
+   {
+    "name": "tiang",
+    "centre": [
+     4.6,
+     5.0,
+     -1.5
+    ],
+    "size": [
+     0.4,
+     10,
+     0.4
+    ]
+   }
+  ]
+ },
+ "stats": {
+  "lapak_sayur": {
+   "tris": 1445,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_bumbu": {
+   "tris": 1672,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_ikan": {
+   "tris": 549,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_daging": {
+   "tris": 878,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_kelontong": {
+   "tris": 1040,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_baju": {
+   "tris": 774,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "lapak_bibit": {
+   "tris": 1218,
+   "size_xyz": [
+    11.0,
+    9.66,
+    11.72
+   ]
+  },
+  "meja_timbang": {
+   "tris": 711,
+   "size_xyz": [
+    14.42,
+    5.04,
+    11.4
+   ]
+  },
+  "lantai_semen": {
+   "tris": 4,
+   "size_xyz": [
+    16.0,
+    16.0,
+    0.01
+   ]
+  },
+  "terpal_lorong": {
+   "tris": 104,
+   "size_xyz": [
+    15.76,
+    11.97,
+    2.67
+   ]
+  },
+  "lampu_gantung": {
+   "tris": 280,
+   "size_xyz": [
+    14.03,
+    1.0,
+    2.43
+   ]
+  }
+ },
+ "places_blender_xy_yaw": {
+  "L1": [
+   "lapak_sayur",
+   -17,
+   -31,
+   90
+  ],
+  "L2": [
+   "lapak_bumbu",
+   -17,
+   -20,
+   90
+  ],
+  "L3": [
+   "lapak_ikan",
+   -17,
+   -9,
+   90
+  ],
+  "R1": [
+   "lapak_kelontong",
+   10,
+   -28,
+   -90
+  ],
+  "R2": [
+   "lapak_baju",
+   10,
+   -17,
+   -90
+  ],
+  "R3": [
+   "lapak_bibit",
+   10,
+   -6,
+   -90
+  ],
+  "R4": [
+   "lapak_daging",
+   26,
+   4,
+   0
+  ],
+  "R5": [
+   "lapak_sayur",
+   37,
+   4,
+   0
+  ],
+  "R6": [
+   "lapak_kelontong",
+   32,
+   -15,
+   0
+  ],
+  "B1": [
+   "lapak_bumbu",
+   -36,
+   4,
+   45
+  ],
+  "B2": [
+   "lapak_bibit",
+   -28,
+   15,
+   45
+  ]
+ }
+}

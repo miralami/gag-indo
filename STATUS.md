@@ -34,7 +34,7 @@ This is the only record of project state: replace lines, do not append history. 
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
    **Kampung:** the 17 filler houses are five new models in four clusters (river, musala, north, football
    field), `SEEN-IN-STUDIO` in Play (`docs/v2/evidence/2026-12-24-kampung/`). Phone fps `UNVERIFIED`. Possible
-   next step: thin the roadside props. Bug: plots 5 to 7 find no path to the Polsek prompt (not the houses).
+   next step: thin the roadside props.
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
    attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

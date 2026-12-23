@@ -953,12 +953,11 @@ function Builder.new(plan)
 		end
 		local bal = built.balai
 		words(bal, k, "BALAI DESA", "balai", "name")
-		-- the ranking board: the client draws the leaderboard on the tagged part
-		local size = bal:GetAttribute("Size_ranking")
+		-- the ranking board: the client draws the leaderboard on the tagged part (8 x 5 fits its title)
 		local ranking = part(
 			k,
 			"PapanPeringkat",
-			Vector3.new(size.X, size.Y, 0.2),
+			Vector3.new(8, 5, 0.2),
 			hubFrame("balai") * CFrame.new(bal:GetAttribute("Sign_ranking")) * CFrame.Angles(0, math.pi, 0),
 			M.WoodPlanks,
 			Color3.fromRGB(122, 79, 46)

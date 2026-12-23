@@ -67,6 +67,14 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
   build and capture without asking. Saving and publishing still follow Hard limits.
 - **Studio:** there is one Studio and one checkout, so only one session drives Studio at a time and
   parallel writers never share a file. Scripts change through Rojo, never inside Studio.
+- **Spend tokens on work, not on re-checking** (owner, 2026-12-24). Measured on one long session: 39% re-read history and
+  instructions, 32% agents, 7% photos. So:
+  - One session per big job. Past about 200k tokens of context, finish the step, update `STATUS.md`, then compact or start
+    fresh: a step at 600k costs twice a step at 200k.
+  - Build the whole feature first. While building, use Lune tests and one text check in Edit. Play **once** at the end with one
+    checklist script and at most four photos. If something fails, repeat only that part.
+  - One judging agent per milestone, not per round. No agent for what a script or one look can answer.
+  - Read the lines you need, and keep command output short.
 - **Unattended runs**, only when the owner asks for one: work down "Next" in `STATUS.md`, committing each
   item. Mark an item `BLOCKED — <reason>` after two failed attempts and move on. Finish when every item
   is done or blocked, then report commits, blocks and decisions.

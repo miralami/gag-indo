@@ -12,7 +12,7 @@ Install.assets = {
 	ImportCrops = 101304437642602,
 	ImportRoads = 120685212822413,
 	ImportSet = 81554944186485,
-	ImportMuka = 124609013913016,
+	ImportMuka = 117867325759578,
 	ImportSet2 = 97824381898284,
 	ImportSet3 = 73838422962833,
 }

@@ -1,6 +1,6 @@
 --!strict
--- Rideable village vehicles: the motorbike and the becak. OFF until the owner decides (no new gameplay before
--- Gate 1, MASTER_PLAN §4). To try them in Studio without touching this file: set the boolean attribute
+-- Rideable village vehicles: the motorbike and the becak, an extra next to the MVP (D26). OFF until getting off with
+-- the phone's jump button and two players on one becak are seen working. To try them in Studio without touching this file: set the boolean attribute
 -- `NaikMotor` on ServerStorage before Play. The attribute is ignored in a published server.
 --
 -- `kinds` is keyed by the name of the model in the map. Lengths in studs, angles in degrees, for a model at

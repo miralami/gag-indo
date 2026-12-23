@@ -202,8 +202,8 @@ function Builder.new(plan)
 	end
 
 	-- Words on a board that a model already has: an invisible sheet with the text on both sides.
-	local function signText(parent, text, cf, w, h, thick)
-		local face = board(parent, text, cf, w, h)
+	local function signText(parent, text, cf, w, h, thick, ink)
+		local face = board(parent, text, cf, w, h, nil, ink)
 		face.Transparency = 1
 		face.CanCollide, face.CastShadow = false, false
 		face.Size = Vector3.new(w, h, thick or 0.1)
@@ -871,6 +871,21 @@ function Builder.new(plan)
 		muka.Parent = k
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 20.5, 53.75), 22, 3.7)
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 8.9, -44.5), 33, 4.8)
+		-- the cloth banners of the front, at the places in assets/pasar_muka/boxes.json
+		for _, b in
+			{
+				{ "BERAS & TELUR", -28.6, 14.95, 51.7, 6, 1.7 },
+				{ "PAKAIAN MURAH", -45.4, 14.95, 51.7, 6, 1.7, true },
+				{ "BUAH LOKAL", 28.6, 14.95, 51.7, 6, 1.7, true },
+				{ "SERVIS HP", 45.4, 14.95, 51.7, 6, 1.7 },
+				{ "BUKA", -13.9, 9.9, 52.95, 3.2, 1.6, true },
+				{ "TIDAK TERIMA UTANG", 13.9, 9.9, 52.95, 3.4, 1.8, true },
+			}
+		do
+			-- true: a light cloth, so dark letters
+			local ink = b[7] and Color3.fromRGB(58, 34, 24) or nil
+			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)
+		end
 
 		for _, side in { 1, -1 } do
 			local wall = tpl("pasar_samping"):Clone()

@@ -906,7 +906,8 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | 12 crops, ripe and growing, and one seedling | `assets/crops/` | 101304437642602 | 107320541149278 | original work | SEEN-IN-STUDIO |
 | Asphalt road meshes, made from the village plan | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
 | Village set: plants, vehicles, landmarks, bridge, lamp, rice patch | `assets/village_set/` | 81554944186485 | 135034822359558 (plants), 88883395248724 (built) | original work | SEEN-IN-STUDIO |
-| Market front hall and back wall | `assets/pasar_muka/` | 124609013913016 | 75394807261790 | original work | SEEN-IN-STUDIO |
+| Market front as painted shop bays, and back wall (Ragun) | `assets/pasar_muka/` | 117867325759578 | 105497100884541 | original work | SEEN-IN-STUDIO |
+| Ridden motorbike and becak, without baked stand and pedals (Ragun) | `assets/motor_jalan/`, `assets/becak_kayuh/` | 85405112028271, 94419825176472 | those of the parked models | original work | SEEN-IN-STUDIO |
 | Village set 2: Bang Jago's den, rest huts, signposts, garden soil, market side walls, food cart, chickens, plants | `assets/village_set2/` | 97824381898284 | 118338135222318 (built), 138627666175591 (nature) | original work | SEEN-IN-STUDIO |
 | Village set 3: watch post with a cell, gate, market side shops, garden soil, cassava, torch, becak and yard props | `assets/village_set3/` | 73838422962833 | 98954536977249 | original work | SEEN-IN-STUDIO |
 

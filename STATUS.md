@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-23 · suite 2,167 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,192 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -29,13 +29,16 @@ This is the only record of project state: replace lines, do not append history. 
 ## Next
 
 1. **Map v2, next round:** round 3 is built and `SEEN-IN-STUDIO`: blind visual scores 3.0, 3.1, 3.4, 3.3 of 5 (target about 4).
-   `UNVERIFIED`: the jail camera at the front of the cell (last code change, not seen in Play).
+   The market front is now Ragun's painted shop bays; the jail camera faces the cell (both `SEEN-IN-STUDIO` 2026-12-24).
    Weakest now: crops and trees, which are Ragun's issues on the board. To rebuild: copy `tools/studio/village_{plan,build,install}.luau` to
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
    attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
-3. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
-4. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
+3. **Extra (D26): rideable motorbike and becak**, merged from Ragun, off by default (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24 at phone
+   size: getting on, driving both, and a raid taking the rider off. `UNVERIFIED`: getting off with the phone's jump button, two players
+   on a becak. Switch on after that (the transport issue on the board).
+4. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
+5. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 
 ## Gate 1 (detail: `docs/testing/GATE1.md`)
 

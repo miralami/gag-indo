@@ -38,6 +38,8 @@ This is the only record of project state: replace lines, do not append history. 
    a raid taking the rider off; the owner got off without trouble in Studio. `UNVERIFIED`: a real phone, and two players on one becak.
 4. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
 5. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
+6. **Village places with a purpose** (Ragun, ideas): workshop, tool and supply shops, animal feed, fruit trader, vehicle dealer and more, with an order
+   of work, in `docs/improvements/TEMPAT_DESA.md`. Nothing built yet.
 
 ## Gate 1 (detail: `docs/testing/GATE1.md`)
 

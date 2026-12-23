@@ -213,8 +213,9 @@ local function onOccupant(bike: Bike)
 end
 
 -- Turn a parked model into a bike: one collider that carries everything else, a seat and a prompt.
-local function prepare(model: Model, kind: Config.Kind)
+local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	local shape = kind.body
+	local pedals = if template and MotorPedals.swapMesh(model, template) then kind.pedals else nil
 	local scale = model:GetScale()
 	local base = model:GetPivot()
 	local pieces = {}
@@ -264,10 +265,13 @@ local function prepare(model: Model, kind: Config.Kind)
 	end
 	model.PrimaryPart = root
 	MotorWheels.attach(model, root, kind, scale)
-	MotorPedals.attach(model, root, kind, scale)
+	if pedals then
+		MotorPedals.attach(model, root, kind, scale)
+		model:SetAttribute("Engkol", true) -- tells the client to wait for the crank
+	end
 
 	-- the rider's right is -X, because the bike looks along +Z
-	local grip, pedals = shape.grip, kind.pedals
+	local grip = shape.grip
 	for side, sign in { Left = 1, Right = -1 } do
 		local bar = Instance.new("Attachment")
 		bar.Name = "Setang" .. side
@@ -379,21 +383,19 @@ function MotorService.start()
 	if not MotorRide.allowed(Config.enabled, RunService:IsStudio(), preview) then
 		return
 	end
+	local templates: { [string]: MeshPart } = {}
+	for name, kind in Config.kinds do
+		local template = MotorPedals.takeTemplate(kind)
+		if template then
+			templates[name] = template
+		elseif kind.pedals then
+			print(`[MotorService] no "{kind.pedals.model}" in this place: {name} keeps its still pedals`)
+		end
+	end
 	for _, model in workspace:GetDescendants() do
 		local kind = Config.kinds[model.Name]
 		if kind and model:IsA("Model") then
-			prepare(model, kind)
-		end
-	end
-	for name, kind in Config.kinds do
-		local models = {}
-		for _, bike in bikes do
-			if kind.pedals and bike.model.Name == name then
-				table.insert(models, bike.model)
-			end
-		end
-		if #models > 0 then
-			task.spawn(MotorPedals.cutBaked, models, kind)
+			prepare(model, kind, templates[model.Name])
 		end
 	end
 	print(`[MotorService] {#bikes} motorbikes and becak ready`)

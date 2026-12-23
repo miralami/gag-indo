@@ -63,7 +63,7 @@ local function gather(model: Model): Look?
 			table.insert(plates, { weld = weld, home = weld.C0, side = side })
 		end
 	end
-	if kind.pedals and (not crank or #plates < 2 or #feet < 2) then
+	if model:GetAttribute("Engkol") and (not crank or #plates < 2 or #feet < 2) then
 		return nil
 	end
 	return {

@@ -1,8 +1,9 @@
--- MotorPedals: a becak crank that turns. The model is one mesh with its pedals baked in, so those are cut out of
--- it once, every becak gets the cut mesh, and a crank made of parts goes in their place. The client turns it
--- (client/Vehicle/MotorEffects). If the cut fails the old pedals simply stay.
+-- MotorPedals: a becak crank that turns. The parked model is one mesh with its pedals baked in, and Roblox cannot cut
+-- them out (the mesh is not a closed solid), so a ridden becak wears a second mesh without them
+-- (assets/becak_kayuh) and a crank made of parts, which client/Vehicle/MotorEffects turns. A place without that mesh
+-- keeps the parked becak and its still pedals.
 
-local GeometryService = game:GetService("GeometryService")
+local ServerStorage = game:GetService("ServerStorage")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Motor)
 
@@ -43,6 +44,14 @@ function MotorPedals.attach(model: Model, root: BasePart, kind: Config.Kind, sca
 	local centre = Vector3.new(0, pedals.height - kind.body.centreHeight, -pedals.back) * scale
 	local axle = piece("Engkol", Vector3.new(pedals.apart * 1.35, 0.16, 0.16) * scale, CHROME)
 	weldTo(root, axle, CFrame.new(centre))
+	local ring = piece("Gir", Vector3.new(0.08, pedals.ring * 2, pedals.ring * 2) * scale, RUBBER)
+	ring.Shape = Enum.PartType.Cylinder -- lies along X, which is the axle
+	ring.CFrame = axle.CFrame * CFrame.new(0.3 * scale, 0, 0)
+	local fix = Instance.new("WeldConstraint")
+	fix.Part0 = axle
+	fix.Part1 = ring
+	fix.Parent = ring
+	ring.Parent = axle
 	for name, side in { PijakLeft = 1, PijakRight = -1 } do
 		local arm = piece("Lengan", Vector3.new(0.1, pedals.radius, 0.12) * scale, CHROME)
 		arm.CFrame = axle.CFrame * CFrame.new(Vector3.new(pedals.apart * 0.63, pedals.radius / 2, 0) * side * scale)
@@ -59,69 +68,53 @@ function MotorPedals.attach(model: Model, root: BasePart, kind: Config.Kind, sca
 	axle.Parent = model
 end
 
-local function findMesh(model: Model): MeshPart?
-	for _, child in model:GetChildren() do
-		if child:IsA("MeshPart") then
-			return child
-		end
-	end
-	return nil
+local function findMesh(model: Instance): MeshPart?
+	return if model:IsA("MeshPart") then model else model:FindFirstChildWhichIsA("MeshPart", true)
 end
 
--- Cut the baked pedals out of the first mesh and give every model a copy. Yields; call it from its own thread.
-function MotorPedals.cutBaked(models: { Model }, kind: Config.Kind)
-	local pedals = kind.pedals
-	local source = models[1] and findMesh(models[1])
-	if not pedals or not source or not source.Parent then
-		return
-	end
-	local scale = models[1]:GetAttribute("MotorScale")
-	local root = models[1].PrimaryPart
-	if type(scale) ~= "number" or not root then
-		return
-	end
-	local base = root.CFrame * CFrame.new(0, -kind.body.centreHeight * scale, 0)
-	local knives = {}
-	for _, box in pedals.baked do
-		local knife = Instance.new("Part")
-		knife.Size = box.size * scale
-		knife.CFrame = base * CFrame.new(box.at * scale)
-		table.insert(knives, knife)
-	end
-	local place = base:ToObjectSpace(source.CFrame)
-	local ok, result = pcall(function()
-		return GeometryService:SubtractAsync(source, knives, {
-			CollisionFidelity = Enum.CollisionFidelity.Box,
-			RenderFidelity = Enum.RenderFidelity.Automatic,
-			SplitApart = false,
-		})
-	end)
-	for _, knife in knives do
-		knife:Destroy()
-	end
-	local cut = ok and result[1]
-	if not cut then
-		warn(`[MotorPedals] kept the baked pedals: {result}`)
-		return
-	end
-	local shift = source.CFrame:ToObjectSpace(cut.CFrame)
-	cut.Name = source.Name
-	cut.CanCollide, cut.CanTouch, cut.CanQuery, cut.Massless = false, false, false, true
-	cut.Anchored = false
-	for _, model in models do
-		local mesh, body = findMesh(model), model.PrimaryPart
-		if mesh and body then
-			local copy = cut:Clone()
-			copy.CFrame = body.CFrame * CFrame.new(0, -kind.body.centreHeight * scale, 0) * place * shift
-			local hold = Instance.new("WeldConstraint")
-			hold.Part0 = body
-			hold.Part1 = copy
-			hold.Parent = copy
-			copy.Parent = model
-			mesh:Destroy()
+-- Take the imported pedal-free model out of the world, or nil when this place does not have it.
+function MotorPedals.takeTemplate(kind: Config.Kind): MeshPart?
+	local name = kind.pedals and kind.pedals.model
+	local found = name and (ServerStorage:FindFirstChild(name, true) or workspace:FindFirstChild(name, true))
+	local mesh = found and findMesh(found)
+	if found and mesh then
+		mesh.Parent = nil
+		if found ~= mesh then
+			found:Destroy()
 		end
 	end
-	cut:Destroy()
+	return mesh
+end
+
+-- Put the pedal-free mesh where the parked one was. Both have the same outer size and the same texture layout, so
+-- the new one takes its size, place and texture from the old one.
+function MotorPedals.swapMesh(model: Model, template: MeshPart): boolean
+	local old = findMesh(model)
+	if not old then
+		return false
+	end
+	local new = template:Clone()
+	new:ClearAllChildren()
+	new.Name = old.Name
+	new.Size = old.Size
+	new.CFrame = old.CFrame
+	new.Anchored = old.Anchored
+	new.Color = old.Color
+	new.Material = old.Material
+	new.TextureID = old.TextureID
+	new.CastShadow = old.CastShadow
+	for _, child in old:GetChildren() do
+		if child:IsA("SurfaceAppearance") then
+			child:Clone().Parent = new
+		end
+	end
+	new.PivotOffset = old.PivotOffset
+	new.Parent = old.Parent
+	if model.PrimaryPart == old then
+		model.PrimaryPart = new -- the model's pivot follows its primary part
+	end
+	old:Destroy()
+	return true
 end
 
 return MotorPedals

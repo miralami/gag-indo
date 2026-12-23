@@ -35,7 +35,8 @@ export type Kind = {
 		apart: number,
 		ratio: number,
 		sole: number,
-		baked: { { at: Vector3, size: Vector3 } },
+		ring: number,
+		model: string,
 	}?,
 	tub: { seatHeight: number, seatAhead: number, baskets: { Vector3 } }?,
 }
@@ -129,7 +130,7 @@ kinds.becak = {
 	body = {
 		size = Vector3.new(3.5, 3, 7.4),
 		centreHeight = 2.7,
-		seatHeight = 3.6,
+		seatHeight = 3.3,
 		seatBack = 1.75,
 		seatTilt = 8,
 		grip = Vector3.new(1, 4.25, -0.45),
@@ -146,20 +147,16 @@ kinds.becak = {
 		volume = 0.45,
 		bell = 9125390321, -- Bicycle Bell Ringing, ProSoundEffects: rung on getting on
 	},
+	-- keep these and seatHeight equal to assets/becak_kayuh/build_becak_kayuh.py
 	pedals = {
-		height = 1.3, -- the middle of the crank
-		back = 1.05,
-		radius = 0.5,
+		model = "becak_kayuh", -- the mesh without baked pedals, anywhere in ServerStorage or Workspace
+		height = 2.2, -- the middle of the crank, high enough for a short R15 leg to reach
+		back = 1.2,
+		radius = 0.35,
+		ring = 0.38,
 		apart = 0.75, -- each foot's distance from the middle
 		ratio = 0.55, -- turns for one turn of a wheel
 		sole = 0.15, -- the ankle rides this far above the pedal
-		-- the pedals and arms baked into the mesh, to be cut away
-		baked = {
-			{ at = Vector3.new(0.78, 1.86, -1.05), size = Vector3.new(0.7, 0.3, 0.52) },
-			{ at = Vector3.new(0.45, 1.7, -1.05), size = Vector3.new(0.13, 0.36, 0.16) },
-			{ at = Vector3.new(-0.78, 0.76, -1.05), size = Vector3.new(0.7, 0.3, 0.52) },
-			{ at = Vector3.new(-0.45, 1.05, -1.05), size = Vector3.new(0.13, 0.7, 0.16) },
-		},
 	},
 	-- the front: a bench for a passenger, or baskets with what the driver carries (front floor, bench, on top)
 	tub = {

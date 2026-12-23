@@ -42,7 +42,8 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
 
 ## Working rules
 
-- **Scope:** bugs outrank features. No new gameplay system before Gate 1 passes (Master Plan §4).
+- **Scope** (D26): the MVP (Gate 1) must get there. Order: bugs, then open MVP work, then extras. Extra features are
+  welcome next to it when they have an on/off flag in config, a spec, and leave the first session and the MVP flows unharmed.
 - **Tests:** while iterating, run `lune run tests/run.luau -- <name>`. Before every commit the full
   `lune run tests/run.luau` passes, `selene src` is 0/0/0, and stylua has run on the files you changed.
   New logic and every fixed bug get a spec, registered in `tests/run.luau`.

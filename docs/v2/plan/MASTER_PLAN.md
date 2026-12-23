@@ -69,8 +69,8 @@ releases. This replaces D3.
 
 1. **Seen running, or not done.** A change is done when it has been observed in a Studio playtest
    and the evidence is saved (`AGENTS.md`, "Proof"). Lune tests are required and are not enough.
-2. **Feel before features.** No new gameplay system is started before Gate 1 passes. Until then
-   every hour goes into making what exists feel, look and sound great.
+2. **The MVP gets there first (D26).** Bugs and open Gate 1 work outrank everything. An extra feature may be built
+   alongside when it has its own on/off flag, a spec, and does not touch the first session or slow Gate 1 down.
 3. **The satire is the product.** If a screen, sound or line could belong to any farming game,
    it is not finished. Indonesian specifics, per `visual/ART.md` pillar 4 and D7 (fictional names, real stereotypes).
 4. **Phone first.** Judge every change on the mobile emulator at phone size before desktop.
@@ -147,7 +147,8 @@ Many people touch these:
 
 ## 6. After Gate 1
 
-Each phase has a gate. No phase starts before the previous gate passes.
+Each phase has a gate. Parts of a later phase may be built early as an extra (D26); the phase itself does not count
+as started before the previous gate passes.
 
 ### Phase 2 — Depth: hours 1 to 20
 

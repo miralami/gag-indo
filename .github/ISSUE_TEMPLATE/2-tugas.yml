@@ -5,7 +5,7 @@ body:
     id: konteks
     attributes:
       label: Konteks
-      description: Fitur gameplay baru menunggu Gate 1 lolos.
+      description: Fitur tambahan boleh, asal MVP tetap sampai. Beri label "fitur tambahan" dan saklar hidup/mati.
     validations:
       required: true
   - type: textarea

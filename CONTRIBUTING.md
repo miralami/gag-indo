@@ -45,8 +45,9 @@ Semua tugas ada di board [Juragan Desa](https://github.com/miralami/gag-indo/pro
 | Keputusan desain, verdict visual | @miralami | `docs/v2/plan/DECISIONS.md` |
 
 Dua orang jangan mengubah file yang sama di waktu yang sama. Kalau harus, bilang dulu di chat.
-Fitur gameplay baru belum boleh dimulai sebelum Gate 1 lolos (`docs/v2/plan/MASTER_PLAN.md` §4);
-ambil tugas dari board (lihat "Ambil tugas").
+Fitur tambahan boleh dibuat di samping MVP, asal MVP tetap sampai (D26). Syaratnya: tugas P0 milikmu tidak tertunda,
+fitur punya saklar hidup/mati di config, punya tes, dan tidak mengganggu sesi pertama. Buat issue dulu dengan label
+`fitur tambahan`, lalu ambil tugas dari board (lihat "Ambil tugas").
 
 ## Setup
 

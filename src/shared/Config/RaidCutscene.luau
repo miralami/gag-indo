@@ -41,22 +41,17 @@ RaidCutscene.shots = {
 
 RaidCutscene.kinds = { "establish", "zoom", "walkin", "letter" }
 
--- Real world anchors for the cutscene's focus labels (Track F). Values are the NPC front spots of the
--- designer map (src/server/World/MapSpec.luau V1_NPC_SPOTS, map layout v1.1) plus the plaza road
--- cross, in world studs, as plain {x, y, z} tables so this stays pure and Lune-testable (no Vector3
--- here). A shot's `focus` names one of these; the client looks at it instead of framing the local
--- player. `nil` means "no real anchor yet" and the client keeps its player-relative fallback.
--- `facing` is the unit {x, z} direction the NPC faces and the camera eye stands on (before the shot's
--- yaw offset); it defaults to north (0, -1), the side the old greybox NPCs fronted. In map v1 the
--- Pak RT and police NPCs stand on the south (door) side of their hubs and face south, so their
--- facing is (0, 1): the eye must not sit behind the building. The anchor is at head height (~5.7
--- above the feet, NpcFactory) so the camera frames the person, not the building roof behind them.
--- The "road" focus aims down the plaza road cross. Framing quality is a designer judgement
--- (visual plan §8).
+-- World anchors for the cutscene's focus labels. Values are the NPC front spots of the designer map
+-- (src/server/World/MapSpec.luau V1_NPC_SPOTS, map v2) and the path in front of the market, in studs, as plain
+-- {x, y, z} tables so this stays pure and Lune-testable. A shot's `focus` names one of these; the client looks at
+-- it instead of framing the local player. `nil` means no anchor, and the client keeps its player-relative
+-- fallback. `facing` is the unit {x, z} direction the NPC faces and the camera eye stands on (before the shot's
+-- yaw offset); it defaults to north (0, -1). The eye must not sit behind the building. The anchor is at head
+-- height (about 5.7 above the feet) so the camera frames the person, not the roof behind them.
 RaidCutscene.focusAnchors = {
-	kades = { x = 84.5, y = 5.7, z = -83, facing = { x = 0, z = 1 } }, -- Pak RT NPC front spot (MapSpec.V1_NPC_SPOTS pakrt), head height
-	police_chief = { x = -75.5, y = 5.7, z = -94.5, facing = { x = 0, z = 1 } }, -- Polisi NPC front spot (MapSpec.V1_NPC_SPOTS polisi), head height
-	road = { x = 0, y = 2, z = -28 }, -- plaza road cross, just north of the spawn
+	kades = { x = 45.34, y = 5.7, z = -145.69, facing = { x = -0.104528, z = 0.994522 } }, -- MapSpec.V1_NPC_SPOTS pakrt
+	police_chief = { x = 78.5, y = 5.7, z = -55.5, facing = { x = -1, z = 0 } }, -- MapSpec.V1_NPC_SPOTS polisi
+	road = { x = 0, y = 2, z = -28 }, -- where the alun-alun path meets the market front
 }
 
 -- Pure resolver: the anchor for a focus label, or nil (no anchor -> caller's fallback).

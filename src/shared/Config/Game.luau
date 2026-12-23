@@ -25,6 +25,21 @@ function Game.plotCenter(index: number): (number, number)
 	return math.cos(angle) * Game.plotRadius, math.sin(angle) * Game.plotRadius
 end
 
+-- Plots next to each other on map v2: three hamlets, P1-P4, P5-P7 and P8-P10. Numbers that follow each other
+-- across a hamlet border are hundreds of studs apart, so they are not neighbours (gotong royong, sabotage).
+Game.plotNeighbors = {
+	{ 2 },
+	{ 1, 3 },
+	{ 2, 4 },
+	{ 3 },
+	{ 6 },
+	{ 5, 7 },
+	{ 6 },
+	{ 9 },
+	{ 8, 10 },
+	{ 9 },
+}
+
 Game.interactDistance = 16 -- server-side distance check for tiles/NPCs
 Game.npcDistance = 18 -- Pak RT / Pos Polisi
 Game.autoQuality = 0.9

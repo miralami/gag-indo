@@ -1,0 +1,215 @@
+--!nocheck
+-- Turns the three uploaded model files into the templates that village_build and the game use (Edit-time tool).
+-- Insert each asset into ServerStorage under the name in `Install.assets`, then call Install.crops(),
+-- Install.roads(centres) and Install.set(centres). The centres are each mesh's middle in the GLB file; an imported
+-- mesh arrives turned half a circle, which `HALF` undoes. Only MeshParts are kept.
+
+local ServerStorage = game:GetService("ServerStorage")
+local HALF = CFrame.Angles(0, math.pi, 0)
+
+local Install = {}
+Install.assets = {
+	ImportCrops = 101304437642602,
+	ImportRoads = 120685212822413,
+	ImportSet = 81554944186485,
+	ImportMuka = 124609013913016,
+}
+
+local function take(importName, folderName)
+	local source = ServerStorage:FindFirstChild(importName)
+	assert(source, importName .. " is not in ServerStorage")
+	local old = ServerStorage:FindFirstChild(folderName)
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = folderName
+	folder.Parent = ServerStorage
+	for _, d in source:GetDescendants() do
+		if d:IsA("MeshPart") then
+			d.Anchored = true
+			d.Parent = folder
+		end
+	end
+	source:Destroy()
+	return folder
+end
+
+function Install.crops()
+	local folder = take("ImportCrops", "CropModels")
+	for _, p in folder:GetChildren() do
+		p.CFrame = CFrame.new()
+	end
+	return #folder:GetChildren()
+end
+
+function Install.roads(centres)
+	local folder = take("ImportRoads", "VillageRoads")
+	for _, p in folder:GetChildren() do
+		local c = centres[p.Name]
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+	end
+	return #folder:GetChildren()
+end
+
+-- Simple colliders: { size, centre } boxes, or { diameter, height } trunks. The meshes themselves never collide.
+local LEGS = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }
+local function legs(reach, width, height)
+	local out = {}
+	for _, l in LEGS do
+		table.insert(out, { Vector3.new(width, height, width), Vector3.new(l[1] * reach, height / 2, l[2] * reach) })
+	end
+	return out
+end
+local COLLIDERS = {
+	beringin = { { 9, 14 } },
+	beringin_kecil = { { 4.5, 9 } },
+	mangga = { { 2.4, 7 } },
+	randu = { { 2.8, 20 } },
+	kelapa = { { 1.8, 14 } },
+	pisang = { { 1.6, 6 } },
+	bambu = { { 4, 10 } },
+	lampu_jalan = { { 1, 11 } },
+	semak_a = {},
+	semak_b = {},
+	padi_petak = {},
+	motor_bebek = { { Vector3.new(1.8, 3.6, 7), Vector3.new(0, 1.8, 0) } },
+	angkot = { { Vector3.new(7.6, 8.4, 16.8), Vector3.new(0, 4.2, 0) } },
+	bangku = { { Vector3.new(7, 1.8, 2), Vector3.new(0, 0.9, 0) } },
+	menara_air = legs(4.6, 1.2, 20),
+	gardu_kentongan = legs(3.6, 0.9, 9),
+	halte = legs(3.4, 0.8, 8),
+	jembatan = {
+		{ Vector3.new(22, 1.6, 64), Vector3.new(0, -0.2, 0) },
+		{ Vector3.new(0.8, 4.4, 64), Vector3.new(-10.4, 2.2, 0) },
+		{ Vector3.new(0.8, 4.4, 64), Vector3.new(10.4, 2.2, 0) },
+	},
+}
+COLLIDERS.halte = {
+	{ Vector3.new(0.8, 8, 0.8), Vector3.new(-7.4, 4, -3.2) },
+	{ Vector3.new(0.8, 8, 0.8), Vector3.new(7.4, 4, -3.2) },
+	{ Vector3.new(0.8, 8, 0.8), Vector3.new(-7.4, 4, 3.2) },
+	{ Vector3.new(0.8, 8, 0.8), Vector3.new(7.4, 4, 3.2) },
+}
+
+function Install.set(centres)
+	local folder = take("ImportSet", "VillageSet")
+	local parts = folder:GetChildren()
+	for _, p in parts do
+		local base = p.Name:gsub("_%d$", "")
+		local m = folder:FindFirstChild(base .. "_model") or Instance.new("Model")
+		m.Name = base .. "_model"
+		m.Parent = folder
+		local c = centres[p.Name]
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.CollisionFidelity = Enum.CollisionFidelity.Box
+		-- hundreds of copies: let the engine drop to the light version early
+		p.RenderFidelity = Enum.RenderFidelity.Performance
+		-- leaves cast one soft shadow with their trunk; rice and bushes none
+		p.CastShadow = not (base == "padi_petak" or base:find("^semak"))
+		p.Parent = m
+	end
+	for _, m in folder:GetChildren() do
+		local base = m.Name:gsub("_model$", "")
+		m.Name = base
+		for _, q in COLLIDERS[base] or {} do
+			local box = Instance.new("Part")
+			box.Name = "Tabrak"
+			box.Anchored = true
+			box.Transparency = 1
+			box.CastShadow = false
+			if typeof(q[1]) == "Vector3" then
+				box.Size = q[1]
+				box.CFrame = CFrame.new(q[2])
+			else
+				box.Shape = Enum.PartType.Cylinder
+				box.Size = Vector3.new(q[2], q[1], q[1])
+				box.CFrame = CFrame.new(0, q[2] / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
+			end
+			box.Parent = m
+		end
+		if base == "lampu_jalan" then
+			local bulb = Instance.new("Part")
+			bulb.Name = "Bohlam"
+			bulb.Shape = Enum.PartType.Ball
+			bulb.Anchored, bulb.CanCollide, bulb.CastShadow = true, false, false
+			bulb.Size = Vector3.one * 0.9
+			bulb.CFrame = CFrame.new(0, 9.9, 3)
+			bulb.Material = Enum.Material.Neon
+			bulb.Color = Color3.fromRGB(255, 226, 158)
+			bulb.Parent = m
+		end
+		m.PrimaryPart = nil
+		m.WorldPivot = CFrame.new()
+		m:SetAttribute("SetModel", true)
+	end
+	return #folder:GetChildren()
+end
+
+-- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.
+local MUKA_BOXES = {
+	{ 2.4, 14.2, 2.4, -24.4, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, -24.4, 7.1, 40.5 },
+	{ 2.4, 14.2, 2.4, -32.8, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, -32.8, 7.1, 40.5 },
+	{ 2.4, 14.2, 2.4, -41.2, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, -41.2, 7.1, 40.5 },
+	{ 3, 14.2, 3, -49.6, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, -49.6, 7.1, 40.5 },
+	{ 6.5, 3.4, 2.3, -28.6, 1.7, 41.85 },
+	{ 6.5, 3.4, 2.3, -45.4, 1.7, 41.85 },
+	{ 2.4, 14.2, 2.4, 24.4, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, 24.4, 7.1, 40.5 },
+	{ 2.4, 14.2, 2.4, 32.8, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, 32.8, 7.1, 40.5 },
+	{ 2.4, 14.2, 2.4, 41.2, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, 41.2, 7.1, 40.5 },
+	{ 3, 14.2, 3, 49.6, 7.1, 50.5 },
+	{ 1.4, 14.2, 1.4, 49.6, 7.1, 40.5 },
+	{ 6.5, 3.4, 2.3, 28.6, 1.7, 41.85 },
+	{ 6.5, 3.4, 2.3, 45.4, 1.7, 41.85 },
+	{ 5.7, 17, 4.7, -13.9, 8.5, 50.6 },
+	{ 5.7, 17, 4.3, -13.9, 8.5, 41.8 },
+	{ 5.7, 17, 4.7, 13.9, 8.5, 50.6 },
+	{ 5.7, 17, 4.3, 13.9, 8.5, 41.8 },
+	{ 100.4, 22.2, 4.1, 0, 11.1, -42.25 },
+	{ 2.4, 13.6, 2.4, -18.6, 6.8, -45.8 },
+	{ 2.4, 13.6, 2.4, 18.6, 6.8, -45.8 },
+}
+
+-- The market front as one model, "PasarMuka" in VillageSet, in the frame of the market hub (front +Z).
+function Install.market(centres)
+	local set = ServerStorage:FindFirstChild("VillageSet")
+	local old = set:FindFirstChild("PasarMuka")
+	if old then
+		old:Destroy()
+	end
+	local folder = take("ImportMuka", "PasarMukaParts")
+	local m = Instance.new("Model")
+	m.Name = "PasarMuka"
+	for _, p in folder:GetChildren() do
+		local c = centres[p.Name]
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.CollisionFidelity = Enum.CollisionFidelity.Box
+		p.Parent = m
+	end
+	folder:Destroy()
+	for _, b in MUKA_BOXES do
+		local box = Instance.new("Part")
+		box.Name = "Tabrak"
+		box.Anchored = true
+		box.Transparency = 1
+		box.CastShadow = false
+		box.Size = Vector3.new(b[1], b[2], b[3])
+		box.CFrame = CFrame.new(b[4], b[5], b[6])
+		box.Parent = m
+	end
+	m.WorldPivot = CFrame.new()
+	m:SetAttribute("SetModel", true)
+	m.Parent = set
+	return #m:GetChildren()
+end
+
+return Install

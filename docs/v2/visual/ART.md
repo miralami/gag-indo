@@ -97,6 +97,22 @@ first. A scene uses at most 3 dominant hues plus `tinta`.
 - **Budget:** instancing and shared textures. Target 60 fps on mid-range Android. Textures are
   atlased and small. Contour effects only on objects within about 60 studs.
 
+### Scale (D25, owner 2026-12-23)
+
+The village house is the yardstick: `rumah_desa` at scale 1.1 is 28 x 29 studs, 23.5 high, with a 5 x 9.4 door. Its size
+is right; everything else is sized against it, a little larger than life where that helps play. Not 1:1.
+
+| Thing | Target (studs) |
+|---|---|
+| Player | 5.3 tall |
+| Doors and walk-through openings | 9 to 10 high, 5 or wider; market aisles 10 or wider |
+| Counters and tables | 3.5 to 4 high; roof edge of a stall 9 or higher |
+| Village house | 28 x 29 x 23.5 (reference, do not change) |
+| Pasar (biggest building in the village) | about 100 x 87, 38 high (`pasar_diorama` at scale 1.0) |
+| Balai desa, Pak RT, police | clearly bigger than a house: 1.3 to 1.8 times its width |
+| Ripe crops | 3 to 6 tall, so they read from the plot gate; tree crops 7 to 9 |
+| Street props (barrels, crates, benches, carts) | about 1.3 times real size |
+
 ## 6. Characters and NPCs
 
 - Players keep their **R15 avatar**. We do not restyle the player.

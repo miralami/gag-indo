@@ -1,5 +1,5 @@
 --!nocheck
--- CropModels: the ripe-crop mesh is optional and never replaces a growing or oplosan crop's own look.
+-- CropModels: crop meshes are optional and never replace an oplosan crop's own look.
 
 return function(t, Env)
 	local expect = t.expect
@@ -10,21 +10,24 @@ return function(t, Env)
 			CropModels = Env.new():require("server/Farm/CropModels")
 		end)
 
-		t:it("is only for ripe, honest crops", function()
-			expect(CropModels.usable("siap", false)):toBe(true)
-			expect(CropModels.usable("siap", true)):toBe(false)
-			expect(CropModels.usable("bibit", false)):toBe(false)
-			expect(CropModels.usable("tumbuh", false)):toBe(false)
+		t:it("has a mesh name for every honest stage and none for an oplosan crop", function()
+			expect(CropModels.lookName("singkong", "siap", false)):toBe("singkong")
+			expect(CropModels.lookName("singkong", "tumbuh", false)):toBe("singkong_tumbuh")
+			expect(CropModels.lookName("singkong", "bibit", false)):toBe("bibit")
+			expect(CropModels.lookName("singkong", "siap", true)):toBeNil()
+			expect(CropModels.lookName("singkong", "layu", false)):toBeNil()
 		end)
 
 		t:it("falls back to CropShapes when the place has no model folder", function()
 			expect(CropModels.template("padi", "siap", false)):toBeNil()
 		end)
 
-		t:it("keeps every clump on the 6-stud tile", function()
-			for _, clump in CropModels.CLUMPS do
-				expect(math.abs(clump[1]) <= 2.2 and math.abs(clump[2]) <= 2.2):toBe(true)
+		t:it("turns neighbouring tiles differently, in quarter turns", function()
+			for index = 1, 12 do
+				expect(CropModels.turn(index) % 90):toBe(0)
+				expect(CropModels.turn(index) ~= CropModels.turn(index + 1)):toBe(true)
 			end
+			expect(CropModels.turn(nil)):toBe(0)
 		end)
 	end)
 

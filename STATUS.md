@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-23 · suite 2,158 passing · selene 0/0/0
+**Updated:** 2026-12-23 · suite 2,161 passing · selene 0/0/0
 
 This is the only tracker. Keep it to the current state: replace lines, do not append history.
 
@@ -9,12 +9,13 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 - **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
   v3, F2 admin panel. Covered by specs.
-- **Map v1.1:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
+- **Designer map:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
   The map exists only in the cloud dev place (132087524375529); the local `.rbxl` is an old one without it.
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
-- **Village tidy (2026-12-23):** houses, roads, yards, hubs, trees and volcanoes composed by `tools/studio/village_tidy.luau`,
-  run after `map_layout_v1`; `SEEN-IN-STUDIO` at phone size (`docs/v2/evidence/2026-12-23-village-tidy/`). It replaces that tool's
-  yards, forest, roads and dressing steps, so do not rerun those.
+- **Map v2 (2026-12-23):** candidate V at the right scale, built from data by `tools/studio/village_plan.luau` + `village_build.luau`;
+  `SEEN-IN-STUDIO` at phone size (`docs/v2/evidence/2026-12-23-village-v2/`). It replaces `map_layout_v1` and `village_tidy`: do not
+  rerun those. To move something, edit the plan, run `python tools/studio/village_plan_check.py`, then rerun the builder.
+  The map is in the Team Create place; the last saved version, 669, is still the old map.
 - **Rank-up and crisp text (2026-12-23):** Petani at 8:49 in a full fresh run (Rp 450, D24); no smeared outlines left, one full tile
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
@@ -47,12 +48,10 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
 
 ## Waiting on the designer
 
-- **Map drawing (D22):** candidate V, `docs/v2/evidence/2026-12-23-map-ideal-rounds/` (compact core, three hamlets). 54-stud
-  garden yards accepted (D23). Open: build slopes or flat first (recommended: flat), and Proyek Mangkrak's function.
+- **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".
 - **Padi shelf (BUG-030):** raised to 8 to 14 seeds per restock (was 2 to 10) so a new player is not left waiting. Yes or no.
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.
-- Volcano horizon, house colours and hub signs: agent's choice, yes or no.
-- Own tree, bush and motorbike models: the bought ones were parked as too rough. Making them means uploading to the owner's account.
+- House colours, hub signs and the market front: agent's choice, yes or no.
 - Fonts chosen on a phone; pass and product IDs and prices (D9).
 - Ten Indonesian copy edits proposed for `Strings.luau`, in `docs/v2/archive/WORK_QUEUE.md`, "Round 3 item 19".
 

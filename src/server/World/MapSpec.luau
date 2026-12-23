@@ -220,20 +220,19 @@ MapSpec.NPC_SPOTS = {
 	{ npc = "polisi", x = -68, z = 42 },
 }
 
--- Map layout v1.1 (docs/v2/visual/art/MAP_LAYOUT_V1.md, tools/studio/map_layout_v1.luau) ---------------
--- The designer's JuraganMap places the six hub 3D models somewhere else than the greybox. HUBS and
--- NPC_SPOTS above still drive Greybox, Decor, Details, Flora and the LookDev overlays (the fresh-place
--- fallback), so they stay as they are. This table is the layout the designer world uses: the footprint
--- centre, the footprint in the hub's local frame (width = local X, depth = local Z, so a yaw 90 hub swaps
--- them in world), and the door yaw (same convention as HUBS: 0 = door south, 90 = east, 180 = north).
--- Sizes are the doc's measured footprints after the v1.1 human-scale rescale.
+-- The designer map ----------------------------------------------------------------------------------
+-- JuraganMap places the six hub models somewhere else than the greybox. HUBS and NPC_SPOTS above still
+-- drive Greybox, Decor, Details and Flora (the fresh-place fallback), so they stay as they are. This table is
+-- the layout the designer world uses (map v2, D25): the footprint centre, the footprint in the hub's local
+-- frame (width = local X, depth = local Z) and the door yaw (0 = door south, 90 = east, 180 = north). It
+-- repeats tools/studio/village_plan.luau; map_v2_spec compares the two. The V1 in the names is history.
 MapSpec.V1_HUBS = {
-	{ key = "pasar", model = "pasar_diorama", x = -82, z = 102, width = 68, depth = 59, yaw = 180 },
-	{ key = "gelap", model = "TengkulakGelap_v1", x = -61, z = 148, width = 28, depth = 39, yaw = 180 },
-	{ key = "warung", model = "R5_warung", x = 104, z = 84, width = 35, depth = 25, yaw = 180 },
-	{ key = "ronda", model = "pos_ronda", x = -165, z = -45, width = 27, depth = 42, yaw = 90 },
-	{ key = "polisi", model = "R5_gudang", x = -80, z = -112, width = 24, depth = 25, yaw = 0 },
-	{ key = "pakrt", model = "rumah_pakrt", x = 80, z = -112, width = 48, depth = 48, yaw = 0 },
+	{ key = "pasar", model = "pasar_diorama", x = 0, z = 40, width = 100, depth = 87, yaw = 180 },
+	{ key = "gelap", model = "TengkulakGelap_v1", x = -63, z = 128, width = 38, depth = 51, yaw = -90 },
+	{ key = "warung", model = "RumahWarung", x = 108.6, z = 14, width = 32, depth = 32, yaw = -90 },
+	{ key = "ronda", model = "pos_ronda", x = -52, z = 268, width = 42, depth = 28, yaw = 90 },
+	{ key = "polisi", model = "KantorPolisi", x = 102, z = -60, width = 36, depth = 37, yaw = -90 },
+	{ key = "pakrt", model = "rumah_pakrt", x = 44, z = -176, width = 50, depth = 50, yaw = -6 },
 }
 
 function MapSpec.v1Hub(key: string)
@@ -272,11 +271,10 @@ local function v1Spot(npc: string, key: string)
 end
 
 -- NPC spawns for the designer world. Pak RT and the police stand on their hub's door side, facing the
--- road (south). The tengkulak keeps the spot where the v1.1 tidy step put the dressing tengkulak
--- inside the Gelap compound, facing north up the alley.
+-- alun-alun. The tengkulak stands inside the Gelap compound, which carried him along when it moved.
 MapSpec.V1_NPC_SPOTS = {
 	v1Spot("pakrt", "pakrt"),
-	{ npc = "tengkulak", x = -60, z = 150 },
+	{ npc = "tengkulak", x = -60.8, z = 127.1 },
 	v1Spot("polisi", "polisi"),
 }
 

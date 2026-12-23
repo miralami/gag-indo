@@ -217,6 +217,11 @@ function Tiles.mount(_lang: string)
 						mine = isMine(tile),
 					})
 					textLabel.TextSize = if near then 20 else 16
+					-- above the plant, whatever its height: a durian is twice as tall as rice
+					local plant = tile:FindFirstChild("Crop")
+					local top = if plant and plant:IsA("BasePart") then plant.Size.Y else 0
+					local sign = status :: BillboardGui
+					sign.StudsOffset = Vector3.new(0, math.max(3.4, top + 1.6), 0)
 					if kind == "time" or kind == "cropTime" then
 						local readyAt = tile:GetAttribute("ReadyAt")
 						local text = formatTime(if type(readyAt) == "number" then readyAt - now else 0)

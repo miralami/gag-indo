@@ -893,6 +893,18 @@ model.kit.pos_ronda,model,own-blender,assets/pos_ronda/build_pos_ronda.py,own wo
 CRT TV, dispenser, gaple cards, coffee glass, ashtray, Hijri calendar, roster whiteboard and ceiling fan. No baked words;
 blank sign panel for a `Strings.jail_title` SurfaceGui. Details and renders in `assets/pos_ronda/README.md`.
 
+## Map v2 models (own work, Blender, uploaded 2026-12-23)
+
+Made by script in `assets/`, uploaded to the owner's account with the Studio MCP `open_cloud_invoke` (owner agreed 2026-12-23).
+`tools/studio/village_install.luau` turns them into `ServerStorage.CropModels`, `VillageRoads` and `VillageSet`.
+
+| What | Source | Model ID | Texture ID | Licence | Status |
+|---|---|---|---|---|---|
+| 12 crops, ripe and growing, and one seedling | `assets/crops/` | 101304437642602 | 107320541149278 | original work | SEEN-IN-STUDIO |
+| Asphalt road meshes, made from the village plan | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
+| Village set: plants, vehicles, landmarks, bridge, lamp, rice patch | `assets/village_set/` | 81554944186485 | 135034822359558 (plants), 88883395248724 (built) | original work | SEEN-IN-STUDIO |
+| Market front hall and back wall | `assets/pasar_muka/` | 124609013913016 | 75394807261790 | original work | SEEN-IN-STUDIO |
+
 ## Blocked assets (never load, bake or insert)
 
 Enforced by `src/shared/AssetBlocklist.luau` and `LookDevAssetLoader` (both paths refuse these IDs).

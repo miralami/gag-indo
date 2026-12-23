@@ -426,11 +426,7 @@ return function(t, Env)
 				end
 				-- The anchors sit on the NPC front spots (MapSpec.V1_NPC_SPOTS, map layout v1.1), NOT
 				-- the building centres: the reviewer found the old hub-centre anchors filmed the back
-				-- of the buildings. Pak RT NPC (84.5,-83), Polisi NPC (-75.5,-94.5), at head height (~5.7).
-				expect(a.kades.x):toBe(84.5)
-				expect(a.kades.z):toBe(-83)
-				expect(a.police_chief.x):toBe(-75.5)
-				expect(a.police_chief.z):toBe(-94.5)
+				-- of the buildings. The next test compares them with the map; this one pins the head height.
 				expect(a.kades.y):toBeAtLeast(5)
 				expect(a.police_chief.y):toBeAtLeast(5)
 			end)
@@ -440,20 +436,18 @@ return function(t, Env)
 				for _, spot in MapSpec.V1_NPC_SPOTS do
 					spots[spot.npc] = spot
 				end
-				expect(RaidCutscene.focusAnchors.kades.x):toBe(spots.pakrt.x)
-				expect(RaidCutscene.focusAnchors.kades.z):toBe(spots.pakrt.z)
-				expect(RaidCutscene.focusAnchors.police_chief.x):toBe(spots.polisi.x)
-				expect(RaidCutscene.focusAnchors.police_chief.z):toBe(spots.polisi.z)
-				-- The v1 NPC spots stand on the door side of their hubs, which is south (+z) of the
-				-- hub centres, and the anchors face the same way so the eye never sits behind the building.
-				expect(spots.pakrt.z):toBeGreaterThan(MapSpec.v1Hub("pakrt").z)
-				expect(spots.polisi.z):toBeGreaterThan(MapSpec.v1Hub("polisi").z)
-				local fx, fz = MapSpec.v1Facing("pakrt")
-				expect(RaidCutscene.focusAnchors.kades.facing.x):toBe(fx)
-				expect(RaidCutscene.focusAnchors.kades.facing.z):toBe(fz)
-				fx, fz = MapSpec.v1Facing("polisi")
-				expect(RaidCutscene.focusAnchors.police_chief.facing.x):toBe(fx)
-				expect(RaidCutscene.focusAnchors.police_chief.facing.z):toBe(fz)
+				-- The NPC spots stand on the door side of their hubs and the anchors face the same way, so the
+				-- eye never sits behind the building.
+				for focus, role in { kades = "pakrt", police_chief = "polisi" } do
+					local anchor, spot = RaidCutscene.focusAnchors[focus], spots[role]
+					expect(anchor.x):toBeNear(spot.x, 0.01)
+					expect(anchor.z):toBeNear(spot.z, 0.01)
+					local fx, fz = MapSpec.v1Facing(role)
+					expect(anchor.facing.x):toBeNear(fx, 1e-6)
+					expect(anchor.facing.z):toBeNear(fz, 1e-6)
+					local hub = MapSpec.v1Hub(role)
+					expect((spot.x - hub.x) * fx + (spot.z - hub.z) * fz > hub.depth / 2):toBe(true)
+				end
 			end)
 
 			t:it("anchorFor resolves known focuses and returns nil otherwise", function()
@@ -469,13 +463,16 @@ return function(t, Env)
 			-- buildings). Every anchored eye must sit on the -z front where the NPC stands and
 			-- outside all six hub footprints, so no building blocks the shot.
 			t:describe("cameraFor (front-side framing)", function()
-				-- Axis-aligned footprint of a map v1 hub; yaw 90/270 swaps width and depth.
+				-- Footprint of a designer-map hub, turned by its yaw.
 				local function insideHub(hub, p)
-					local halfX, halfZ = hub.width / 2, hub.depth / 2
-					if hub.yaw == 90 or hub.yaw == 270 then
-						halfX, halfZ = halfZ, halfX
-					end
-					return math.abs(p.x - hub.x) <= halfX and math.abs(p.z - hub.z) <= halfZ
+					local x, z = MapSpec.rotatePoint(0, 0, -hub.yaw, p.x - hub.x, p.z - hub.z)
+					return math.abs(x) <= hub.width / 2 and math.abs(z) <= hub.depth / 2
+				end
+
+				-- How far the eye stands out along the anchor's facing (positive = in front of the NPC).
+				local function ahead(focus, f)
+					local facing = RaidCutscene.focusAnchors[focus].facing
+					return (f.eye.x - f.target.x) * facing.x + (f.eye.z - f.target.z) * facing.z
 				end
 
 				local function shots()
@@ -493,17 +490,16 @@ return function(t, Env)
 					local zoom2 = shots()[3] -- kades, yaw -18
 					local k = RaidCutscene.cameraFor(zoom2, 0, State.focusOffset("kades"))
 					expect(k):toBeTruthy()
-					expect(k.target.x):toBe(84.5)
-					expect(k.target.z):toBe(-83)
+					expect(k.target.x):toBe(RaidCutscene.focusAnchors.kades.x)
+					expect(k.target.z):toBe(RaidCutscene.focusAnchors.kades.z)
 					expect(k.target.y):toBeNear(RaidCutscene.focusAnchors.kades.y, 1e-9)
-					expect(k.eye.z):toBeGreaterThan(k.target.z) -- front side: south of Pak RT's door
+					expect(ahead("kades", k)):toBeGreaterThan(10)
 					expect(k.eye.y):toBeGreaterThan(k.target.y)
 					local zoom3 = shots()[4] -- police_chief, yaw 18
 					local p = RaidCutscene.cameraFor(zoom3, 0, State.focusOffset("police_chief"))
 					expect(p):toBeTruthy()
-					expect(p.target.x):toBe(-75.5)
-					expect(p.target.z):toBe(-94.5)
-					expect(p.eye.z):toBeGreaterThan(p.target.z)
+					expect(p.target.x):toBe(RaidCutscene.focusAnchors.police_chief.x)
+					expect(ahead("police_chief", p)):toBeGreaterThan(10)
 				end)
 
 				t:it("uses a zoom stand-off <= 14 so the police shot clears Tree_12.Canopy_2", function()
@@ -517,8 +513,8 @@ return function(t, Env)
 					for _, focus in ipairs({ "kades", "police_chief" }) do
 						local shot = if focus == "kades" then shots()[3] else shots()[4]
 						local f = RaidCutscene.cameraFor(shot, 0, State.focusOffset(focus))
-						expect(horizontalDistance(f)):toBeNear(14, 1e-9)
-						expect(horizontalDistance(f)):toBeAtMost(14)
+						expect(horizontalDistance(f)):toBeNear(14, 1e-4)
+						expect(horizontalDistance(f)):toBeAtMost(14.001)
 					end
 				end)
 

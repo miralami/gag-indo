@@ -1,5 +1,5 @@
 --!nocheck
--- Map layout v1.1 data (MapSpec.V1_*): the hub footprints, front points and NPC spawns that the
+-- Designer map data (MapSpec.V1_*, map v2 numbers): the hub footprints, front points and NPC spawns that the
 -- designer world (Workspace.JuraganMap) uses, kept apart from the greybox HUBS table so the fresh-place
 -- fallback does not move. Also the facing-aware raid camera geometry that the v1 NPC spots need.
 
@@ -7,14 +7,10 @@ return function(t, Env)
 	local expect = t.expect
 	local env, MapSpec, RaidCutscene
 
-	-- Axis-aligned world footprint of a v1 hub; yaw 90/270 swaps width and depth.
-	local function inside(hub, x, z, margin)
-		local halfX, halfZ = hub.width / 2, hub.depth / 2
-		if hub.yaw == 90 or hub.yaw == 270 then
-			halfX, halfZ = halfZ, halfX
-		end
-		margin = margin or 0
-		return math.abs(x - hub.x) <= halfX + margin and math.abs(z - hub.z) <= halfZ + margin
+	-- World footprint of a hub, turned by its yaw.
+	local function inside(hub, x, z)
+		local lx, lz = MapSpec.rotatePoint(0, 0, -hub.yaw, x - hub.x, z - hub.z)
+		return math.abs(lx) <= hub.width / 2 and math.abs(lz) <= hub.depth / 2
 	end
 
 	t:describe("MapSpec v1 hubs", function()
@@ -34,21 +30,6 @@ return function(t, Env)
 			expect(MapSpec.v1Hub("nope")):toBeNil()
 		end)
 
-		t:it("carries the v1.1 centres from MAP_LAYOUT_V1", function()
-			local want = {
-				pasar = { -82, 102 },
-				gelap = { -61, 148 },
-				warung = { 104, 84 },
-				ronda = { -165, -45 },
-				polisi = { -80, -112 },
-				pakrt = { 80, -112 },
-			}
-			for key, xz in want do
-				expect(MapSpec.v1Hub(key).x):toBe(xz[1])
-				expect(MapSpec.v1Hub(key).z):toBe(xz[2])
-			end
-		end)
-
 		t:it("leaves the greybox hub table alone", function()
 			expect(MapSpec.hub("pasar").x):toBe(-71)
 			expect(MapSpec.hub("pasar").z):toBe(-86)
@@ -57,34 +38,22 @@ return function(t, Env)
 		end)
 
 		t:it("puts the front point past the door side of each hub", function()
-			local x, z = MapSpec.v1Front("pakrt")
-			expect(x):toBeNear(80, 1e-9)
-			expect(z):toBeNear(-83, 1e-9) -- -112 + 24 + 5, door south
-			x, z = MapSpec.v1Front("pasar")
-			expect(x):toBeNear(-82, 1e-9)
-			expect(z):toBeNear(102 - (29.5 + 5), 1e-9) -- door north
-			x, z = MapSpec.v1Front("ronda")
-			expect(x):toBeNear(-165 + 21 + 5, 1e-9) -- door east
-			expect(z):toBeNear(-45, 1e-9)
-			x = MapSpec.v1Front("pakrt", 4.5)
-			expect(x):toBeNear(84.5, 1e-9)
-		end)
-
-		t:it("reports a unit facing for each door", function()
-			local fx, fz = MapSpec.v1Facing("pakrt")
-			expect(fx):toBeNear(0, 1e-9)
-			expect(fz):toBeNear(1, 1e-9)
-			fx, fz = MapSpec.v1Facing("ronda")
-			expect(fx):toBeNear(1, 1e-9)
-			expect(fz):toBeNear(0, 1e-9)
-			fx, fz = MapSpec.v1Facing("pasar")
-			expect(fx):toBeNear(0, 1e-9)
-			expect(fz):toBeNear(-1, 1e-9)
+			for _, hub in MapSpec.V1_HUBS do
+				local fx, fz = MapSpec.v1Facing(hub.key)
+				expect(fx * fx + fz * fz):toBeNear(1, 1e-5)
+				local x, z = MapSpec.v1Front(hub.key)
+				expect((x - hub.x) * fx + (z - hub.z) * fz):toBeNear(hub.depth / 2 + MapSpec.V1_FRONT_GAP, 1e-3)
+			end
+			local x, z = MapSpec.v1Front("pasar") -- door north
+			expect(x):toBeNear(0, 1e-9)
+			expect(z):toBeNear(40 - (43.5 + 5), 1e-9)
+			x, z = MapSpec.v1Front("ronda") -- door east
+			expect(x):toBeNear(-52 + 14 + 5, 1e-9)
+			expect(z):toBeNear(268, 1e-9)
 		end)
 
 		t:it("front points of the five street hubs stand outside every v1 footprint", function()
-			-- The Gelap is excluded on purpose: its door faces north into the back alley that joins it
-			-- to the Pasar, so its front point is inside the Pasar's footprint by design.
+			-- The Gelap is excluded: its compound opens straight onto the footpath.
 			for _, key in MapSpec.HUB_ORDER do
 				if key ~= "gelap" then
 					local x, z = MapSpec.v1Front(key)
@@ -110,15 +79,14 @@ return function(t, Env)
 			expect(seen.pakrt):toBe(1)
 			expect(seen.tengkulak):toBe(1)
 			expect(seen.polisi):toBe(1)
-			expect(MapSpec.v1NpcSpot("pakrt").x):toBeNear(84.5, 1e-9)
-			expect(MapSpec.v1NpcSpot("polisi").z):toBeNear(-94.5, 1e-9)
 			expect(MapSpec.v1NpcSpot("warga")):toBeNil()
 		end)
 
 		t:it("stands Pak RT and the police beside their lane, outside every hub", function()
 			for _, role in { "pakrt", "polisi" } do
 				local spot = MapSpec.v1NpcSpot(role)
-				expect(math.abs(spot.x - MapSpec.v1Hub(role).x)):toBeNear(MapSpec.V1_NPC_ALONG, 1e-9)
+				local fx, fz = MapSpec.v1Front(role)
+				expect(math.sqrt((spot.x - fx) ^ 2 + (spot.z - fz) ^ 2)):toBeNear(MapSpec.V1_NPC_ALONG, 1e-9)
 				for _, hub in MapSpec.V1_HUBS do
 					expect(inside(hub, spot.x, spot.z)):toBe(false)
 				end
@@ -127,8 +95,6 @@ return function(t, Env)
 
 		t:it("keeps the tengkulak inside the Gelap compound", function()
 			local spot = MapSpec.v1NpcSpot("tengkulak")
-			expect(spot.x):toBe(-60)
-			expect(spot.z):toBe(150)
 			expect(inside(MapSpec.v1Hub("gelap"), spot.x, spot.z)):toBe(true)
 		end)
 	end)
@@ -146,7 +112,8 @@ return function(t, Env)
 		end)
 
 		t:it("stands on the +z side for a south-facing anchor and yaws around it", function()
-			local k = RaidCutscene.focusAnchors.kades
+			local k = { x = 30, y = 5, z = -40, facing = { x = 0, z = 1 } }
+			RaidCutscene.focusAnchors.kades = k
 			local f = RaidCutscene.cameraFor({ kind = "zoom", focus = "kades" }, 0, 0)
 			expect(f.eye.x):toBeNear(k.x, 1e-9)
 			expect(f.eye.z):toBeNear(k.z + 14, 1e-9)

@@ -53,6 +53,15 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
   English by design.
 - **Designer choices** (balance, look, naming): take the safest reversible default, add it to "Waiting on
   the designer" in `STATUS.md`, and carry on. Decided ones become a row in `DECISIONS.md`.
+- **Sonnet is for visual work** (owner, 2026-12-23): designing how things look (map layout, 3D models, colours, proportions),
+  blind visual tests and inspecting screenshots, through an agent with `model: "sonnet"`. The main session writes the brief,
+  builds and checks. Size rule for everything in the world: `docs/v2/visual/ART.md`, "Scale".
+  Redesigning a model in Blender is fine without asking. When a model or design needs a reference picture, ask the owner
+  and give a ready prompt: they make it in Gemini and drop it in.
+- **One quality job, not many agents:** work on one thing until it is good. Do not run several agents in parallel unless
+  the owner asks for it.
+- **Studio is the agent's to use** (owner, 2026-12-23): the owner does not edit in it unless they say so. Start and stop Play,
+  build and capture without asking. Saving and publishing still follow Hard limits.
 - **Studio:** there is one Studio and one checkout, so only one session drives Studio at a time and
   parallel writers never share a file. Scripts change through Rojo, never inside Studio.
 - **Unattended runs**, only when the owner asks for one: work down "Next" in `STATUS.md`, committing each

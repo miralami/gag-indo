@@ -248,11 +248,7 @@ function PlotService.getPlotOf(player: Player): Plot?
 end
 
 function PlotService.isNeighbor(a: number, b: number): boolean
-	if a == b then
-		return false
-	end
-	local diff = math.abs(a - b)
-	return diff == 1 or diff == GameConfig.plotCount - 1
+	return table.find(PlotService.getNeighbors(a), b) ~= nil
 end
 
 function PlotService.getPlotPosition(plot: Plot): Vector3
@@ -261,11 +257,7 @@ function PlotService.getPlotPosition(plot: Plot): Vector3
 end
 
 function PlotService.getNeighbors(plotIndex: number): { number }
-	local count = GameConfig.plotCount
-	return {
-		((plotIndex - 2) % count) + 1,
-		(plotIndex % count) + 1,
-	}
+	return GameConfig.plotNeighbors[plotIndex] or {}
 end
 
 function PlotService.teleportToPlot(player: Player)

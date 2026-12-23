@@ -27,6 +27,86 @@
    "facing": "-Z"
   }
  ],
+ "boards": [
+  {
+   "name": "spanduk_kiri_1",
+   "centre": [
+    -28.6,
+    14.95,
+    51.6
+   ],
+   "size": [
+    6.6,
+    2.4
+   ],
+   "facing": "+Z"
+  },
+  {
+   "name": "spanduk_kiri_2",
+   "centre": [
+    -45.4,
+    14.95,
+    51.6
+   ],
+   "size": [
+    6.6,
+    2.4
+   ],
+   "facing": "+Z"
+  },
+  {
+   "name": "spanduk_kanan_1",
+   "centre": [
+    28.6,
+    14.95,
+    51.6
+   ],
+   "size": [
+    6.6,
+    2.4
+   ],
+   "facing": "+Z"
+  },
+  {
+   "name": "spanduk_kanan_2",
+   "centre": [
+    45.4,
+    14.95,
+    51.6
+   ],
+   "size": [
+    6.6,
+    2.4
+   ],
+   "facing": "+Z"
+  },
+  {
+   "name": "spanduk_gerbang_kiri",
+   "centre": [
+    -13.9,
+    9.9,
+    52.85
+   ],
+   "size": [
+    3.8,
+    2.6
+   ],
+   "facing": "+Z"
+  },
+  {
+   "name": "spanduk_gerbang_kanan",
+   "centre": [
+    13.9,
+    9.9,
+    52.85
+   ],
+   "size": [
+    3.8,
+    2.6
+   ],
+   "facing": "+Z"
+  }
+ ],
  "colliders": [
   {
    "name": "pier",

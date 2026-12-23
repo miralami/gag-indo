@@ -31,6 +31,19 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	params.RespectCanCollide = true
 	params.IgnoreWater = true
 
+	-- a becak's passenger sits where the ground is felt for, and the driver has no use for the passenger's prompt
+	local bench = model:FindFirstChild("Penumpang") :: Seat?
+	local step = root:FindFirstChild("NaikDepan")
+	local sitPrompt = step and step:FindFirstChildOfClass("ProximityPrompt")
+	local function lookPast()
+		local passenger = bench and bench.Occupant
+		if passenger and passenger.Parent then
+			params:AddToFilter(passenger.Parent)
+		end
+	end
+	local watchBench = bench and bench:GetPropertyChangedSignal("Occupant"):Connect(lookPast)
+	lookPast()
+
 	local ahead = root.CFrame:VectorToWorldSpace(Vector3.zAxis)
 	local heading = math.atan2(ahead.X, ahead.Z)
 	local speed, steer, pitch = 0, 0, 0
@@ -50,6 +63,9 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	local connection = RunService.PreSimulation:Connect(function(dt)
 		if dt <= 0 or not root.Parent or root.Anchored then
 			return -- not handed over yet, or already parked
+		end
+		if sitPrompt and sitPrompt.Enabled then
+			sitPrompt.Enabled = false
 		end
 		local velocity = root.AssemblyLinearVelocity
 		local forward = Vector3.new(math.sin(heading), 0, math.cos(heading))
@@ -93,6 +109,12 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 
 	stopRiding = function()
 		connection:Disconnect()
+		if watchBench then
+			watchBench:Disconnect()
+		end
+		if sitPrompt then
+			sitPrompt.Enabled = bench ~= nil and bench.Occupant == nil
+		end
 		align.Enabled = false
 	end
 end

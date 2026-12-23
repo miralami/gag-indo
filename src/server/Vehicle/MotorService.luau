@@ -16,6 +16,8 @@ local MotorRide = require(Shared.MotorRide)
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Notify = require(script.Parent.Parent.Net.Notify)
 local Props = require(script.Parent.Parent.World.Props)
+local MotorPedals = require(script.Parent.MotorPedals)
+local MotorTub = require(script.Parent.MotorTub)
 local MotorWheels = require(script.Parent.MotorWheels)
 
 local MotorService = {}
@@ -25,6 +27,7 @@ type Bike = {
 	model: Model,
 	root: BasePart,
 	seat: VehicleSeat,
+	tub: MotorTub.Tub?,
 	prompt: ProximityPrompt,
 	scale: number,
 	home: CFrame,
@@ -203,6 +206,9 @@ local function onOccupant(bike: Bike)
 		bike.root:SetNetworkOwner(player)
 	end)
 	hold(bike, humanoid)
+	if bike.tub then
+		MotorTub.showLoad(bike.tub, player)
+	end
 	Notify.send(player, bike.kind.notice)
 end
 
@@ -258,6 +264,7 @@ local function prepare(model: Model, kind: Config.Kind)
 	end
 	model.PrimaryPart = root
 	MotorWheels.attach(model, root, kind, scale)
+	MotorPedals.attach(model, root, kind, scale)
 
 	-- the rider's right is -X, because the bike looks along +Z
 	local grip, pedals = shape.grip, kind.pedals
@@ -269,7 +276,11 @@ local function prepare(model: Model, kind: Config.Kind)
 		if pedals then
 			local pedal = Instance.new("Attachment") -- client/Vehicle/MotorEffects moves it round
 			pedal.Name = "Pedal" .. side
-			pedal.Position = Vector3.new(pedals.apart * sign, pedals.height - shape.centreHeight, -pedals.back) * scale
+			pedal.Position = Vector3.new(
+				pedals.apart * sign,
+				pedals.height + pedals.sole - shape.centreHeight,
+				-pedals.back
+			) * scale
 			pedal.Parent = root
 		end
 	end
@@ -287,7 +298,14 @@ local function prepare(model: Model, kind: Config.Kind)
 	align.Enabled = false
 	align.Parent = root
 
-	local prompt = Props.prompt(root, kind.prompt.object, "Naik")
+	-- a becak has a second prompt in front, so this one goes to the saddle
+	local saddle = Instance.new("Attachment")
+	saddle.Name = "NaikSadel"
+	saddle.Position = if kind.tub
+		then Vector3.new(0, shape.seatHeight - shape.centreHeight, -shape.seatBack) * scale
+		else Vector3.zero
+	saddle.Parent = root
+	local prompt = Props.prompt(saddle, kind.prompt.object, "Naik")
 	prompt.MaxActivationDistance = Config.reach
 	CollectionService:AddTag(prompt, kind.prompt.tag) -- client/UI/Tiles puts it in the player's language
 
@@ -296,6 +314,7 @@ local function prepare(model: Model, kind: Config.Kind)
 		model = model,
 		root = root,
 		seat = seat,
+		tub = nil,
 		prompt = prompt,
 		scale = scale,
 		home = root.CFrame,
@@ -304,6 +323,17 @@ local function prepare(model: Model, kind: Config.Kind)
 	}
 	model:SetAttribute("MotorScale", scale) -- what MotorController recognises a bike by
 	CollectionService:AddTag(model, "Motor") -- client/Vehicle/MotorEffects turns its wheels and runs its engine
+	bike.tub = MotorTub.attach(model, root, kind, scale, function(sat, left)
+		if bike.rider and not root.Anchored then
+			-- the second character joined or left the assembly: it stays the driver's to move
+			pcall(function()
+				root:SetNetworkOwner(bike.rider)
+			end)
+		end
+		if left and not sat then
+			task.defer(stepAside, bike, left)
+		end
+	end)
 	prompt.Triggered:Connect(function(player)
 		mount(bike, player)
 	end)
@@ -326,6 +356,9 @@ end
 
 local function tend(bike: Bike)
 	local position = bike.root.Position
+	if bike.tub then
+		MotorTub.tend(bike.tub, bike.rider)
+	end
 	if bike.rider then
 		-- the police take you off your bike; a bike that fell out of the world goes home when its rider is off
 		if RaidService.isBusy(bike.rider) or position.Y < bike.home.Position.Y - Config.fallLimit then
@@ -334,6 +367,7 @@ local function tend(bike: Bike)
 	elseif
 		(position - bike.home.Position).Magnitude > 6
 		and os.clock() - bike.leftAt > Config.returnAfter
+		and not (bike.tub and bike.tub.seat.Occupant)
 		and not someoneNear(position)
 	then
 		settle(bike, bike.home)
@@ -349,6 +383,17 @@ function MotorService.start()
 		local kind = Config.kinds[model.Name]
 		if kind and model:IsA("Model") then
 			prepare(model, kind)
+		end
+	end
+	for name, kind in Config.kinds do
+		local models = {}
+		for _, bike in bikes do
+			if kind.pedals and bike.model.Name == name then
+				table.insert(models, bike.model)
+			end
+		end
+		if #models > 0 then
+			task.spawn(MotorPedals.cutBaked, models, kind)
 		end
 	end
 	print(`[MotorService] {#bikes} motorbikes and becak ready`)

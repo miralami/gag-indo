@@ -131,6 +131,28 @@ return function(t, Env)
 			expect(math.abs(lean) <= math.rad(becak.balance.maxLean)):toBe(true)
 		end)
 
+		t:it("shows the sack as baskets, biggest crop first, and never more than fit", function()
+			local function names(produce)
+				return table.concat(MotorRide.baskets(produce, 10, 6), ",")
+			end
+			expect(names(nil)):toBe("")
+			expect(names({})):toBe("")
+			expect(names({ a = { crop = "padi", count = 1 } })):toBe("padi")
+			expect(names({ a = { crop = "padi", count = 8 }, b = { crop = "padi", count = 3 } })):toBe("padi,padi")
+			expect(names({ a = { crop = "cabai", count = 5 }, b = { crop = "padi", count = 21 } })):toBe(
+				"padi,padi,padi,cabai"
+			)
+			expect(#MotorRide.baskets({ a = { crop = "padi", count = 1e9 } }, 10, 6)):toBe(6)
+		end)
+
+		t:it("ignores damaged stacks instead of filling the becak", function()
+			local bad =
+				{ "x", { crop = "padi" }, { crop = "padi", count = 0 / 0 }, { crop = "padi", count = math.huge } }
+			table.insert(bad, { crop = 5, count = 5 })
+			table.insert(bad, { crop = "padi", count = -4 })
+			expect(#MotorRide.baskets(bad, 10, 6)):toBe(0)
+		end)
+
 		t:it("keeps the feet on opposite sides of the pedal circle", function()
 			for _, angle in { 0, 1, 2.5, 6 } do
 				local up, ahead = MotorRide.pedal(angle, 1, 0.5)

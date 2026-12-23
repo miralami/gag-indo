@@ -176,6 +176,8 @@ local S: { [string]: { id: string, en: string } } = {
 	prompt_motor_ride = { id = "Naik", en = "Ride" },
 	n_motor_ride = { id = "Gas! Lompat buat turun.", en = "Go! Jump to get off." },
 	prompt_becak = { id = "Becak", en = "Becak" },
+	prompt_becak_sit = { id = "Duduk", en = "Sit" },
+	n_becak_sit = { id = "Duduk manis! Lompat buat turun.", en = "Sit tight! Jump to get off." },
 	n_becak_ride = { id = "Kring kring! Lompat buat turun.", en = "Ring ring! Jump to get off." },
 
 	-- Harga Cabai Meroket (Events/CabaiEvent)

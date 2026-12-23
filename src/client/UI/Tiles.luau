@@ -126,6 +126,7 @@ function Tiles.mount(_lang: string)
 		WarungPrompt = { objectKey = "prompt_warung", actionKey = "prompt_warung_chat" },
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
 		BecakPrompt = { objectKey = "prompt_becak", actionKey = "prompt_motor_ride" },
+		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },
 	}
 
 	local function localizePrompt(prompt: Instance)

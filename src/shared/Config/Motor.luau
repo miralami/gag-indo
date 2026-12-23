@@ -28,7 +28,16 @@ export type Kind = {
 	look: { rim: number, spokes: number, spoke: number, hub: Color3 },
 	sound: { id: number, volume: number, bell: number? },
 	engine: MotorRide.Engine?,
-	pedals: { height: number, back: number, radius: number, apart: number, ratio: number }?,
+	pedals: {
+		height: number,
+		back: number,
+		radius: number,
+		apart: number,
+		ratio: number,
+		sole: number,
+		baked: { { at: Vector3, size: Vector3 } },
+	}?,
+	tub: { seatHeight: number, seatAhead: number, baskets: { Vector3 } }?,
 }
 
 local Motor = {}
@@ -137,10 +146,37 @@ kinds.becak = {
 		volume = 0.45,
 		bell = 9125390321, -- Bicycle Bell Ringing, ProSoundEffects: rung on getting on
 	},
-	-- where the rider's feet go round, and how many turns they make for one turn of the back wheel
-	pedals = { height = 1.45, back = 1.05, radius = 0.5, apart = 0.7, ratio = 0.55 },
+	pedals = {
+		height = 1.3, -- the middle of the crank
+		back = 1.05,
+		radius = 0.5,
+		apart = 0.75, -- each foot's distance from the middle
+		ratio = 0.55, -- turns for one turn of a wheel
+		sole = 0.15, -- the ankle rides this far above the pedal
+		-- the pedals and arms baked into the mesh, to be cut away
+		baked = {
+			{ at = Vector3.new(0.78, 1.86, -1.05), size = Vector3.new(0.7, 0.3, 0.52) },
+			{ at = Vector3.new(0.45, 1.7, -1.05), size = Vector3.new(0.13, 0.36, 0.16) },
+			{ at = Vector3.new(-0.78, 0.76, -1.05), size = Vector3.new(0.7, 0.3, 0.52) },
+			{ at = Vector3.new(-0.45, 1.05, -1.05), size = Vector3.new(0.13, 0.7, 0.16) },
+		},
+	},
+	-- the front: a bench for a passenger, or baskets with what the driver carries (front floor, bench, on top)
+	tub = {
+		seatHeight = 2.4,
+		seatAhead = 1.95,
+		baskets = {
+			Vector3.new(0.58, 1.6, 2.86),
+			Vector3.new(-0.58, 1.6, 2.86),
+			Vector3.new(0.58, 2.45, 2),
+			Vector3.new(-0.58, 2.45, 2),
+			Vector3.new(0.58, 3.12, 1.95),
+			Vector3.new(-0.58, 3.12, 1.95),
+		},
+	},
 }
 
+Motor.itemsPerBasket = 10 -- a full first sack (Game.sackBaseCapacity) fills four of the six
 Motor.reach = 10 -- prompt distance
 Motor.returnAfter = 120 -- seconds an abandoned bike waits before it goes back to where it was parked
 Motor.returnClearance = 40 -- but never while a player is this close

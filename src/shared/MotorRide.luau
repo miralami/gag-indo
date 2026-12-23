@@ -127,4 +127,32 @@ function MotorRide.pedal(angle: number, side: number, radius: number): (number, 
 	return math.cos(angle) * radius * side, math.sin(angle) * radius * side
 end
 
+-- Which crop each basket of the becak shows: one per `perBasket` items, biggest crop first, at least one basket
+-- for anything carried, never more than `most`.
+function MotorRide.baskets(produce: any, perBasket: number, most: number): { string }
+	local counts: { [string]: number } = {}
+	for _, stack in if type(produce) == "table" then produce else {} do
+		local count = if type(stack) == "table" then stack.count else nil
+		if type(count) == "number" and count > 0 and count < math.huge and type(stack.crop) == "string" then
+			counts[stack.crop] = (counts[stack.crop] or 0) + count
+		end
+	end
+	local crops = {}
+	for crop in counts do
+		table.insert(crops, crop)
+	end
+	table.sort(crops, function(a, b)
+		return if counts[a] == counts[b] then a < b else counts[a] > counts[b]
+	end)
+	local out = {}
+	for _, crop in crops do
+		for _ = 1, math.min(most, math.ceil(counts[crop] / perBasket)) do
+			if #out < most then
+				table.insert(out, crop)
+			end
+		end
+	end
+	return out
+end
+
 return MotorRide

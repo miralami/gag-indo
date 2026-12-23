@@ -18,6 +18,8 @@ type Look = {
 	root: BasePart,
 	wheels: { { weld: Weld, home: CFrame, radius: number, angle: number } },
 	feet: { { spot: Attachment, home: Vector3, side: number } },
+	crank: { weld: Weld, home: CFrame }?,
+	plates: { { weld: Weld, home: CFrame, side: number } },
 	pedalling: number,
 	last: Vector3,
 	speed: number,
@@ -49,11 +51,28 @@ local function gather(model: Model): Look?
 			table.insert(feet, { spot = spot, home = spot.Position, side = side })
 		end
 	end
+	local function joint(name: string): Weld?
+		local part = model:FindFirstChild(name)
+		local weld = part and part:FindFirstChild("Putar")
+		return if weld and weld:IsA("Weld") then weld else nil
+	end
+	local crank, plates = joint("Engkol"), {}
+	for name, side in { PijakLeft = 1, PijakRight = -1 } do
+		local weld = joint(name)
+		if weld then
+			table.insert(plates, { weld = weld, home = weld.C0, side = side })
+		end
+	end
+	if kind.pedals and (not crank or #plates < 2 or #feet < 2) then
+		return nil
+	end
 	return {
 		kind = kind,
 		root = root,
 		wheels = wheels,
 		feet = feet,
+		crank = if crank then { weld = crank, home = crank.C0 } else nil,
+		plates = plates,
 		pedalling = 0,
 		last = root.Position,
 		speed = 0,
@@ -123,6 +142,15 @@ local function roll(look: Look, along: number, scale: number)
 	local pedals = look.kind.pedals
 	if pedals then
 		look.pedalling = (look.pedalling + along / look.wheels[1].radius * pedals.ratio) % (2 * math.pi)
+		local crank = look.crank
+		if crank then
+			crank.weld.C0 = crank.home * CFrame.Angles(look.pedalling, 0, 0)
+		end
+		for _, plate in look.plates do
+			local up, ahead = MotorRide.pedal(look.pedalling, plate.side, pedals.radius * scale)
+			local rest = pedals.radius * scale * plate.side -- home is where the plate stands at angle 0
+			plate.weld.C0 = plate.home * CFrame.new(0, up - rest, ahead)
+		end
 		for _, foot in look.feet do
 			local up, ahead = MotorRide.pedal(look.pedalling, foot.side, pedals.radius * scale)
 			foot.spot.Position = foot.home + Vector3.new(0, up, ahead)

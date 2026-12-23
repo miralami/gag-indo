@@ -372,6 +372,7 @@ end
 local toastGui: ScreenGui? = nil
 local toastList: Frame? = nil
 local toastOrder = 0
+local toastTop = 84
 local toasts: { ToastPolicy.Toast } = {}
 local shown: { [ToastPolicy.Toast]: { label: TextLabel, token: number } } = {}
 
@@ -380,10 +381,13 @@ local function ensureToasts()
 		return
 	end
 	toastGui = Theme.screenGui("Toasts", 90)
+	pcall(function()
+		(toastGui :: any).ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- the HUD's own space
+	end)
 	local holder = Theme.new("Frame", {
 		Name = "Holder",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 112),
+		Position = UDim2.new(1, -8, 0, toastTop),
 		Size = UDim2.new(0, 250, 0, 120),
 		BackgroundTransparency = 1,
 		Parent = toastGui,
@@ -397,6 +401,14 @@ local function ensureToasts()
 	toastList = holder
 	toasts = {}
 	shown = {}
+end
+
+-- The HUD tells where its right column ends, so a toast never lies over the goal card or the phone button.
+function Theme.setToastTop(y: number)
+	toastTop = y
+	if toastList then
+		toastList.Position = UDim2.new(1, -8, 0, y)
+	end
 end
 
 local function dropToast(toast: ToastPolicy.Toast)
@@ -431,8 +443,8 @@ function Theme.toast(text: string, color: Color3?)
 		local background = color or Theme.panel
 		local label = Theme.label({
 			LayoutOrder = toastOrder,
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.XY, -- a pill as wide as its words
+			Size = UDim2.new(0, 0, 0, 0),
 			BackgroundTransparency = 0,
 			BackgroundColor3 = background,
 			TextColor3 = Theme.contrastText(background),
@@ -443,6 +455,7 @@ function Theme.toast(text: string, color: Color3?)
 		})
 		Theme.corner(label, Visuals.radius.button)
 		Theme.padding(label, Visuals.space.sm)
+		Theme.new("UISizeConstraint", { MaxSize = Vector2.new(250, math.huge), Parent = label })
 		entry = { label = label, token = 0 }
 		shown[toast] = entry
 	end

@@ -48,7 +48,7 @@ return function(t, Env)
 			expect(x):toBeNear(0, 1e-9)
 			expect(z):toBeNear(40 - (43.5 + 5), 1e-9)
 			x, z = MapSpec.v1Front("ronda") -- door east
-			expect(x):toBeNear(-52 + 14 + 5, 1e-9)
+			expect(x):toBeNear(-52 + 11.5 + 5, 1e-9)
 			expect(z):toBeNear(268, 1e-9)
 		end)
 

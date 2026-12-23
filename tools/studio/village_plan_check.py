@@ -101,13 +101,14 @@ HUB = {  # width, depth, front extra, label
     "gelap": (38, 51, 0, "Tengkulak\nGelap"),
     "balai": (47, 47, 0, "Balai\nDesa"),
     "pakrt": (48, 48, 0, "Pak RT"),
-    "ronda": (42, 27.5, 0, "Pos Ronda"),
+    "ronda": (35, 23, 0, "Pos Ronda"),
     "polisi": (36, 37, 10, "Polsek"),
     "warung": (33, 34, 14, "Warung"),
     "musala": (31, 32, 0, "Musala"),
 }
 PROP_R = {"halte": 9, "angkot": 9, "gerobak_bakso": 4, "meja_warung": 3, "kandang": 3.5, "ayam_betina": 1, "anak_ayam": 1, "ayam_jago": 1, "pot_bunga": 2.5, "pagar_hidup": 2, "sumur": 4, "bale": 5.5, "jemuran": 4, "barrel": 1.5, "motor": 2.5, "menara_air": 5, "gerobak": 3.5,
-          "kentongan": 2, "karung": 2, "crate": 1.5, "proyek_rangka": 14, "gawang": 6, "tiang_bendera": 1}
+          "kentongan": 2, "karung": 2, "crate": 1.5, "proyek_rangka": 14, "gawang": 6, "tiang_bendera": 1,
+          "becak": 4, "lapak_bunga": 3.5, "rumpun_semak": 2.8, "pagar_bambu": 3, "kamboja": 2.5, "umbul": 0.6, "voli": 11, "bangku": 2.5, "gentong": 1.4}
 TREE_R = {"kelapa": 1.5, "beringin": 5, "pisang": 3, "bambu": 4}
 
 

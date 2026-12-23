@@ -14,6 +14,7 @@ Install.assets = {
 	ImportSet = 81554944186485,
 	ImportMuka = 124609013913016,
 	ImportSet2 = 97824381898284,
+	ImportSet3 = 73838422962833,
 }
 
 local function take(importName, folderName)
@@ -151,7 +152,7 @@ end
 
 -- More models for VillageSet: `centres` and `boxes` come from tools/studio/glb_centres.py. A mesh with two materials
 -- arrives as <name> and <name>2 and is joined again. What a garden tile is made of goes to CropModels instead, where the game looks for it.
-local GARDEN = { petak = true, petak_liar = true, patok = true }
+local GARDEN = { petak = true, petak_liar = true, patok = true, singkong = true, singkong_tumbuh = true }
 local LIGHTWEIGHT = { rumput_a = true, rumput_b = true, petak = true, petak_liar = true }
 function Install.more(importName, centres, boxes)
 	local set = ServerStorage:FindFirstChild("VillageSet")
@@ -169,7 +170,7 @@ function Install.more(importName, centres, boxes)
 		p.CastShadow = not LIGHTWEIGHT[base]
 		if GARDEN[base] then
 			-- one mesh per tile: of a split one only the 6 x 6 ground is kept
-			if p.Size.X < 5.9 and base ~= "patok" then
+			if p.Size.X < 5.9 and base:find("^petak") then
 				p:Destroy()
 				continue
 			end

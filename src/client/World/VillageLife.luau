@@ -21,6 +21,7 @@ local GROUND = 0.5
 local WALK_ANIMATION = "rbxassetid://507777826" -- Roblox's own R15 walk and idle
 local IDLE_ANIMATION = "rbxassetid://507766388"
 local SIT_ANIMATION = "rbxassetid://2506281703"
+local STRIDE = 0.45 -- Roblox's walk is close to a run: blended with the idle pose it becomes a stroll
 local SIT_DROP = 1.6 -- a sitting figure's hips are this much lower than when it stands
 local SEEN_WITHIN = 260 -- studs from the camera: further away a walker is not moved until it comes near again
 local SEEN_DRIVING = 900 -- a vehicle shows from much further, so it never stands frozen on the road
@@ -73,18 +74,25 @@ local function animate(model: Model, id: string, speed: number): AnimationTrack?
 		animator = Instance.new("Animator")
 		animator.Parent = humanoid
 	end
-	local animation = Instance.new("Animation")
-	animation.AnimationId = id
-	local ok, track = pcall(function()
-		return (animator :: Animator):LoadAnimation(animation)
-	end)
-	if not ok or not track then
-		return nil
+	local function play(animationId: string, weight: number, rate: number): AnimationTrack?
+		local animation = Instance.new("Animation")
+		animation.AnimationId = animationId
+		local ok, track = pcall(function()
+			return (animator :: Animator):LoadAnimation(animation)
+		end)
+		if not ok or not track then
+			return nil
+		end
+		track.Priority = Enum.AnimationPriority.Movement
+		track.Looped = true
+		track:Play(0, weight, rate)
+		return track
 	end
-	track.Looped = true
-	track:Play(0)
-	track:AdjustSpeed(speed)
-	return track
+	if id == WALK_ANIMATION then
+		play(IDLE_ANIMATION, 1 - STRIDE, 1)
+		return play(id, STRIDE, speed)
+	end
+	return play(id, 1, speed)
 end
 
 local function place(traveller: Traveller)
@@ -125,7 +133,7 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 		track = animate(
 			model,
 			if kind == "walk" then WALK_ANIMATION elseif kind == "sit" then SIT_ANIMATION else IDLE_ANIMATION,
-			if kind == "walk" then speed / 9 else 1
+			if kind == "walk" then speed / 8 else 1
 		)
 	end
 	local traveller: Traveller = {

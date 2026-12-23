@@ -5,12 +5,13 @@ return function(t, Env)
 	local expect = t.expect
 
 	t:describe("MotorRide", function()
-		local MotorRide, Config, drive
+		local MotorRide, Config, drive, balance
 		t:beforeEach(function()
 			local env = Env.new()
 			MotorRide = env:require("shared/MotorRide")
 			Config = env:require("shared/Config/Motor")
 			drive = Config.drive
+			balance = Config.balance
 		end)
 
 		local function run(speed, throttle, seconds)
@@ -60,6 +61,49 @@ return function(t, Env)
 			expect(MotorRide.afterCollision(40, 12)):toBe(12)
 			expect(MotorRide.afterCollision(40, -5)):toBe(0)
 			expect(MotorRide.afterCollision(40, 38)):toBe(40)
+		end)
+
+		t:it("leans into the corner, further when faster, upright when straight or standing", function()
+			local function lean(speed, steer)
+				return MotorRide.lean(speed, MotorRide.turn(speed, steer, 1 / 60, drive) * 60, balance)
+			end
+			expect(math.abs(lean(0, 1))):toBeNear(0, 1e-9)
+			expect(math.abs(lean(drive.maxSpeed, 0))):toBeNear(0, 1e-9)
+			expect(lean(20, 1) > 0):toBe(true)
+			expect(lean(20, -1)):toBeNear(-lean(20, 1), 1e-9)
+			expect(lean(drive.maxSpeed, 1) > lean(12, 1)):toBe(true)
+			expect(lean(drive.maxSpeed, 1) > math.rad(25)):toBe(true) -- enough to see
+			expect(MotorRide.lean(500, -5, balance)):toBeNear(math.rad(balance.maxLean), 1e-9)
+		end)
+
+		t:it("dips the nose under braking and lifts it under throttle, within limits", function()
+			expect(MotorRide.dive(-drive.braking, balance) > 0):toBe(true)
+			expect(MotorRide.dive(drive.acceleration, balance) < 0):toBe(true)
+			expect(MotorRide.dive(-1e6, balance)):toBeNear(math.rad(balance.maxDive), 1e-9)
+		end)
+
+		t:it("springs settle on the goal with a small overshoot, also at a low frame rate", function()
+			for _, tuning in
+				{ { balance.leanStiffness, balance.leanDamping }, { balance.diveStiffness, balance.diveDamping } }
+			do
+				for _, rate in { 240, 60, 10 } do
+					local value, velocity, highest = 0, 0, 0
+					for _ = 1, rate * 3 do
+						value, velocity = MotorRide.spring(value, velocity, 1, tuning[1], tuning[2], 1 / rate)
+						highest = math.max(highest, value)
+					end
+					expect(value):toBeNear(1, 1e-3)
+					expect(highest < 1.25):toBe(true)
+				end
+			end
+		end)
+
+		t:it("keeps the collider off the road at full lean", function()
+			local angle, size = math.rad(balance.maxLean), Config.body.size
+			local lowest = Config.body.centreHeight * math.cos(angle)
+				- size.Y / 2 * math.cos(angle)
+				- size.X / 2 * math.sin(angle)
+			expect(lowest > 0.2):toBe(true)
 		end)
 
 		t:it("lifts the nose uphill, within limits", function()

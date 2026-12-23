@@ -13,8 +13,20 @@ export type Drive = {
 	turnRate: number,
 	turnFullAt: number,
 	turnAtMax: number,
-	lean: number,
 }
+
+export type Balance = {
+	leanGravity: number,
+	maxLean: number,
+	leanStiffness: number,
+	leanDamping: number,
+	dive: number,
+	maxDive: number,
+	diveStiffness: number,
+	diveDamping: number,
+}
+
+local SPRING_STEP = 1 / 60 -- a slow frame is cut into steps this long, so the springs never blow up
 
 -- May bikes be ridden here? The preview attribute only counts inside Studio.
 function MotorRide.allowed(enabled: any, isStudio: any, preview: any): boolean
@@ -58,9 +70,34 @@ function MotorRide.turn(speed: number, steer: number, dt: number, drive: Drive):
 	return -math.clamp(steer, -1, 1) * rate * direction * dt
 end
 
--- Lean in radians, into the corner; positive tips to the rider's right.
-function MotorRide.lean(speed: number, steer: number, drive: Drive): number
-	return math.rad(drive.lean) * math.clamp(steer, -1, 1) * math.clamp(speed / drive.maxSpeed, 0, 1)
+-- The lean in radians that balances a corner: sideways acceleration (speed times radians turned per second)
+-- against gravity. Positive tips to the rider's right, always into the corner.
+function MotorRide.lean(speed: number, headingRate: number, balance: Balance): number
+	local limit = math.rad(balance.maxLean)
+	return math.clamp(-math.atan(speed * headingRate / balance.leanGravity), -limit, limit)
+end
+
+-- Nose down (positive) under braking and up under acceleration, in radians.
+function MotorRide.dive(acceleration: number, balance: Balance): number
+	return math.rad(math.clamp(-acceleration * balance.dive, -balance.maxDive, balance.maxDive))
+end
+
+-- One frame of a damped spring towards a goal. Returns the new value and its new velocity.
+function MotorRide.spring(
+	value: number,
+	velocity: number,
+	goal: number,
+	stiffness: number,
+	damping: number,
+	dt: number
+): (number, number)
+	local steps = math.clamp(math.ceil(dt / SPRING_STEP), 1, 30)
+	local step = math.min(dt / steps, SPRING_STEP)
+	for _ = 1, steps do
+		velocity += ((goal - value) * stiffness - velocity * damping) * step
+		value += velocity * step
+	end
+	return value, velocity
 end
 
 -- Nose up or down in radians, from the ground height under each wheel. Rotation about X: negative lifts the front.

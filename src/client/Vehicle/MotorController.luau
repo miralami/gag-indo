@@ -33,6 +33,9 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	local ahead = root.CFrame:VectorToWorldSpace(Vector3.zAxis)
 	local heading = math.atan2(ahead.X, ahead.Z)
 	local speed, steer, pitch = 0, 0, 0
+	local lean, leanRate, dive, diveRate = 0, 0, 0, 0
+	local balance = Config.balance
+	local height = Config.body.centreHeight * scale
 	local wheel = Config.body.wheel * scale
 
 	local function groundAt(offset: Vector3): number?
@@ -44,19 +47,31 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	align.Enabled = true
 
 	local connection = RunService.PreSimulation:Connect(function(dt)
-		if not root.Parent or root.Anchored then
+		if dt <= 0 or not root.Parent or root.Anchored then
 			return -- not handed over yet, or already parked
 		end
 		local velocity = root.AssemblyLinearVelocity
 		local forward = Vector3.new(math.sin(heading), 0, math.cos(heading))
 		speed = MotorRide.afterCollision(speed, velocity:Dot(forward))
+		local before = speed -- after any crash, so hitting a wall does not count as braking
 		speed = MotorRide.speed(speed, seat.ThrottleFloat, dt, Config.drive)
+		local acceleration = (speed - before) / dt
 		-- ease the steering, so a key press leans in instead of snapping
 		steer += (seat.SteerFloat - steer) * math.min(1, dt * 8)
-		heading += MotorRide.turn(speed, steer, dt, Config.drive)
+		local turned = MotorRide.turn(speed, steer, dt, Config.drive)
+		heading += turned
 		forward = Vector3.new(math.sin(heading), 0, math.cos(heading))
+		local right = Vector3.new(-forward.Z, 0, forward.X)
 
-		local front, back = groundAt(forward * wheel), groundAt(-forward * wheel)
+		local leanGoal = MotorRide.lean(speed, turned / dt, balance)
+		lean, leanRate = MotorRide.spring(lean, leanRate, leanGoal, balance.leanStiffness, balance.leanDamping, dt)
+		local diveGoal = MotorRide.dive(acceleration, balance)
+		dive, diveRate = MotorRide.spring(dive, diveRate, diveGoal, balance.diveStiffness, balance.diveDamping, dt)
+
+		-- the bike tips over its tyres, not its middle: the middle swings out sideways and comes down
+		local tyres = -right * height * math.sin(lean)
+		local sway = right * height * math.cos(lean) * leanRate
+		local front, back = groundAt(tyres + forward * wheel), groundAt(tyres - forward * wheel)
 		local rise = velocity.Y -- in the air: just fall
 		local wantedPitch = 0
 		local ground = if front and back then (front + back) / 2 else front or back
@@ -64,17 +79,15 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 			if front and back then
 				wantedPitch = MotorRide.pitch(front, back, wheel * 2)
 			end
-			local gap = ground + Config.body.centreHeight * scale - root.Position.Y
+			local gap = ground + height * math.cos(lean) - root.Position.Y
 			if gap > -1.5 then
 				rise = math.clamp(gap * HOLD, -MAX_CLIMB, MAX_CLIMB) + workspace.Gravity * dt
 			end
 		end
 		pitch += (wantedPitch - pitch) * math.min(1, dt * 10)
 
-		root.AssemblyLinearVelocity = Vector3.new(forward.X * speed, rise, forward.Z * speed)
-		align.CFrame = CFrame.Angles(0, heading, 0)
-			* CFrame.Angles(pitch, 0, 0)
-			* CFrame.Angles(0, 0, MotorRide.lean(speed, steer, Config.drive))
+		root.AssemblyLinearVelocity = forward * speed + sway + Vector3.new(0, rise, 0)
+		align.CFrame = CFrame.Angles(0, heading, 0) * CFrame.Angles(pitch + dive, 0, 0) * CFrame.Angles(0, 0, lean)
 	end)
 
 	stopRiding = function()

@@ -221,7 +221,7 @@ local function prepare(model: Model)
 	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
 	align.Attachment0 = pivot
 	align.MaxTorque = math.huge
-	align.Responsiveness = 35
+	align.Responsiveness = 90 -- the springs in MotorController do the softening
 	align.Enabled = false
 	align.Parent = root
 

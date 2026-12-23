@@ -21,7 +21,19 @@ Motor.drive = {
 	turnRate = 115, -- degrees per second at a comfortable speed
 	turnFullAt = 12, -- below this speed the bike turns less, and not at all when it stands still
 	turnAtMax = 0.55, -- share of turnRate left at top speed
-	lean = 16,
+}
+
+-- How the body moves on its tyres. Each spring pulls with `stiffness` and settles by `damping`; damping below
+-- 2 * sqrt(stiffness) lets it swing past a little before it settles.
+Motor.balance = {
+	leanGravity = 58, -- lower leans further for the same corner
+	maxLean = 36, -- more than this and the collider scrapes the road
+	leanStiffness = 95,
+	leanDamping = 12,
+	dive = 0.11, -- degrees of nose per stud/s² of braking (down) or acceleration (up)
+	maxDive = 7,
+	diveStiffness = 120,
+	diveDamping = 13,
 }
 
 Motor.body = {

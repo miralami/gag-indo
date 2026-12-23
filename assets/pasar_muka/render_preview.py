@@ -1,4 +1,4 @@
-"""Review renders: pasar_muka in place on the diorama, with two houses as neighbours.
+"""Review renders: pasar_muka in place on the diorama, with the shops of pasar_samping on both sides.
 
     blender --background assets/pasar_muka/pasar_muka.blend --python assets/pasar_muka/render_preview.py [-- shot ...]
 
@@ -39,9 +39,9 @@ def flat(name, hexv):
 scene = bpy.context.scene
 
 
-def append(path, matrix, skip="_REF"):
+def append(path, matrix, skip="_REF", only=None):
     with bpy.data.libraries.load(path) as (src, dst):
-        dst.objects = list(src.objects)
+        dst.objects = [only] if only else list(src.objects)
     objs = [o for o in dst.objects if o and o.type == "MESH" and not o.name.startswith(skip)]
     for o in objs:
         scene.collection.objects.link(o)
@@ -54,6 +54,10 @@ def append(path, matrix, skip="_REF"):
 
 # the diorama's footprint centre is at y = +1.55 in its own file
 append(os.path.join(ASSETS, "pasar", "pasar_diorama.blend"), Matrix.Translation((0, -1.55, 0)))
+# the shops along both sides, placed as in tools/studio/village_build.luau
+for x, turn in ((50.4, 0.0), (-50.4, math.pi)):
+    append(os.path.join(ASSETS, "village_set3", "village_set3.blend"), Matrix.Translation((x, 0.5, 0)) @ Matrix.Rotation(turn, 4, "Z"),
+           only="pasar_samping")
 for x in (-85, 108):
     append(os.path.join(ASSETS, "rumah_desa", "rumah_desa.blend"), Matrix.Translation((x, -30, 0)) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(1.1, 4))
 
@@ -113,6 +117,8 @@ SHOTS = {
     "path_front": ((12, -74, 8), (-2, -45, 13), 70, 1375, 635),
     "path_wing": ((50, -68, 7), (20, -44, 10), 70, 1375, 635),
     "inside_gate": ((-1, -66, 9), (2, -20, 8), 70, 1375, 635),
+    "corner": ((84, -112, 12), (28, -36, 11), 56, 1375, 635),
+    "corner_close": ((68, -72, 7), (44, -44, 9), 70, 1375, 635),
     "bridge_side": ((30, 243, 16), (0, 0, 16), 40, 1375, 635),
     "back_close": ((-26, 94, 9), (2, 44, 10), 60, 1375, 635),
     "aerial": ((95, -135, 80), (0, -35, 8), 50, 1200, 800),

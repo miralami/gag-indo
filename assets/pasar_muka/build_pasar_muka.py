@@ -5,6 +5,8 @@
 Writes textures/pasar_muka_atlas.png, pasar_muka.blend, pasar_muka.glb and boxes.json.
 1 Blender unit = 1 stud, ground z = 0, front (alun-alun side) faces -Y. The origin is the market's own
 origin (centre of its 100 x 87 footprint), so the pieces drop onto the existing diorama as they are.
+The front shares its paint, shutters, vent blocks and zinc with pasar_samping: those painters come from
+assets/village_set3 (which itself reuses village_set2).
 """
 
 import json
@@ -17,7 +19,14 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "textures")
-ATLAS, CELL = 1024, 256
+CELL = 256
+ATLAS_W, ATLAS_H = 1024, 2048  # 4 x 8 cells
+
+_src = os.path.join(HERE, "..", "village_set3", "build_village_set3.py")
+_code = open(_src, encoding="utf-8").read().rstrip()
+assert _code.endswith("\nmain()")
+S3 = {"__file__": os.path.abspath(_src), "__name__": "set3"}
+exec(compile(_code[: -len("main()")], _src, "exec"), S3)
 
 
 def V(*a):
@@ -27,7 +36,7 @@ def V(*a):
 UP = V(0, 0, 1)
 
 # ---------------------------------------------------------------------------------------------
-# Atlas: 4 x 4 cells of 256 px, same painting style as rumah_desa / village_set. Row 0 = v bottom.
+# Atlas: 4 x 8 cells of 256 px, same painting style as rumah_desa / village_set. Row 0 = v bottom.
 # ---------------------------------------------------------------------------------------------
 
 
@@ -150,13 +159,6 @@ def signboard():
     return mix(g, paint("5a1a14"), step(0.45, 0.49, gap) * 0.55)
 
 
-def terpal(a, b, seed):
-    u, v = grid()
-    g = mix(paint(a), paint(b), (np.floor(u * 8) % 2))
-    g = g * (0.88 + 0.2 * fbm(7, 7, seed))[..., None]
-    return mix(g, paint("b9a98a"), step(0.6, 0.85, fbm(5, 5, seed + 4)) * 0.3)
-
-
 def banner(h, seed):
     """Faded cloth banner: white border, two washed-out bands, no lettering."""
     u, v = grid()
@@ -189,6 +191,17 @@ def dark():
     return mix(g, paint("8a6a45"), (np.abs((v * 7) % 1 - 0.5) < 0.16) * 0.75)
 
 
+def keramik():
+    """Glazed 1970s wall tiles, 4 x 4 per cell, a few of them chipped."""
+    u, v = grid()
+    tone = np.random.default_rng(120).random((4, 4))[(v * 4).astype(int), (u * 4).astype(int)]
+    g = paint("3f7f78", (0.86 + 0.22 * tone) * (0.92 + 0.14 * fbm(10, 10, 121)))
+    fu, fv = (u * 4) % 1, (v * 4) % 1
+    g = mix(g, paint("d7efe6"), ((fu > 0.12) & (fu < 0.3) & (fv > 0.7) & (fv < 0.86)) * 0.35)
+    g = mix(g, paint("cfc5ae"), step(0.74, 0.77, fbm(9, 9, 122)) * 0.8)
+    return mix(g, paint("d9cfb8"), ((fu < 0.05) | (fv < 0.05)) * 1.0)
+
+
 def tegel():
     u, v = grid()
     check = (np.floor(u * 4) + np.floor(v * 4)) % 2
@@ -197,25 +210,34 @@ def tegel():
     return mix(g, paint("5b4a38"), ((fu < 0.03) | (fv < 0.03)) * 1.0)
 
 
-(GENTENG, WUWUNG, PLASTER, PLASTERB, KAYU, PAPAN, LOUVRE, BATU, SIGN, TERPAL_R, TERPAL_G, BANNER_R,
- BANNER_Y, RATAN, SWATCH, DARK) = range(16)
+(GENTENG, WUWUNG, PLASTER, BURLAP, KAYU, PAPAN, LOUVRE, BATU, SIGN, KERAMIK, SWATCH2, BANNER_R,
+ BANNER_Y, RATAN, SWATCH, DARK, P_CREAM, P_MINT, P_SKY, P_OCHRE, P_PINK, P_WHITE, P_RED, DOOR_A,
+ DOOR_B, ROSTER, SP_YELLOW, SP_GREEN, SP_WHITE, SENG, SENG2, TEGEL) = range(32)
 CHILI, JERUK, SAYUR, PUTIH = [(SWATCH, q) for q in range(4)]
+BIRU, HIJAU, IRON, AIR = [(SWATCH2, q) for q in range(4)]
+KUNING = BANNER_Y
 
 
 def make_atlas():
+    wall, door, cloth, seng = S3["wall_paint"], S3["rolling"], S3["spanduk"], S3["seng"]
     cells = [
-        genteng(), wuwung(), plaster(51, False), plaster(61, True), timber("7a5236", 101, 4),
-        timber("b98a5a", 100, 6), louvre(), stones(), signboard(), terpal("b53a2c", "ece0c2", 7),
-        terpal("4c7a4a", "e8dcb4", 8), banner("b23a2c", 21), banner("cf9a2e", 31), rattan(),
+        genteng(), wuwung(), plaster(51, False), S3["plain_burlap"](), timber("7a5236", 101, 4),
+        timber("b98a5a", 100, 6), louvre(), stones(), signboard(), keramik(),
+        swatches(["2f68a8", "3a8a4e", "33363b", "a9d3e6"]), banner("b23a2c", 21), banner("cf9a2e", 31), rattan(),
         swatches(["c8301f", "e88a1e", "5f9a33", "f2ecd8"]), dark(),
+        # same colours and seeds as pasar_samping, so front and side match
+        wall("eeddb0", 410), wall("a9d6bd", 420), wall("a5cbdc", 430), wall("e0a94e", 440), wall("e3a9a0", 520),
+        wall("f1ece0", 500, 0.25), wall("c03a2c", 510, 0.3), door("9aa6a4", 450), door("5b8aa8", 460), S3["roster"](),
+        cloth("eabf3a", "b23a28", 470), cloth("3f8a58", "f0e4b8", 480), cloth("eee9da", "2f6ea8", 490),
+        seng("8d918d", "874522", 110, 0.46), seng("6f8a94", "8f4a22", 130, 0.36), tegel(),
     ]
-    assert len(cells) == 16
-    img = np.ones((ATLAS, ATLAS, 4))
+    assert len(cells) == 32
+    img = np.ones((ATLAS_H, ATLAS_W, 4))
     for i, cell in enumerate(cells):
         r, c = divmod(i, 4)
         img[r * CELL : (r + 1) * CELL, c * CELL : (c + 1) * CELL, :3] = np.clip(cell, 0, 1)
     os.makedirs(TEX, exist_ok=True)
-    bim = bpy.data.images.new("pasar_muka_atlas", ATLAS, ATLAS, alpha=False)
+    bim = bpy.data.images.new("pasar_muka_atlas", ATLAS_W, ATLAS_H, alpha=False)
     bim.pixels.foreach_set(img.astype(np.float32).ravel())
     bim.filepath_raw = os.path.join(TEX, "pasar_muka_atlas.png")
     bim.file_format = "PNG"
@@ -244,13 +266,13 @@ def rect(tile):
     if isinstance(tile, tuple):
         tile, q = tile
     r, c = divmod(tile, 4)
-    u0, v0, s = c * 0.25, r * 0.25, 0.25
+    u0, v0, su, sv = c / 4, r / 8, 1 / 4, 1 / 8
     if q is not None:
-        s = 0.125
-        u0 += (q % 2) * s
-        v0 += (q // 2) * s
-    pad = 3 / ATLAS
-    return u0 + pad, v0 + pad, s - 2 * pad, s - 2 * pad
+        su, sv = su / 2, sv / 2
+        u0 += (q % 2) * su
+        v0 += (q // 2) * sv
+    pu, pv = 3 / ATLAS_W, 3 / ATLAS_H
+    return u0 + pu, v0 + pv, su - 2 * pu, sv - 2 * pv
 
 
 def clip(poly, axis, lim, keep_above):
@@ -371,6 +393,7 @@ class Mesh:
 
 
 colliders = []
+boards = []  # blank cloth signs besides the main board
 
 
 def collide(name, x0, x1, y0, y1, z0, z1):
@@ -385,7 +408,7 @@ S, R, D, B = Mesh(), Mesh(), Mesh(), Mesh()  # structure, roofs, details, back w
 ROOF_CELL = (7.0, 8.4)
 
 
-def hip(eave, top, z0, z1, inner=0, fascia=KAYU, ridge=True):
+def hip(eave, top, z0, z1, inner=0, fascia=KAYU, ridge=True, soffit=KAYU):
     """Hip roof from eave rectangle (x0,x1,y0,y1) at z0 to a top rectangle at z1.
     inner = -1 / +1 marks the low-x / high-x end as butting into a wall (no end slope trim)."""
     ex0, ex1, ey0, ey1 = eave
@@ -401,7 +424,7 @@ def hip(eave, top, z0, z1, inner=0, fascia=KAYU, ridge=True):
         clean = [p for k, p in enumerate(face) if (p - face[k - 1]).length > 1e-4]
         R.poly(clean, GENTENG, ROOF_CELL)
         down = V(0, 0, -0.5)
-        R.poly([p + down for p in reversed(clean)], KAYU, 8.0)
+        R.poly([p + down for p in reversed(clean)], soffit, 8.0)
         R.poly([e[i] + down, e[j] + down, e[j] + V(0, 0, 0.05), e[i] + V(0, 0, 0.05)], fascia, (8.0, 2.0))
     if ridge:
         lift = V(0, 0, 0.25)
@@ -413,36 +436,6 @@ def hip(eave, top, z0, z1, inner=0, fascia=KAYU, ridge=True):
                 R.beam(e[i] + lift, t[i] + lift, 0.85, WUWUNG, 0.7)
         if abs(ty1 - ty0) < 0.01:
             R.beam(t[0] + lift, t[1] + lift, 1.3, WUWUNG, 1.0)
-
-
-def finial(x, y, z, s=1.0):
-    R.box(x - 0.55 * s, x + 0.55 * s, y - 0.55 * s, y + 0.55 * s, z, z + 0.9 * s, WUWUNG, 4, top=0.8)
-    R.box(x - 0.4 * s, x + 0.4 * s, y - 0.4 * s, y + 0.4 * s, z + 0.9 * s, z + 2.6 * s, WUWUNG, 4, top=0.1, skip="d")
-
-
-def arch_wall(m, x0, x1, y0, y1, spring, crown, top, tile, seg=8, axis="x", trim=True, at=0.0):
-    """Wall strip from a segmental arch up to `top`, spanning x0..x1, between depths y0 < y1.
-    axis="y" builds it along Y instead, with y0..y1 being the thickness in X."""
-
-    def p(a, d, z):
-        return V(a, d, z) if axis == "x" else V(d, -a, z)
-
-    mid, half = (x0 + x1) / 2, (x1 - x0) / 2
-    rise = crown - spring
-
-    def curve(k):
-        a = math.pi * (1 - k / seg)
-        return mid + half * math.cos(a), spring + rise * math.sin(a) ** 0.75 if 0 < k < seg else spring
-
-    for k in range(seg):
-        (a, za), (b, zb) = curve(k), curve(k + 1)
-        m.poly([p(a, y0, za), p(b, y0, zb), p(b, y0, top), p(a, y0, top)], tile)
-        m.poly([p(b, y1, zb), p(a, y1, za), p(a, y1, top), p(b, y1, top)], tile)
-        m.poly([p(b, y0, zb), p(a, y0, za), p(a, y1, za), p(b, y1, zb)], KAYU, 6)
-        if trim:  # timber archivolt standing proud of the plaster
-            off = y0 - 0.18
-            m.poly([p(a, off, za - 0.05), p(b, off, zb - 0.05), p(b, off, zb + 0.75), p(a, off, za + 0.75)], KAYU, 6)
-            m.poly([p(a, off, za + 0.75), p(b, off, zb + 0.75), p(b, y0, zb + 0.75), p(a, y0, za + 0.75)], KAYU, 6)
 
 
 def shutters(m, cx, y, z0, z1, w, face=-1):
@@ -467,24 +460,124 @@ def shutters(m, cx, y, z0, z1, w, face=-1):
     box(cx - half - 0.5, cx + half + 0.5, 0.0, 0.6, z1 + 0.3, z1 + 0.65, KAYU, skip=back)
 
 
-def pier(x, y, half):
-    S.box(x - half - 0.35, x + half + 0.35, y - half - 0.35, y + half + 0.35, 0, 2.6, BATU, 5, skip="d", top=0.92)
-    S.box(x - half, x + half, y - half, y + half, 2.6, 10.0, PLASTERB, (6, 7.4), skip="du")
-    S.box(x - half - 0.35, x + half + 0.35, y - half - 0.35, y + half + 0.35, 10.0, 10.9, KAYU, 6)
-    S.box(x - half, x + half, y - half, y + half, 10.9, 14.2, PLASTER, 8, skip="du")
-    collide("pier", x - half - 0.35, x + half + 0.35, y - half - 0.35, y + half + 0.35, 0, 14.2)
+YF, YB = -50.5, -40.5  # wing colonnade centre lines (front, back)
+CF, CB = -52.6, -40.0  # central block front and back faces
+WING_X = [16.0, 24.4, 32.8, 41.2, 49.6]
+FY = -51.35  # painted street face of the wings
+EX = 50.45  # painted end face of the wings
+WALLS = {-1: (P_SKY, P_OCHRE, P_MINT, P_PINK), 1: (P_MINT, P_PINK, P_CREAM, P_SKY)}  # from the gate outwards
+CLOTHS = {-1: (SP_GREEN, SP_WHITE), 1: (SP_YELLOW, SP_GREEN)}
+
+
+def quad(m, pts, tile, normal, cell=10.0, fit=False):
+    """Planar quad turned to face `normal`."""
+    pts = [Vector(p) for p in pts]
+    n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+    m.poly(pts if n.dot(V(*normal)) > 0 else pts[::-1], tile, cell, fit)
+
+
+def pier(x, half, inner, outer, s, top):
+    """Concrete column: the two neighbouring shops' paint, a tiled foot and a white pilaster strip."""
+    for tile, side in ((inner, -s), (outer, s)):
+        x0, x1 = sorted((x, x + side * half))
+        S.box(x0, x1, FY, -49.65, 2.6, 9.6, tile, 10, skip="du")
+    f = half + 0.2
+    S.box(x - f, x + f, FY - 0.2, -49.45, 0, 2.6, KERAMIK, 2.6, skip="d")
+    S.box(x - 0.3, x + 0.3, FY - 0.25, FY, 2.6, top, P_WHITE, 8, skip="bdu")
 
 
 def post(x, y):
-    S.box(x - 0.8, x + 0.8, y - 0.8, y + 0.8, 0, 1.4, BATU, 5, skip="d", top=0.85)
-    S.box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, 1.4, 14.2, KAYU, (4, 14), skip="du")
+    S.box(x - 0.65, x + 0.65, y - 0.65, y + 0.65, 0, 2.6, KERAMIK, 2.6, skip="d")
+    S.box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, 2.6, 14.2, P_WHITE, 8, skip="du")
     collide("post", x - 0.7, x + 0.7, y - 0.7, y + 0.7, 0, 14.2)
 
 
-def lantern(x, y, z, drop=1.2):
-    D.box(x - 0.07, x + 0.07, y - 0.07, y + 0.07, z - drop, z, DARK)
-    D.prism((x, y, z - drop - 1.3), 0.45, 0.65, 1.1, CHILI, 6)
-    D.prism((x, y, z - drop - 0.25), 0.75, 0.2, 0.45, DARK, 6)
+def awning(p0, p1, out, zw, ze, reach, tile, open_end=None):
+    """Lean-to roof along the wall line p0-p1 (x, y), leaning `out` (unit x, y). `open_end` (0 or 1) gets no gable."""
+    o = V(out[0], out[1], 0)
+    a, b = V(p0[0], p0[1], 0), V(p1[0], p1[1], 0)
+    e0, e1, w0, w1 = a + o * reach + UP * ze, b + o * reach + UP * ze, a + UP * zw, b + UP * zw
+    up = o + UP
+    quad(R, [e0, e1, w1, w0], tile, up, fit=True)
+    low = V(0, 0, -0.2)
+    quad(R, [e0 + low, e1 + low, w1 + low, w0 + low], PAPAN, -up, 8)
+    quad(R, [e0 - UP * 0.4, e1 - UP * 0.4, e1, e0], KAYU, o, (8, 2))
+    quad(R, [e0 - UP * 0.4, e1 - UP * 0.4, e1, e0], KAYU, -o, (8, 2))
+    along = (b - a).normalized()
+    for end, (c, k) in enumerate(((a, 1), (b, -1))):
+        for sgn in (-1, 1) if end != open_end else ():  # closed gable ends
+            tri = [c + UP * zw, c + o * reach + UP * ze, c + UP * (ze - 0.2)]
+            n = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+            R.poly(tri if n.dot(along) * sgn > 0 else tri[::-1], PAPAN, 6)
+        q = c + along * 0.4 * k
+        R.beam(q + UP * 8.9, q + o * (reach - 0.5) + UP * (ze - 0.2), 0.22, IRON)
+
+
+def vent(x, y, z, w=3.0, h=2.6):
+    S.poly([(x - w / 2, y - 0.06, z), (x + w / 2, y - 0.06, z), (x + w / 2, y - 0.06, z + h), (x - w / 2, y - 0.06, z + h)],
+           ROSTER, fit=True)
+    S.box(x - w / 2 - 0.25, x + w / 2 + 0.25, y - 0.35, y, z - 0.35, z, P_WHITE, 8, skip="b")
+    S.box(x - w / 2 - 0.15, x + w / 2 + 0.15, y - 0.3, y, z + h, z + h + 0.25, P_WHITE, 8, skip="b")
+
+
+def cloth_sign(name, x, y, z, w, h, tile):
+    """Blank spanduk tied to the wall; the game writes on it."""
+    D.poly([(x - w / 2, y - 0.2, z), (x + w / 2, y - 0.2, z), (x + w / 2, y - 0.2, z + h), (x - w / 2, y - 0.2, z + h)],
+           tile, fit=True)
+    for s in (-1, 1):
+        D.beam((x + s * w / 2, y - 0.18, z + h - 0.1), (x + s * (w / 2 + 0.5), y - 0.05, z + h + 0.5), 0.09, IRON)
+    boards.append({"name": name, "centre": [round(x, 2), round(z + h / 2, 2), round(-(y - 0.25), 2)], "size": [w, h],
+                   "facing": "+Z"})
+
+
+def cable(pts, sag, w=0.13):
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector(a), Vector(b)
+        prev = a
+        for k in range(1, 5):
+            t = k / 4
+            p = a.lerp(b, t) + V(0, 0, -sag * 4 * t * (1 - t))
+            D.beam(prev, p, w, IRON)
+            prev = p
+
+
+def lamp(x, y, z):
+    """Bare energy-saving bulb on a cable, as over every market stall."""
+    D.box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, z - 1.2, z, IRON, skip="du")
+    D.prism((x, y, z - 1.35), 0.55, 0.15, 0.35, P_WHITE, 6)
+    D.prism((x, y, z - 1.75), 0.2, 0.26, 0.4, PUTIH, 6)
+
+
+def crate(x, y, tile, z=0.0, w=2.6, d=1.8):
+    D.box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, z, z + 1.1, PAPAN, 5, skip="du" if z else "d")
+    D.box(x - w / 2 + 0.15, x + w / 2 - 0.15, y - d / 2 + 0.15, y + d / 2 - 0.15, z + 0.7, z + 1.35, tile, 3,
+          skip="d", top=0.82)
+
+
+def krat(x, y, tiles, fill=None):
+    """Stack of plastic crates with hand slots; the top one may hold produce."""
+    for k, tile in enumerate(tiles):
+        z, j = k * 0.95, 0.12 * (k % 2)
+        D.box(x - 0.95 + j, x + 0.95 + j, y - 0.7, y + 0.7, z, z + 0.88, tile, 4, skip="d")
+        for q in (-0.55, 0.0, 0.55):
+            D.poly([(x + q + j - 0.17, y - 0.71, z + 0.2), (x + q + j + 0.17, y - 0.71, z + 0.2),
+                    (x + q + j + 0.17, y - 0.71, z + 0.66), (x + q + j - 0.17, y - 0.71, z + 0.66)], IRON, fit=True)
+    if fill:
+        z, j = len(tiles) * 0.95 - 0.07, 0.12 * ((len(tiles) - 1) % 2)
+        D.box(x - 0.82 + j, x + 0.82 + j, y - 0.58, y + 0.58, z, z + 0.4, fill, 3, skip="d", top=0.75)
+
+
+def karung(x, y, r=1.0):
+    """Full rice sack: squarish, slumped, mouth folded shut."""
+    D.box(x - r * 0.95, x + r * 0.95, y - r * 0.7, y + r * 0.7, 0, 0.9, BURLAP, 4, skip="du", top=1.06)
+    D.box(x - r * 1.0, x + r * 1.0, y - r * 0.74, y + r * 0.74, 0.9, 1.9, BURLAP, 4, skip="d", top=0.82)
+    D.box(x - r * 0.6, x + r * 0.6, y - 0.16, y + 0.16, 1.85, 2.3, BURLAP, 4, skip="d", top=1.15)
+
+
+def galon(x, y):
+    D.prism((x, y, 0), 0.6, 0.6, 1.4, AIR, 8, cap=False)
+    D.prism((x, y, 1.4), 0.6, 0.22, 0.4, AIR, 8, cap=False)
+    D.prism((x, y, 1.8), 0.24, 0.24, 0.28, BIRU, 6)
 
 
 def basket(x, y, r, tile, z=0.0):
@@ -492,15 +585,10 @@ def basket(x, y, r, tile, z=0.0):
     D.prism((x, y, z + r * 0.95), r * 0.95, r * 0.35, r * 0.55, tile, 8)
 
 
-def sack(x, y):
-    D.prism((x, y, 0), 0.9, 1.05, 1.4, RATAN, 7, cap=False)
-    D.prism((x, y, 1.4), 1.05, 0.35, 0.8, RATAN, 7)
-
-
-def crate(x, y, tile, z=0.0, w=2.6, d=1.8):
-    D.box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, z, z + 1.1, PAPAN, 5, skip="du" if z else "d")
-    D.box(x - w / 2 + 0.15, x + w / 2 - 0.15, y - d / 2 + 0.15, y + d / 2 - 0.15, z + 0.7, z + 1.35, tile, 3,
-          skip="d", top=0.82)
+def meter(x, y, z=6.2):
+    D.box(x - 0.45, x + 0.45, y - 0.4, y, z, z + 1.4, P_WHITE, 6, skip="b")
+    D.box(x - 0.25, x + 0.25, y - 0.45, y - 0.4, z + 0.75, z + 1.15, IRON, 6, skip="b")
+    D.box(x - 0.06, x + 0.06, y - 0.12, y, z + 1.4, 9.5, IRON, 6, skip="bdu")
 
 
 def bunting(p0, p1, sag, n):
@@ -516,165 +604,183 @@ def bunting(p0, p1, sag, n):
         D.poly([a, tip, b], tile, fit=True)
         D.poly([b, tip, a], tile, fit=True)
     for i in range(6):
-        D.beam(at(i / 6), at((i + 1) / 6), 0.09, DARK)
-
-
-YF, YB = -50.5, -40.5  # wing colonnade centre lines (front, back)
-CF, CB = -52.6, -40.0  # central block front and back faces
-WING_X = [16.0, 24.4, 32.8, 41.2, 49.6]
+        D.beam(at(i / 6), at((i + 1) / 6), 0.09, IRON)
 
 
 def wing(s):
+    """Four painted shop bays in the manner of pasar_samping. Bays 1 and 3 are passages into the market,
+    bays 2 and 4 are kiosks with their counter in the back row."""
+
     def span(a, b):
         return sorted((s * a, s * b))
 
+    walls = WALLS[s]
     # floor apron, one low step, so the hall reads as a building and stays walkable
     x0, x1 = span(16, 51)
     S.box(x0, x1, YF - 1.6, YB + 1.2, -0.2, 0.35, BATU, 6, skip="du")
-    S.poly([(x0, YF - 1.6, 0.35), (x1, YF - 1.6, 0.35), (x1, YB + 1.2, 0.35), (x0, YB + 1.2, 0.35)], WUWUNG, 30)
+    S.poly([(x0, YF - 1.6, 0.35), (x1, YF - 1.6, 0.35), (x1, YB + 1.2, 0.35), (x0, YB + 1.2, 0.35)], TEGEL, 6)
+    tops = [21.0 + (0.55 if i % 2 else 0.0) for i in range(4)]
     for i, x in enumerate(WING_X[1:]):
-        pier(s * x, YF, 1.15 if i == 3 else 0.85)
+        last = i == 3
+        pier(s * x, 0.85 if last else 0.95, walls[i], walls[min(3, i + 1)], s, tops[i])
+        h = 1.5 if last else 1.2
+        collide("pier", s * x - h, s * x + h, YF - h, YF + h, 0, 14.2)
         post(s * x, YB)
-    for i in range(4):
-        a, b = span(WING_X[i] + (0.75 if i else 0), WING_X[i + 1] - 0.75)
-        arch_wall(S, a, b, YF - 0.5, YF + 0.5, 10.4, 13.4, 14.2, PLASTER)
-        for x, k in ((a, 1), (b, -1)):  # braces instead of arches at the back: the stalls stay visible
-            S.beam((x - 0.2 * k, YB, 10.8), (x + 2.2 * k, YB, 14.1), 0.45, KAYU, 0.6)
-    # end wall arch (the hall is open at both ends too)
-    ex = s * WING_X[4]
-    arch_wall(S, -YB + 0.8, -YF - 0.8, ex - 0.5, ex + 0.5, 10.4, 13.2, 14.2, PLASTER, seg=6, axis="y", trim=False)
 
-    # storey above the arches
-    x0, x1 = span(16, 50.4)
-    S.box(x0, x1, YF - 0.95, YF + 0.6, 14.2, 15.0, KAYU, 8, skip="lr" if False else "")
-    S.box(x0, x1, YB - 0.6, YB + 0.95, 14.2, 15.0, KAYU, 8)
-    S.poly([(x0, YB, 14.2), (x1, YB, 14.2), (x1, YF, 14.2), (x0, YF, 14.2)], PAPAN, 8)
-    x0, x1 = span(16, 50.1)
-    S.box(x0, x1, YF - 0.5, YB + 0.5, 15.0, 19.2, PLASTER, 12, skip="du" + ("l" if s > 0 else "r"))
     for i in range(4):
+        wall, top = walls[i], tops[i]
+        x0, x1 = span(WING_X[i], EX if i == 3 else WING_X[i + 1])
+        a, b = span(WING_X[i] + (0.95 if i else 0.75), WING_X[i + 1] - (0.85 if i == 3 else 0.95))
         cx = s * (WING_X[i] + WING_X[i + 1]) / 2
-        shutters(S, cx, YF - 0.5, 16.0, 17.9, 6.0)
-        shutters(S, cx, YB + 0.5, 16.0, 17.9, 6.0, face=1)
-    for x in WING_X[1:]:
-        S.box(s * x - 0.35, s * x + 0.35, YF - 0.75, YF - 0.5, 15.0, 19.0, KAYU, 8, skip="bdu")
+        kiosk = i in (1, 3)
+        S.box(x0, x1, FY, FY + 1.0, 9.6, top, wall, 10, skip="u")
+        S.box(x0, x1, YB - 0.5, YB + 0.5, 14.2, top, P_WHITE, 10, skip="u")
+        S.box(a - 0.1, b + 0.1, FY - 0.35, FY, 9.6, 10.4, IRON, 8, skip="b")  # shutter housing
+        for x in (a + 0.12, b - 0.12):
+            S.box(x - 0.14, x + 0.14, FY - 0.16, FY + 0.1, 0.35, 9.6, P_WHITE, 8, skip="bdu")
+        if kiosk:  # rolling door half up; a player walks under it
+            zd = 7.7 if i == 1 else 8.3
+            S.box(a, b, FY + 0.3, FY + 0.45, zd, 9.6, DOOR_A if i == 1 else DOOR_B, skip="lrdu", fit="fb")
+            S.box(a, b, FY + 0.22, FY + 0.53, zd - 0.25, zd, IRON, 8, skip="lr")
+        roof = (SENG, GENTENG, SENG2, GENTENG)[i]
+        dz = 0.35 * (i % 2)
+        corner = (1 if s > 0 else 0) if i == 3 else None
+        ax0, ax1 = x0 + (0 if corner == 0 else 0.05), x1 - (0 if corner == 1 else 0.05)
+        awning((ax0, FY), (ax1, FY), (0, -1), 12.9 + dz, 10.7 + dz, 3.2, roof, corner)
+        # upper wall: spanduk over the kiosks, vent blocks elsewhere
+        for dx in (-2.1, 2.1):
+            vent(cx + dx, FY, 17.1)
+        if kiosk:
+            cloth_sign("spanduk_%s_%d" % ("kiri" if s < 0 else "kanan", i // 2 + 1), cx, FY, 13.75, 6.6, 2.4,
+                       CLOTHS[s][i // 2])
+        else:
+            vent(cx, FY, 13.9, 3.4, 2.2)
+        # coping
+        S.box(x0, x1, FY - 0.3, FY + 1.1, top, top + 0.45, P_WHITE, 8)
+        S.box(x0, x1, FY - 0.4, FY + 1.2, top + 0.45, top + 1.0, WUWUNG, (6, 2), skip="d")
+        S.box(x0, x1, YB - 0.55, YB + 0.65, top, top + 0.45, P_WHITE, 8, skip="d")
 
-    # two-tier genteng roof with a louvred clerestory between
-    inner = -1 if s > 0 else 1
-    x0, x1 = span(16, 52.0)
-    t0, t1 = span(16, 47.6)
-    hip((x0, x1, -53.6, -37.4), (t0, t1, -48.4, -42.6), 18.4, 22.0, inner)
-    c0, c1 = span(16, 47.2)
-    R.box(c0, c1, -48.0, -43.0, 21.7, 23.6, DARK, (4, 2.4), skip="du" + ("l" if s > 0 else "r"))
-    for k in range(5):
-        x = s * (16.6 + k * 7.5)
-        R.box(x - 0.35, x + 0.35, -48.25, -48.0, 21.8, 23.4, PLASTER, 6, skip="b")
-    x0, x1 = span(16, 49.4)
-    t0, t1 = span(16, 44.6)
-    hip((x0, x1, -50.6, -40.4), (t0, t1, -45.5, -45.5), 23.3, 27.0, inner)
-    finial(s * 44.6, -45.5, 27.4, 0.85)
+    # end face towards the shops on the side of the market
+    top = tops[3]
+    x0, x1 = span(EX - 1.0, EX)
+    S.box(x0, x1, FY + 1.0, YB + 0.5, 9.6, top, walls[3], 10, skip="ufb")
+    awning((s * EX, FY), (s * EX, YB + 0.4), (s, 0), 13.25, 11.05, 2.4, SENG, 0)
+    # the two awnings meet in a hip at the corner
+    w, tip = V(s * EX, FY, 13.25), V(s * (EX + 2.4), FY - 3.2, 11.05)
+    ef, es = V(s * EX, FY - 3.2, 11.05), V(s * (EX + 2.4), FY, 11.05)
+    low = V(0, 0, -0.2)
+    for tri, tile, out in (((w, ef, tip), GENTENG, V(0, -1, 1)), ((w, tip, es), SENG, V(s, 0, 1))):
+        quad(R, tri, tile, out, (8.4, 4.0))
+        quad(R, [q + low for q in tri], PAPAN, -out, 8)
+    for p, q, out in ((ef, tip, V(0, -1, 0)), (es, tip, V(s, 0, 0))):
+        for n in (out, -out):
+            quad(R, [p - UP * 0.4, q - UP * 0.4, q, p], KAYU, n, (8, 2))
+    R.beam(w + UP * 0.1, tip + UP * 0.1, 0.45, WUWUNG, 0.35)
+    for y in (-48.2, -43.7):
+        quad(S, [(s * (EX + 0.06), y - 1.5, 17.1), (s * (EX + 0.06), y + 1.5, 17.1), (s * (EX + 0.06), y + 1.5, 19.7),
+                 (s * (EX + 0.06), y - 1.5, 19.7)], ROSTER, (s, 0, 0), fit=True)
+        x0, x1 = span(EX, EX + 0.35)
+        S.box(x0, x1, y - 1.75, y + 1.75, 16.75, 17.1, P_WHITE, 8)
+    x0, x1 = span(EX - 1.1, EX + 0.3)
+    S.box(x0, x1, FY + 1.1, YB + 0.65, top, top + 0.45, P_WHITE, 8)
+    x0, x1 = span(EX - 1.2, EX + 0.4)
+    S.box(x0, x1, FY + 1.2, YB + 0.75, top + 0.45, top + 1.0, WUWUNG, (6, 2), skip="d")
 
-    # awnings, kiosks and goods in bays 2 and 4 (bays 1 and 3 stay clear to walk through)
+    # concrete ceiling over the walkway, and a low zinc roof hidden behind the parapet
+    x0, x1 = span(16, EX - 1.0)
+    S.poly([(x0, YB, 14.2), (x1, YB, 14.2), (x1, FY + 1, 14.2), (x0, FY + 1, 14.2)], P_WHITE, 12)
+    quad(R, [(x0, FY + 1, 20.7), (x1, FY + 1, 20.7), (x1, YB, 19.6), (x0, YB, 19.6)], SENG2, (0, 0, 1), (9, 11))
+
+    # kiosk counters and produce
     for i in (1, 3):
-        a, b = WING_X[i] + 1.0, WING_X[i + 1] - 1.0
-        x0, x1 = span(a, b)
-        tile = TERPAL_R if i == 1 else TERPAL_G
-        D.cloth([(x0, -54.2, 9.0), (x1, -54.2, 9.0), (x1, YF - 0.6, 11.0), (x0, YF - 0.6, 11.0)], tile)
-        for k in range(5):  # scalloped valance
-            u, v = x0 + (x1 - x0) * k / 5, x0 + (x1 - x0) * (k + 1) / 5
-            D.poly([(u, -54.2, 9.0), ((u + v) / 2, -54.2, 8.2), (v, -54.2, 9.0)], tile, fit=True)
-            D.poly([(v, -54.2, 9.0), ((u + v) / 2, -54.2, 8.2), (u, -54.2, 9.0)], tile, fit=True)
-        for x in (x0 + 0.1, x1 - 0.1):
-            D.beam((x, YF - 0.6, 9.6), (x, -54.0, 9.0), 0.2, KAYU)
-        # kiosk counter at the back row
+        x0, x1 = span(WING_X[i] + 1.0, WING_X[i + 1] - 1.0)
         k0, k1 = x0 + 0.1, x1 - 0.1
-        D.box(k0, k1, -42.6, -40.9, 0.35, 3.0, PAPAN, 5, skip="d")
-        D.box(k0 - 0.15, k1 + 0.15, -43.0, -40.7, 3.0, 3.4, KAYU, 6)
+        D.box(k0, k1, -42.6, -40.9, 0.35, 3.0, KERAMIK, 2.65, skip="d")
+        D.box(k0 - 0.15, k1 + 0.15, -43.0, -40.7, 3.0, 3.4, P_WHITE, 6)
         collide("kiosk", k0 - 0.15, k1 + 0.15, -43.0, -40.7, 0, 3.4)
         for k, t in enumerate((CHILI, JERUK, SAYUR)):
-            crate(k0 + 1.1 + k * (k1 - k0 - 2.2) / 2, -42.0, t if i == 1 else (SAYUR, CHILI, JERUK)[k], 3.4,
-                  2.0, 1.4)
-        for k, t in ((0, JERUK), (1, SAYUR)):  # bunches of produce hung behind the awning
+            crate(k0 + 1.1 + k * (k1 - k0 - 2.2) / 2, -42.0, t if i == 1 else (SAYUR, CHILI, JERUK)[k], 3.4, 2.0, 1.4)
+        for k, t in ((0, JERUK), (1, SAYUR)):  # bunches of produce hung over the counter
             x = x0 + 1.2 + k * (x1 - x0 - 2.4)
-            D.box(x - 0.06, x + 0.06, -44.06, -43.94, 11.2, 13.6, DARK)
+            D.box(x - 0.06, x + 0.06, -44.06, -43.94, 11.2, 14.2, IRON)
             for n, (dx, dz) in enumerate(((0, 0), (-0.45, -0.55), (0.45, -0.55), (-0.2, -1.15), (0.3, -1.2))):
                 D.prism((x + dx, -44 + 0.2 * (n % 2), 10.6 + dz), 0.3, 0.36, 0.65, t, 5)
+    for i in range(4):
+        lamp(s * (WING_X[i] + WING_X[i + 1]) / 2, -46.5, 14.2)
 
-    # goods at the column feet, lanterns in the open bays
-    lantern(s * (WING_X[0] + WING_X[1]) / 2, YF, 13.2, 0.6)
-    lantern(s * (WING_X[2] + WING_X[3]) / 2, YF, 13.2, 0.6)
-    basket(s * 26.4, -52.6, 1.1, CHILI)
-    basket(s * 31.0, -52.3, 0.9, SAYUR)
-    crate(s * 43.6, -52.6, JERUK)
-    sack(s * 39.0, -52.3)
-    sack(s * 47.6, -52.8)
-    for x, t in ((32.8, BANNER_Y), (49.6, BANNER_R)):
-        xx = s * x
-        D.cloth([(xx - 0.9, YF - 1.6, 6.0), (xx + 0.9, YF - 1.6, 6.0), (xx + 0.9, YF - 1.6, 13.4),
-                 (xx - 0.9, YF - 1.6, 13.4)], t)
-        D.box(xx - 1.1, xx + 1.1, YF - 1.75, YF - 1.45, 13.35, 13.65, KAYU)
-        D.box(xx - 0.12, xx + 0.12, YF - 1.55, YF - 0.7, 13.4, 13.6, KAYU)
+    # goods on the pavement, kept at the columns and in front of the kiosks so bays 1 and 3 stay clear
+    y = FY - 1.2
+    if s > 0:
+        krat(25.4, y, (BIRU, CHILI, HIJAU), JERUK)
+        krat(27.6, y, (KUNING,), SAYUR)
+        karung(31.6, y)
+        galon(42.4, y)
+        galon(43.7, y - 0.1)
+        krat(46.4, y, (HIJAU, BIRU))
+        basket(48.6, y, 0.95, CHILI)
+    else:
+        karung(-25.6, y)
+        karung(-27.4, y - 0.1, 0.8)
+        krat(-31.4, y, (CHILI, KUNING), SAYUR)
+        krat(-42.5, y, (BIRU, HIJAU, BIRU))
+        basket(-44.8, y, 1.0, JERUK)
+        galon(-47.0, y)
+        galon(-48.3, y - 0.1)
+    meter(s * 24.4 + 0.02, FY - 0.24)
+    meter(s * 41.2 + 0.02, FY - 0.24)
+    for z in (20.3, 19.9):
+        cable([(s * x, FY - 0.45, z) for x in (16.2, 24.4, 32.8, 41.2, 50.2)], 0.55)
 
 
 def central():
-    # masonry gate piers with stone footing and capital
+    # concrete gate piers with a tiled foot
     for s in (-1, 1):
         x0, x1 = sorted((s * 11.4, s * 16.4))
         for y0, y1 in ((CF, -48.6), (-43.6, CB)):
-            S.box(x0 - 0.35, x1 + 0.35, y0 - 0.35, y1 + 0.35, 0, 3.2, BATU, 6, skip="d", top=0.95)
-            S.box(x0, x1, y0, y1, 3.2, 13.0, PLASTERB, (10, 9.8), skip="du")
-            S.box(x0 - 0.35, x1 + 0.35, y0 - 0.35, y1 + 0.35, 13.0, 14.0, KAYU, 6)
-            S.box(x0, x1, y0, y1, 14.0, 17.0, PLASTER, 12, skip="du")
+            S.box(x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, 0, 3.2, KERAMIK, 3.2, skip="d")
+            S.box(x0, x1, y0, y1, 3.2, 17.0, P_CREAM, 10, skip="du")
             collide("gate_pier", x0 - 0.35, x1 + 0.35, y0 - 0.35, y1 + 0.35, 0, 17.0)
-        # side arches under the storey (walk from the gate into each wing)
-        arch_wall(S, 43.6, 48.6, s * 16.0 - 0.45, s * 16.0 + 0.45, 13.0, 15.4, 17.0, PLASTER, seg=5, axis="y",
-                  trim=False)
-    # front and back gate arches
-    arch_wall(S, -11.4, 11.4, CF, CF + 1.2, 13.4, 16.2, 17.0, PLASTER, seg=12)
-    arch_wall(S, -11.4, 11.4, CB - 1.2, CB, 13.4, 16.2, 17.0, PLASTER, seg=8, trim=False)
-    for s in (-1, 1):  # timber knee braces in the gate corners
-        S.beam((s * 11.4, CF + 0.3, 10.6), (s * 8.2, CF + 0.3, 15.5), 0.55, KAYU, 0.7)
-    S.box(-16.8, 16.8, CF - 0.5, CB + 0.4, 17.0, 18.0, KAYU, 8)
-    # gate storey: sign wall, then the shuttered loft
-    S.box(-16.0, 16.0, CF, CB, 18.0, 23.0, PLASTER, 12, skip="du")
-    S.box(-16.8, 16.8, CF - 0.7, CB + 0.4, 23.0, 23.8, KAYU, 8)
-    S.box(-15.2, 15.2, CF + 0.6, CB - 0.4, 23.8, 28.2, PLASTER, 12, skip="du")
-    for x in (-10.0, 0.0, 10.0):
-        shutters(S, x, CF + 0.6, 24.6, 26.6, 7.6)
-        shutters(S, x, CB - 0.4, 24.6, 26.6, 7.6, face=1)
-    for x in (-15.0, -5.0, 5.0, 15.0):
-        S.box(x - 0.4, x + 0.4, CF + 0.3, CF + 0.6, 23.8, 28.0, KAYU, 8, skip="bdu")
-    # the blank sign board over the entrance
-    D.box(-12.0, 12.0, CF - 0.75, CF, 18.1, 22.9, KAYU, 8, skip="b")
+        for x in (x0, x1):
+            S.box(x - 0.3, x + 0.3, CF - 0.25, CF, 3.2, 15.0, P_WHITE, 8, skip="bdu")
+        # square openings from the gate into each wing
+        S.box(s * 16.0 - 0.45, s * 16.0 + 0.45, -48.6, -43.6, 13.0, 17.0, P_CREAM, 10, skip="fbu")
+    # straight concrete lintels, front and back
+    S.box(-11.4, 11.4, CF, CF + 1.2, 15.0, 17.0, P_CREAM, 10, skip="lru")
+    S.box(-11.4, 11.4, CB - 1.2, CB, 15.0, 17.0, P_CREAM, 10, skip="lru")
+    S.box(-16.7, 16.7, CF - 0.35, CF, 15.0, 17.0, P_RED, 10, skip="b")
+    S.box(-16.9, 16.9, CF - 0.6, CB + 0.4, 17.0, 17.6, P_WHITE, 8)
+    # gate storey: sign wall under a strip of vent blocks
+    S.box(-16.0, 16.0, CF, CB, 17.6, 27.6, P_CREAM, 10, skip="du")
+    for s in (-1, 1):
+        S.box(s * 15.7 - 0.35, s * 15.7 + 0.35, CF - 0.25, CF, 17.6, 27.6, P_WHITE, 8, skip="bdu")
+    S.box(-16.4, 16.4, CF - 0.35, CB + 0.35, 23.5, 23.95, P_WHITE, 8)
+    for i in range(7):
+        vent(-12.6 + 4.2 * i, CF, 24.5, 3.4, 2.3)
+    # the blank sign board over the entrance, in a steel frame
+    D.box(-11.9, 11.9, CF - 0.75, CF, 18.1, 22.9, P_WHITE, 8, skip="b")
     D.box(-11.3, 11.3, CF - 1.0, CF - 0.75, 18.55, 22.45, SIGN, skip="b", fit="f")
-    for z in (18.95, 21.85):  # painted inner frame
-        D.box(-10.9, 10.9, CF - 1.08, CF - 1.0, z, z + 0.2, BANNER_Y, skip="b")
-    for x in (-10.9, 10.7):
-        D.box(x, x + 0.2, CF - 1.08, CF - 1.0, 19.15, 21.85, BANNER_Y, skip="bdu")
-    for s in (-1, 1):
-        lantern(s * 9.0, CF + 0.5, 15.0, 0.5)
+    for s in (-1, 1):  # shaded lamps over the board
+        for x in (s * 3.6, s * 9.4):
+            D.beam((x, CF, 23.4), (x, CF - 2.0, 23.7), 0.14, IRON)
+            D.prism((x, CF - 2.0, 23.2), 0.55, 0.18, 0.5, IRON, 6)
 
-    # stepped roof: wide tier, clerestory, crowning tier
-    hip((-19.4, 19.4, -54.5, -37.0), (-12.4, 12.4, -50.0, -42.4), 27.4, 31.2)
-    R.box(-11.8, 11.8, -49.5, -42.9, 30.9, 33.2, DARK, (4, 2.6), skip="du")
-    for x in (-11.6, -5.8, 0.0, 5.8, 11.6):
-        R.box(x - 0.4, x + 0.4, -49.8, -49.5, 31.0, 33.0, PLASTER, 6, skip="b")
-    hip((-14.4, 14.4, -52.2, -40.2), (-7.2, 7.2, -46.2, -46.2), 32.8, 38.2)
+    # one limasan roof of genteng
+    hip((-19.4, 19.4, -54.5, -37.0), (-10.0, 10.0, -45.9, -45.9), 27.6, 36.4, fascia=P_WHITE, soffit=P_WHITE)
     for s in (-1, 1):
-        finial(s * 7.2, -46.2, 38.6, 1.1)
+        R.box(s * 10.0 - 0.6, s * 10.0 + 0.6, -46.5, -45.3, 36.6, 37.6, WUWUNG, 4, top=0.6)
     # flag
-    D.beam((0, -46.2, 38.4), (0, -46.2, 45.0), 0.35, PAPAN)
-    D.cloth([(0.2, -46.2, 43.4), (4.6, -46.2, 43.4), (4.6, -46.2, 44.9), (0.2, -46.2, 44.9)], CHILI)
-    D.cloth([(0.2, -46.2, 41.9), (4.6, -46.2, 41.9), (4.6, -46.2, 43.4), (0.2, -46.2, 43.4)], PUTIH)
+    D.beam((0, -45.9, 36.6), (0, -45.9, 45.0), 0.35, P_WHITE)
+    D.cloth([(0.2, -45.9, 43.4), (4.6, -45.9, 43.4), (4.6, -45.9, 44.9), (0.2, -45.9, 44.9)], CHILI)
+    D.cloth([(0.2, -45.9, 41.9), (4.6, -45.9, 41.9), (4.6, -45.9, 43.4), (0.2, -45.9, 43.4)], PUTIH)
 
-    # banners on the gate piers, bunting across the opening, goods at the feet
-    for s in (-1, 1):
-        x = s * 13.9
-        D.cloth([(x - 1.3, CF - 0.6, 4.6), (x + 1.3, CF - 0.6, 4.6), (x + 1.3, CF - 0.6, 12.6),
-                 (x - 1.3, CF - 0.6, 12.6)], BANNER_R)
-        D.box(x - 1.6, x + 1.6, CF - 0.8, CF - 0.4, 12.55, 12.95, KAYU)
-        basket(s * 18.4, -52.5, 1.25, JERUK if s > 0 else SAYUR)
-        sack(s * 20.8, -52.0)
-    bunting((-11.4, CF - 0.3, 15.4), (11.4, CF - 0.3, 15.4), 0.7, 14)
+    # cloth signs on the gate piers, red and white bunting, goods at the feet
+    cloth_sign("spanduk_gerbang_kiri", -13.9, CF, 8.6, 3.8, 2.6, SP_YELLOW)
+    cloth_sign("spanduk_gerbang_kanan", 13.9, CF, 8.6, 3.8, 2.6, SP_WHITE)
+    bunting((-11.4, CF - 0.45, 15.0), (11.4, CF - 0.45, 15.0), 0.7, 14)
+    krat(13.0, CF - 1.1, (CHILI, BIRU), JERUK)
+    karung(15.4, CF - 1.2)
+    basket(-13.0, CF - 1.4, 1.1, SAYUR)
+    krat(-15.2, CF - 1.1, (KUNING, HIJAU))
 
 
 def back():
@@ -794,7 +900,7 @@ def main():
             {"name": "front", "centre": [0, 20.5, round(-(CF - 1.0), 2)], "size": [22.6, 3.9], "facing": "+Z"},
             {"name": "back", "centre": [0, 8.9, -44.35], "size": [34.0, 5.0], "facing": "-Z"},
         ]
-        json.dump({"signs": signs, "colliders": out}, f, indent=1)
+        json.dump({"signs": signs, "boards": boards, "colliders": out}, f, indent=1)
     blend = os.path.join(HERE, "pasar_muka.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend)
     bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "pasar_muka.glb"), export_format="GLB",

@@ -47,6 +47,18 @@ Audio.weather = {
 	kabut = "ambience_kabut",
 }
 
+-- Dry weather gives way to the hour: crickets at night, roosters at dawn (D19). Rain and storm always win. The adzan has
+-- no player here yet: it needs its on/off setting first (DAY_CYCLE.md, Q2).
+Audio.phaseAmbience = { malam = "jangkrik", dini_hari = "jangkrik", subuh = "ayam" }
+
+function Audio.ambienceFor(cuaca: any, phase: any): string?
+	local key = if type(cuaca) == "string" then Audio.weather[cuaca] else nil
+	if cuaca == "hujan" or cuaca == "badai" then
+		return key
+	end
+	return (if type(phase) == "string" then Audio.phaseAmbience[phase] else nil) or key
+end
+
 Audio.sounds = {
 	-- music
 	-- IDs below come from the Creator Store audio search, free, each loaded in Studio on 2026-11-14

@@ -228,7 +228,14 @@ function Env.new()
 			return `User{userId}`
 		end,
 	}
+	self.services.Workspace = {
+		Name = "Workspace",
+		GetServerTimeNow = function()
+			return self.wallTime
+		end,
+	}
 	self.services.RunService = {
+		Heartbeat = Env.newSignal(),
 		IsStudio = function()
 			return true
 		end,

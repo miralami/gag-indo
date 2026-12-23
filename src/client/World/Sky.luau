@@ -1,15 +1,18 @@
 -- Sky: the client half of seasons/weather (v2 PLAN §3.3). Reads the Musim/Cuaca attributes
--- LiveConfig publishes on ReplicatedStorage and tweens Lighting, Atmosphere and Clouds to the
--- preset in Config/Seasons. Purely visual: the server owns the season and the growth numbers.
+-- LiveConfig publishes on ReplicatedStorage, lays the time of day over them (shared/World/DayCycle, D19) and moves
+-- Lighting, Atmosphere and Clouds there. Purely visual: the server owns the season, the clock and the growth numbers.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Seasons = require(Shared.Config.Seasons)
 local SkyMapR6 = require(Shared.SkyMapR6)
+local DayCycle = require(Shared.World.DayCycle)
+local DayClock = require(script.Parent.DayClock)
 
 local Sky = {}
 
@@ -92,8 +95,8 @@ local function configureStatic()
 	Lighting.EnvironmentSpecularScale = 0.5
 	Lighting.ExposureCompensation = EXPOSURE
 
-	-- LookDevSkyR6 atmosphere stack, applied with no enable call. Seasons still tween
-	-- these same properties below, so the preset wins once apply() runs. The item-242 haze floor
+	-- LookDevSkyR6 atmosphere stack, applied with no enable call. grade() writes
+	-- these same properties below, so the preset wins once it runs. The item-242 haze floor
 	-- keeps the far fill fading into the sky at every season.
 	local atmo = atmosphere()
 	atmo.Density = SHIPPING_ATMOSPHERE.Density
@@ -105,7 +108,7 @@ local function configureStatic()
 	atmo.Offset = SHIPPING_ATMOSPHERE.Offset
 	atmo.Glare = SHIPPING_ATMOSPHERE.Glare
 
-	-- Non-blocking: Terrain/Clouds may not have replicated yet; apply() tweens Cover later.
+	-- Non-blocking: Terrain/Clouds may not have replicated yet; applyWeather() tweens Cover later.
 	local terrain = Workspace:FindFirstChildOfClass("Terrain")
 	local cloud = terrain and terrain:FindFirstChildOfClass("Clouds")
 	if cloud then
@@ -132,43 +135,69 @@ local function configureStatic()
 	correction.Enabled = SHIPPING_EFFECTS.colorCorrection.Enabled
 end
 
-local function apply()
-	local musim = ReplicatedStorage:GetAttribute("Musim")
-	local cuaca = ReplicatedStorage:GetAttribute("Cuaca")
-	local preset = Seasons.skyFor(musim, cuaca)
+-- What the day clock grades on every tick, and the preset field each property comes from.
+local GRADED = {
+	{ "Lighting", "Brightness", "brightness" },
+	{ "Lighting", "FogEnd", "fogEnd" },
+	{ "Lighting", "FogStart", "fogStart" },
+	{ "Lighting", "FogColor", "fogColor" },
+	{ "Lighting", "Ambient", "ambient" },
+	{ "Lighting", "OutdoorAmbient", "outdoorAmbient" },
+	{ "Lighting", "ColorShift_Top", "colorShiftTop" },
+	{ "Lighting", "ColorShift_Bottom", "colorShiftBottom" },
+	{ "Lighting", "ExposureCompensation", "exposure" },
+	{ "Atmosphere", "Density", "atmosphereDensity" },
+	{ "Atmosphere", "Haze", "atmosphereHaze" },
+	{ "Atmosphere", "Color", "atmosphereColor" },
+	{ "Atmosphere", "Decay", "atmosphereDecay" },
+	{ "ColorCorrectionEffect", "TintColor", "tint" },
+	{ "ColorCorrectionEffect", "Saturation", "saturation" },
+	{ "ColorCorrectionEffect", "Contrast", "contrast" },
+	{ "BloomEffect", "Intensity", "bloom" },
+	{ "SunRaysEffect", "Intensity", "sunRays" },
+}
+local TICK = 0.25 -- seconds: the sun moves a sixteenth of a degree per tick
+local EASE_SECONDS = 1.5 -- a change of weather settles over a few of these; the phases themselves are already gradual
 
-	Lighting.ExposureCompensation = EXPOSURE
+local current: { [string]: any } = {} -- preset field -> the value on screen
 
-	TweenService:Create(Lighting, TWEEN, {
-		ClockTime = preset.clockTime,
-		Brightness = preset.brightness,
-		FogEnd = preset.fogEnd,
-		FogStart = preset.fogStart or math.min(40, preset.fogEnd * 0.1),
-		FogColor = preset.fogColor,
-		Ambient = preset.ambient,
-		OutdoorAmbient = preset.outdoorAmbient,
-		ColorShift_Top = preset.colorShiftTop,
-		ColorShift_Bottom = preset.colorShiftBottom,
-	}):Play()
+local function mix(a: any, b: any, alpha: number): any
+	if type(a) == "number" then
+		return a + (b - a) * alpha
+	end
+	return Color3.new(a.R + (b.R - a.R) * alpha, a.G + (b.G - a.G) * alpha, a.B + (b.B - a.B) * alpha)
+end
 
-	TweenService:Create(atmosphere(), TWEEN, {
-		Density = preset.atmosphereDensity or 0.35,
-		-- Seasons numbers stay unchanged; only the shipped final value gets a reversible floor.
-		Haze = math.max(preset.atmosphereHaze or 1, HORIZON_HAZE_FLOOR),
-		Color = preset.atmosphereColor,
-		Decay = preset.atmosphereDecay,
-		Glare = preset.atmosphereGlare or 0.3,
-	}):Play()
+local function seasonPreset(): any
+	return Seasons.skyFor(ReplicatedStorage:GetAttribute("Musim"), ReplicatedStorage:GetAttribute("Cuaca"))
+end
 
-	TweenService:Create(effect("ColorCorrectionEffect"), TWEEN, {
-		TintColor = preset.tint,
-		Saturation = preset.saturation,
-		Contrast = preset.contrast,
-	}):Play()
+-- One step towards the light of this moment. The first call lands on it at once.
+local function grade(dt: number?)
+	local preset = DayCycle.presetFor(DayClock.elapsed(), seasonPreset(), nil)
+	preset.fogStart = preset.fogStart or math.min(40, preset.fogEnd * 0.1)
+	preset.exposure = EXPOSURE + preset.exposureDelta
+	preset.atmosphereDensity = preset.atmosphereDensity or 0.35
+	preset.atmosphereHaze = math.max(preset.atmosphereHaze or 1, HORIZON_HAZE_FLOOR)
 
-	TweenService:Create(effect("BloomEffect"), TWEEN, { Intensity = preset.bloom }):Play()
-	TweenService:Create(effect("SunRaysEffect"), TWEEN, { Intensity = preset.sunRays }):Play()
+	local alpha = if dt then 1 - math.exp(-dt / EASE_SECONDS) else 1
+	local targets = { Lighting = Lighting, Atmosphere = atmosphere() } :: { [string]: any }
+	Lighting.ClockTime = preset.clockTime
+	for _, entry in GRADED do
+		local owner, property, field = entry[1], entry[2], entry[3]
+		local target = targets[owner] or effect(owner)
+		targets[owner] = target
+		local before = current[field]
+		local value = if before == nil or alpha >= 1 then preset[field] else mix(before, preset[field], alpha)
+		current[field] = value
+		target[property] = value
+	end
+end
 
+-- The parts only the weather decides.
+local function applyWeather()
+	local preset = seasonPreset()
+	TweenService:Create(atmosphere(), TWEEN, { Glare = preset.atmosphereGlare or 0.3 }):Play()
 	local cloud = clouds()
 	if cloud then
 		TweenService:Create(cloud, TWEEN, {
@@ -179,9 +208,18 @@ end
 
 function Sky.mount()
 	configureStatic()
-	ReplicatedStorage:GetAttributeChangedSignal("Musim"):Connect(apply)
-	ReplicatedStorage:GetAttributeChangedSignal("Cuaca"):Connect(apply)
-	apply()
+	ReplicatedStorage:GetAttributeChangedSignal("Musim"):Connect(applyWeather)
+	ReplicatedStorage:GetAttributeChangedSignal("Cuaca"):Connect(applyWeather)
+	grade()
+	applyWeather()
+	local waited = 0
+	RunService.Heartbeat:Connect(function(dt)
+		waited += dt
+		if waited >= TICK then
+			grade(waited)
+			waited = 0
+		end
+	end)
 end
 
 return Sky

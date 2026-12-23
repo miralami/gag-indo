@@ -59,6 +59,7 @@ local specs = {
 	require("./specs/fps_sampler_spec"),
 	require("./specs/greybox_spec"),
 	require("./specs/sky_spec"),
+	require("./specs/day_cycle_spec"),
 	require("./specs/seedfloor_spec"),
 	require("./specs/npcfactory_spec"),
 	require("./specs/decor_spec"),

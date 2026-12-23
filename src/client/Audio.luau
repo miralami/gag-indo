@@ -3,7 +3,7 @@
 -- Nothing here plays until the registry has real ids, so the game is silent-but-safe with the
 -- shipped config. Music follows `MusicZone`-tagged parts (a `Music` attribute names the key) and
 -- falls back to `Audio.areas.desa`; ambience follows the `Cuaca` attribute that SeasonService
--- publishes. UI clicks and gameplay stings are fire-and-forget.
+-- publishes, and the hour in dry weather. UI clicks and gameplay stings are fire-and-forget.
 --
 -- The server never touches this module; it is presentation only.
 
@@ -15,7 +15,9 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AudioConfig = require(Shared.Config.Audio)
+local DayCycle = require(Shared.World.DayCycle)
 local AudioPolicy = require(script.Parent.AudioPolicy)
+local DayClock = require(script.Parent.World.DayClock)
 
 local player = Players.LocalPlayer
 
@@ -150,7 +152,7 @@ function Audio.setMusic(key: string?)
 end
 
 function Audio.setWeather(cuaca: string?)
-	local key = if type(cuaca) == "string" then AudioConfig.weather[cuaca] else nil
+	local key = AudioConfig.ambienceFor(cuaca, DayCycle.phaseInfo(DayClock.elapsed()).id)
 	local change = policy:transition("ambience", key)
 	if not change then
 		return
@@ -193,6 +195,7 @@ local function followZones()
 	task.spawn(function()
 		while mounted do
 			task.wait(ZONE_POLL)
+			Audio.setWeather(ReplicatedStorage:GetAttribute("Cuaca")) -- the hour may have moved on
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			if root and root:IsA("BasePart") then

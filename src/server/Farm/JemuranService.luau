@@ -24,7 +24,7 @@ local JemuranService = {}
 
 local UNLOCK_DELAY = 12 -- seconds after joining or ranking up, so the ceremony has the screen to itself
 
-type Floor = { prompt: ProximityPrompt, grain: { BasePart } }
+type Floor = { prompt: ProximityPrompt, tarp: BasePart, grain: { BasePart } }
 
 local floors: { [number]: Floor } = {}
 local eligibleSince: { [Player]: number } = {}
@@ -64,6 +64,7 @@ local function show(player: Player, data)
 	floor.prompt.Enabled = open
 	floor.prompt:SetAttribute("State", state)
 	floor.prompt:SetAttribute("Percent", math.floor(math.min(1, floorOf(data).sun / JemuranConfig.sunSeconds) * 100))
+	floor.tarp.Transparency = if state == "empty" then 1 else 0 -- rolled up while nothing lies on it
 	for _, part in floor.grain do
 		part.Transparency = if state == "empty" then 1 else 0
 		part.Color = if state == "dry" then Color3.fromRGB(226, 178, 84) else Color3.fromRGB(168, 150, 82)
@@ -221,9 +222,10 @@ local function buildFloor(index: number, zone: BasePart)
 		"Terpal",
 		Vector3.new(width - 4, 0.08, depth - 2),
 		CFrame.new(0, 0.12, 0),
-		Color3.fromRGB(58, 104, 168),
-		Enum.Material.Fabric
+		Color3.fromRGB(104, 156, 214),
+		Enum.Material.SmoothPlastic
 	)
+	tarp.Transparency = 1
 	local grain = {}
 	for row = 1, 5 do
 		local z = ((row - 3) / 5) * (depth - 2.6)
@@ -245,7 +247,7 @@ local function buildFloor(index: number, zone: BasePart)
 	prompt.Triggered:Connect(function(player)
 		JemuranService.use(player, index)
 	end)
-	floors[index] = { prompt = prompt, grain = grain }
+	floors[index] = { prompt = prompt, tarp = tarp, grain = grain }
 	model.Parent = Workspace
 end
 
@@ -287,6 +289,7 @@ function JemuranService.start()
 			for index, floor in floors do -- a plot whose owner left
 				if not busy[index] and floor.prompt.Enabled then
 					floor.prompt.Enabled = false
+					floor.tarp.Transparency = 1
 					for _, part in floor.grain do
 						part.Transparency = 1
 					end

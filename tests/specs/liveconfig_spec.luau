@@ -174,12 +174,19 @@ return function(t, Env)
 				expect(Seasons.isCuaca(runtime.cuaca)):toBe(true)
 			end)
 
-			t:it("gives the same weather all day (stable roll)", function()
-				local dayStart = 1_700_000_000 -- one hour before the UTC day ends
-				local config = document({ seasonOverride = "kemarau" })
-				local morning = LiveConfig.resolve(config, dayStart)
-				local evening = LiveConfig.resolve(config, dayStart + 3600)
-				expect(morning.cuaca):toBe(evening.cuaca)
+			t:it("keeps one weather for a whole spell, and even the rainy season gets dry spells every day", function()
+				local config = document({ seasonOverride = "hujan" })
+				local spell = Seasons.weatherSeconds
+				for day = 0, 13 do
+					local start = (1_700_006_400 // spell + day * 86400 // spell) * spell
+					local dry = 0
+					for index = 0, 86400 // spell - 1 do
+						local first = LiveConfig.resolve(config, start + index * spell).cuaca
+						expect(LiveConfig.resolve(config, start + (index + 1) * spell - 1).cuaca):toBe(first)
+						dry += if first == "cerah" or first == "kabut" then 1 else 0
+					end
+					expect(dry / (86400 // spell)):toBeNear(0.3, 0.05) -- the season's own weights
+				end
 			end)
 
 			t:it("carries the price multipliers, features and events through", function()

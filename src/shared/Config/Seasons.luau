@@ -142,6 +142,8 @@ Seasons.cuacaSky = {
 	},
 }
 
+Seasons.weatherSeconds = 360 -- how long one spell of weather lasts: about four in a game day
+
 -- Weighted weather table per season. `roll` is a number in [0, 1) — pass math.random()
 -- in game, or a fixed value in tests.
 Seasons.weatherWeights = {

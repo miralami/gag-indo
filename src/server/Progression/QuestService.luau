@@ -173,9 +173,10 @@ function QuestService.progress(player: Player, action: string, amount: number?, 
 			end
 			if def and def.action == action then
 				if not def.crop or def.crop == crop then
-					task.progress = math.min(task.target, (task.progress or 0) + delta)
+					local before = task.progress or 0
+					task.progress = math.min(task.target, before + delta)
 					changed = true
-					if task.progress >= task.target then
+					if before < task.target and task.progress >= task.target then -- once, not on every harvest until it is claimed
 						Notify.send(player, "n_task_completed", def.labelKey)
 					end
 				end

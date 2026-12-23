@@ -1,5 +1,6 @@
 --!nocheck
--- Test tool: paste into the Studio command bar in Edit mode, in your own copy of the place, after importing pameran.glb.
+-- Test tool for your own copy of the place. After importing pameran.glb, with Rojo connected, in Edit mode, command bar:
+--   require(game.ServerStorage.PameranPasang:Clone())
 -- It puts the exhibition on a platform in the sky, hands the new crops to the game, and puts four tools in the backpack.
 -- CENTRES and GRIPS are filled by build_pameran.py.
 
@@ -69,8 +70,19 @@ local GRIPS = {
 	gembor = Vector3.new(6, 1.7, 24),
 }
 
-local source = workspace:FindFirstChild("pameran") or workspace:FindFirstChild("Pameran")
-assert(source, "Import assets/pameran/pameran.glb first: Workspace needs a model named pameran")
+-- the importer names the model after the glTF scene, so look for what is in it
+local source
+for _, m in workspace:GetChildren() do
+	if
+		m:IsA("Model")
+		and m.Name ~= "Pameran"
+		and m:FindFirstChild("lapak_sayur", true)
+		and m:FindFirstChild("warung_tini", true)
+	then
+		source = m
+	end
+end
+assert(source, "Import assets/pameran/pameran.glb first: no model in Workspace holds lapak_sayur and warung_tini")
 source.Name = "PameranImpor"
 local old = workspace:FindFirstChild("Pameran")
 if old then
@@ -176,3 +188,5 @@ camera.CFrame = CFrame.lookAt(BASE * Vector3.new(22, 45, 92), BASE * Vector3.new
 print(
 	string.format("Pameran siap: %d model, %d bentuk tanaman masuk ke game, skala impor %.3f", total, cropCount, scale)
 )
+
+return true

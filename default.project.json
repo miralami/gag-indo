@@ -10,7 +10,8 @@
       "Server": { "$path": "src/server" }
     },
     "ServerStorage": {
-      "LookDevAssets": { "$path": "assets/lookdev" }
+      "LookDevAssets": { "$path": "assets/lookdev" },
+      "PameranPasang": { "$path": "assets/pameran/pasang.luau" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {

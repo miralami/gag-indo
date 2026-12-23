@@ -73,4 +73,50 @@ return function(t, Env)
 			end
 		end)
 	end)
+
+	-- Option D, stage 1 (tools/studio/village_plan_d.luau): the map that stands in the dev place since 2026-12-24.
+	t:describe("Village plan (option D)", function()
+		local env, MapSpec, Game, plan
+		t:beforeEach(function()
+			env = Env.new()
+			MapSpec = env:require("server/World/MapSpec")
+			Game = env:require("shared/Config/Game")
+			plan = luau.load(fs.readFile("tools/studio/village_plan_d.luau"))()
+		end)
+
+		t:it("has one plot per game plot and leaves the hubs where the game expects them", function()
+			expect(#plan.plots):toBe(Game.plotCount)
+			for _, hub in MapSpec.V1_HUBS do
+				local p = plan.hubs[hub.key]
+				expect(hub.x):toBeNear(p.x, 1e-6)
+				expect(hub.z):toBeNear(p.z, 1e-6)
+				expect(hub.yaw):toBeNear(p.yaw, 1e-6)
+			end
+		end)
+
+		t:it("fits the 34-stud bed in its zone and puts the game's spawn point on the plot's path", function()
+			local bed, path, half = plan.plot.zones.kebun, plan.plot.zones.jalan, plan.plot.size / 2
+			expect(bed[3] - bed[1]):toBe(34)
+			expect(bed[4] - bed[2]):toBe(34)
+			-- PlotService spawns 22 studs in front of the bed's middle; the builder turns the bed towards +x
+			local x, z = (bed[1] + bed[3]) / 2 + 22, (bed[2] + bed[4]) / 2
+			expect(x > path[1] and x < path[3]):toBe(true)
+			expect(math.abs(z) < half):toBe(true)
+		end)
+
+		t:it("puts a shelter within three seconds' walk of every gate", function()
+			for _, p in plan.plots do
+				local a = math.rad(p.yaw)
+				local gx = p.x + plan.plot.gate * math.cos(a) + plan.plot.size / 2 * math.sin(a)
+				local gz = p.z - plan.plot.gate * math.sin(a) + plan.plot.size / 2 * math.cos(a)
+				local best = math.huge
+				for _, prop in plan.props do
+					if prop.kind == "halte" then
+						best = math.min(best, math.sqrt((prop.x - gx) ^ 2 + (prop.z - gz) ^ 2))
+					end
+				end
+				expect(best / 16 < 3):toBe(true)
+			end
+		end)
+	end)
 end

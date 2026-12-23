@@ -905,7 +905,8 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | What | Source | Model ID | Texture ID | Licence | Status |
 |---|---|---|---|---|---|
 | 12 crops, ripe and growing, and one seedling | `assets/crops/` | 101304437642602 | 107320541149278 | original work | SEEN-IN-STUDIO |
-| Asphalt road meshes, made from the village plan | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
+| Asphalt road meshes, made from the village plan (map v2, replaced 2026-12-24) | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
+| Asphalt road meshes of plan "option D", with the market street | `assets/village_roads/` | 128106131560197 | 104606621903220 | original work | SEEN-IN-STUDIO |
 | Village set: plants, vehicles, landmarks, bridge, lamp, rice patch | `assets/village_set/` | 81554944186485 | 135034822359558 (plants), 88883395248724 (built) | original work | SEEN-IN-STUDIO |
 | Market front as painted shop bays, and back wall (Ragun) | `assets/pasar_muka/` | 117867325759578 | 105497100884541 | original work | SEEN-IN-STUDIO |
 | Ridden motorbike and becak, without baked stand and pedals (Ragun) | `assets/motor_jalan/`, `assets/becak_kayuh/` | 85405112028271, 94419825176472 | those of the parked models | original work | SEEN-IN-STUDIO |

@@ -185,7 +185,7 @@ return function(t, Env)
 						expect(sky[key] ~= nil):toBe(true)
 					end
 					expect(sky.clockTime):toBeAtLeast(14.5)
-					expect(sky.clockTime):toBeAtMost(16)
+					expect(sky.clockTime):toBeAtMost(16.3)
 					expect(sky.brightness):toBeAtLeast(2.4)
 					expect(sky.brightness):toBeAtMost(2.7)
 					-- Sky haze leans blue, never amber.

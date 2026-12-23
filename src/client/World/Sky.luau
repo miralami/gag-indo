@@ -80,7 +80,7 @@ local function skyInstance(): Sky
 end
 
 -- Below zero on purpose: at +0.15 the whole village looked overexposed (owner, 2026-12-23).
-local EXPOSURE = -0.16
+local EXPOSURE = -0.2
 
 -- Fixed look values. Lighting.Technology (Future) cannot be set from a script: it is saved in the
 -- place file (Studio > Lighting > Technology), see docs/v2/plan/TECH.md.

@@ -1189,6 +1189,11 @@ return {
 		{ model = "R8_ibu_warung", x = 89.5, z = 14, yaw = -90 },
 		{ model = "R8_bapak_ojek", x = 96, z = 56, yaw = 180 },
 		{ model = "R8_anak_anak", x = 214, z = 158, yaw = 90 },
+		-- sitting on the edge of a saung (floor 1.8 above the ground)
+		{ model = "R7_petani", x = -206, z = 36.6, yaw = 0, sit = true, floor = 2.3 },
+		{ model = "R7_petani_wanita", x = -58, z = -50.4, yaw = 90, sit = true, floor = 2.3 },
+		{ model = "R8_bapak_ojek", x = 28, z = -109.4, yaw = 0, sit = true, floor = 2.3 },
+		{ model = "R7_pedagang", x = 80, z = 106.6, yaw = 0, sit = true, floor = 2.3 },
 		{ model = "R8_debt_collector", x = -96, z = 134, yaw = -90 },
 		{ model = "R7_petani", x = -322, z = 142, yaw = 90 },
 		{ model = "R7_petani_wanita", x = -186, z = 54, yaw = 60 },

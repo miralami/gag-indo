@@ -488,6 +488,10 @@ function Builder.new(plan)
 				mat = (along and along < 4.5) and M.Grass or M.LeafyGrass
 			else
 				h += flankAt(x, z)
+				-- longer, darker grass in patches, so a lawn is not one flat colour
+				if math.noise(x / 34, z / 34, 12.6) > 0.16 then
+					mat = M.LeafyGrass
+				end
 				for _, a in near.areas do
 					if inside(a.points, x, z) then
 						if a.kind == "alun_rumput" then
@@ -558,8 +562,8 @@ function Builder.new(plan)
 
 	-- Drawn surface = cell floor + 2 + 4 * occupancy (measured 2026-12-23), so occupancy = (h - 2 - floor) / 4.
 	function steps.terrain(from, to)
-		T:SetMaterialColor(M.Grass, Color3.fromRGB(92, 140, 58))
-		T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(64, 112, 48))
+		T:SetMaterialColor(M.Grass, Color3.fromRGB(106, 134, 66))
+		T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(80, 116, 54))
 		T:SetMaterialColor(M.Ground, Color3.fromRGB(150, 110, 72))
 		T:SetMaterialColor(M.Mud, Color3.fromRGB(98, 76, 48))
 		T:SetMaterialColor(M.Rock, Color3.fromRGB(112, 116, 118))
@@ -657,6 +661,8 @@ function Builder.new(plan)
 
 	-- Degrees from a model's own pivot to its front: the market and the black market were built facing -Z.
 	local FRONT = { pasar = 180 }
+	-- Where the watch post's blank board and its cell are, from boxes.json of village_set3.
+	local RONDA_SIGN, RONDA_CELL = Vector3.new(0, 11, 11.4), Vector3.new(11, 1.6, 0)
 	-- How far in front of the hub centre its NPC stands: MapSpec.v1Front, half the depth plus five.
 	local DOOR = { polisi = 23.5, pakrt = 30 }
 	-- Studs of foundation below the floor, at scale 1: these two models stand on a slab that belongs in the ground.
@@ -668,7 +674,6 @@ function Builder.new(plan)
 		{ "LogicAnchors.Prompt_pakrt", "pakrt" },
 		{ "LogicAnchors.NpcSpawn_pakrt", "pakrt" },
 		{ "Village.LookDevModelsNpcsR7_npcs_r7.R7_pak_rt", "pakrt" },
-		{ "LogicAnchors.RondaAnchor", "ronda" },
 	}
 
 	local function at(path)
@@ -813,11 +818,13 @@ function Builder.new(plan)
 		remember()
 		local k = desa("Hub")
 		-- Bang Jago's old den was a black box; the new one is a model of its own
-		local oldDen = hubModel("gelap")
-		if oldDen then
-			oldDen.Parent = parkFolder()
+		for _, key in { "gelap", "ronda" } do
+			local old = hubModel(key)
+			if old then
+				old.Parent = parkFolder()
+			end
 		end
-		for _, key in { "pasar", "pakrt", "ronda", "balai", "alun" } do
+		for _, key in { "pasar", "pakrt", "balai", "alun" } do
 			local h, m = plan.hubs[key], hubModel(key == "alun" and "plaza" or key)
 			if h and m then
 				m:ScaleTo(h.scale or m:GetScale())
@@ -868,6 +875,12 @@ function Builder.new(plan)
 			part(k, "LisKayu", Vector3.new(0.9, 0.9, 79.6), pf * CFrame.new(side * 47.9, 11, -0.5), M.Wood, WOOD_DARK)
 		end
 
+		for _, d in hubModel("pasar"):GetDescendants() do
+			if d.Name == "Env_Banyan" then
+				d.Transparency, d.CanCollide, d.CanQuery, d.CastShadow = 1, false, false, false
+			end
+		end
+
 		-- Bang Jago's den: he stands behind his counter, the deal is made in front of it
 		local gf = hubFrame("gelap")
 		local den = tpl("markas_jago"):Clone()
@@ -899,11 +912,15 @@ function Builder.new(plan)
 		)
 		flagpole(k, bf * CFrame.new(12 * bal.scale, 0, 18 * bal.scale))
 
-		-- Pos ronda: over the front edge of the roof
+		-- Pos ronda: the watch post with the lock-up in it; a caught player lands inside the cell
 		local ron, rf = plan.hubs.ronda, hubFrame("ronda")
-		board(k, "POS RONDA", rf * CFrame.new(0, 13.9 * ron.scale, 4.6 * ron.scale), 17.4, 3.1)
-
-		local cards = rf * Vector3.new(-14, 0, 13 * ron.scale + 3)
+		local watch = tpl("pos_ronda"):Clone()
+		anchorAll(watch)
+		watch:PivotTo(rf)
+		watch.Parent = k
+		signText(k, "POS RONDA", rf * CFrame.new(RONDA_SIGN), 14, 2.4)
+		map.LogicAnchors.RondaAnchor.CFrame = rf * CFrame.new(RONDA_CELL)
+		local cards = rf * Vector3.new(-13, 0, 17)
 		place(tpl("meja_warung"), k, cards.X, cards.Z, ron.yaw + 25)
 
 		-- Polsek: a bigger village house in police blue
@@ -1015,17 +1032,17 @@ function Builder.new(plan)
 			end
 			for _, s in { -10.8 / 2 - 0.4, 10.8 / 2 + 0.4 } do
 				local q = cf * Vector3.new(s, 0, YARD)
-				place(tpl("StreetFurn_obor_12"), f, q.X, q.Z, p.yaw, 6)
+				place(tpl("obor"), f, q.X, q.Z, p.yaw)
 			end
 			local function put(name, lx, lz, yaw, h, y)
 				local q = cf * Vector3.new(lx, 0, lz)
 				place(tpl(name), f, q.X, q.Z, p.yaw + yaw, h, y)
 			end
 			-- everything behind the bed, in the outer five studs, low at the front (D23)
-			put("prop_barrel_v2", 19.5, -23.6, 0, 3.4)
+			put("drum_biru", 19.5, -23.6, 0)
 			put("prop_crate_v2", 23.6, -23.6, 6, 2.8)
 			put("prop_crate_v2", 23.5, -23.6, -10, 2.3, GROUND + 2.8)
-			put("prop_karung_v2", 23.4, -19, 90, 2)
+			put("tumpuk_karung", 23.4, -19, 90)
 			put("pisang2", -22.8, -22.8, i * 40, 10)
 		end
 		return "plots " .. #plan.plots
@@ -1037,31 +1054,31 @@ function Builder.new(plan)
 		jemuran = {
 			{ "R5_jemuran", -19.5, -3, 90, 6.8 },
 			{ "pisang2", -18, -13, 40, 10 },
-			{ "prop_barrel_v2", 16.6, -6, 0, 3.2 },
+			{ "gentong", 16.6, -6, 0 },
 			{ "prop_crate_v2", 16.8, -2.2, 8, 2.6 },
 		},
 		sumur = {
 			{ "prop_sumur_v2", 19.5, -4, 0, 8 },
-			{ "prop_barrel_v2", 16.6, 2.6, 0, 3 },
+			{ "gentong", 16.6, 2.6, 0 },
 			{ "kelapa", -18.5, -12, 20, 30 },
 		},
 		kebun = {
 			{ "mangga", 19, -12, 70, 16 },
 			{ "pisang2", -18, -12, 0, 11 },
 			{ "pisang2", -19, -3.5, 130, 9 },
-			{ "prop_karung_v2", 16.6, -1, 90, 2 },
+			{ "tumpuk_karung", 16.6, -1, 90 },
 		},
 		peti = {
 			{ "kelapa", 18.5, -12.5, 100, 27 },
 			{ "prop_crate_v2", -16.8, -5, 0, 2.8 },
 			{ "prop_crate_v2", -16.8, -1.8, 14, 2.4 },
-			{ "prop_karung_v2", 16.6, -3, 90, 2 },
+			{ "tumpuk_karung", 16.6, -3, 90 },
 		},
 		gerobak = {
 			{ "prop_gerobak_v2", -19, 3, 0, 7 },
 			{ "pisang2", 18.5, -12.5, 60, 11 },
-			{ "prop_karung_v2", -16.6, -5.5, 90, 2 },
-			{ "prop_barrel_v2", -16.6, -9.6, 0, 3.2 },
+			{ "tumpuk_karung", -16.6, -5.5, 90 },
+			{ "drum_biru", -16.6, -9.6, 0 },
 		},
 	}
 
@@ -1191,20 +1208,28 @@ function Builder.new(plan)
 
 	-- plan prop kind -> template, height (nil = own size)
 	local PROPS = {
-		barrel = { "prop_barrel_v2", 3.2 },
-		drum = { "prop_barrel_v2", 3.2 },
+		barrel = { "drum_biru" },
+		drum = { "drum_biru" },
 		crate = { "prop_crate_v2", 2.8 },
 		peti = { "prop_crate_v2", 2.8 },
-		karung = { "prop_karung_v2", 2 },
+		karung = { "tumpuk_karung" },
 		gerobak = { "prop_gerobak_v2", 7 },
 		sumur = { "prop_sumur_v2", 8 },
 		jemuran = { "R5_jemuran", 6.8 },
-		motor = { "motor_bebek" },
-		angkot = { "angkot" },
+		motor = { "motor_bebek", 6.9 },
+		angkot = { "angkot", 10.2 },
+		becak = { "becak" },
+		drum_biru = { "drum_biru" },
+		gentong = { "gentong" },
+		tumpuk_karung = { "tumpuk_karung" },
+		lapak_bunga = { "lapak_bunga" },
+		rumpun_semak = { "rumpun_semak" },
+		pagar_bambu = { "pagar_bambu" },
+		kamboja = { "pohon_kamboja" },
 		bale = { "saung" },
 		saung = { "saung" },
-		ayam_jago = { "ayam_jago" },
-		ayam_betina = { "ayam_betina" },
+		ayam_jago = { "ayam_jago", 2.8 },
+		ayam_betina = { "ayam_betina", 2.2 },
 		anak_ayam = { "anak_ayam" },
 		pot_bunga = { "pot_bunga" },
 		pagar_hidup = { "pagar_hidup" },
@@ -1289,6 +1314,8 @@ function Builder.new(plan)
 		end
 	end
 
+	-- Middle height and full thickness of the gate's big board, from boxes.json of village_set3.
+	local GAPURA_Y, GAPURA_D = 18, 2.4
 	local CHALK = Color3.fromRGB(206, 190, 158)
 	local WHITE = Color3.fromRGB(240, 240, 236)
 
@@ -1470,13 +1497,8 @@ function Builder.new(plan)
 		end
 		local g = plan.gapura
 		if g then
-			local gate = place(tpl("StreetFurn_gapura_01"), k, g.x, g.z, g.yaw)
-			gate:ScaleTo(1.5)
-			local lo = bounds(gate)
-			gate:PivotTo(gate:GetPivot() + Vector3.new(0, GROUND - lo.Y, 0))
-			for _, side in { -1.2, 1.2 } do
-				board(k, "SELAMAT DATANG", yawFrame(g.x, g.z, g.yaw) * CFrame.new(0, 23, side), 22, 2.2, SIGN_RED)
-			end
+			place(tpl("gapura"), k, g.x, g.z, g.yaw)
+			signText(k, "SELAMAT DATANG", yawFrame(g.x, g.z, g.yaw) * CFrame.new(0, GAPURA_Y, 0), 19, 3.8, GAPURA_D)
 		end
 		local out = {}
 		for kind, count in unknown do
@@ -1646,7 +1668,7 @@ function Builder.new(plan)
 		-- grass and wildflowers in loose patches, so a lawn is not one flat colour
 		tries = 0
 		local tufts = 0
-		while tufts < 420 and tries < 6000 do
+		while tufts < 640 and tries < 9000 do
 			tries += 1
 			local x, z = rng:NextNumber(-300, 320), rng:NextNumber(-300, 310)
 			if math.noise(x / 26, z / 26, 8.8) > 0.02 and not blocked(x, z, -2) then
@@ -1739,10 +1761,10 @@ function Builder.new(plan)
 		for _, p in plan.people or {} do
 			route({
 				Template = p.model,
-				Kind = "idle",
+				Kind = p.sit and "sit" or "idle",
 				Points = { { p.x, p.z } },
 				Yaw = p.yaw,
-				Floor = floorAt(p.x, p.z),
+				Floor = p.floor or floorAt(p.x, p.z),
 			})
 		end
 		for _, w in plan.walkers or {} do
@@ -1836,6 +1858,29 @@ function Builder.new(plan)
 			local i = CollectionService:GetTagged(tag)[1]
 			local p = i and (i:IsA("BasePart") and i or i.Parent)
 			table.insert(out, tag .. " " .. (p and tostring(p.Position) or "MISSING"))
+		end
+		local PathfindingService = game:GetService("PathfindingService")
+		for _, tag in { "PasarPrompt", "WarungPrompt", "PolisiPrompt", "PakRTPrompt", "GelapPrompt" } do
+			local i = CollectionService:GetTagged(tag)[1]
+			local target = i and i.Parent.Position
+			local low, high, failed = math.huge, 0, 0
+			for _, p in plan.plots do
+				local from = (yawFrame(p.x, p.z, p.yaw) * CFrame.new(0, 3, 24)).Position
+				local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+				-- a prompt sits on a counter: aim a little in front of it, towards the plot side
+				local away = (Vector3.new(from.X, 0, from.Z) - Vector3.new(target.X, 0, target.Z)).Unit
+				path:ComputeAsync(from, tag == "PasarPrompt" and Vector3.new(-3, 3, 6) or target + away * 5)
+				if path.Status == Enum.PathStatus.Success then
+					local length, w = 0, path:GetWaypoints()
+					for n = 2, #w do
+						length += (w[n].Position - w[n - 1].Position).Magnitude
+					end
+					low, high = math.min(low, length / 16), math.max(high, length / 16)
+				else
+					failed += 1
+				end
+			end
+			table.insert(out, string.format("walk to %s %.0f to %.0f s, no path %d", tag, low, high, failed))
 		end
 		return string.format("parts %d loose %d\n%s", parts, loose, table.concat(out, "\n"))
 	end

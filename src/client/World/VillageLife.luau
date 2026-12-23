@@ -4,7 +4,7 @@
 --
 -- The place supplies it all in ReplicatedStorage.VillageLife (tools/studio/village_build.luau, step "life"):
 --   Templates   rigs and vehicles by name
---   Routes      one Configuration per traveller: Template, Kind "walk" | "idle" | "drive", Points (JSON list of
+--   Routes      one Configuration per traveller: Template, Kind "walk" | "idle" | "sit" | "drive", Points (JSON list of
 --               { x, z }), Closed, Speed, Lane, Start (0 to 1 along the line), Yaw, Floor, StopAt (studs along the line), StopFor (seconds)
 -- A place without the folder has no villagers and no error.
 
@@ -20,6 +20,8 @@ local VillageLife = {}
 local GROUND = 0.5
 local WALK_ANIMATION = "rbxassetid://507777826" -- Roblox's own R15 walk and idle
 local IDLE_ANIMATION = "rbxassetid://507766388"
+local SIT_ANIMATION = "rbxassetid://2506281703"
+local SIT_DROP = 1.6 -- a sitting figure's hips are this much lower than when it stands
 local SEEN_WITHIN = 260 -- studs from the camera: further away a walker is not moved until it comes near again
 local SEEN_DRIVING = 900 -- a vehicle shows from much further, so it never stands frozen on the road
 local GIVE_WAY = 15 -- the angkot waits for a player this close in front of it
@@ -87,7 +89,7 @@ end
 
 local function place(traveller: Traveller)
 	local x, z, dx, dz = PathLine.at(traveller.line, traveller.travelled)
-	local yaw = if traveller.kind == "idle" then math.rad(traveller.yaw) else math.atan2(dx, dz)
+	local yaw = if traveller.speed <= 0 then math.rad(traveller.yaw) else math.atan2(dx, dz)
 	-- rigs look along -Z, the vehicle's front is +Z
 	local turn = if traveller.kind == "drive" then yaw else yaw + math.pi
 	traveller.model:PivotTo(CFrame.new(x, traveller.floor + traveller.height, z) * CFrame.Angles(0, turn, 0))
@@ -113,13 +115,16 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 	local model = template:Clone()
 	model.Name = route.Name
 	local height = if kind == "drive" then 0 else model:GetPivot().Position.Y - lowest(model)
+	if kind == "sit" then
+		height -= SIT_DROP
+	end
 	local speed = tonumber(route:GetAttribute("Speed")) or 5
 	model.Parent = parent
 	local track = nil
 	if kind ~= "drive" then
 		track = animate(
 			model,
-			if kind == "walk" then WALK_ANIMATION else IDLE_ANIMATION,
+			if kind == "walk" then WALK_ANIMATION elseif kind == "sit" then SIT_ANIMATION else IDLE_ANIMATION,
 			if kind == "walk" then speed / 9 else 1
 		)
 	end
@@ -127,7 +132,7 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 		model = model,
 		line = line,
 		kind = kind,
-		speed = if kind == "idle" then 0 else speed,
+		speed = if kind == "idle" or kind == "sit" then 0 else speed,
 		travelled = (tonumber(route:GetAttribute("Start")) or 0) * line.length,
 		floor = tonumber(route:GetAttribute("Floor")) or GROUND,
 		height = height,

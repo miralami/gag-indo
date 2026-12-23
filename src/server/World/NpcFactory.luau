@@ -77,7 +77,7 @@ function NpcFactory.wrap(model: Model, info: { name: string?, subtitle: string?,
 		nameTag.TextSize = 16
 		local tagGui = nameTag.Parent :: any
 		if tagGui then
-			tagGui.MaxDistance = 45
+			tagGui.MaxDistance = 26
 			tagGui.StudsOffset = Vector3.new(0, 3.7, 0)
 		end
 		Props.outline(nameTag)

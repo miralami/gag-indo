@@ -25,19 +25,19 @@ function Game.plotCenter(index: number): (number, number)
 	return math.cos(angle) * Game.plotRadius, math.sin(angle) * Game.plotRadius
 end
 
--- Plots next to each other on map v2: three hamlets, P1-P4, P5-P7 and P8-P10. Numbers that follow each other
--- across a hamlet border are hundreds of studs apart, so they are not neighbours (gotong royong, sabotage).
+-- Plots next to each other on the option D map (tools/studio/village_plan_d.luau, `neighbors`): west P1-P4 and P10,
+-- east P5-P9. Used for gotong royong and sabotage; it must stay the same in both directions.
 Game.plotNeighbors = {
 	{ 2 },
-	{ 1, 3 },
-	{ 2, 4 },
+	{ 1, 3, 4 },
+	{ 2, 10 },
+	{ 2 },
+	{ 6, 7 },
+	{ 5, 7, 8 },
+	{ 5, 6 },
+	{ 6, 9 },
+	{ 8 },
 	{ 3 },
-	{ 6 },
-	{ 5, 7 },
-	{ 6 },
-	{ 9 },
-	{ 8, 10 },
-	{ 9 },
 }
 
 Game.interactDistance = 16 -- server-side distance check for tiles/NPCs

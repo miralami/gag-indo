@@ -242,6 +242,7 @@ function RaidOverlay.mount(_lang: string)
 	end)
 
 	local pulseToken = 0
+	local pulseTween: Tween? = nil
 	local function pulse()
 		pulseToken += 1
 		local token = pulseToken
@@ -250,6 +251,7 @@ function RaidOverlay.mount(_lang: string)
 				local tween = TweenService:Create(scrim, TweenInfo.new(0.5), {
 					BackgroundTransparency = 0.25,
 				})
+				pulseTween = tween
 				tween:Play()
 				tween.Completed:Wait()
 				if token ~= pulseToken or not scrim.Visible then
@@ -258,6 +260,7 @@ function RaidOverlay.mount(_lang: string)
 				local back = TweenService:Create(scrim, TweenInfo.new(0.5), {
 					BackgroundTransparency = 0.55,
 				})
+				pulseTween = back
 				back:Play()
 				back.Completed:Wait()
 			end
@@ -293,6 +296,7 @@ function RaidOverlay.mount(_lang: string)
 	local fovTween: Tween? = nil
 	local pendingChoosing: any = nil
 	local applyChoosing: (any) -> () = function() end
+	local policeWalking = false -- the officers are still on the road when the cutscene ends
 
 	local function currentCamera(): Camera?
 		local ok, found = pcall(function()
@@ -477,11 +481,29 @@ function RaidOverlay.mount(_lang: string)
 		end
 	end
 
+	-- The officers are still walking: give the world back and keep one line saying they are on their way.
+	local function showWalking()
+		pulseToken += 1
+		if pulseTween then
+			pulseTween:Cancel()
+		end
+		scrim.BackgroundTransparency = 1
+		card.Visible = false
+		banner.Visible = false
+		lowerThirdLabel.Text = t("raid_wait")
+		lowerThird.Visible = true
+	end
+
 	local function flushPendingChoosing()
 		local payload = pendingChoosing
 		pendingChoosing = nil
-		if payload ~= nil and phase == "incoming" then
+		if phase ~= "incoming" then
+			return
+		end
+		if payload ~= nil then
 			applyChoosing(payload)
+		elseif policeWalking then
+			showWalking()
 		end
 	end
 
@@ -589,6 +611,13 @@ function RaidOverlay.mount(_lang: string)
 		local isViral = payload.isViral == true
 		phase = "choosing"
 		skipButton.Visible = false
+		if not card.Visible then -- the officers have just arrived: the letter lands again, now with the choice
+			applyUi(CutsceneState.endedUi())
+			scrim.BackgroundTransparency = 0.45
+			slamLetter(true)
+			pulse()
+			Audio.play("sting_raid")
+		end
 		-- The question takes the subtitle's line: at phone height the buttons cover the wait label.
 		waitLabel.Visible = false
 		if not isViral then
@@ -646,6 +675,7 @@ function RaidOverlay.mount(_lang: string)
 
 		if phaseName == "incoming" then
 			phase = "incoming"
+			policeWalking = payload.walking == true
 			pendingChoosing = nil
 			waitLabel.Visible = true
 			waitLabel.Text = t("raid_wait")

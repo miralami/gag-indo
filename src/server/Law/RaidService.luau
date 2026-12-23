@@ -1,5 +1,5 @@
 -- RaidService: per-player raid state machine (GDD §5.3, TECH.md §6).
---   idle -> incoming (police walk, overlay) -> choosing (20 s) -> resolving -> cooldown
+--   idle -> incoming (cutscene, then the police walk until they are near the plot) -> choosing (20 s) -> resolving -> cooldown
 -- A player who leaves mid-raid is fined in PlayerData's beforeRelease hook.
 --
 -- Sus is owned by SusService, so this module receives a tiny API via bindSus() in Main
@@ -30,6 +30,22 @@ local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
 
 local RaidService = {}
 RaidService.INCOMING_SECONDS = INCOMING_SECONDS
+
+-- Seconds from the start of a raid until the choice opens: the officers set off when their close-up ends, and the
+-- choice waits until they are near the plot, so the 20 s never runs out while they are still on the road.
+function RaidService.choiceDelay(distance: number): number
+	local walk = math.max(0, distance - Law.policeNear) / Law.policeSpeed
+	return math.max(INCOMING_SECONDS, RaidCutscene.endOf("zoom3") + walk)
+end
+
+local function policeDistance(target: Vector3): number
+	local officer = Village.police and Village.police[1]
+	if not officer then
+		return 0
+	end
+	local from = officer:getPosition()
+	return math.sqrt((from.X - target.X) ^ 2 + (from.Z - target.Z) ^ 2)
+end
 
 type Raid = {
 	state: string, -- incoming | choosing | resolving | jail
@@ -107,7 +123,7 @@ local function policeGoTo(position: Vector3, line: string?)
 			if line and i == 1 then
 				npc:say(line, 4)
 			end
-			npc:walkTo(position + Vector3.new((i - 1) * 4 - 2, 0, 3), 22)
+			npc:walkTo(position + Vector3.new((i - 1) * 4 - 2, 0, 3), Law.policeSpeed)
 		end)
 	end
 end
@@ -350,8 +366,14 @@ function RaidService.start(player: Player, isViral: boolean)
 	-- The cutscene frames the Pak RT and police spots far from the plot; with streaming on, ask for
 	-- those regions first so the shots are not bare ground (STREAMING_AUDIT.md).
 	StreamingHints.streamAround(player, { RaidCutscene.focusAnchors.kades, RaidCutscene.focusAnchors.police_chief })
+	local plot = PlotService.getPlotOf(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local target = if plot then plot.spawnCFrame.Position elseif root then root.Position else Vector3.new(0, 0, 0)
+	local choiceDelay = RaidService.choiceDelay(policeDistance(target))
 	Remotes.Raid_Start:FireClient(player, {
 		phase = "incoming",
+		walking = choiceDelay > INCOMING_SECONDS + 0.5, -- the client gives the screen back until they are near
 		isViral = isViral,
 		fine = fine,
 		amplop = amplop,
@@ -360,10 +382,6 @@ function RaidService.start(player: Player, isViral: boolean)
 	Notify.send(player, if isViral then "n_viral" else "n_raid_came")
 	BadgeService.award(player, "first_raid")
 
-	local plot = PlotService.getPlotOf(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local target = if plot then plot.spawnCFrame.Position elseif root then root.Position else Vector3.new(0, 0, 0)
 	-- The officers leave when their own close-up is over; sent off at once, the camera showed an empty porch.
 	task.delay(RaidCutscene.endOf("zoom3"), function()
 		if raids[player] == raid and isActive(raid) then
@@ -371,7 +389,7 @@ function RaidService.start(player: Player, isViral: boolean)
 		end
 	end)
 
-	task.delay(INCOMING_SECONDS, function()
+	task.delay(choiceDelay, function()
 		local current = raids[player]
 		if current ~= raid or not isState(raid, "incoming") then
 			return

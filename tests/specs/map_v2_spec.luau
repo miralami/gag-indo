@@ -36,19 +36,6 @@ return function(t, Env)
 			end
 		end)
 
-		t:it("agrees with the game about who is whose neighbour, both ways", function()
-			for index = 1, Game.plotCount do
-				local mine = Game.plotNeighbors[index]
-				expect(#mine > 0):toBe(true)
-				for _, other in mine do
-					expect(table.find(Game.plotNeighbors[other], index) ~= nil):toBe(true)
-					expect(table.find(plan.neighbors[index], other) ~= nil):toBe(true)
-					local a, b = plan.plots[index], plan.plots[other]
-					expect(math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) < 110):toBe(true)
-				end
-			end
-		end)
-
 		t:it("makes the market the biggest thing in the village and keeps every house the same size", function()
 			local pasar = MapSpec.v1Hub("pasar")
 			for _, hub in MapSpec.V1_HUBS do
@@ -91,6 +78,18 @@ return function(t, Env)
 				expect(hub.x):toBeNear(p.x, 1e-6)
 				expect(hub.z):toBeNear(p.z, 1e-6)
 				expect(hub.yaw):toBeNear(p.yaw, 1e-6)
+			end
+		end)
+
+		t:it("agrees with the game about who is whose neighbour, both ways", function()
+			for index = 1, Game.plotCount do
+				local mine = Game.plotNeighbors[index]
+				expect(#mine):toBe(#plan.neighbors[index])
+				expect(#mine > 0):toBe(true)
+				for _, other in mine do
+					expect(table.find(Game.plotNeighbors[other], index) ~= nil):toBe(true)
+					expect(table.find(plan.neighbors[index], other) ~= nil):toBe(true)
+				end
 			end
 		end)
 

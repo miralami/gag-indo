@@ -366,6 +366,17 @@ return function(t, Env, Fakes)
 			expect(fx.RaidService.getState(fx.player)):toBe("choosing")
 		end)
 
+		t:it("the choice opens when the officers are near the plot, never before the cutscene is over", function()
+			local fx = makeRaid()
+			local Raid = fx.RaidService
+			local start = fx.env:require("shared/Config/RaidCutscene").endOf("zoom3")
+			expect(Raid.choiceDelay(0)):toBe(Raid.INCOMING_SECONDS)
+			local far = 480
+			local delay = Raid.choiceDelay(far)
+			expect(far - (delay - start) * fx.Law.policeSpeed):toBeNear(fx.Law.policeNear, 1e-6)
+			expect(Raid.choiceDelay(far + 50)):toBeGreaterThan(delay)
+		end)
+
 		t:it("releasing from jail is idempotent and the raid counter rises once", function()
 			local fx = makeRaid({ cash = 0 })
 			startChoosing(fx)

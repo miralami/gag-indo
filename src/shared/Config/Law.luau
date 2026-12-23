@@ -15,6 +15,8 @@ Law.raidChanceSus = 80 -- random raid rolls start here
 Law.raidChance = 0.10 -- per 20 s tick
 Law.raidResetSus = 30 -- Sus after a raid ends
 Law.raidCooldown = 180 -- seconds of raid immunity after a raid
+Law.policeSpeed = 22 -- studs per second on the way to a raid
+Law.policeNear = 24 -- the choice opens when the officers are this close to the plot
 Law.raidChoiceTimeout = 20 -- auto-fine after this long
 
 -- Raid payouts ------------------------------------------------------------

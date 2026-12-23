@@ -69,8 +69,10 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
   parallel writers never share a file. Scripts change through Rojo, never inside Studio.
 - **Spend tokens on work, not on re-checking** (owner, 2026-12-24). Measured on one long session: 39% re-read history and
   instructions, 32% agents, 7% photos. So:
-  - One session per big job. Past about 200k tokens of context, finish the step, update `STATUS.md`, then compact or start
-    fresh: a step at 600k costs twice a step at 200k.
+  - One session per big job (one issue), and change sessions often (owner's convention). Start: read `STATUS.md` and the issue,
+    nothing more. End, or past about 200k tokens of context: tests pass, all pushed, `STATUS.md` says what is next and what is
+    `UNVERIFIED`, own background servers stopped. Then give the owner one line to paste into the next session, such as
+    `Kerjakan issue #20. Baca STATUS.md dulu.`
   - Build the whole feature first. While building, use Lune tests and one text check in Edit. Play **once** at the end with one
     checklist script and at most four photos. If something fails, repeat only that part.
   - One judging agent per milestone, not per round. No agent for what a script or one look can answer.

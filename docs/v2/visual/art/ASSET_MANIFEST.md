@@ -804,6 +804,7 @@ there is no third-party source or licence. `id` stays `0` until someone uploads 
 ```
 slot,class,source,source_ref,licence,attribution,id,approved_by,status
 model.kit.rumah_desa,model,own-blender,assets/rumah_desa/build_rumah_desa.py,own work,,0,,UNVERIFIED
+model.kit.rumah_warga,model,own-blender,assets/rumah_warga/build_rumah_warga.py,own work,,0,,UNVERIFIED
 ```
 
 `rumah_desa`: village house, 3,972 tris in 10 meshes (one texture each), 25.8 x 21.4 x 26.3 studs.

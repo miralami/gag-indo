@@ -8,11 +8,20 @@ local Village = require(script.Parent.Village)
 
 local WarungService = {}
 
-local RUMORS = {
+-- Text: Strings.warung_rumor_1 and up. Add a line there, then its key here.
+WarungService.RUMORS = {
 	"warung_rumor_1",
 	"warung_rumor_2",
 	"warung_rumor_3",
 	"warung_rumor_4",
+	"warung_rumor_5",
+	"warung_rumor_6",
+	"warung_rumor_7",
+	"warung_rumor_8",
+	"warung_rumor_9",
+	"warung_rumor_10",
+	"warung_rumor_11",
+	"warung_rumor_12",
 }
 
 local function onWarung(player: Player)
@@ -21,7 +30,7 @@ local function onWarung(player: Player)
 	end
 	local key = if player:GetAttribute("Pass_VIPWarung")
 		then "warung_vip"
-		else RUMORS[math.random(#RUMORS)]
+		else WarungService.RUMORS[math.random(#WarungService.RUMORS)]
 	Notify.send(player, key)
 end
 

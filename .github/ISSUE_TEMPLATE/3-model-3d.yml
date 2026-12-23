@@ -24,5 +24,3 @@ body:
     attributes:
       label: Selesai kalau
       value: "- GLB, .blend, dan tekstur ada di assets/\n- Render dengan orang sebagai pembanding ada di PR\n- "
-    validations:
-      required: true

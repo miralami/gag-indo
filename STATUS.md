@@ -34,7 +34,7 @@ This is the only record of project state: replace lines, do not append history. 
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
    attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
-3. **Extra (D26): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
+3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
    a raid taking the rider off; the owner got off without trouble in Studio. `UNVERIFIED`: a real phone, and two players on one becak.
 4. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
 5. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").

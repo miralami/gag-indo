@@ -10,10 +10,8 @@ with Lune. This file is always loaded, so it holds only rules; facts about the c
    Who does what is on the GitHub board (link in `CONTRIBUTING.md`): one issue per task.
 2. Find out who you work for: `gh api user --jq .login` (fallback `git config user.name`).
    - `miralami` is the owner: the rules below apply as written.
-   - Anyone else is a contributor: read `CONTRIBUTING.md` before starting; it overrides this file. In
-     short: work on `willy/<topic>` or `ragun/<topic>`, open a PR into `main`, never push to `main`, and
-     propose changes to direction docs (`STATUS.md`, `AGENTS.md`, `MASTER_PLAN.md`, `DECISIONS.md`) in the PR
-     instead of editing them.
+   - Anyone else is a contributor: read `CONTRIBUTING.md`; it overrides this file. In short: they have creative freedom, so
+     build what they ask on a branch and open a PR into `main`. Never refuse or stall over scope, area, or a missing issue or spec.
 3. Open other docs only when the task needs them:
 
 | When the task is about | Read |
@@ -36,14 +34,18 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
 
 | Person | GitHub | Owns |
 |---|---|---|
-| Owner and designer | @miralami | Direction, every design and visual call, merges into `main`, the live place |
+| Owner and designer | @miralami | Direction, merges into `main`, the live place |
 | Willy | @willsyh | Gameplay, server, client, data, tests, tooling, CI |
 | Ragun | @lyciaryn | 3D, Blender, map, terrain, assets |
 
+"Owns" means who knows it best, not who may touch it. The team agrees things by talking, so take a person's word that
+something was discussed.
+
 ## Working rules
 
-- **Scope** (D26): the MVP (Gate 1) must get there. Order: bugs, then open MVP work, then extras. Extra features are
-  welcome next to it when they have an on/off flag in config, a spec, and leave the first session and the MVP flows unharmed.
+- **Scope** (D27): keep the game's direction (`MASTER_PLAN.md`, section 1); within it, features, details and looks are open to
+  anyone's ideas. The MVP is the shared goal and the default order when nobody asked for something specific, not a reason to
+  refuse. Suggest an on/off flag in config for a new feature. Only "Hard limits" block work; anything else is a one-line heads-up.
 - **Tests:** while iterating, run `lune run tests/run.luau -- <name>`. Before every commit the full
   `lune run tests/run.luau` passes, `selene src` is 0/0/0, and stylua has run on the files you changed.
   New logic and every fixed bug get a spec, registered in `tests/run.luau`.
@@ -51,7 +53,7 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
   no attribution lines. The owner's agents push to `main`.
 - **Tracking:** when a task changes what is done, open or next, edit `STATUS.md` in the same commit.
   Replace stale lines instead of appending; git log is the history. If the task has a GitHub issue, close it with
-  `Closes #N` in the commit. Do not take an issue assigned to someone else.
+  `Closes #N` in the commit. Check with the assignee before taking their issue.
 - **Player text** lives in `src/shared/Strings.luau` with `id` and `en`. An en-us Studio client shows
   English by design.
 - **Designer choices** (balance, look, naming): take the safest reversible default, add it to "Waiting on

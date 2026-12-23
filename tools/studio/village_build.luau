@@ -1938,6 +1938,10 @@ function Builder.new(plan)
 				local spot = target + away * 5
 				if tag == "PasarPrompt" then
 					spot = Vector3.new(-3, 3, 6)
+				elseif tag == "PolisiPrompt" or tag == "PakRTPrompt" then
+					-- a desk on a porch: players arrive from the hub's front, whichever side their plot is on
+					local hub = plan.hubs[tag == "PolisiPrompt" and "polisi" or "pakrt"]
+					spot = target + yawFrame(hub.x, hub.z, hub.yaw).Rotation * Vector3.new(0, 0, 5)
 				end
 				path:ComputeAsync(from, spot)
 				if path.Status == Enum.PathStatus.Success then

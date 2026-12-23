@@ -1,0 +1,59 @@
+{
+ "frame": "x right, y up, z toward the front; studs from each model origin",
+ "colliders": {
+  "pohon_kamboja": [
+   {
+    "diameter": 2,
+    "height": 5
+   }
+  ],
+  "pohon_kamboja_2": [
+   {
+    "diameter": 2,
+    "height": 5
+   }
+  ]
+ },
+ "stats": {
+  "pohon_kamboja": {
+   "tris": 1392,
+   "size_xyz": [
+    12.0,
+    12.0,
+    12.0
+   ]
+  },
+  "pohon_kamboja_2": {
+   "tris": 1392,
+   "size_xyz": [
+    11.0,
+    11.0,
+    10.0
+   ]
+  },
+  "rumpun_semak": {
+   "tris": 640,
+   "size_xyz": [
+    7.0,
+    4.0,
+    2.56
+   ]
+  },
+  "semak_a": {
+   "tris": 258,
+   "size_xyz": [
+    5.0,
+    4.4,
+    3.4
+   ]
+  },
+  "semak_b": {
+   "tris": 456,
+   "size_xyz": [
+    5.0,
+    4.0,
+    3.1
+   ]
+  }
+ }
+}

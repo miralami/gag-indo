@@ -1,7 +1,7 @@
 """Check and draw tools/studio/village_plan.luau.
 
 Usage: python tools/studio/village_plan_check.py   (needs lune on PATH and Pillow)
-Writes docs/v2/evidence/2026-12-23-village-v2/plan.jpg and exits 1 on any overlap.
+Writes docs/v2/evidence/2026-12-24-kampung/plan.jpg and exits 1 on any overlap.
 """
 import heapq
 import json
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLAN = os.path.join(ROOT, "tools", "studio", "village_plan.luau")
-OUT = os.path.join(ROOT, "docs", "v2", "evidence", "2026-12-23-village-v2", "plan.jpg")
+OUT = os.path.join(ROOT, "docs", "v2", "evidence", "2026-12-24-kampung", "plan.jpg")
 
 GAP_ROAD = 6  # road edge to any building or fence
 GAP_BUILD = 8  # building to another's fence
@@ -118,14 +118,11 @@ def footprints(plan):
         if name not in HUB or not h:
             continue
         w, d, ahead, _ = HUB[name]
-        scale = 1.0
-        if name == "pakrt":
-            scale = h["scale"] / 0.67
-        out.append((name, "hub", rect(h["x"], h["z"], w * scale, d * scale, h["yaw"], ahead)))
+        out.append((name, "hub", rect(h["x"], h["z"], w, d, h["yaw"], ahead)))
     for i, p in enumerate(plan["plots"], 1):
         out.append((f"P{i}", "plot", rect(p["x"], p["z"], 54, 54, p["yaw"])))
     for i, h in enumerate(plan["houses"], 1):
-        out.append((f"rumah{i}", "house", rect(h["x"], h["z"], 36, 40, h["yaw"])))
+        out.append((f"rumah{i}", "house", rect(h["x"], h["z"], 38, 28, h["yaw"], 10)))  # house and front yard
     return out
 
 
@@ -436,20 +433,14 @@ def draw(plan, fp):
         marker(pts)
         label(p["x"], p["z"], f"P{i}", 17)
 
-    wall = {"krem": "#f0e4c8", "putih": "#f4f2ea", "hijau": "#bed6b2", "biru": "#b2cedc", "kuning": "#f0d696", "merah": "#e2b29c"}
-    trim = {"hijau": "#4a7c3e", "biru": "#346896", "kuning": "#d6a03a", "merah": "#963a2c", "toska": "#3a8a80"}
+    roof = {"A": "#3f7ba6", "B": "#a7c493", "C": "#e6e1d6", "D": "#ad6247", "E": "#6f97b4"}
     for h in plan["houses"]:
-        poly(rect(h["x"], h["z"], 36, 40, h["yaw"]), "#a9c673")
-        t = math.radians(h["yaw"])
-        for s in (-10.6, 10.6):
-            fx = h["x"] + s * math.cos(t) + 19.5 * math.sin(t)
-            fz = h["z"] - s * math.sin(t) + 19.5 * math.cos(t)
-            poly(rect(fx, fz, 11, 1.4, h["yaw"]), "#8a3b2a")
-        body = rect(h["x"], h["z"], 28.4, 29, h["yaw"])
-        poly(body, "#c8583c", trim[h["trim"]], 3)
-        poly(rect(h["x"], h["z"], 20, 9, h["yaw"]), "#e07a58")
-        poly(rect(*front(h, 12), 20, 4, h["yaw"]), wall[h["wall"]])
+        pts = rect(h["x"], h["z"], 38, 28, h["yaw"], 10)
+        poly(pts, "#a9c673")
+        body = rect(h["x"], h["z"], 34, 27, h["yaw"])
+        poly(body, "#9c4a32", roof[h["model"]], 4)
         marker(body)
+        label(h["x"], h["z"], h["model"], 13, "#ffffff", None)
 
     hub_color = {"pasar": "#c0432f", "gelap": "#453a52", "balai": "#b8492f", "pakrt": "#dda12c", "ronda": "#7f9a3b",
                  "polisi": "#3a6ea5", "warung": "#e58a2f", "musala": "#f3efdc"}

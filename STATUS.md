@@ -32,10 +32,9 @@ This is the only record of project state: replace lines, do not append history. 
    The market front is now Ragun's painted shop bays; the jail camera faces the cell (both `SEEN-IN-STUDIO` 2026-12-24).
    Weakest now: crops and trees, which are Ragun's issues on the board. To rebuild: copy `tools/studio/village_{plan,build,install}.luau` to
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
-   **Filler houses:** five new variants are templates in `ServerStorage.WargaModels` (`SEEN-IN-STUDIO`,
-   `docs/v2/evidence/2026-12-24-warga-houses/`), not placed in the map yet; walking and fps `UNVERIFIED`. Proposed map
-   change, not built: group the 17 houses into four kampung (river, musala, north, football field) with curved lanes,
-   two of them moved out of the ring road; ring road, hubs and plots stay.
+   **Kampung:** the 17 filler houses are five new models in four clusters (river, musala, north, football
+   field), `SEEN-IN-STUDIO` in Play (`docs/v2/evidence/2026-12-24-kampung/`). Phone fps `UNVERIFIED`. Possible
+   next step: thin the roadside props. Bug: plots 5 to 7 find no path to the Polsek prompt (not the houses).
 2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
    attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
@@ -59,8 +58,7 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Waiting on the designer
 
-- **Filler houses:** imported; say what to change in the look. The four-kampung
-  grouping: yes or no.
+- **Kampung and the five filler houses:** walk through them and say what to move or change.
 - **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".
 - **Redesigned hubs (2026-12-24):** balai desa, Pak RT, warung, musala and polsek from your references are in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-hub-redesign/`); say what to change. Prompts and the ranking board `SEEN-IN-STUDIO` in Play (no ranking rows yet). `UNVERIFIED`: phone size. The camera passes through their walls. The police poster is plain stripes (no face), and Pak RT's house has no name sign.
 - **Padi shelf (BUG-030):** raised to 8 to 14 seeds per restock (was 2 to 10) so a new player is not left waiting. Yes or no.

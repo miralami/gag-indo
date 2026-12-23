@@ -514,7 +514,11 @@ function Builder.new(plan)
 				end
 				for _, home in near.houses do
 					local dx, dz = math.sin(math.rad(home.yaw)), math.cos(math.rad(home.yaw))
-					if inBox(x, z, home.x + dx * 18.5, home.z + dz * 18.5, home.yaw, 27 + wobble * 2, 9 + wobble) then
+					-- the trodden front yard, and a footpath from it towards the road
+					if
+						inBox(x, z, home.x + dx * 18, home.z + dz * 18, home.yaw, 30 + wobble * 2, 9 + wobble)
+						or inBox(x, z, home.x + dx * 27, home.z + dz * 27, home.yaw, 6 + wobble, 14)
+					then
 						mat = M.Ground
 					end
 				end
@@ -1061,67 +1065,44 @@ function Builder.new(plan)
 
 	-- 5. Houses with one yard kit each -----------------------------------------------------------------
 
+	-- one thing per front yard, beside the path (the house models carry their own pots and benches)
 	local KITS = {
-		jemuran = {
-			{ "R5_jemuran", -19.5, -3, 90, 6.8 },
-			{ "pisang2", -18, -13, 40, 10 },
-			{ "gentong", 16.6, -6, 0 },
-			{ "prop_crate_v2", 16.8, -2.2, 8, 2.6 },
-		},
-		sumur = {
-			{ "prop_sumur_v2", 19.5, -4, 0, 8 },
-			{ "gentong", 16.6, 2.6, 0 },
-			{ "kelapa", -18.5, -12, 20, 30 },
-		},
-		kebun = {
-			{ "mangga", 19, -12, 70, 16 },
-			{ "pisang2", -18, -12, 0, 11 },
-			{ "pisang2", -19, -3.5, 130, 9 },
-			{ "tumpuk_karung", 16.6, -1, 90 },
-		},
-		peti = {
-			{ "kelapa", 18.5, -12.5, 100, 27 },
-			{ "prop_crate_v2", -16.8, -5, 0, 2.8 },
-			{ "prop_crate_v2", -16.8, -1.8, 14, 2.4 },
-			{ "tumpuk_karung", 16.6, -3, 90 },
-		},
-		gerobak = {
-			{ "prop_gerobak_v2", -19, 3, 0, 7 },
-			{ "pisang2", 18.5, -12.5, 60, 11 },
-			{ "tumpuk_karung", -16.6, -5.5, 90 },
-			{ "drum_biru", -16.6, -9.6, 0 },
-		},
+		jemuran = { { "R5_jemuran", -13, 19, 0, 6.8 } },
+		sumur = { { "prop_sumur_v2", 14, 19, 0, 8 } },
+		kebun = { { "pisang2", -17.5, 19, 0, 11 }, { "pisang2", 17.5, 18, 130, 9 } },
+		peti = { { "prop_crate_v2", -12, 19, 0, 2.8 }, { "tumpuk_karung", -15.5, 19.5, 90 } },
+		gerobak = { { "prop_gerobak_v2", 13, 19.5, 90, 7 } },
 	}
 
 	function steps.houses()
 		local k = desa("Rumah")
+		-- the five warga templates, made by tools/studio/warga_install.luau; their front is -Z
+		local warga = assert(ServerStorage:FindFirstChild("WargaModels"), "run warga_install first")
 		for i, h in plan.houses do
 			local g = child(k, "Rumah_" .. i, "Model")
-			house(g, h.x, h.z, h.yaw, 1.1, TRIM[h.trim], WALL[h.wall], "RumahDesa")
+			local m = warga["RumahWarga_" .. h.model]:Clone()
+			m:PivotTo(yawFrame(h.x, h.z, h.yaw + 180, GROUND - 0.05))
+			m.Parent = g
 			local cf = yawFrame(h.x, h.z, h.yaw)
 			for _, q in KITS[h.kit] or {} do
 				local p = cf * Vector3.new(q[2], 0, q[3])
 				place(tpl(q[1]), g, p.X, p.Z, h.yaw + q[4], q[5])
 			end
-			for _, s in { -10.6, 10.6 } do
-				fencePanel(g, cf * CFrame.new(s, 0, 19.5))
+			for _, s in { -13, 13 } do
+				fencePanel(g, cf * CFrame.new(s, 0, 23.5))
 			end
 			local function put(name, x, z, yaw)
 				local p = cf * Vector3.new(x, 0, z)
 				return place(tpl(name), g, p.X, p.Z, h.yaw + (yaw or 0))
 			end
-			put(i % 2 == 0 and "semak_a" or "semak_b", -13.4, 17.4, i * 70)
-			put("pot_bunga", 10.6, 16.6)
-			if i % 3 ~= 0 then
-				put("pagar_hidup", 16.6, 9.6, 90)
-				put("pagar_hidup", 16.6, 1.4, 90)
+			if i % 2 == 0 then
+				put(i % 4 == 0 and "semak_a" or "semak_b", -18, 22.5, i * 70)
 			end
 			if i % 3 == 0 then
-				put("ayam_betina", -4, 24.5, 60)
-				put("anak_ayam", -6, 25.6, 30)
-				put("kandang", -17.6, 8, 90)
+				put("ayam_betina", -6, 21, 60)
+				put("anak_ayam", -8, 22, 30)
 			elseif i % 3 == 1 then
-				put("ayam_jago", 5, 23, -50)
+				put("ayam_jago", 6, 21, -50)
 			end
 			if i % 5 == 0 then
 				task.wait()
@@ -1626,7 +1607,8 @@ function Builder.new(plan)
 				end
 			end
 			for _, h in plan.houses do
-				if inBox(x, z, h.x, h.z, h.yaw, 44, 44, r) then
+				local ax, az = math.sin(math.rad(h.yaw)) * 5, math.cos(math.rad(h.yaw)) * 5
+				if inBox(x, z, h.x + ax, h.z + az, h.yaw, 42, 40, r) then
 					return true
 				end
 			end

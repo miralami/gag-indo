@@ -20,6 +20,7 @@ type Look = {
 	feet: { { spot: Attachment, home: Vector3, side: number } },
 	crank: { weld: Weld, home: CFrame }?,
 	plates: { { weld: Weld, home: CFrame, side: number } },
+	stand: { weld: Weld, down: CFrame, up: CFrame, folded: number }?,
 	pedalling: number,
 	last: Vector3,
 	speed: number,
@@ -63,7 +64,12 @@ local function gather(model: Model): Look?
 			table.insert(plates, { weld = weld, home = weld.C0, side = side })
 		end
 	end
-	if model:GetAttribute("Engkol") and (not crank or #plates < 2 or #feet < 2) then
+	local moving = model:GetAttribute("Bergerak")
+	if moving and kind.pedals and (not crank or #plates < 2 or #feet < 2) then
+		return nil
+	end
+	local leg = joint("Standar")
+	if moving and kind.stand and not leg then
 		return nil
 	end
 	return {
@@ -73,6 +79,14 @@ local function gather(model: Model): Look?
 		feet = feet,
 		crank = if crank then { weld = crank, home = crank.C0 } else nil,
 		plates = plates,
+		stand = if leg and kind.stand
+			then {
+				weld = leg,
+				down = leg.C0,
+				up = CFrame.lookAlong(leg.C0.Position, kind.stand.folded),
+				folded = 0,
+			}
+			else nil,
 		pedalling = 0,
 		last = root.Position,
 		speed = 0,
@@ -158,6 +172,18 @@ local function roll(look: Look, along: number, scale: number)
 	end
 end
 
+local function foldStand(look: Look, ridden: boolean, dt: number)
+	local stand, shape = look.stand, look.kind.stand
+	if not stand or not shape then
+		return
+	end
+	local folded = MotorRide.fold(stand.folded, ridden, dt, shape.seconds)
+	if folded ~= stand.folded then
+		stand.folded = folded
+		stand.weld.C0 = stand.down:Lerp(stand.up, folded * folded * (3 - 2 * folded))
+	end
+end
+
 local function update(model: Model, look: Look, dt: number)
 	local root = look.root
 	local moved = root.Position - look.last
@@ -169,7 +195,9 @@ local function update(model: Model, look: Look, dt: number)
 		roll(look, along, if type(scale) == "number" then scale else 1)
 	end
 	local seat = model:FindFirstChild("Jok")
-	hear(look, seat ~= nil and seat:IsA("VehicleSeat") and seat.Occupant ~= nil, dt)
+	local ridden = seat ~= nil and seat:IsA("VehicleSeat") and seat.Occupant ~= nil
+	foldStand(look, ridden, dt)
+	hear(look, ridden, dt)
 end
 
 function MotorEffects.start()

@@ -131,6 +131,18 @@ return function(t, Env)
 			expect(math.abs(lean) <= math.rad(becak.balance.maxLean)):toBe(true)
 		end)
 
+		t:it("folds the stand while ridden and puts it back down after", function()
+			local folded = 0
+			for _ = 1, 10 do
+				folded = MotorRide.fold(folded, true, 0.05, 0.35)
+			end
+			expect(folded):toBe(1)
+			folded = MotorRide.fold(folded, false, 0.175, 0.35)
+			expect(math.abs(folded - 0.5) < 1e-6):toBe(true)
+			expect(MotorRide.fold(folded, false, 5, 0.35)):toBe(0)
+			expect(MotorRide.fold(0, true, 0.1, 0)):toBe(1)
+		end)
+
 		t:it("shows the sack as baskets, biggest crop first, and never more than fit", function()
 			local function names(produce)
 				return table.concat(MotorRide.baskets(produce, 10, 6), ",")

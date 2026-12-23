@@ -13,6 +13,7 @@ export type Wheel = { x: number, z: number, radius: number, width: number }
 export type Kind = {
 	prompt: { tag: string, object: string },
 	notice: string,
+	mesh: string, -- the imported mesh a ridden one wears, anywhere in ServerStorage or Workspace
 	drive: MotorRide.Drive,
 	balance: MotorRide.Balance,
 	body: {
@@ -36,8 +37,8 @@ export type Kind = {
 		ratio: number,
 		sole: number,
 		ring: number,
-		model: string,
 	}?,
+	stand: { hinge: Vector3, foot: Vector3, folded: Vector3, width: number, seconds: number }?,
 	tub: { seatHeight: number, seatAhead: number, baskets: { Vector3 } }?,
 }
 
@@ -52,6 +53,7 @@ Motor.kinds = kinds
 kinds.motor_bebek = {
 	prompt = { tag = "MotorPrompt", object = "Motor" },
 	notice = "n_motor_ride",
+	mesh = "motor_jalan",
 	drive = {
 		maxSpeed = 42, -- walking is 16
 		reverseSpeed = 9,
@@ -89,6 +91,14 @@ kinds.motor_bebek = {
 		{ x = 0, z = 2.43, radius = 1.21, width = 0.57 },
 		{ x = 0, z = -2.28, radius = 1.21, width = 0.57 },
 	},
+	-- the side stand, on the rider's left; hinge and foot as printed by assets/motor_jalan/build_motor_jalan.py
+	stand = {
+		hinge = Vector3.new(0.345, 0.782, -0.492),
+		foot = Vector3.new(0.887, 0.043, -0.886),
+		folded = Vector3.new(0.17, -0.02, -1), -- which way it points while riding: back, under the swing arm
+		width = 0.13,
+		seconds = 0.35,
+	},
 	look = { rim = 0.66, spokes = 3, spoke = 0.075, hub = Color3.fromRGB(176, 188, 202) },
 	sound = {
 		id = 9112787430, -- Go Kart Engine Constant 1, ProSoundEffects (ASSET_MANIFEST.md)
@@ -107,6 +117,7 @@ kinds.motor_bebek = {
 kinds.becak = {
 	prompt = { tag = "BecakPrompt", object = "Becak" },
 	notice = "n_becak_ride",
+	mesh = "becak_kayuh",
 	drive = {
 		maxSpeed = 25,
 		reverseSpeed = 5,
@@ -149,7 +160,6 @@ kinds.becak = {
 	},
 	-- keep these and seatHeight equal to assets/becak_kayuh/build_becak_kayuh.py
 	pedals = {
-		model = "becak_kayuh", -- the mesh without baked pedals, anywhere in ServerStorage or Workspace
 		height = 2.2, -- the middle of the crank, high enough for a short R15 leg to reach
 		back = 1.2,
 		radius = 0.35,

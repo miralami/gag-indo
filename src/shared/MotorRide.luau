@@ -127,6 +127,12 @@ function MotorRide.pedal(angle: number, side: number, radius: number): (number, 
 	return math.cos(angle) * radius * side, math.sin(angle) * radius * side
 end
 
+-- How far the side stand is folded, 0 (standing) to 1 (away), a moment later.
+function MotorRide.fold(folded: number, ridden: boolean, dt: number, seconds: number): number
+	local step = dt / math.max(seconds, 0.01)
+	return math.clamp(folded + (if ridden then step else -step), 0, 1)
+end
+
 -- Which crop each basket of the becak shows: one per `perBasket` items, biggest crop first, at least one basket
 -- for anything carried, never more than `most`.
 function MotorRide.baskets(produce: any, perBasket: number, most: number): { string }

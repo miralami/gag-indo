@@ -16,7 +16,9 @@ local MotorRide = require(Shared.MotorRide)
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Notify = require(script.Parent.Parent.Net.Notify)
 local Props = require(script.Parent.Parent.World.Props)
+local MotorMesh = require(script.Parent.MotorMesh)
 local MotorPedals = require(script.Parent.MotorPedals)
+local MotorStand = require(script.Parent.MotorStand)
 local MotorTub = require(script.Parent.MotorTub)
 local MotorWheels = require(script.Parent.MotorWheels)
 
@@ -215,7 +217,8 @@ end
 -- Turn a parked model into a bike: one collider that carries everything else, a seat and a prompt.
 local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	local shape = kind.body
-	local pedals = if template and MotorPedals.swapMesh(model, template) then kind.pedals else nil
+	local moving = template ~= nil and MotorMesh.swapMesh(model, template)
+	local pedals = if moving then kind.pedals else nil
 	local scale = model:GetScale()
 	local base = model:GetPivot()
 	local pieces = {}
@@ -265,9 +268,10 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	end
 	model.PrimaryPart = root
 	MotorWheels.attach(model, root, kind, scale)
-	if pedals then
+	if moving then
 		MotorPedals.attach(model, root, kind, scale)
-		model:SetAttribute("Engkol", true) -- tells the client to wait for the crank
+		MotorStand.attach(model, root, kind, scale)
+		model:SetAttribute("Bergerak", true) -- tells the client to wait for the crank or the stand
 	end
 
 	-- the rider's right is -X, because the bike looks along +Z
@@ -385,11 +389,11 @@ function MotorService.start()
 	end
 	local templates: { [string]: MeshPart } = {}
 	for name, kind in Config.kinds do
-		local template = MotorPedals.takeTemplate(kind)
+		local template = MotorMesh.takeTemplate(kind)
 		if template then
 			templates[name] = template
-		elseif kind.pedals then
-			print(`[MotorService] no "{kind.pedals.model}" in this place: {name} keeps its still pedals`)
+		else
+			print(`[MotorService] no "{kind.mesh}" in this place: {name} keeps its baked stand or pedals`)
 		end
 	end
 	for _, model in workspace:GetDescendants() do

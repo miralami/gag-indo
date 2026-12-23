@@ -1,9 +1,6 @@
--- MotorPedals: a becak crank that turns. The parked model is one mesh with its pedals baked in, and Roblox cannot cut
--- them out (the mesh is not a closed solid), so a ridden becak wears a second mesh without them
--- (assets/becak_kayuh) and a crank made of parts, which client/Vehicle/MotorEffects turns. A place without that mesh
--- keeps the parked becak and its still pedals.
+-- MotorPedals: a becak crank that turns, made of parts; client/Vehicle/MotorEffects turns it. Only for a becak that
+-- wears the mesh without baked pedals (MotorMesh).
 
-local ServerStorage = game:GetService("ServerStorage")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Motor)
 
@@ -66,55 +63,6 @@ function MotorPedals.attach(model: Model, root: BasePart, kind: Config.Kind, sca
 		plate.Parent = model
 	end
 	axle.Parent = model
-end
-
-local function findMesh(model: Instance): MeshPart?
-	return if model:IsA("MeshPart") then model else model:FindFirstChildWhichIsA("MeshPart", true)
-end
-
--- Take the imported pedal-free model out of the world, or nil when this place does not have it.
-function MotorPedals.takeTemplate(kind: Config.Kind): MeshPart?
-	local name = kind.pedals and kind.pedals.model
-	local found = name and (ServerStorage:FindFirstChild(name, true) or workspace:FindFirstChild(name, true))
-	local mesh = found and findMesh(found)
-	if found and mesh then
-		mesh.Parent = nil
-		if found ~= mesh then
-			found:Destroy()
-		end
-	end
-	return mesh
-end
-
--- Put the pedal-free mesh where the parked one was. Both have the same outer size and the same texture layout, so
--- the new one takes its size, place and texture from the old one.
-function MotorPedals.swapMesh(model: Model, template: MeshPart): boolean
-	local old = findMesh(model)
-	if not old then
-		return false
-	end
-	local new = template:Clone()
-	new:ClearAllChildren()
-	new.Name = old.Name
-	new.Size = old.Size
-	new.CFrame = old.CFrame
-	new.Anchored = old.Anchored
-	new.Color = old.Color
-	new.Material = old.Material
-	new.TextureID = old.TextureID
-	new.CastShadow = old.CastShadow
-	for _, child in old:GetChildren() do
-		if child:IsA("SurfaceAppearance") then
-			child:Clone().Parent = new
-		end
-	end
-	new.PivotOffset = old.PivotOffset
-	new.Parent = old.Parent
-	if model.PrimaryPart == old then
-		model.PrimaryPart = new -- the model's pivot follows its primary part
-	end
-	old:Destroy()
-	return true
 end
 
 return MotorPedals

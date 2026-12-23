@@ -442,11 +442,9 @@ function Hud.mount(initialLang: string?)
 			Text = "",
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextScaled = false,
-			TextSize = 13,
-			Font = Theme.font,
-			TextColor3 = Theme.paper,
-			TextStrokeColor3 = Theme.ink,
-			TextStrokeTransparency = 0,
+			TextSize = 14,
+			FontFace = Theme.weight(Enum.FontWeight.ExtraBold),
+			TextColor3 = Theme.ink,
 			TextWrapped = true,
 			Parent = button,
 		})
@@ -512,13 +510,9 @@ function Hud.mount(initialLang: string?)
 				seedLocks[cropId].Visible = not unlocked
 			end
 			button.Text = ""
-			button.TextColor3 = Theme.paper
-			button.TextStrokeColor3 = Theme.ink
-			button.TextStrokeTransparency = 0
-			button.BackgroundColor3 = if not unlocked
-				then Theme.inkSoft
-				elseif owned > 0 then crop.color:Lerp(Color3.new(0, 0, 0), 0.55)
-				else crop.color:Lerp(Color3.new(0, 0, 0), 0.8)
+			-- Cream like the other pills; a crop with no seeds left fades instead of turning dark.
+			button.BackgroundColor3 = Kit.boldColor("cream")
+			button.BackgroundTransparency = if owned > 0 then 0 else 0.35
 			local stroke = button:FindFirstChild("Selected") :: UIStroke?
 			if stroke then
 				stroke.Enabled = selected == cropId

@@ -60,6 +60,9 @@ A Studio-only defect is `BLOCKED` until track C or track H runs it and saves evi
 | BUG-027 | minor | C | A walking player sat down on `seated_r8` bench seats by the Pak RT road. | fixed 2026-12-23: the benches were parked by the village tidy, no `Seat` is left in the map — `SEEN-IN-STUDIO` |
 | BUG-049 | major | C | Every Play start laid the greybox ring road (108 parts) over the real map. | fixed 2026-12-23: `ShippingLookR7` stops after the sky on a designer map — `SEEN-IN-STUDIO` |
 | BUG-050 | major | U | Touch and mouse players got the gamepad selection frame, a thick white box that stayed on the seed bar after a raid. | fixed 2026-12-23: `NavBridge` selects only when `PreferredInput` is Gamepad — `SEEN-IN-STUDIO` |
+| BUG-051 | major | UI | Owner report: text looked blurry. `TextStroke` redraws glyphs one pixel off and smears small text; it was on the seed bar and all world labels. Replaced by `UIStroke`, body text raised to SemiBold. | fixed 2026-12-23, `SEEN-IN-STUDIO`; `tile_label_spec` "Crisp text"; `docs/v2/evidence/2026-12-23-crisp-text/` |
+| BUG-052 | major | UI | Tile labels ("Rice 0:13", "Rp 100") ran into each other at phone size. Only the nearest tile speaks in full (`shared/TileLabel`). | fixed 2026-12-23, `SEEN-IN-STUDIO`; `tile_label_spec` |
+| BUG-030 | minor | B | The padi shelf sold out and restocks only every 180 s; on 2026-12-23 a new player waited two minutes with Rp 276. The always-on shelf now holds 8 to 14 seeds (`Shop.alwaysMin`). | fixed 2026-12-23, stock `SEEN-IN-STUDIO`; `shop_spec` "guarantees the always-on crop" |
 
 ## BUG-004 resolution
 

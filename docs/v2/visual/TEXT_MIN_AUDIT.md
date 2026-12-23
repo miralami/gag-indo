@@ -39,13 +39,12 @@ deliberate layout.
 | `src/client/UI/Admin.luau:236` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Admin.luau:409` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Hud.luau:189` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
-| `src/client/UI/Hud.luau:445` | TextSize | 13 | designer decision | locked body=13; 116x44 seed-bar label |
 | `src/client/UI/Leaderboard.luau:153` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Leaderboard.luau:161` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/RaidOverlay.luau:65` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Theme.luau:262` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
-| `src/client/UI/Theme.luau:325` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
-| `src/client/UI/Theme.luau:427` | TextSize | 13 | designer decision | literal `Visuals.type.body`; locked by `visuals_spec.luau:44` |
+| `src/client/UI/Theme.luau:275` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
+| `src/client/UI/Theme.luau:338` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
+| `src/client/UI/Theme.luau:440` | TextSize | 13 | designer decision | literal `Visuals.type.body`; locked by `visuals_spec.luau:44` |
 
 ## Fixes applied
 
@@ -57,7 +56,7 @@ that the item explicitly says not to move.
 
 - Literal sizes below 14 in audited scope: 18 sites (15 body/small-scale labels, 3 `UITextSizeConstraint`
   minimums).
-- Fixed: 0. Left unchanged with a recorded designer-decision reason: 12.
+- Fixed: 0. Left unchanged with a recorded designer-decision reason: 11.
 - Locks changed: 0. Thresholds weakened: 0.
 
 ## Decisions for designer

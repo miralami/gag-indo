@@ -63,7 +63,7 @@ local WEIGHT_FOR_ROLE = {
 	rowTitle = Enum.FontWeight.Bold,
 	button = Enum.FontWeight.ExtraBold,
 	caption = Enum.FontWeight.SemiBold,
-	body = Enum.FontWeight.Regular,
+	body = Enum.FontWeight.SemiBold,
 }
 
 -- A label at the exact size of its role. No TextScaled: rows in one list must match.
@@ -79,7 +79,7 @@ function Kit.text(role: string, props: { [string]: any }): TextLabel
 	if display then
 		label.Font = display
 	else
-		label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, WEIGHT_FOR_ROLE[role] or Enum.FontWeight.Regular)
+		label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, WEIGHT_FOR_ROLE[role] or Enum.FontWeight.SemiBold)
 	end
 	for key, value in props do
 		if key ~= "Parent" then

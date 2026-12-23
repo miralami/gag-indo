@@ -204,6 +204,7 @@ local S: { [string]: { id: string, en: string } } = {
 
 	-- tile labels
 	tile_ready = { id = "Siap panen!", en = "Ready!" },
+	tile_ready_short = { id = "Siap!", en = "Ready!" },
 	tile_hot = { id = "Laris %s", en = "Hot %s" },
 
 	-- notifications

@@ -209,9 +209,22 @@ function Theme.sticker(inst: GuiObject, radius: number?)
 	addSticker(inst, radius or Visuals.radius.card)
 end
 
+-- Regular Nunito is a hairline at phone size and reads as blur (BUG-051): body text starts at SemiBold.
+function Theme.weight(weight: Enum.FontWeight): Font
+	return Font.new(Font.fromEnum(Theme.font).Family, weight)
+end
+
+-- FontFace and Font overwrite each other, so exactly one of them is set.
+local function defaultFont(props: { [string]: any })
+	if props.FontFace == nil and (props.Font == nil or props.Font == Theme.font) then
+		props.Font = nil
+		props.FontFace = Theme.weight(Enum.FontWeight.SemiBold)
+	end
+end
+
 function Theme.label(props: { [string]: any }): TextLabel
 	props.BackgroundTransparency = if props.BackgroundTransparency ~= nil then props.BackgroundTransparency else 1
-	props.Font = props.Font or Theme.font
+	defaultFont(props)
 	props.TextColor3 = props.TextColor3 or Theme.text
 	props.TextScaled = if props.TextScaled ~= nil then props.TextScaled else true
 	return Theme.new("TextLabel", props)
@@ -219,7 +232,7 @@ end
 
 function Theme.button(props: { [string]: any }): TextButton
 	local background = props.BackgroundColor3 or Theme.panelLight
-	props.Font = props.Font or Theme.font
+	defaultFont(props)
 	props.TextColor3 = props.TextColor3 or Theme.contrastText(background)
 	props.TextScaled = if props.TextScaled ~= nil then props.TextScaled else true
 	props.AutoButtonColor = true

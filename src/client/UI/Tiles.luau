@@ -8,6 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
+local TileLabel = require(Shared.TileLabel)
 local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
@@ -192,6 +193,15 @@ function Tiles.mount(_lang: string)
 				end
 			end
 			updatePlotSigns(plots)
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local distances: { [any]: number } = {}
+			for tile in tracked do
+				if root and isMine(tile) then
+					distances[tile] = (root.Position - tile.Position).Magnitude
+				end
+			end
+			local nearest = TileLabel.nearest(distances)
 			for tile in tracked do
 				local status = tile:FindFirstChild("Status")
 				local textLabel = if status then status:FindFirstChild("Label") :: TextLabel? else nil
@@ -199,16 +209,27 @@ function Tiles.mount(_lang: string)
 					local state = tile:GetAttribute("State")
 					local crop = tile:GetAttribute("Crop")
 					local hot = tile:GetAttribute("Hot") == true
-					if state == "growing" and type(crop) == "string" then
+					local near = tile == nearest
+					local kind = TileLabel.kind({
+						state = if type(state) == "string" then state else nil,
+						crop = if type(crop) == "string" then crop else nil,
+						near = near,
+						mine = isMine(tile),
+					})
+					textLabel.TextSize = if near then 20 else 16
+					if kind == "time" or kind == "cropTime" then
 						local readyAt = tile:GetAttribute("ReadyAt")
-						local remaining = if type(readyAt) == "number" then readyAt - now else 0
-						local text = t("crop_" .. crop) .. " " .. formatTime(remaining)
-						textLabel.Text = if hot then t("tile_hot", text) else text
+						local text = formatTime(if type(readyAt) == "number" then readyAt - now else 0)
+						if kind == "cropTime" then
+							text = t("crop_" .. crop) .. " " .. text
+						end
+						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.padi else Theme.paper
-					elseif state == "ready" then
-						textLabel.Text = if hot then t("tile_hot", t("tile_ready")) else t("tile_ready")
+					elseif kind == "ready" or kind == "readyShort" then
+						local text = t(if near then "tile_ready" else "tile_ready_short")
+						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.senja else Theme.padi
-					elseif state == "buy" and isMine(tile) then
+					elseif kind == "price" then
 						textLabel.Text = t("price_label", tile:GetAttribute("Price") or 0)
 						textLabel.TextColor3 = Theme.paper
 					else

@@ -160,9 +160,8 @@ local function signFace(board: Part, name: string, face: Enum.NormalId, text: st
 	label.TextWrapped = true
 	label.Text = text
 	label.TextColor3 = C.paper
-	label.TextStrokeColor3 = Props.palette("tinta")
-	label.TextStrokeTransparency = 0
 	label.Parent = gui
+	Props.outline(label)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = 60
 	limit.Parent = label

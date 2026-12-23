@@ -105,6 +105,11 @@ return function(t, Env, Fakes)
 		t:describe("chance", function()
 			t:it("guarantees the always-on crop", function()
 				expect(ShopStock.chance("padi", "kemarau")):toBe(1)
+				-- BUG-030: every shelf holds at least one full planting of the starter plot.
+				local startTiles = Env.new():require("shared/Config/Game").startTiles
+				for cycle = 1, 200 do
+					expect(ShopStock.roll(cycle, 7, "kemarau").padi >= startTiles + 2):toBe(true)
+				end
 			end)
 
 			t:it("makes perkebunan rarer than palawija in the same season", function()
@@ -217,7 +222,9 @@ return function(t, Env, Fakes)
 				local shop = ShopService.ensure(player, data)
 				expect(shop.cycle):toBe(before.cycle)
 				expect(shop.nonce):toBe(1)
-				expect(shelvesEqual(shop.stock, ShopStock.roll(before.cycle, player.UserId, before.musim, 1))):toBe(true)
+				expect(shelvesEqual(shop.stock, ShopStock.roll(before.cycle, player.UserId, before.musim, 1))):toBe(
+					true
+				)
 				expect(notify.keys(player)):toContain("n_shop_restocked")
 			end)
 
@@ -330,7 +337,12 @@ return function(t, Env, Fakes)
 
 			t:it("gives the same answer for the same inputs after a rejoin", function()
 				-- New session, same data and wall clock: the shelf must not refresh.
-				local saved = { cycle = shop.cycle, restockAt = shop.restockAt, musim = shop.musim, stock = table.clone(shop.stock) }
+				local saved = {
+					cycle = shop.cycle,
+					restockAt = shop.restockAt,
+					musim = shop.musim,
+					stock = table.clone(shop.stock),
+				}
 				data.shop = saved
 				expect(ShopService.buy(player, "padi", 1)):toBe(true)
 				expect(saved.stock.padi):toBe(4)

@@ -72,6 +72,7 @@ function NpcFactory.wrap(model: Model, info: { name: string?, subtitle: string?,
 			nameTag.Text = displayName .. (if opts.subtitle then " · " .. opts.subtitle else "")
 			nameTag.TextColor3 = Color3.fromRGB(255, 236, 180)
 		end
+		Props.outline(nameTag)
 		nameLabel = nameTag
 
 		local speech = existingSpeech and existingSpeech:FindFirstChild("Label") :: TextLabel?
@@ -80,6 +81,7 @@ function NpcFactory.wrap(model: Model, info: { name: string?, subtitle: string?,
 			speech.TextColor3 = Color3.new(1, 1, 1)
 			speech.TextWrapped = true
 		end
+		Props.outline(speech)
 		speechLabel = speech
 	end
 

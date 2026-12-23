@@ -38,6 +38,9 @@ Shop.familyAmount = {
 Shop.always = { padi = true }
 
 -- Amount multiplier for the always-on crop (padi fills the shelf).
-Shop.alwaysAmount = 1.4
+Shop.alwaysAmount = 2
+-- Its smallest stack: one full planting of the six starter tiles and some spare, so a new player with
+-- cash is not left waiting for the next restock (BUG-030).
+Shop.alwaysMin = 8
 
 return Shop

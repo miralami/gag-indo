@@ -65,7 +65,7 @@ function ShopStock.roll(cycle: number, userId: number, musim: string?, nonce: nu
 		local amountRoll = seed / MOD
 
 		if chanceRoll < ShopStock.chance(cropId, musim) then
-			local min = Shop.amountMin
+			local min = if Shop.always[cropId] then Shop.alwaysMin else Shop.amountMin
 			local max = ShopStock.maxAmount(cropId)
 			stock[cropId] = min + math.floor(amountRoll * (max - min + 1))
 		end

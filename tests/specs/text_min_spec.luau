@@ -120,7 +120,7 @@ return function(t, Env)
 					end
 				end
 			end
-			expect(count):toBeAtLeast(12)
+			expect(count):toBeAtLeast(11)
 			local listedCount = 0
 			for _ in listed do
 				listedCount += 1
@@ -142,7 +142,7 @@ return function(t, Env)
 
 		t:it("reports the audit counts", function()
 			expect(string.find(doc, "Fixed: 0", 1, true) ~= nil):toBe(true)
-			expect(string.find(doc, "Left unchanged with a recorded designer-decision reason: 12", 1, true) ~= nil):toBe(
+			expect(string.find(doc, "Left unchanged with a recorded designer-decision reason: 11", 1, true) ~= nil):toBe(
 				true
 			)
 			expect(string.find(doc, "Locks changed: 0", 1, true) ~= nil):toBe(true)

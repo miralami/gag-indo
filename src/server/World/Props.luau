@@ -4,12 +4,18 @@
 local Props = {}
 
 local PALETTE = {
-	kertas = Color3.fromHex("f3e9d2"), tinta = Color3.fromHex("2b2118"),
-	tintaLembut = Color3.fromHex("5b4a38"), senja = Color3.fromHex("f6c97a"),
-	padi = Color3.fromHex("9bb25a"), daun = Color3.fromHex("6f8a3f"),
-	genteng = Color3.fromHex("a8452f"), merah = Color3.fromHex("a83226"),
-	bambu = Color3.fromHex("b98a5a"), kunyit = Color3.fromHex("c99a2e"),
-	indigo = Color3.fromHex("3b4f6b"), malam = Color3.fromHex("1f4e6b"),
+	kertas = Color3.fromHex("f3e9d2"),
+	tinta = Color3.fromHex("2b2118"),
+	tintaLembut = Color3.fromHex("5b4a38"),
+	senja = Color3.fromHex("f6c97a"),
+	padi = Color3.fromHex("9bb25a"),
+	daun = Color3.fromHex("6f8a3f"),
+	genteng = Color3.fromHex("a8452f"),
+	merah = Color3.fromHex("a83226"),
+	bambu = Color3.fromHex("b98a5a"),
+	kunyit = Color3.fromHex("c99a2e"),
+	indigo = Color3.fromHex("3b4f6b"),
+	malam = Color3.fromHex("1f4e6b"),
 	ungu = Color3.fromHex("7652a8"),
 }
 
@@ -48,6 +54,26 @@ local TEXT_MAX_SIZE = 28
 local TEXT_MIN_SIZE = 12
 local TEXT_SIZE = 22 -- fixed: TextScaled ignored the constraint in Studio and rendered ~58 px text
 local DEFAULT_MAX_DISTANCE = 60
+local OUTLINE = 2
+
+-- UIStroke, never TextStroke: TextStroke redraws the glyphs one pixel off and smears small text (BUG-051).
+local function addOutline(label: TextLabel)
+	local outline = Instance.new("UIStroke")
+	outline.Name = "Outline"
+	outline.Color = PALETTE.tinta
+	outline.Thickness = OUTLINE
+	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	outline.LineJoinMode = Enum.LineJoinMode.Round
+	outline.Parent = label
+end
+
+-- For labels that may already exist (saved in the map with the old outline); calling it twice is safe.
+function Props.outline(label: TextLabel)
+	label.TextStrokeTransparency = 1
+	if not label:FindFirstChild("Outline") then
+		addOutline(label)
+	end
+end
 
 -- options: { name: string?, alwaysOnTop: boolean?, maxDistance: number? }
 function Props.billboard(
@@ -71,8 +97,6 @@ function Props.billboard(
 	label.TextSize = TEXT_SIZE
 	label.Font = Enum.Font.LuckiestGuy
 	label.TextColor3 = PALETTE.kertas
-	label.TextStrokeColor3 = PALETTE.tinta
-	label.TextStrokeTransparency = 0
 	label.TextWrapped = true
 	label.Text = ""
 	label.Parent = gui
@@ -80,6 +104,7 @@ function Props.billboard(
 	textLimit.MaxTextSize = TEXT_MAX_SIZE
 	textLimit.MinTextSize = TEXT_MIN_SIZE
 	textLimit.Parent = label
+	addOutline(label)
 	return label
 end
 

@@ -65,9 +65,10 @@ local function show(player: Player, data)
 	floor.prompt:SetAttribute("State", state)
 	floor.prompt:SetAttribute("Percent", math.floor(math.min(1, floorOf(data).sun / JemuranConfig.sunSeconds) * 100))
 	floor.tarp.Transparency = if state == "empty" then 1 else 0 -- rolled up while nothing lies on it
-	for _, part in floor.grain do
-		part.Transparency = if state == "empty" then 1 else 0
-		part.Color = if state == "dry" then Color3.fromRGB(226, 178, 84) else Color3.fromRGB(168, 150, 82)
+	local count = Produce.count(floorOf(data).stacks)
+	for index, part in floor.grain do
+		part.Transparency = if index <= count then 0 else 1
+		part.Color = if state == "dry" then Color3.fromRGB(236, 188, 84) else Color3.fromRGB(190, 172, 92)
 	end
 end
 
@@ -167,7 +168,12 @@ function JemuranService.use(player: Player, plotIndex: number)
 			Notify.send(player, "n_jemuran_nothing")
 			return
 		end
-		Notify.send(player, if JemuranService.isSunny() then "n_jemuran_laid" else "n_jemuran_laid_no_sun", count)
+		local cuaca = SeasonService.cuaca()
+		local key = if JemuranService.isSunny()
+			then "n_jemuran_laid"
+			elseif cuaca == "hujan" or cuaca == "badai" then "n_jemuran_laid_rain"
+			else "n_jemuran_laid_no_sun"
+		Notify.send(player, key, count)
 	elseif state == "dry" then
 		Notify.send(player, "n_jemuran_dry_taken", JemuranService.take(data))
 	elseif JemuranService.isSunny() then
@@ -200,7 +206,7 @@ function JemuranService.step(player: Player, data, sunny: boolean, now: number)
 	show(player, data)
 end
 
--- Tarp, five raked rows of produce and the prompt, on the zone the map builder marked out (`Zona_jemuran`).
+-- Tarp, a heap for every item and the prompt, on the zone the map builder marked out (`Zona_jemuran`).
 local function buildFloor(index: number, zone: BasePart)
 	local model = Instance.new("Model")
 	model.Name = "Jemuran_" .. index
@@ -226,20 +232,30 @@ local function buildFloor(index: number, zone: BasePart)
 		Enum.Material.SmoothPlastic
 	)
 	tarp.Transparency = 1
+	-- One heap per item, two rows of four, so the floor shows how much lies on it.
 	local grain = {}
-	for row = 1, 5 do
-		local z = ((row - 3) / 5) * (depth - 2.6)
-		local ridge = slab(
+	for heap = 1, JemuranConfig.capacity do
+		local column, row = (heap - 1) // 2, (heap - 1) % 2
+		local columns = math.ceil(JemuranConfig.capacity / 2)
+		local x = -width / 2 + 7 + column * ((width - 11) / math.max(1, columns - 1))
+		local pile = slab(
 			"Gabah",
-			Vector3.new(width - 5.5, 0.34, (depth - 3) / 5 - 0.25),
-			CFrame.new(0, 0.28, z),
+			Vector3.new(4, 1.5, 3),
+			CFrame.new(x, 0.2, (row - 0.5) * 3.4),
 			Color3.fromRGB(168, 150, 82),
 			Enum.Material.Sand
 		)
-		ridge.Transparency = 1
-		table.insert(grain, ridge)
+		local mound = Instance.new("SpecialMesh")
+		mound.MeshType = Enum.MeshType.Sphere
+		mound.Parent = pile
+		pile.Transparency = 1
+		table.insert(grain, pile)
 	end
-	local prompt = Props.prompt(tarp, "Jemuran", "Jemur")
+	-- At the end by the yard's path and at hand height: from the middle of the floor it was out of view and out of reach.
+	local handle =
+		slab("Gagang", Vector3.one, CFrame.new(-width / 2 + 4, 2, 0), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+	handle.Transparency = 1
+	local prompt = Props.prompt(handle, "Jemuran", "Jemur")
 	prompt.MaxActivationDistance = 12
 	prompt.Enabled = false
 	prompt:SetAttribute("State", "empty")

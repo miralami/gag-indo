@@ -192,6 +192,10 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "%s hasil dijemur. Mataharinya belum ada.",
 		en = "%s items laid out. The sun is not here yet.",
 	},
+	n_jemuran_laid_rain = {
+		id = "%s hasil dijemur di tengah hujan. Berani juga kamu.",
+		en = "%s items laid out in the rain. Bold choice.",
+	},
 	n_jemuran_nothing = { id = "Tidak ada hasil yang bisa dijemur.", en = "Nothing in your sack to dry." },
 	n_jemuran_wait = { id = "Sabar, belum kering.", en = "Patience, it is not dry yet." },
 	n_jemuran_dry = { id = "Jemuran kering! Angkat sebelum hujan.", en = "It is dry! Pick it up before it rains." },

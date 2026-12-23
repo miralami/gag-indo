@@ -12,6 +12,7 @@ current. **Snapshot** docs were true on their date: check them before relying on
 | [v2/plan/PLAN.md](v2/plan/PLAN.md) | Feature reference, v2.0 to v2.3 |
 | [v2/plan/MAP_REVIEW.md](v2/plan/MAP_REVIEW.md) | Our map against the reference, and a proposed layout; not approved |
 | [v2/plan/TARGET_GAME.md](v2/plan/TARGET_GAME.md) | The owner's reference game, analysed; not scope until decided |
+| [v2/plan/FUTURE.md](v2/plan/FUTURE.md) | Proposed later features, beyond the MVP: assumptions, formulas, order |
 | [v2/plan/TECH.md](v2/plan/TECH.md) | Saves, state, map tags, LiveConfig, systems, tests |
 | [v2/plan/TOOLS.md](v2/plan/TOOLS.md) | Asset pipeline, upload routes, licences |
 | [v2/plan/ANALYTICS.md](v2/plan/ANALYTICS.md) | Events and the questions they answer |

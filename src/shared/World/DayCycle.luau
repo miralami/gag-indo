@@ -73,10 +73,10 @@ local PHASES: { Phase } = {
 		labelKey = "phase_subuh",
 		start = 4.0,
 		finish = 5.5,
-		brightnessMultiplier = 0.6,
+		brightnessMultiplier = 0.75,
 		fogEndMultiplier = 0.6,
 		ambient = rgb(94, 98, 132),
-		outdoorAmbient = rgb(126, 126, 160),
+		outdoorAmbient = rgb(148, 142, 176),
 		colorShiftTop = rgb(170, 150, 190),
 		colorShiftBottom = rgb(92, 80, 96),
 		tint = rgb(228, 222, 240),
@@ -84,9 +84,9 @@ local PHASES: { Phase } = {
 		airDecay = rgb(214, 140, 110),
 		seasonShare = 0.15,
 		saturationDelta = -0.05,
-		exposureDelta = 0.3,
+		exposureDelta = 0.5,
 		sunRaysDelta = 0,
-		lampLevel = 0.25,
+		lampLevel = 0.4,
 		soundBed = "bed_subuh",
 		transitionSeconds = 30,
 	},
@@ -212,8 +212,8 @@ local PHASES: { Phase } = {
 		colorShiftTop = rgb(126, 152, 220),
 		colorShiftBottom = rgb(64, 68, 94),
 		tint = rgb(210, 220, 246),
-		air = rgb(44, 58, 102),
-		airDecay = rgb(24, 34, 70),
+		air = rgb(72, 92, 146),
+		airDecay = rgb(44, 58, 104),
 		seasonShare = 0.1,
 		saturationDelta = -0.06,
 		exposureDelta = 0.45,
@@ -376,6 +376,15 @@ function DayCycle.presetFor(elapsedSeconds: any, seasonPreset: any, tier: any): 
 		for _, target in targets do
 			local own = base[target]
 			out[target] = if own then lerpColor(graded, own, share) else graded
+		end
+	end
+
+	local mist = math.clamp(numberOr(base.mist, 0), 0, 1)
+	if mist > 0 then
+		for _, field in { "atmosphereColor", "fogColor", "atmosphereDecay" } do
+			local c = out[field]
+			local grey = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
+			out[field] = lerpColor(c, Color3.new(grey, grey, grey), mist)
 		end
 	end
 

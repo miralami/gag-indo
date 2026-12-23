@@ -389,9 +389,16 @@ function RaidService.start(player: Player, isViral: boolean)
 		end
 	end)
 
-	task.delay(choiceDelay, function()
+	-- Look where the officers really are: their walk runs slower than its speed on a busy server. The cap covers
+	-- officers who were called away to someone else's raid.
+	local latest = os.clock() + choiceDelay * 1.6
+	local function openChoice()
 		local current = raids[player]
 		if current ~= raid or not isState(raid, "incoming") then
+			return
+		end
+		if policeDistance(target) > Law.policeNear and os.clock() < latest then
+			task.delay(0.25, openChoice)
 			return
 		end
 		setState(raid, "choosing")
@@ -411,7 +418,8 @@ function RaidService.start(player: Player, isViral: boolean)
 				resolveChoice(player, "denda", true)
 			end
 		end)
-	end)
+	end
+	task.delay(INCOMING_SECONDS, openChoice)
 end
 
 local function onChoose(player: Player, choice: any)

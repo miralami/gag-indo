@@ -71,6 +71,21 @@ return function(t, Env)
 		end)
 	end)
 
+	t:describe("weather you can see", function()
+		t:it("greys the air in fog and rain at any hour, and leaves a clear day its colours", function()
+			local function spread(c)
+				return math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B)
+			end
+			for _, clock in { 8, 13, 16, 21 } do
+				local clear = DayCycle.presetFor(at(clock), Seasons.skyFor("hujan", "cerah"), "Sedang")
+				for _, cuaca in { "hujan", "badai", "kabut" } do
+					local grey = DayCycle.presetFor(at(clock), Seasons.skyFor("hujan", cuaca), "Sedang")
+					expect(spread(grey.atmosphereColor)):toBeLessThan(spread(clear.atmosphereColor))
+				end
+			end
+		end)
+	end)
+
 	t:describe("lamp plan", function()
 		t:it("has every street lamp, torch and hub on by maghrib, and windows only later", function()
 			for x = -400, 400, 37 do

@@ -16,7 +16,7 @@ local RANGE: { [Kind]: { number } } = {
 }
 
 LampPlan.LIGHT = {
-	hub = { range = 30, brightness = 1.2 },
+	hub = { range = 30, brightness = 0.7 },
 	torch = { range = 24, brightness = 1.4 },
 	street = { range = 34, brightness = 1.5 },
 	window = { range = 20, brightness = 1 },

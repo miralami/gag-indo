@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,195 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,236 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -9,7 +9,7 @@ This is the only record of project state: replace lines, do not append history. 
 
 - **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
-  v3, F2 admin panel. Covered by specs.
+  v4, F2 admin panel. Covered by specs.
 - **Designer map:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
   The map exists only in the cloud dev place (132087524375529); the local `.rbxl` is an old one without it.
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
@@ -22,26 +22,32 @@ This is the only record of project state: replace lines, do not append history. 
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
+- **Day and night (D19, 2026-12-24):** 24-minute day from 16:00, lamps, torches and windows at dusk, crickets at night, visible rain, weather in six-minute
+  spells. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-siang-malam/`. Off switch: `DayCycle.ENABLED`. The adzan is not wired: it needs its on/off setting.
+- **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
+- **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
+  `Config/Jemuran`. Save schema v4.
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are
   gone (`LUNE-ONLY`; world, water, sky and sounds not re-checked in Play). `LookDevAssetLoader` and
-  `AssetBlocklist` stay. `src/shared/World/DayCycleLive.luau` stays as the unwired plan for D19.
+  `AssetBlocklist` stay.
 - **UI redesign (D20):** phases 1 to 4 `SEEN-IN-STUDIO` (5-tab phone panel, Toko, HUD).
 
 ## Next
 
-A plan for one long unattended run (day and night, option D rules, the full ten minutes) waits for the owner's go: `docs/v2/plan/LONG_WORK.md`.
+Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
 1. **Map "option D", next stages (wait for the owner's go):** more houses, the named places per corner, riding the angkot. Their ground is
    kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,install}.luau` to
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
    `UNVERIFIED`: phone fps, phone size, a motorbike ride from plot 7 (its gate faces away from the market), a raid at a far plot.
    Weakest look: crops and trees, which are Ragun's issues on the board.
-2. **Rank-up:** a bot reached Petani at 5:02 with Rp 750 (target 9:00, for a new player). The curve is Willy's progression issue. Fresh runs: string
-   attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
+2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
+   fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
    a raid taking the rider off; the owner got off without trouble in Studio. The motorbike has new meshes since; getting on and a short
    drive re-checked. `UNVERIFIED`: a longer drive on the new one, a real phone, and two players on one becak.
-4. **Gate 1 row G4:** the first ten minutes at phone size with nothing left that reads as a placeholder. All five phone tabs looked finished 2026-12-23.
+4. **Gate 1 row G4:** the ten minutes were run at phone size 2026-12-24. Left: the yard zones KANDANG, RUMAH and DAPUR OLAHAN are bare ground with signs
+   and read as a building site. The owner decides: hide them until they work, or fill them (`FUTURE.md`).
 5. **UI redesign phases 5 and 6:** inline explanations, then press and open feedback (`docs/v2/visual/UI_REDESIGN_PLAN.md`, "Work order").
 
 ## Gate 1 (detail: `docs/testing/GATE1.md`)
@@ -63,10 +69,11 @@ A plan for one long unattended run (day and night, option D rules, the full ten 
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
   version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
-- **Option D and the rules of the game:** (1) `Game.plotNeighbors` still describes map v2: plots 9 and 10 count as neighbours at 694 studs,
-  3 and 4 at 382, while 3 and 10 lie side by side. The proposal is `neighbors` in `village_plan_d.luau`. (2) The walk to the market is
-  now 15 to 29 s (was 11 to 15), so first-session timings and the Rp 750 rank-up need a new measurement. (3) By road the motorbike takes about as
-  long as walking straight across the grass. (4) Police walk up to about 22 s to the farthest plot, and a raid choice lasts 20 s.
+- **Night in the first session:** night falls at minute 3 and lasts until about minute 14, so a new player sees mostly night. That follows D19; D21 asks for
+  bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
+- **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.
+- **Drying floor numbers:** 8 items, 60 s of sun, +25%. Guesses, to tune in playtests.
+- **Option D:** by road the motorbike takes about as long as walking straight across the grass.
 - **Kampung and the five filler houses:** walk through them and say what to move or change.
 - **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".
 - **Redesigned hubs (2026-12-24):** balai desa, Pak RT, warung, musala and polsek from your references are in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-hub-redesign/`); say what to change. Prompts and the ranking board `SEEN-IN-STUDIO` in Play (no ranking rows yet). `UNVERIFIED`: phone size. The camera passes through their walls. The police poster is plain stripes (no face), and Pak RT's house has no name sign.

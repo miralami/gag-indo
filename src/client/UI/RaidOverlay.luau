@@ -230,6 +230,16 @@ function RaidOverlay.mount(_lang: string)
 		Parent = lowerThird,
 	})
 	lowerThirdLabel.TextSize = 15
+	-- During the scene it is a news bar across the screen; while the officers walk, a slim strip under the money and the goal,
+	-- so the farm stays in view.
+	local lowerThirdLimit = lowerThird:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
+	local function slimBar(slim: boolean)
+		lowerThird.AnchorPoint = Vector2.new(0.5, if slim then 0 else 1)
+		lowerThird.Position = if slim then UDim2.new(0.5, 0, 0, 92) else UDim2.new(0.5, 0, 1, -72)
+		lowerThird.Size = if slim then UDim2.new(0.46, 0, 0, 30) else UDim2.new(0.92, 0, 0, 56)
+		lowerThirdLimit.MinSize = if slim then Vector2.new(240, 30) else Vector2.new(260, 56)
+		lowerThirdLabel.TextXAlignment = if slim then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+	end
 	Language.bind(function()
 		breakingLabel.Text = t("raid_breaking")
 		bannerTitle.Text = t("raid_title")
@@ -490,6 +500,7 @@ function RaidOverlay.mount(_lang: string)
 		scrim.BackgroundTransparency = 1
 		card.Visible = false
 		banner.Visible = false
+		slimBar(true)
 		lowerThirdLabel.Text = t("raid_wait")
 		lowerThird.Visible = true
 	end
@@ -527,6 +538,7 @@ function RaidOverlay.mount(_lang: string)
 			skippable = CutsceneSequencer.skippableAfter(seen),
 		})
 		sequence = seq
+		slimBar(false)
 		uiState = { lowerThird = false, letter = false }
 		scrim.BackgroundTransparency = 1
 		applyUi(uiState)
@@ -618,6 +630,7 @@ function RaidOverlay.mount(_lang: string)
 			pulse()
 			Audio.play("sting_raid")
 		end
+		banner.Visible = false -- the card has the same title, and the player needs to see their money to choose
 		-- The question takes the subtitle's line: at phone height the buttons cover the wait label.
 		waitLabel.Visible = false
 		if not isViral then

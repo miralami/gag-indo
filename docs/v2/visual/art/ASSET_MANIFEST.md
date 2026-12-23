@@ -904,6 +904,7 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | Asphalt road meshes, made from the village plan | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
 | Village set: plants, vehicles, landmarks, bridge, lamp, rice patch | `assets/village_set/` | 81554944186485 | 135034822359558 (plants), 88883395248724 (built) | original work | SEEN-IN-STUDIO |
 | Market front hall and back wall | `assets/pasar_muka/` | 124609013913016 | 75394807261790 | original work | SEEN-IN-STUDIO |
+| Village set 2: Bang Jago's den, rest huts, signposts, garden soil, market side walls, food cart, chickens, plants | `assets/village_set2/` | 97824381898284 | 118338135222318 (built), 138627666175591 (nature) | original work | SEEN-IN-STUDIO |
 
 ## Blocked assets (never load, bake or insert)
 

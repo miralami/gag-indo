@@ -656,18 +656,15 @@ function Builder.new(plan)
 	-- 3. Hubs --------------------------------------------------------------------------------------
 
 	-- Degrees from a model's own pivot to its front: the market and the black market were built facing -Z.
-	local FRONT = { pasar = 180, gelap = 180 }
+	local FRONT = { pasar = 180 }
 	-- How far in front of the hub centre its NPC stands: MapSpec.v1Front, half the depth plus five.
 	local DOOR = { polisi = 23.5, pakrt = 30 }
 	-- Studs of foundation below the floor, at scale 1: these two models stand on a slab that belongs in the ground.
-	local SINK = { pasar = 4.93, gelap = 1.4 }
+	local SINK = { pasar = 4.93 }
 
 	-- What belongs to a hub and moves (and spreads) with it: { path under JuraganMap, hub, keep feet on the ground }.
 	local CARRIED = {
 		{ "LogicAnchors.Prompt_pasar", "pasar" },
-		{ "LogicAnchors.Prompt_gelap", "gelap" },
-		{ "LogicAnchors.NpcSpawn_tengkulak", "gelap" },
-		{ "Village.LookDevModelsNpcsR8_npcs_r8.R8_tengkulak", "gelap" },
 		{ "LogicAnchors.Prompt_pakrt", "pakrt" },
 		{ "LogicAnchors.NpcSpawn_pakrt", "pakrt" },
 		{ "Village.LookDevModelsNpcsR7_npcs_r7.R7_pak_rt", "pakrt" },
@@ -815,7 +812,12 @@ function Builder.new(plan)
 	function steps.hubs()
 		remember()
 		local k = desa("Hub")
-		for _, key in { "pasar", "gelap", "pakrt", "ronda", "balai", "alun" } do
+		-- Bang Jago's old den was a black box; the new one is a model of its own
+		local oldDen = hubModel("gelap")
+		if oldDen then
+			oldDen.Parent = parkFolder()
+		end
+		for _, key in { "pasar", "pakrt", "ronda", "balai", "alun" } do
 			local h, m = plan.hubs[key], hubModel(key == "alun" and "plaza" or key)
 			if h and m then
 				m:ScaleTo(h.scale or m:GetScale())
@@ -849,6 +851,35 @@ function Builder.new(plan)
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 20.5, 53.75), 22, 3.7)
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 8.9, -44.5), 33, 4.8)
 
+		for _, side in { 1, -1 } do
+			local wall = tpl("pasar_samping"):Clone()
+			anchorAll(wall)
+			wall:PivotTo(pf * CFrame.new(side * 50.4, 0, -0.5) * CFrame.Angles(0, side == 1 and 0 or math.pi, 0))
+			wall.Parent = k
+			-- the dressing has no inside face, so the market gets a plain plaster wall behind it
+			part(
+				k,
+				"DindingDalam",
+				Vector3.new(0.6, 21.4, 79.6),
+				pf * CFrame.new(side * 48.2, 10.7, -0.5),
+				M.Plaster,
+				Color3.fromRGB(232, 222, 200)
+			)
+			part(k, "LisKayu", Vector3.new(0.9, 0.9, 79.6), pf * CFrame.new(side * 47.9, 11, -0.5), M.Wood, WOOD_DARK)
+		end
+
+		-- Bang Jago's den: he stands behind his counter, the deal is made in front of it
+		local gf = hubFrame("gelap")
+		local den = tpl("markas_jago"):Clone()
+		anchorAll(den)
+		den:PivotTo(gf)
+		den.Parent = k
+		signText(k, "BANG JAGO - TANPA NOTA", gf * CFrame.new(0, 12.45, 10.95), 13.2, 1.9)
+		local L = map.LogicAnchors
+		L.Prompt_gelap.CFrame = gf * CFrame.new(2, 3.5, 11)
+		stand(L.NpcSpawn_tengkulak, gf * CFrame.new(6.5, 0.45, 4.6))
+		stand(at("Village.LookDevModelsNpcsR8_npcs_r8.R8_tengkulak"), gf * CFrame.new(6.5, 0.45, 4.6))
+
 		-- Pak RT's model brings its own strip of road, which leads nowhere on this map
 		for _, d in hubModel("pakrt"):GetDescendants() do
 			if d.Name == "RumahPakRT_Aspal" then
@@ -872,6 +903,9 @@ function Builder.new(plan)
 		local ron, rf = plan.hubs.ronda, hubFrame("ronda")
 		board(k, "POS RONDA", rf * CFrame.new(0, 13.9 * ron.scale, 4.6 * ron.scale), 17.4, 3.1)
 
+		local cards = rf * Vector3.new(-14, 0, 13 * ron.scale + 3)
+		place(tpl("meja_warung"), k, cards.X, cards.Z, ron.yaw + 25)
+
 		-- Polsek: a bigger village house in police blue
 		local pol, lf = plan.hubs.polisi, hubFrame("polisi")
 		local ps = pol.scale
@@ -891,6 +925,11 @@ function Builder.new(plan)
 		board(wm, "WARUNG BU TINI", wf * CFrame.new(0, 13.6, 13.4 * ws + 12), 15, 2.1, SIGN_RED)
 		for _, side in { -8.2, 8.2 } do
 			post(wm, "TiangPapan", wf * CFrame.new(side, 0, 13.4 * ws + 12), 14.6, 0.5, M.Wood, WOOD_DARK)
+		end
+
+		for _, side in { -13, 13 } do
+			local q = wf * Vector3.new(side, 0, 13.4 * ws + 5)
+			place(tpl("meja_warung"), wm, q.X, q.Z, war.yaw + side)
 		end
 
 		-- Musala: green and white, dome on the ridge, loudspeakers on a pole
@@ -927,7 +966,6 @@ function Builder.new(plan)
 		end
 
 		-- The two built hubs have no model to carry their logic: put it at the door.
-		local L = map.LogicAnchors
 		L.Prompt_polisi.CFrame = lf * CFrame.new(0, 3, 14 * ps + 3)
 		stand(L.NpcSpawn_polisi, lf * CFrame.new(4.5, 0, DOOR.polisi))
 		stand(at("Village.LookDevModelsNpcsR7_npcs_r7.R7_polisi"), lf * CFrame.new(4.5, 0, DOOR.polisi))
@@ -1224,7 +1262,7 @@ function Builder.new(plan)
 		{ "POS RONDA", "ronda" },
 	}
 	-- Where the blank face of a signpost board is: middle along the board, height; its width, height, thickness.
-	local PAPAN = { X = 4.2, Y = 0, W = 6.2, H = 1.7, D = 0.7 }
+	local PAPAN = { X = 3.35, Y = 0, W = 6.2, H = 1.45, D = 1.5 }
 	local function signpost(parent, x, z)
 		local g = place(tpl("penunjuk"), parent, x, z, 0)
 		g.Name = "Penunjuk"
@@ -1413,6 +1451,9 @@ function Builder.new(plan)
 				abandonedFrame(k, yawFrame(p.x, p.z, p.yaw))
 			elseif def then
 				place(tpl(def[1]), k, p.x, p.z, p.yaw or 0, p.h or def[2])
+				if p.kind == "gerobak_bakso" then
+					signText(k, "BAKSO", yawFrame(p.x, p.z, p.yaw) * CFrame.new(0, 2.55, 1.5), 3.4, 0.8)
+				end
 			else
 				unknown[p.kind] = (unknown[p.kind] or 0) + 1
 			end

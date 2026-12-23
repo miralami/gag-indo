@@ -16,7 +16,7 @@ This is the only tracker. Keep it to the current state: replace lines, do not ap
   `SEEN-IN-STUDIO` at phone size (`docs/v2/evidence/2026-12-23-village-v2/`). It replaces `map_layout_v1` and `village_tidy`: do not
   rerun those. To move something, edit the plan, run `python tools/studio/village_plan_check.py`, then rerun the builder.
   The map is in the Team Create place; the last saved version, 669, is still the old map.
-- **Rank-up and crisp text (2026-12-23):** Petani at 8:49 in a full fresh run (Rp 450, D24); no smeared outlines left, one full tile
+- **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), up from 450 which came at 5:11, full run still to redo; no smeared outlines left, one full tile
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.

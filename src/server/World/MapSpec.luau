@@ -84,22 +84,52 @@ end
 -- Pak RT is the scale reference and is not re-proportioned.
 MapSpec.HUBS = {
 	{
-		key = "pasar", model = "Pasar", sign = "PASAR", accent = "merah",
-		x = -71, z = -86, width = 100, depth = 84, yaw = 0, ridge = 29,
+		key = "pasar",
+		model = "Pasar",
+		sign = "PASAR",
+		accent = "merah",
+		x = -71,
+		z = -86,
+		width = 100,
+		depth = 84,
+		yaw = 0,
+		ridge = 29,
 		anchor = { name = "Counter", lx = 2, lz = -20.2, sx = 20.6, sy = 4.2, sz = 3.8, material = "WoodPlanks" },
 		prompt = { object = "Pasar", action = "Jual hasil panen", name = "SellPrompt", tag = "Pasar", distance = 12 },
 		shelves = { lz = -38, width = 56, levels = { 9.0, 13.0 } },
 	},
 	{
-		key = "gelap", model = "TengkulakGelap", sign = "TENGKULAK GELAP", accent = "malam",
-		x = -103, z = -164, width = 36, depth = 38, yaw = 0, ridge = 18,
+		key = "gelap",
+		model = "TengkulakGelap",
+		sign = "TENGKULAK GELAP",
+		accent = "malam",
+		x = -103,
+		z = -164,
+		width = 36,
+		depth = 38,
+		yaw = 0,
+		ridge = 18,
 		anchor = { name = "Counter", lx = 5.8, lz = -6.6, sx = 10.2, sy = 3.6, sz = 2.6, material = "WoodPlanks" },
-		prompt = { object = "Tengkulak Gelap", action = "Jual (harga gelap)", name = "SellPrompt", tag = "Gelap", distance = 12 },
+		prompt = {
+			object = "Tengkulak Gelap",
+			action = "Jual (harga gelap)",
+			name = "SellPrompt",
+			tag = "Gelap",
+			distance = 12,
+		},
 		lantern = { lx = -6.0, lz = -2.6 },
 	},
 	{
-		key = "warung", model = "Warung", sign = "WARUNG", accent = "genteng",
-		x = 68, z = -68, width = 52, depth = 44, yaw = 0, ridge = 24,
+		key = "warung",
+		model = "Warung",
+		sign = "WARUNG",
+		accent = "genteng",
+		x = 68,
+		z = -68,
+		width = 52,
+		depth = 44,
+		yaw = 0,
+		ridge = 24,
 		anchor = { name = "Table", lx = 0, lz = 10, sx = 14, sy = 3.4, sz = 7, material = "WoodPlanks" },
 		prompt = { object = "Warung", action = "Nongkrong", name = "WarungPrompt", tag = "Warung", distance = 12 },
 		shelves = { lz = -19.8, width = 40, levels = { 6.2, 9.9 } },
@@ -107,20 +137,44 @@ MapSpec.HUBS = {
 		lantern = { lx = 0, lz = 4 },
 	},
 	{
-		key = "ronda", model = "PosRonda", sign = "POS RONDA", accent = "bambu",
-		x = -108, z = 0, width = 44, depth = 40, yaw = 90, ridge = 16,
+		key = "ronda",
+		model = "PosRonda",
+		sign = "POS RONDA",
+		accent = "bambu",
+		x = -108,
+		z = 0,
+		width = 44,
+		depth = 40,
+		yaw = 90,
+		ridge = 16,
 		anchor = { name = "Floor", lx = 0, lz = 0, sx = 40, sy = 1.2, sz = 36, material = "WoodPlanks" },
 		tag = "Ronda",
 	},
 	{
-		key = "polisi", model = "PosPolisi", sign = "POS POLISI", accent = "malam",
-		x = -68, z = 68, width = 48, depth = 44, yaw = 180, ridge = 24,
+		key = "polisi",
+		model = "PosPolisi",
+		sign = "POS POLISI",
+		accent = "malam",
+		x = -68,
+		z = 68,
+		width = 48,
+		depth = 44,
+		yaw = 180,
+		ridge = 24,
 		anchor = { name = "Desk", lx = 0, lz = 16, sx = 12, sy = 3.4, sz = 7, material = "Metal" },
 		prompt = { object = "Pos Polisi", action = "Lapor bukti", name = "ReportPrompt", tag = "Polisi", distance = 12 },
 	},
 	{
-		key = "pakrt", model = "RumahPakRT", sign = "RUMAH PAK RT", accent = "kunyit",
-		x = 68, z = 68, width = 48, depth = 34, yaw = 180, ridge = 32.6,
+		key = "pakrt",
+		model = "RumahPakRT",
+		sign = "RUMAH PAK RT",
+		accent = "kunyit",
+		x = 68,
+		z = 68,
+		width = 48,
+		depth = 34,
+		yaw = 180,
+		ridge = 32.6,
 		anchor = { name = "Table", lx = 5, lz = 13.5, sx = 5, sy = 2.4, sz = 3, material = "WoodPlanks" },
 		prompt = { object = "Pak RT", action = "Kasih uang rokok", name = "BribePrompt", tag = "PakRT", distance = 12 },
 		lantern = { lx = 0, lz = 2 },
@@ -228,7 +282,7 @@ MapSpec.NPC_SPOTS = {
 -- repeats tools/studio/village_plan.luau; map_v2_spec compares the two. The V1 in the names is history.
 MapSpec.V1_HUBS = {
 	{ key = "pasar", model = "pasar_diorama", x = 0, z = 40, width = 100, depth = 87, yaw = 180 },
-	{ key = "gelap", model = "TengkulakGelap_v1", x = -63, z = 128, width = 38, depth = 51, yaw = -90 },
+	{ key = "gelap", model = "markas_jago", x = -63, z = 128, width = 34, depth = 30, yaw = -90 },
 	{ key = "warung", model = "RumahWarung", x = 108.6, z = 14, width = 32, depth = 32, yaw = -90 },
 	{ key = "ronda", model = "pos_ronda", x = -52, z = 268, width = 42, depth = 28, yaw = 90 },
 	{ key = "polisi", model = "KantorPolisi", x = 102, z = -60, width = 36, depth = 37, yaw = -90 },
@@ -274,7 +328,7 @@ end
 -- alun-alun. The tengkulak stands inside the Gelap compound, which carried him along when it moved.
 MapSpec.V1_NPC_SPOTS = {
 	v1Spot("pakrt", "pakrt"),
-	{ npc = "tengkulak", x = -60.8, z = 127.1 },
+	{ npc = "tengkulak", x = -67.6, z = 134.5 },
 	v1Spot("polisi", "polisi"),
 }
 
@@ -323,10 +377,38 @@ MapSpec.ROAD = {
 function MapSpec.roadArms()
 	local westEnd = -86
 	return {
-		{ name = "RoadEast", x = (PLAZA_HALF_X + ROAD_RADIUS) / 2, z = 0, sx = ROAD_RADIUS - PLAZA_HALF_X, sz = ROAD_HALF * 2, edges = true },
-		{ name = "RoadWest", x = (westEnd - PLAZA_HALF_X) / 2, z = 0, sx = math.abs(westEnd) - PLAZA_HALF_X, sz = ROAD_HALF * 2, edges = true },
-		{ name = "RoadNorth", x = 0, z = (-PLAZA_HALF_Z - ROAD_RADIUS) / 2, sx = ROAD_HALF * 2, sz = ROAD_RADIUS - PLAZA_HALF_Z, edges = true },
-		{ name = "RoadSouth", x = 0, z = (PLAZA_HALF_Z + ROAD_RADIUS) / 2, sx = ROAD_HALF * 2, sz = ROAD_RADIUS - PLAZA_HALF_Z, edges = true },
+		{
+			name = "RoadEast",
+			x = (PLAZA_HALF_X + ROAD_RADIUS) / 2,
+			z = 0,
+			sx = ROAD_RADIUS - PLAZA_HALF_X,
+			sz = ROAD_HALF * 2,
+			edges = true,
+		},
+		{
+			name = "RoadWest",
+			x = (westEnd - PLAZA_HALF_X) / 2,
+			z = 0,
+			sx = math.abs(westEnd) - PLAZA_HALF_X,
+			sz = ROAD_HALF * 2,
+			edges = true,
+		},
+		{
+			name = "RoadNorth",
+			x = 0,
+			z = (-PLAZA_HALF_Z - ROAD_RADIUS) / 2,
+			sx = ROAD_HALF * 2,
+			sz = ROAD_RADIUS - PLAZA_HALF_Z,
+			edges = true,
+		},
+		{
+			name = "RoadSouth",
+			x = 0,
+			z = (PLAZA_HALF_Z + ROAD_RADIUS) / 2,
+			sx = ROAD_HALF * 2,
+			sz = ROAD_RADIUS - PLAZA_HALF_Z,
+			edges = true,
+		},
 	}
 end
 
@@ -347,12 +429,18 @@ function MapSpec.roadContinuations()
 	-- The north link spans z -outer .. northEnd (both negative): centre is their mean, length their gap.
 	return {
 		{
-			name = "RoadToBalai", x = 0, z = (-outer + northEnd) / 2,
-			sx = LINK_HALF * 2, sz = math.abs(northEnd) - outer,
+			name = "RoadToBalai",
+			x = 0,
+			z = (-outer + northEnd) / 2,
+			sx = LINK_HALF * 2,
+			sz = math.abs(northEnd) - outer,
 		},
 		{
-			name = "RoadToBridge", x = 0, z = (outer + southEnd) / 2,
-			sx = LINK_HALF * 2, sz = southEnd - outer,
+			name = "RoadToBridge",
+			x = 0,
+			z = (outer + southEnd) / 2,
+			sx = LINK_HALF * 2,
+			sz = southEnd - outer,
 		},
 	}
 end
@@ -410,7 +498,10 @@ function MapSpec.splitWide(blocks: { { [string]: any } }): { { [string]: any } }
 		for i = 0, columns - 1 do
 			for j = 0, rows - 1 do
 				for _, layer in layers do
-					table.insert(out, block(x0 + dw * (i + 0.5), layer.centre, z0 + dz * (j + 0.5), dw, layer.sy, dz, b.material))
+					table.insert(
+						out,
+						block(x0 + dw * (i + 0.5), layer.centre, z0 + dz * (j + 0.5), dw, layer.sy, dz, b.material)
+					)
 				end
 			end
 		end
@@ -435,23 +526,59 @@ function MapSpec.terrainBlocks(): { { [string]: any } }
 	for i = 0, (360 - (RING_GAP_END - RING_GAP_START)) // 12 - 1 do
 		local deg = RING_GAP_END + 3 + i * 12
 		local rad = math.rad(deg)
-		table.insert(blocks, block(math.cos(rad) * RING_CENTRE, MapSpec.TERRAIN_BASE_Y, math.sin(rad) * RING_CENTRE, 30, TERRAIN_VOXEL, 30, "Ground"))
+		table.insert(
+			blocks,
+			block(
+				math.cos(rad) * RING_CENTRE,
+				MapSpec.TERRAIN_BASE_Y,
+				math.sin(rad) * RING_CENTRE,
+				30,
+				TERRAIN_VOXEL,
+				30,
+				"Ground"
+			)
+		)
 	end
 
-	table.insert(blocks, block(MapSpec.PLAZA.x, MapSpec.TERRAIN_BASE_Y, MapSpec.PLAZA.z, MapSpec.PLAZA.width, TERRAIN_VOXEL, MapSpec.PLAZA.depth, "Ground"))
-	table.insert(blocks, block(MapSpec.LAPANGAN.x, MapSpec.TERRAIN_BASE_Y, MapSpec.LAPANGAN.z, MapSpec.LAPANGAN.width, TERRAIN_VOXEL, MapSpec.LAPANGAN.depth, "Ground"))
+	table.insert(
+		blocks,
+		block(
+			MapSpec.PLAZA.x,
+			MapSpec.TERRAIN_BASE_Y,
+			MapSpec.PLAZA.z,
+			MapSpec.PLAZA.width,
+			TERRAIN_VOXEL,
+			MapSpec.PLAZA.depth,
+			"Ground"
+		)
+	)
+	table.insert(
+		blocks,
+		block(
+			MapSpec.LAPANGAN.x,
+			MapSpec.TERRAIN_BASE_Y,
+			MapSpec.LAPANGAN.z,
+			MapSpec.LAPANGAN.width,
+			TERRAIN_VOXEL,
+			MapSpec.LAPANGAN.depth,
+			"Ground"
+		)
+	)
 
 	for _, hub in MapSpec.HUBS do
 		local bounds = MapSpec.hubBounds(hub)
-		table.insert(blocks, block(
-			(bounds.minX + bounds.maxX) / 2,
-			MapSpec.TERRAIN_BASE_Y,
-			(bounds.minZ + bounds.maxZ) / 2,
-			bounds.maxX - bounds.minX + 8,
-			TERRAIN_VOXEL,
-			bounds.maxZ - bounds.minZ + 8,
-			"Ground"
-		))
+		table.insert(
+			blocks,
+			block(
+				(bounds.minX + bounds.maxX) / 2,
+				MapSpec.TERRAIN_BASE_Y,
+				(bounds.minZ + bounds.maxZ) / 2,
+				bounds.maxX - bounds.minX + 8,
+				TERRAIN_VOXEL,
+				bounds.maxZ - bounds.minZ + 8,
+				"Ground"
+			)
+		)
 	end
 
 	-- Sawah terraces: one lane per terrace side, raised to that terrace's top, so the 84-wide Balai gap
@@ -540,7 +667,14 @@ end
 MapSpec.RAMP_WIDTH = 24
 MapSpec.RAMPS = (function()
 	local list = {
-		{ x = 0, zLow = -296, zHigh = -312, yLow = GROUND_Y, yHigh = MapSpec.TERRACES[1].top, width = MapSpec.RAMP_WIDTH },
+		{
+			x = 0,
+			zLow = -296,
+			zHigh = -312,
+			yLow = GROUND_Y,
+			yHigh = MapSpec.TERRACES[1].top,
+			width = MapSpec.RAMP_WIDTH,
+		},
 	}
 	for i = 1, #MapSpec.TERRACES - 1 do
 		table.insert(list, {
@@ -624,7 +758,12 @@ end
 -- The channel is 28 wide and each bank 8, and the segment's z slack adds up to 16 more, so a single
 -- segment used to reach 44..48 studs across: no piece here is allowed past MAX_FILL_SPAN. The channel
 -- (water, bed, carve) and each bank are emitted as their own blocks, each split along Z.
-function MapSpec.river(): { carves: { { [string]: any } }, beds: { { [string]: any } }, banks: { { [string]: any } }, water: { { [string]: any } } }
+function MapSpec.river(): {
+	carves: { { [string]: any } },
+	beds: { { [string]: any } },
+	banks: { { [string]: any } },
+	water: { { [string]: any } },
+}
 	local carves, beds, banks, water = {}, {}, {}, {}
 	local bedCy, bedSy = MapSpec.volumeForTop(-8, -3.5)
 	local bankCy, bankSy = MapSpec.volumeForTop(-8, 0)
@@ -669,7 +808,10 @@ function MapSpec.keepOutRects(): { { number } }
 		})
 	end
 	table.insert(rects, { MapSpec.PLAZA.x, MapSpec.PLAZA.z, MapSpec.PLAZA.width / 2, MapSpec.PLAZA.depth / 2 })
-	table.insert(rects, { MapSpec.LAPANGAN.x, MapSpec.LAPANGAN.z, MapSpec.LAPANGAN.width / 2, MapSpec.LAPANGAN.depth / 2 })
+	table.insert(
+		rects,
+		{ MapSpec.LAPANGAN.x, MapSpec.LAPANGAN.z, MapSpec.LAPANGAN.width / 2, MapSpec.LAPANGAN.depth / 2 }
+	)
 	for _, slot in MapSpec.FUTURE_SLOTS do
 		table.insert(rects, { slot.x, slot.z, slot.width / 2, slot.depth / 2 })
 	end

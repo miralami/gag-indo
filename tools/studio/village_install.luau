@@ -13,6 +13,7 @@ Install.assets = {
 	ImportRoads = 120685212822413,
 	ImportSet = 81554944186485,
 	ImportMuka = 124609013913016,
+	ImportSet2 = 97824381898284,
 }
 
 local function take(importName, folderName)
@@ -146,6 +147,80 @@ function Install.set(centres)
 		m:SetAttribute("SetModel", true)
 	end
 	return #folder:GetChildren()
+end
+
+-- More models for VillageSet: `centres` and `boxes` come from tools/studio/glb_centres.py. A mesh with two materials
+-- arrives as <name> and <name>2 and is joined again. What a garden tile is made of goes to CropModels instead, where the game looks for it.
+local GARDEN = { petak = true, petak_liar = true, patok = true }
+local LIGHTWEIGHT = { rumput_a = true, rumput_b = true, petak = true, petak_liar = true }
+function Install.more(importName, centres, boxes)
+	local set = ServerStorage:FindFirstChild("VillageSet")
+	local crops = ServerStorage:FindFirstChild("CropModels")
+	local folder = take(importName, importName .. "Parts")
+	local models = {}
+	for _, p in folder:GetChildren() do
+		local base = p.Name:gsub("2$", "")
+		if centres[base] == nil then
+			base = p.Name
+		end
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.CollisionFidelity = Enum.CollisionFidelity.Box
+		p.RenderFidelity = Enum.RenderFidelity.Performance
+		p.CastShadow = not LIGHTWEIGHT[base]
+		if GARDEN[base] then
+			-- one mesh per tile: of a split one only the 6 x 6 ground is kept
+			if p.Size.X < 5.9 and base ~= "patok" then
+				p:Destroy()
+				continue
+			end
+			p.Name = base
+			local old = crops:FindFirstChild(base)
+			if old then
+				old:Destroy()
+			end
+			-- the mesh arrives turned half a circle; TileSoil places it by its own frame
+			p.CFrame = CFrame.new()
+			p.Parent = crops
+			continue
+		end
+		local m = models[base]
+		if not m then
+			local old = set:FindFirstChild(base)
+			if old then
+				old:Destroy()
+			end
+			m = Instance.new("Model")
+			m.Name = base
+			models[base] = m
+		end
+		-- the signpost board is in the file three times
+		if m:FindFirstChild(p.Name) then
+			p:Destroy()
+			continue
+		end
+		local c = centres[p.Name]
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		p.Parent = m
+	end
+	folder:Destroy()
+	local n = 0
+	for base, m in models do
+		for _, b in boxes[base] or {} do
+			local box = Instance.new("Part")
+			box.Name = "Tabrak"
+			box.Anchored = true
+			box.Transparency = 1
+			box.CastShadow = false
+			box.Size = Vector3.new(b[1], b[2], b[3])
+			box.CFrame = CFrame.new(b[4], b[5], b[6])
+			box.Parent = m
+		end
+		m.WorldPivot = CFrame.new()
+		m:SetAttribute("SetModel", true)
+		m.Parent = set
+		n += 1
+	end
+	return n
 end
 
 -- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.

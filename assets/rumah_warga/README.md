@@ -1,8 +1,8 @@
 # `rumah_warga`: five village filler houses (own work, Blender)
 
-**Status: `UNVERIFIED`.** Built and rendered in Blender 5.3 only; not imported into Studio or
-uploaded. Whether they ship is @miralami's call. `refs/` holds the owner's Gemini concept images
-(2026-12-24) that the models follow.
+**Status: `SEEN-IN-STUDIO`.** Uploaded as asset 76238953970050 (2026-12-24) and set up as templates in
+`ServerStorage.WargaModels`; not placed in the map. `refs/` holds the owner's Gemini concept images that the
+models follow.
 
 ![sheet](preview/sheet.jpg)
 
@@ -25,11 +25,11 @@ blender --background --factory-startup --python assets/rumah_warga/build_rumah_w
 blender --background assets/rumah_warga/rumah_warga.blend --python assets/rumah_warga/render_preview.py
 ```
 
-## Studio import, when the look is approved
+## Studio import
 
-- One FBX per house, 1 unit = 1 stud, front faces Roblox -Z.
-- Textured meshes (roof, brick, stone, painted walls, floor tiles, cement, iron, wood) carry their
-  own generated texture. The flat ones need a `Color` and a built-in material; the hex values are in
-  `MATS` in the build script.
-- The motorbike in reference E is not part of the model: park the game's own there.
-- Collisions: walls, floors, posts and steps solid; roofs, leaves, grass and small goods off.
+1. `python tools/model_upload.py assets/rumah_warga/rumah_warga.glb jd_rumah_warga "..."` makes a new
+   permanent asset: only after the models change.
+2. Insert it into `ServerStorage` as `ImportWarga` and run `tools/studio/warga_install.luau` in Edit.
+   It sets colours, materials, pivots (front faces -Z) and the collider boxes.
+
+The motorbike in reference E is not part of the model: park the game's own there.

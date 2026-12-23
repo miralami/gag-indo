@@ -4,7 +4,7 @@ Run from the repository root:
 
     blender --background --factory-startup --python assets/rumah_warga/build_rumah_warga.py
 
-Writes next to this script: rumah_warga_<a..e>.fbx, rumah_warga.blend (all five in a row) and
+Writes next to this script: rumah_warga.glb (all five, the upload), rumah_warga_<a..e>.fbx, rumah_warga.blend (all five in a row) and
 textures/*.png (generated here, no third-party source).
 
 1 Blender unit = 1 stud, ground z = 0, footprint centred, front faces +Y (Roblox -Z). One mesh per
@@ -1031,7 +1031,7 @@ def main():
             coll.objects.link(obj)
         groups[key] = list(coll.objects)
         print(f"WARGA {key.upper()} tris={tris} biggest={biggest} meshes={len(groups[key])} size="
-              f"{hi[0] - lo[0]:.1f}x{hi[2] - lo[2]:.1f}x{hi[1] - lo[1]:.1f} (w x h x d)")
+              f"{hi[0] - lo[0]:.1f}x{hi[2] - lo[2]:.1f}x{hi[1] - lo[1]:.1f} (w x h x d) centre={-off.x:.2f},{-off.y:.2f}")
 
     for key, objs in groups.items():
         bpy.ops.object.select_all(action="DESELECT")
@@ -1046,6 +1046,8 @@ def main():
     for i, objs in enumerate(groups.values()):
         for obj in objs:
             obj.location.x += (2 - i) * 48  # A on the left when seen from the front (+Y)
+    bpy.ops.export_scene.gltf(  # all five in one file: the upload (tools/model_upload.py)
+        filepath=os.path.join(HERE, "rumah_warga.glb"), export_format="GLB", export_animations=False)
     path = os.path.join(HERE, "rumah_warga.blend")
     bpy.ops.wm.save_as_mainfile(filepath=path)
     bpy.ops.file.make_paths_relative()

@@ -29,6 +29,8 @@ This is the only record of project state: replace lines, do not append history. 
 
 ## Next
 
+A plan for one long unattended run (day and night, option D rules, the full ten minutes) waits for the owner's go: `docs/v2/plan/LONG_WORK.md`.
+
 1. **Map "option D", next stages (wait for the owner's go):** more houses, the named places per corner, riding the angkot. Their ground is
    kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,install}.luau` to
    `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.

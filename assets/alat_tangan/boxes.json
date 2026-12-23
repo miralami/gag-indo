@@ -1,0 +1,135 @@
+{
+ "frame": "x right, y up, z toward the player (Roblox); studs from each origin",
+ "grips": {
+  "cangkul_bambu": {
+   "right": [
+    0,
+    0,
+    0
+   ],
+   "left": [
+    0,
+    1.3,
+    0
+   ]
+  },
+  "cangkul_baja": {
+   "right": [
+    0,
+    0,
+    0
+   ],
+   "left": [
+    0,
+    1.3,
+    0
+   ]
+  },
+  "sabit": {
+   "right": [
+    0,
+    0,
+    0
+   ]
+  },
+  "gembor": {
+   "right": [
+    0,
+    0,
+    0
+   ],
+   "left": [
+    0,
+    1.1,
+    -1.15
+   ]
+  },
+  "karung_pikul": {
+   "shoulder": [
+    0,
+    0,
+    0
+   ],
+   "right": [
+    0,
+    0.75,
+    -1.3
+   ]
+  },
+  "traktor_tangan": {
+   "right": [
+    0.95,
+    2.9,
+    0
+   ],
+   "left": [
+    -0.95,
+    2.9,
+    0
+   ],
+   "axle": [
+    0,
+    1.25,
+    -3.5999999046325684
+   ]
+  }
+ },
+ "stats": {
+  "cangkul_bambu": {
+   "tris": 140,
+   "size_xyz": [
+    1.28,
+    1.83,
+    4.45
+   ]
+  },
+  "cangkul_baja": {
+   "tris": 68,
+   "size_xyz": [
+    1.28,
+    1.83,
+    4.45
+   ]
+  },
+  "sabit": {
+   "tris": 130,
+   "size_xyz": [
+    0.34,
+    2.08,
+    2.87
+   ]
+  },
+  "gembor": {
+   "tris": 292,
+   "size_xyz": [
+    1.53,
+    3.6,
+    1.92
+   ]
+  },
+  "karung_pikul": {
+   "tris": 152,
+   "size_xyz": [
+    1.53,
+    3.9,
+    1.66
+   ]
+  },
+  "traktor_tangan": {
+   "tris": 428,
+   "size_xyz": [
+    2.19,
+    6.74,
+    4.03
+   ]
+  },
+  "traktor_roda": {
+   "tris": 720,
+   "size_xyz": [
+    3.36,
+    2.34,
+    2.58
+   ]
+  }
+ }
+}

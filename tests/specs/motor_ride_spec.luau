@@ -21,9 +21,10 @@ return function(t, Env)
 			return speed
 		end
 
-		t:it("ships off, and the Studio preview never counts in a published server", function()
-			expect(Config.enabled):toBe(false)
-			expect(MotorRide.allowed(Config.enabled, true, nil)):toBe(false)
+		t:it("ships on (D26), and with the switch off the Studio preview never counts in a published server", function()
+			expect(Config.enabled):toBe(true)
+			expect(MotorRide.allowed(Config.enabled, false, nil)):toBe(true)
+			expect(MotorRide.allowed(false, true, nil)):toBe(false)
 			expect(MotorRide.allowed(false, true, true)):toBe(true)
 			expect(MotorRide.allowed(false, false, true)):toBe(false)
 			expect(MotorRide.allowed(false, true, "true")):toBe(false)

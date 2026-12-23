@@ -1,7 +1,8 @@
 """Player's-eye preview renders of crops.blend.
 
     blender --background assets/crops/crops.blend --python assets/crops/render_preview.py -- [mode ...]
-modes: ripe (one shot per crop), grow (tumbuh and bibit), row (6 tiles, 750 px wide)
+modes: ripe (one shot per crop), grow (tumbuh and bibit), row (6 tiles, 750 px wide),
+       garden (all twelve crops ripe, growing and as seedlings from the gate, phone size)
 """
 
 import math
@@ -14,7 +15,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "preview")
 os.makedirs(OUT, exist_ok=True)
-MODES = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["ripe", "grow", "row"]
+MODES = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["ripe", "grow", "row", "garden"]
 IDS = "padi singkong jagung bawang cabai tembakau kopi tebu kakao cengkeh durian sawit".split()
 
 scene = bpy.context.scene
@@ -115,7 +116,8 @@ if "ripe" in MODES:
 if "grow" in MODES:
     for i in IDS:
         single(i + "_tumbuh")
-    single("bibit")
+    for i in ("bibit", "bibit_rumput", "bibit_pohon", "bibit_sawit"):
+        single(i)
 
 if "row" in MODES:
     for o in man:
@@ -133,5 +135,25 @@ if "row" in MODES:
         shot(f"phone_row_{index + 1}.jpg", 750, 260, (-0.8, 0, 3.2), 66, distance=34, cam_height=13)
         for name in group:
             crops[name].hide_render = True
+        for o in made:
+            bpy.data.objects.remove(o)
+
+if "garden" in MODES:
+    SEEDLING = {"kopi": "bibit_pohon", "kakao": "bibit_pohon", "cengkeh": "bibit_pohon", "durian": "bibit_pohon", "sawit": "bibit_sawit",
+                "padi": "bibit_rumput", "jagung": "bibit_rumput", "tebu": "bibit_rumput", "bawang": "bibit_rumput"}
+    for o in man + base:
+        o.hide_render = True
+    for half, group in enumerate((IDS[:6], IDS[6:])):
+        made = []
+        for k, crop in enumerate(group):
+            for j, look in enumerate((SEEDLING.get(crop, "bibit"), crop + "_tumbuh", crop)):
+                x, y = (k - 2.5) * 6.0, j * 6.0
+                o = crops[look].copy()
+                scene.collection.objects.link(o)
+                o.hide_render = False
+                o.location = (x, y, 0)
+                slab = box((5.9, 5.9, 0.4), (x, y, -0.2), soil)
+                made += [o, slab]
+        shot(f"garden_{half + 1}.jpg", 844, 390, (0, 6, 2.5), 62, distance=24, cam_height=11)
         for o in made:
             bpy.data.objects.remove(o)

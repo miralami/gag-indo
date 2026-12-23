@@ -26,4 +26,4 @@ def sheet(names, path, columns):
 
 sheet(IDS[:6], "ripe_1.jpg", 3)
 sheet(IDS[6:], "ripe_2.jpg", 3)
-sheet([i + "_tumbuh" for i in IDS] + ["bibit"], "growing.jpg", 5)
+sheet([i + "_tumbuh" for i in IDS] + ["bibit", "bibit_rumput", "bibit_pohon", "bibit_sawit"], "growing.jpg", 5)

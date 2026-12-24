@@ -62,6 +62,7 @@ local specs = {
 	require("./specs/day_cycle_spec"),
 	require("./specs/jemuran_spec"),
 	require("./specs/lahan_spec"),
+	require("./specs/mesin_spec"),
 	require("./specs/seedfloor_spec"),
 	require("./specs/npcfactory_spec"),
 	require("./specs/decor_spec"),
@@ -166,11 +167,16 @@ local specs = {
 -- `--timing` prints a full per-spec table; without it only the slowest rows print. The first
 -- non-flag argument is still the name filter, so existing `lune run tests/run -- economy` usage
 -- keeps working.
+-- `--shard=2/4` runs every fourth spec file, from the second: tools/test_all.sh runs the four parts side by side.
+local shard, shards = 1, 1
 local filter
 local showTiming = false
 for _, arg in process.args do
 	if arg == "--timing" then
 		showTiming = true
+	elseif string.match(arg, "^%-%-shard=%d+/%d+$") then
+		local part, parts = string.match(arg, "=(%d+)/(%d+)$")
+		shard, shards = tonumber(part), tonumber(parts)
 	elseif filter == nil then
 		filter = arg
 	end
@@ -184,7 +190,10 @@ local t = Test.new()
 -- can give a per-spec total.
 local meta = {}
 local regTotal = 0
-for _, register in specs do
+for index, register in specs do
+	if index % shards ~= shard % shards then
+		continue
+	end
 	local source = debug.info(register, "s")
 	local name = string.match(source, "([%w_]+)$") or source
 	local before = #t.suites

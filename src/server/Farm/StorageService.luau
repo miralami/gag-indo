@@ -9,8 +9,10 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared.Config.Game)
+local Mesin = require(Shared.Config.Mesin)
 local Remotes = require(Shared.Remotes)
 local Produce = require(Shared.Produce)
+local Tiers = require(Shared.Config.Tiers)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local RateLimit = require(script.Parent.Parent.Net.RateLimit)
@@ -59,7 +61,7 @@ function StorageService.capacity(player: Player, data): number
 	end
 	stored = math.floor(stored)
 	-- Read-only: never mutates save. Removing a pass must not destroy stored items.
-	return math.max(base, stored)
+	return math.max(base, stored) + (Mesin.value(data, "store") or 0)
 end
 
 function StorageService.used(data): number
@@ -154,6 +156,36 @@ function StorageService.depositAll(player: Player): number
 	Notify.send(player, "n_gudang_deposit", moved)
 	if depositHook then
 		depositHook(player, moved)
+	end
+	return moved
+end
+
+-- The cart (Config/Mesin): brings up to `limit` clean, common goods from the sack to the gudang without a word. Rare
+-- goods stay with the player. Returns how many items moved.
+function StorageService.haul(player: Player, limit: number): number
+	local data = PlayerData.get(player)
+	if not data or type(data.produce) ~= "table" then
+		return 0
+	end
+	local free = math.min(limit, StorageService.capacity(player, data) - StorageService.used(data))
+	local shed = stacks(data)
+	local moved = 0
+	for _, key in sortedKeys(data.produce) do
+		local stack = data.produce[key]
+		if
+			moved < free
+			and type(stack) == "table"
+			and Produce.validCount(stack.count)
+			and not Produce.isHot(stack)
+			and not Tiers.isRare(stack.tier)
+		then
+			local amount = math.min(stack.count, free - moved)
+			moveStack(data.produce, shed, key, stack, amount)
+			moved += amount
+		end
+	end
+	if moved > 0 then
+		afterMove(player, data)
 	end
 	return moved
 end

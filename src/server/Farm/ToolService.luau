@@ -9,6 +9,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Tools = require(Shared.Config.Tools)
 local GameConfig = require(Shared.Config.Game)
+local Mesin = require(Shared.Config.Mesin)
 local Remotes = require(Shared.Remotes)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
@@ -38,9 +39,9 @@ function ToolService.tier(data, lineId: string): any?
 	return Tools.tier(lineId, toolsOf(data)[lineId])
 end
 
--- Growth multiplier from every owned line (1 when nothing is owned).
+-- Growth multiplier from every owned line and the water works (1 when nothing is owned).
 function ToolService.growMultiplier(data): number
-	local multiplier = 1
+	local multiplier = Mesin.value(data, "grow") or 1
 	for _, lineId in Tools.order do
 		local tier = ToolService.tier(data, lineId)
 		if tier and tier.grow then

@@ -10,6 +10,7 @@
 --   v4  the drying floor: jemuran = { stacks, sun }.
 --   v5  land bought behind the yard: landOwned = number of pieces (Config/Lahan).
 --   v6  a tile became one plant: tilesOwned counts slots (D31).
+--   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -21,7 +22,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 6
+local CURRENT_VERSION = 7
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -68,6 +69,10 @@ local TEMPLATE = {
 	gudang = { capacity = GameConfig.gudangBaseCapacity, stacks = {} },
 	-- Drying floor (Config/Jemuran): produce stacks and the seconds of sun they have had.
 	jemuran = { stacks = {}, sun = 0 },
+	-- Machines (Config/Mesin): the tier owned in each line, and the lines switched off.
+	mesin = { owned = {}, off = {} },
+	-- Order board (Config/Pesanan): open orders and when the next one comes.
+	pesanan = { list = {}, nextAt = 0, serial = 0 },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -280,6 +285,16 @@ local function migrate(data)
 			end
 		end
 		data.version = 6
+	end
+	if data.version < 7 then
+		-- v7 adds machines and the order board; nothing older is changed.
+		if type(data.mesin) ~= "table" then
+			data.mesin = { owned = {}, off = {} }
+		end
+		if type(data.pesanan) ~= "table" then
+			data.pesanan = { list = {}, nextAt = 0, serial = 0 }
+		end
+		data.version = 7
 	end
 end
 

@@ -12,6 +12,7 @@ local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
 local Lahan = require(Shared.Config.Lahan)
+local Mesin = require(Shared.Config.Mesin)
 local PetakLayout = require(Shared.PetakLayout)
 local Tiers = require(Shared.Config.Tiers)
 local Visuals = require(Shared.Config.Visuals)
@@ -461,6 +462,7 @@ local function doHarvest(
 		if
 			(runtime.cuaca == "hujan" or runtime.cuaca == "badai")
 			and crop.family == "palawija"
+			and not Mesin.value(data, "noFlood") -- the sluice gate lets the water out
 			and math.random() < risks.banjirChance
 		then
 			data.tiles[tileKey(index)] = nil
@@ -478,7 +480,11 @@ local function doHarvest(
 			return
 		end
 		-- Gagal panen in El Nino drought
-		if runtime.anomali == "elNino" and math.random() < risks.elNinoFailChance then
+		if
+			runtime.anomali == "elNino"
+			and not Mesin.value(data, "noDrought")
+			and math.random() < risks.elNinoFailChance
+		then
 			data.tiles[tileKey(index)] = nil
 			refreshTile(player, data, plot, index)
 			Notify.send(player, "n_crop_gagal", "@crop_" .. entry.crop)
@@ -605,10 +611,12 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 	end
 end
 
--- One swing works the whole ridge: the other slots beside `index` that are ready for the same job.
-local function restOfRow(data, index: number, fits: (number) -> boolean): { number }
+-- One swing works the whole ridge, or the whole bed with the right machine (`effect`, Config/Mesin): the other slots
+-- beside `index` that are ready for the same job.
+local function restOfRow(data, index: number, effect: string, fits: (number) -> boolean): { number }
 	local out = {}
-	for _, other in PetakLayout.rowOf(index) do
+	local reach = if Mesin.value(data, effect) then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index)
+	for _, other in reach do
 		if other ~= index and ownsTile(data, other) and fits(other) then
 			table.insert(out, other)
 		end
@@ -617,7 +625,7 @@ local function restOfRow(data, index: number, fits: (number) -> boolean): { numb
 end
 
 local function plantRow(player: Player, data, plot, index: number, cropId: string, quality: number)
-	local rest = restOfRow(data, index, function(other)
+	local rest = restOfRow(data, index, "plantBed", function(other)
 		return data.tiles[tileKey(other)] == nil
 	end)
 	for _, other in rest do
@@ -629,7 +637,7 @@ local function plantRow(player: Player, data, plot, index: number, cropId: strin
 end
 
 local function harvestRow(player: Player, data, plot, index: number, quality: number)
-	local rest = restOfRow(data, index, function(other)
+	local rest = restOfRow(data, index, "harvestBed", function(other)
 		local entry = data.tiles[tileKey(other)]
 		return entry ~= nil and os.time() >= tileReadyAt(entry)
 	end)
@@ -889,7 +897,7 @@ end
 
 -- Harvest one ready tile straight into the gudang (buruh tani). No minigame, but the same
 -- rarity/trait/almanak rules; the caller already checked the gudang has room.
-function FarmService.harvestToStorage(player: Player, index: number): boolean
+function FarmService.harvestToStorage(player: Player, index: number, quiet: boolean?): boolean
 	if type(index) ~= "number" then
 		return false
 	end
@@ -909,8 +917,68 @@ function FarmService.harvestToStorage(player: Player, index: number): boolean
 	if StorageService.used(data) >= StorageService.capacity(player, data) then
 		return false
 	end
-	doHarvest(player, data, plot, index, GameConfig.autoQuality, "gudang")
+	doHarvest(player, data, plot, index, GameConfig.autoQuality, "gudang", quiet)
 	return true
+end
+
+-- The tractor (Config/Mesin): plants up to `limit` empty slots with the selected seed, falling back to whatever the
+-- player still has. Returns how many it planted.
+function FarmService.plantAuto(player: Player, limit: number): number
+	local data = PlayerData.get(player)
+	local plot = PlotService.getPlotOf(player)
+	if not data or not plot or type(data.tiles) ~= "table" then
+		return 0
+	end
+	local planted = 0
+	for index = 1, GameConfig.tilesBuilt do
+		if planted >= limit then
+			break
+		end
+		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil then
+			local cropId = FarmService.seedToPlant(player, data)
+			if not cropId then
+				break
+			end
+			doPlant(player, data, plot, index, cropId, GameConfig.autoQuality, true)
+			planted += 1
+		end
+	end
+	return planted
+end
+
+-- The seed a machine uses next: the selected one, else the dearest one in the bag.
+function FarmService.seedToPlant(player: Player, data): string?
+	local function usable(cropId: string): boolean
+		return Inventory.getSeed(data, cropId) > 0 and EconomyService.hasRank(data, Crops.list[cropId].rank)
+	end
+	local selected = selectedSeed[player] or "padi"
+	if usable(selected) then
+		return selected
+	end
+	for position = #Crops.order, 1, -1 do
+		if usable(Crops.order[position]) then
+			return Crops.order[position]
+		end
+	end
+	return nil
+end
+
+function FarmService.seedCount(data, cropId: string): number
+	return Inventory.getSeed(data, cropId)
+end
+
+function FarmService.selectedSeed(player: Player): string
+	return selectedSeed[player] or "padi"
+end
+
+function FarmService.emptySlots(data): number
+	local empty = 0
+	for index = 1, GameConfig.tilesBuilt do
+		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil then
+			empty += 1
+		end
+	end
+	return empty
 end
 
 function FarmService.refresh(player: Player)

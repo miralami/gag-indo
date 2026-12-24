@@ -687,4 +687,14 @@ function PetakLayout.rowOf(slot: number): { number }
 	return out
 end
 
+-- Every slot of the bed this one lies in.
+function PetakLayout.slotsOf(slot: number): { number }
+	local first = (slot - 1) // PetakLayout.PER_BED * PetakLayout.PER_BED
+	local out = {}
+	for k = 1, PetakLayout.PER_BED do
+		table.insert(out, first + k)
+	end
+	return out
+end
+
 return PetakLayout

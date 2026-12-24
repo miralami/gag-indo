@@ -69,6 +69,18 @@ return function(t, Env)
 				expect(old.landOwned):toBe(2)
 			end)
 
+			t:it("gives a v6 save no machines and an empty order board, once", function()
+				local old = { version = 6, cash = 321, tilesOwned = 20, tiles = {} }
+				PlayerData.migrate(old)
+				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
+				expect(old.mesin):toEqual({ owned = {}, off = {} })
+				expect(old.pesanan):toEqual({ list = {}, nextAt = 0, serial = 0 })
+				expect(old.cash):toBe(321)
+				old.mesin.owned.air = "pompa"
+				PlayerData.migrate(old)
+				expect(old.mesin.owned.air):toBe("pompa")
+			end)
+
 			t:it("turns the beds of a v5 save into slots of the same worth, once", function()
 				local Game = Env.new():require("shared/Config/Game")
 				local function slotsFor(beds)

@@ -190,6 +190,63 @@ function EconomyService.removeHotHarvest(player: Player): number
 	return removed
 end
 
+-- What one item of a stack is worth before supply and demand. Harga Cabai Meroket, the rarity tier and the traits
+-- multiply the base price. Minigame quality does not (M1): it nudges the rarity roll instead of the payout.
+local function unitValue(stack): number
+	return Crops.list[stack.crop].sellPrice
+		* CabaiEvent.multiplier(stack.crop)
+		* Tiers.multiplier(stack.tier)
+		* Traits.multiplier(stack.traits)
+end
+
+-- The pickup (Config/Mesin): sells up to `limit` clean, common goods out of the gudang at the Pasar's price of the
+-- moment; the driver keeps `cut`. Rare goods stay for the player to sell. Returns how many were sold and for how much.
+function EconomyService.sellFromStore(player: Player, limit: number, cut: number): (number, number)
+	local data = PlayerData.get(player)
+	local stacks = data and data.gudang and data.gudang.stacks
+	if type(stacks) ~= "table" then
+		return 0, 0
+	end
+	local keys = {}
+	for key, stack in stacks do
+		if
+			type(stack) == "table"
+			and finiteCount(stack.count)
+			and Crops.list[stack.crop]
+			and not Produce.isHot(stack)
+			and not Tiers.isRare(stack.tier)
+		then
+			table.insert(keys, key)
+		end
+	end
+	table.sort(keys)
+	local sold, value = 0, 0
+	for _, key in keys do
+		local stack = stacks[key]
+		local amount = math.min(stack.count, limit - sold)
+		if amount <= 0 then
+			break
+		end
+		value += unitValue(stack) * amount * MarketService.multiplier(stack.crop)
+		stack.qualitySum -= stack.qualitySum / stack.count * amount
+		stack.count -= amount
+		if stack.count <= 0 then
+			stacks[key] = nil
+		end
+		MarketService.recordSale(stack.crop, amount)
+		sold += amount
+	end
+	value = math.floor(value * (1 - cut))
+	if sold > 0 then
+		EconomyService.addCash(player, value, true, { sku = "pikap" })
+		State.touch(player, "gudang")
+		if saleHook then
+			saleHook(player, sold)
+		end
+	end
+	return sold, value
+end
+
 -- Sell the sack at the Pasar ("pasar") or the Tengkulak Gelap ("gelap").
 function EconomyService.sellAll(player: Player, channel: string)
 	if not RateLimit.allow(player, "Market_Sell", 2) then
@@ -214,10 +271,7 @@ function EconomyService.sellAll(player: Player, channel: string)
 	for _, stack in data.produce or {} do
 		local crop = Crops.list[stack.crop]
 		if crop and type(stack) == "table" and finiteCount(stack.count) then
-			-- Harga Cabai Meroket and the rarity tier multiply the base price. Minigame quality
-			-- does not (M1): it nudges the rarity roll instead of the payout.
-			local unit = crop.sellPrice * CabaiEvent.multiplier(stack.crop) * Tiers.multiplier(stack.tier)
-				* Traits.multiplier(stack.traits)
+			local unit = unitValue(stack)
 			if Produce.isHot(stack) then
 				hotValue += unit * stack.count
 			else

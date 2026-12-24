@@ -13,6 +13,8 @@ local NAMES = {
 	"Storage_Deposit", -- () -- move clean produce from the sack to the gudang
 	"Storage_Withdraw", -- () -- move everything back to the sack
 	"Tool_Buy", -- (lineId: string) -- buy the next tier of one tool
+	"Mesin_Buy", -- (lineId: string) -- buy the next machine of one line (Config/Mesin)
+	"Mesin_Toggle", -- (lineId: string) -- switch an automatic machine on or off
 	"Worker_Hire", -- () -- hire the buruh tani for one shift
 	"Market_Sell", -- (cropId: "all", channel: "pasar"|"gelap")
 	"Cheat_Apply", -- (cheatId: string, tile: number?, targetUserId: number?)

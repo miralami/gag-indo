@@ -23,7 +23,7 @@ export type Trait = {
 
 local Traits = {}
 
-Traits.order = { "oplosan", "basah", "kering", "organik", "bersertifikat", "jemuran" }
+Traits.order = { "oplosan", "basah", "kering", "organik", "bersertifikat", "jemuran", "olahan" }
 
 Traits.list = {
 	oplosan = { hot = true, labelKey = "trait_oplosan" },
@@ -32,6 +32,7 @@ Traits.list = {
 	organik = { condition = "unfertilised", chance = 0.30, labelKey = "trait_organik" },
 	bersertifikat = { condition = "certified", chance = 1, labelKey = "trait_bersertifikat" },
 	jemuran = { price = 1.25, labelKey = "trait_jemuran" }, -- never rolled: given by the drying floor (Config/Jemuran)
+	olahan = { price = 3.75, labelKey = "trait_olahan" }, -- never rolled: three raw goods cooked into one (Config/Mesin), +25%
 } :: { [string]: Trait }
 
 Traits.hotTrait = "oplosan"

@@ -14,6 +14,7 @@ local Crops = require(Shared.Config.Crops)
 local GameConfig = require(Shared.Config.Game)
 local LawConfig = require(Shared.Config.Law)
 local ToolsConfig = require(Shared.Config.Tools)
+local MesinConfig = require(Shared.Config.Mesin)
 local WorkerConfig = require(Shared.Config.Worker)
 local PinjolConfig = require(Shared.Config.Pinjol)
 local QuestsConfig = require(Shared.Config.Quests)
@@ -715,6 +716,10 @@ local function buildDevice(ctx: any)
 		for _, lineId in ToolsConfig.order do
 			sig ..= "|" .. tostring(player:GetAttribute("Tool_" .. lineId))
 		end
+		for _, lineId in MesinConfig.order do
+			sig ..= "|" .. tostring(player:GetAttribute("Mesin_" .. lineId))
+			sig ..= tostring(player:GetAttribute("MesinOff_" .. lineId))
+		end
 		for itemId in CosmeticsConfig.list do
 			sig ..= "|" .. tostring(player:GetAttribute("Cosmetic_" .. itemId))
 		end
@@ -755,6 +760,64 @@ local function buildDevice(ctx: any)
 		return sheet
 	end
 
+	-- One row per line of machines: what stands there now, what comes next, and a switch for what works by itself.
+	local function renderMesin(page: Instance, nextOrder: () -> number)
+		local sheet = paperSheet(page, nextOrder())
+		Kit.section(sheet, t("kit_sub_mesin"), nextOrder(), "tools")
+		Kit.hint(sheet, nextOrder(), t("kit_mesin_hint"))
+		for _, lineId in MesinConfig.order do
+			local line = MesinConfig.list[lineId]
+			local ownedId = player:GetAttribute("Mesin_" .. lineId)
+			local level = MesinConfig.level(lineId, ownedId)
+			local owned, nextTier = line.tiers[level], MesinConfig.next(lineId, ownedId)
+			local shown = nextTier or owned
+			local subtitle, action = t("mesin_info_" .. shown.id), nil
+			local subtitleColor: Color3? = nil
+			if nextTier and not hasRank(nextTier.rank) then
+				action = { kind = "locked", text = t("rank_" .. nextTier.rank) }
+			elseif nextTier then
+				local short = nextTier.cost - cash()
+				if short > 0 then
+					subtitle ..= ". " .. t("kit_need_cash", Strings.formatNumber(short, activeLang))
+					subtitleColor = Kit.boldColor("alert")
+				end
+				action = {
+					kind = if short > 0 then "disabled" else "primary",
+					text = t("kit_buy"),
+					onClick = function()
+						Remotes.Mesin_Buy:FireServer(lineId)
+					end,
+				}
+			end
+			local action2 = nil
+			if MesinConfig.isAutomatic(owned) then
+				action2 = {
+					kind = "secondary",
+					text = if player:GetAttribute("MesinOff_" .. lineId)
+						then t("kit_mesin_start")
+						else t("kit_mesin_stop"),
+					onClick = function()
+						Remotes.Mesin_Toggle:FireServer(lineId)
+					end,
+				}
+			end
+			Kit.row({
+				parent = sheet,
+				order = nextOrder(),
+				icon = line.icon,
+				title = if nextTier
+					then t("mesin_tier_" .. nextTier.id)
+					else t("mesin_tier_" .. owned.id) .. " · " .. t("phone_tool_max"),
+				subtitle = subtitle,
+				subtitleColor = subtitleColor,
+				value = if nextTier then rp(nextTier.cost) else nil,
+				action = action,
+				action2 = action2,
+				stripe = if lineId == "semprot" then "risky" elseif not nextTier then "owned" else nil,
+			})
+		end
+	end
+
 	local function renderToko(page: Instance)
 		local order = 1
 		local function nextOrder(): number
@@ -765,21 +828,20 @@ local function buildDevice(ctx: any)
 		local restockAt = player:GetAttribute("ShopRestockAt")
 		local restockIn = if type(restockAt) == "number" then clock(restockAt - os.time()) else "-"
 
-		Kit.capsules(
-			page,
-			nextOrder(),
-			{
-				{ id = "bibit", text = t("kit_sub_bibit") },
-				{ id = "alat", text = t("phone_alat") },
-				{ id = "dekor", text = t("phone_tab_dekor") },
-			},
-			tokoSub,
-			function(id: string)
-				Audio.play("ui_click")
-				tokoSub = id
-				refreshPage("toko", true)
-			end
-		)
+		local subs = {
+			{ id = "bibit", text = t("kit_sub_bibit") },
+			{ id = "alat", text = t("phone_alat") },
+			{ id = "dekor", text = t("phone_tab_dekor") },
+		}
+		-- Machines appear with the rank that can buy the first one, so the first session keeps its three buttons.
+		if MesinConfig.enabled and hasRank("petani") then
+			table.insert(subs, 3, { id = "mesin", text = t("kit_sub_mesin") })
+		end
+		Kit.capsules(page, nextOrder(), subs, tokoSub, function(id: string)
+			Audio.play("ui_click")
+			tokoSub = id
+			refreshPage("toko", true)
+		end)
 
 		if tokoSub == "bibit" then
 			-- v9.1 plank cards (mockups/menu_v9_1_toko.html): 3 columns on a landscape phone, 4 on
@@ -963,6 +1025,8 @@ local function buildDevice(ctx: any)
 					stripe = if not nextTier then "owned" else nil,
 				})
 			end
+		elseif tokoSub == "mesin" then
+			renderMesin(page, nextOrder)
 		else
 			local sheet = paperSheet(page, nextOrder())
 			Kit.section(sheet, t("phone_tab_dekor"), nextOrder(), "hat")

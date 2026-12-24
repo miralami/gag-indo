@@ -343,6 +343,34 @@ return function(t, Env, Fakes)
 			end)
 		end)
 
+		t:describe("sellFromStore (the pickup, Config/Mesin)", function()
+			t:it("sells common clean goods up to its load, less the driver's cut, and leaves the rest", function()
+				local store = data.gudang.stacks
+				for _ = 1, 10 do
+					Produce.add(store, "padi", 1)
+				end
+				Produce.add(store, "durian", 1, { tier = "langka" })
+				Produce.add(store, "jagung", 1, { traits = { "oplosan" } })
+				local cash = data.cash
+				local sold, value = Economy.sellFromStore(player, 4, 0.1)
+				expect(sold):toBe(4)
+				expect(value):toBe(math.floor(4 * Crops.list.padi.sellPrice * 0.9))
+				expect(data.cash - cash):toBe(value)
+				expect(store["padi|biasa|"].count):toBe(6)
+				expect(store["padi|biasa|"].qualitySum):toBeNear(6, 1e-9)
+				expect((Economy.sellFromStore(player, 99, 0.1))):toBe(6)
+				expect((Economy.sellFromStore(player, 99, 0.1))):toBe(0)
+				expect(store["durian|langka|"].count):toBe(1)
+			end)
+
+			t:it("survives a damaged gudang", function()
+				data.gudang = { stacks = { bad = 7, worse = { crop = "padi", count = math.huge, qualitySum = 1 } } }
+				expect((Economy.sellFromStore(player, 5, 0))):toBe(0)
+				data.gudang = nil
+				expect((Economy.sellFromStore(player, 5, 0))):toBe(0)
+			end)
+		end)
+
 		t:describe("sellAll to the Tengkulak Gelap", function()
 			local handlerCalls
 

@@ -23,7 +23,11 @@ return function(t, Env)
 
 	t:describe("Props.shortName", function()
 		t:it("drops the subtitle and keeps a plain name", function()
-			local Props = Env.new():require("server/World/Props")
+			local env = Env.new()
+			env.globals.Color3.fromHex = function()
+				return {}
+			end
+			local Props = env:require("server/World/Props")
 			expect(Props.shortName("Pak RT · Ketua RT 01")):toBe("Pak RT")
 			expect(Props.shortName("Polisi Desa")):toBe("Polisi Desa")
 		end)

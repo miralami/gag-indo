@@ -229,6 +229,35 @@ return function(t, Env, Fakes)
 			expect(next(fx.data.tiles) == nil):toBe(true)
 		end)
 
+		t:it("works the whole bed in one go with the machines for it (Config/Mesin)", function()
+			local fx = makeFarmEnv()
+			fx.data.tilesOwned, fx.data.items.seed_padi, fx.data.stats.harvests = 14, 20, 9
+			fx.data.mesin = { owned = { tanam = "bajak", panen = "sabit_besar" }, off = {} }
+			fx.FarmService.commitAttempt(fx.player, { tile = 2, action = "plant", cropId = "padi", row = true }, 1)
+			expect(fx.data.items.seed_padi):toBe(8)
+			expect(fx.data.tiles.t12 ~= nil):toBe(true)
+			expect(fx.data.tiles.t13):toBeNil() -- the next bed
+			for _, entry in fx.data.tiles do
+				entry.plantedAt = 0
+			end
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest", row = true }, 1)
+			expect(next(fx.data.tiles)):toBeNil()
+		end)
+
+		t:it("plants by itself: the selected seed first, then the dearest one left, only in empty owned slots", function()
+			local fx = makeFarmEnv()
+			fx.data.tilesOwned = 5
+			fx.data.items.seed_padi, fx.data.items.seed_cabai, fx.data.items.seed_jagung = 1, 1, 9
+			fx.data.tiles.t1 = { crop = "padi", plantedAt = 0, growSeconds = 1 }
+			expect(fx.FarmService.emptySlots(fx.data)):toBe(4)
+			expect(fx.FarmService.plantAuto(fx.player, 3)):toBe(3)
+			expect(fx.data.tiles.t2.crop):toBe("padi")
+			expect(fx.data.tiles.t3.crop):toBe("cabai")
+			expect(fx.data.tiles.t4.crop):toBe("jagung")
+			expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(1)
+			expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(0)
+		end)
+
 		t:it("harvestToStorage refuses when missing/invalid/not ready/full", function()
 			local fx = makeFarmEnv()
 			expect(fx.FarmService.harvestToStorage(fx.player, "1")):toBe(false)

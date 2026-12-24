@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local GameConfig = require(Shared.Config.Game)
+local Mesin = require(Shared.Config.Mesin)
 local Remotes = require(Shared.Remotes)
 local ShopStock = require(Shared.ShopStock)
 
@@ -42,6 +43,15 @@ local function publish(player: Player, shop)
 end
 ShopService.publish = publish
 
+-- A seed subscription (Config/Mesin) fills the same shelves deeper.
+local function deepen(data, stock: { [string]: number }): { [string]: number }
+	local shelf = Mesin.value(data, "shelf") or 1
+	for cropId, amount in stock do
+		stock[cropId] = amount * shelf
+	end
+	return stock
+end
+
 -- Rolls the shelves when the restock cycle or the season changed. Returns the shop and whether
 -- anything changed. Safe to call as often as you like.
 function ShopService.ensure(player: Player, data)
@@ -64,7 +74,7 @@ function ShopService.ensure(player: Player, data)
 
 	local changed = false
 	if shop.cycle ~= cycle or shop.musim ~= musim then
-		shop.stock = ShopStock.roll(cycle, player.UserId, musim)
+		shop.stock = deepen(data, ShopStock.roll(cycle, player.UserId, musim))
 		shop.cycle = cycle
 		shop.musim = musim
 		shop.nonce = 0
@@ -106,7 +116,7 @@ function ShopService.restockNow(player: Player, data): boolean
 		return false
 	end
 	shop.nonce = (tonumber(shop.nonce) or 0) + 1
-	shop.stock = ShopStock.roll(shop.cycle, player.UserId, shop.musim, shop.nonce)
+	shop.stock = deepen(data, ShopStock.roll(shop.cycle, player.UserId, shop.musim, shop.nonce))
 	publish(player, shop)
 	State.touch(player, "shop")
 	Notify.send(player, "n_shop_restocked")
@@ -162,6 +172,19 @@ function ShopService.buy(player: Player, cropId: any, amount: any): boolean
 	State.touch(player, "shop")
 	Notify.send(player, "n_bought_seeds", amount, "@crop_" .. cropId)
 	OnboardingService.advance(player, "buy")
+	return true
+end
+
+-- The seed subscription buys for the tractor (MesinService): same shelf, same price, no toast.
+function ShopService.buyFor(player: Player, data, cropId: string, amount: number): boolean
+	local shop = ShopService.ensure(player, data)
+	local available = shop and shop.stock[cropId] or 0
+	if available < amount or not EconomyService.buySeed(player, cropId, amount) then
+		return false
+	end
+	shop.stock[cropId] = available - amount
+	publish(player, shop)
+	State.touch(player, "shop")
 	return true
 end
 

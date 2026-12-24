@@ -1,6 +1,7 @@
 --!nocheck
 -- Village builder (Edit-time tool): builds map v2 from the plan in tools/studio/village_plan.luau (data only,
--- designed by Sonnet, D25) or village_plan_d.luau (option D, 2026-12-24). Load both as ModuleScripts in the Edit DataModel: `Builder.new(plan)` returns
+-- designed by Sonnet, D25) or village_plan_d.luau (option D, 2026-12-24), with the land around it from
+-- village_horizon.luau (as VillageHorizonTool). Load them as ModuleScripts in the Edit DataModel: `Builder.new(plan)` returns
 -- `steps`; run them in the order of `Builder.order`. Every step can be rerun: generated content lives in
 -- JuraganMap.Desa and is rebuilt. The map before it is place version 669.
 --
@@ -11,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 local T = workspace.Terrain
 local M = Enum.Material
 local GROUND = 0.5
+local Horizon = require(script.Parent:FindFirstChild("VillageHorizonTool"))
 
 local Builder = {}
 Builder.order = {
@@ -348,40 +350,6 @@ function Builder.new(plan)
 		return t * t * (3 - 2 * t)
 	end
 
-	local VOLCANOES = {
-		{ x = -300, z = -1080, h = 440, r = 640, crater = 34, seed = 3 },
-		{ x = 760, z = -980, h = 270, r = 520, crater = 24, seed = 11 },
-		{ x = -1080, z = -260, h = 210, r = 470, crater = 0, seed = 23 },
-	}
-
-	local function volcanoAt(v, x, z)
-		local dx, dz = x - v.x, z - v.z
-		local r = math.sqrt(dx * dx + dz * dz)
-		local q = r / (v.r * (1 + 0.12 * math.noise(dx / 260, dz / 260, v.seed)))
-		if q >= 1 then
-			return 0
-		end
-		local h = v.h * (1 - q) ^ 1.95
-		local ang = math.atan2(dz, dx)
-		local g = math.noise(math.cos(ang) * 5.5, math.sin(ang) * 5.5, v.seed + r / 900)
-		h *= 1 + 0.42 * g * math.min(1, q * 4) * (1 - q)
-		if v.crater > 0 and r < v.crater then
-			h -= (1 - r / v.crater) * v.crater * 0.7
-		end
-		return math.max(0, h)
-	end
-
-	-- The river runs on past the village with its end directions, so the valley leaves the map cleanly.
-	local riverLine = table.clone(river.points)
-	do
-		local function extend(a, b)
-			local dx = a[1] - b[1]
-			return { a[1] + math.sign(dx) * 900, a[2] + (a[2] - b[2]) / math.max(1, math.abs(dx)) * 200 }
-		end
-		table.insert(riverLine, 1, extend(riverLine[1], riverLine[2]))
-		table.insert(riverLine, extend(riverLine[#riverLine], riverLine[#riverLine - 1]))
-	end
-
 	-- How far up a field a point is, 0 at its foot and 1 at its top. A slow bend keeps the bunds from being ruler straight.
 	local function climb(f, index, x, z)
 		local len = math.sqrt(f.rise[1] ^ 2 + f.rise[2] ^ 2)
@@ -423,12 +391,6 @@ function Builder.new(plan)
 		return best
 	end
 
-	local function outsideDistance(x, z)
-		local ox = math.max(0, E.x0 - x, x - E.x1)
-		local oz = math.max(0, E.z0 - z, z - E.z1)
-		return math.sqrt(ox * ox + oz * oz)
-	end
-
 	-- The highest terrace near the village edge sets how high the hills start there, so no step shows.
 	local function shelfAt(x, z)
 		local cx, cz = math.clamp(x, E.x0 + 3, E.x1 - 3), math.clamp(z, E.z0 + 3, E.z1 - 3)
@@ -440,29 +402,9 @@ function Builder.new(plan)
 		return best
 	end
 
-	local function hillAt(x, z)
-		local d = outsideDistance(x, z)
-		local ramp = smooth(d / 330)
-		local n = 0.5 + 0.5 * math.noise(x / 210, z / 210, 7.3)
-		local n2 = 0.5 + 0.5 * math.noise(x / 85, z / 85, 1.7)
-		local ridge = 1 - math.abs(math.noise(x / 330, z / 330, 4.4)) * 2
-		local amp = z > 0 and 74 or 96
-		local h = GROUND
-			+ shelfAt(x, z) * smooth(1 - d / 200)
-			+ ramp * (10 + amp * (0.62 * n * math.max(0, ridge) + 0.3 * n + 0.14 * n2))
-			+ math.min(1, d / 60) * 3 * n2
-		local top = 0
-		for _, v in VOLCANOES do
-			top = math.max(top, volcanoAt(v, x, z) * smooth(d / 90))
-		end
-		local k = 26
-		h = math.max(h, top) + math.max(0, k - math.abs(h - top)) ^ 2 / (4 * k) * math.min(1, top / 20)
-		local rim = math.max(math.abs(x) - 1180, z - 1010, -1500 - z)
-		if rim > 0 then
-			h -= rim * 1.1
-		end
-		return h
-	end
+	-- the hills, the volcanoes and the river outside the village
+	local land = Horizon.new(plan, shelfAt)
+	local outsideDistance, hillAt, riverLine = land.outsideDistance, land.hillAt, land.riverLine
 
 	local channels = plan.water.channels or {}
 	local pond = plan.water.pond
@@ -474,7 +416,7 @@ function Builder.new(plan)
 		if d > 0 then
 			h = hillAt(x, z)
 			local patch = math.noise(x / 60, z / 60, 9.1)
-			if h > 14 and patch > -0.15 then
+			if (h > 14 and patch > -0.15) or land.wood(x, z) > 0.4 then
 				mat = M.LeafyGrass
 			end
 			if h > 235 + patch * 60 then
@@ -544,13 +486,12 @@ function Builder.new(plan)
 				if d > 0 then
 					bank = RIVER_BED + math.max(0, rd - half * 0.55) * 0.55
 				end
-				if bank < h then
-					h = bank
-					if h < -0.5 then
-						mat = M.Sand
-					end
-					water = RIVER_LEVEL
+				-- outside the village the hills already slope down to the bed, so the water does not wait for a cut
+				h = math.min(h, bank)
+				if h < -0.5 then
+					mat = M.Sand
 				end
+				water = RIVER_LEVEL
 			end
 		end
 		for _, c in near.channels do
@@ -1856,15 +1797,15 @@ function Builder.new(plan)
 			end
 			return true
 		end
-		-- the belt round the village: dense where the noise is high
+		-- the woods round the village: the same number of trees, but standing together on the near hills
 		local tries = 0
-		while total < 380 and tries < 12000 do
+		while total < 380 and tries < 20000 do
 			tries += 1
 			local x, z = rng:NextNumber(E.x0 - 260, E.x1 + 260), rng:NextNumber(E.z0 - 300, E.z1 + 240)
 			if
 				outsideDistance(x, z) > 4
-				and math.noise(x / 90, z / 90, 5.5) > -0.12
-				and not near(x, z, 16)
+				and math.noise(x / 90, z / 90, 5.5) > 0.1
+				and not near(x, z, 13)
 				and not blocked(x, z, 4)
 			then
 				local roll = rng:NextNumber()

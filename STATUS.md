@@ -37,10 +37,13 @@ This is the only record of project state: replace lines, do not append history. 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
 1. **Map "option D", next stages (wait for the owner's go):** more houses, the named places per corner, riding the angkot. Their ground is
-   kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,install}.luau` to
-   `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
+   kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,horizon,install}.luau` to
+   `src/server/World/Village{Plan,Build,Horizon,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
    `UNVERIFIED`: phone fps, phone size, a motorbike ride from plot 7 (its gate faces away from the market), a raid at a far plot.
    Weakest look: crops and trees, which are Ragun's issues on the board.
+   **New horizon (#30, Ragun), `LUNE-ONLY`:** `village_horizon.luau` adds two rows of wooded hills in front of the untouched volcanoes and
+   bends the river behind them, so no player spot looks out over the end of the terrain. The dev place still has the old land: rerun the steps
+   `terrain`, `sawah` and `trees`. `UNVERIFIED`: looks in Studio, triangles and fps on a phone.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

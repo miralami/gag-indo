@@ -102,6 +102,7 @@ local specs = {
 	require("./specs/village_tidy_spec"),
 	require("./specs/tile_label_spec"),
 	require("./specs/map_v2_spec"),
+	require("./specs/horizon_spec"),
 	require("./specs/path_line_spec"),
 	require("./specs/motor_ride_spec"),
 	require("./specs/tile_soil_spec"),

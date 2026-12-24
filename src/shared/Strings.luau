@@ -750,6 +750,22 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Oplosan sepetak sekaligus. Jangan sampai ketahuan!",
 		en = "Doses a whole bed at once. Don't get caught!",
 	},
+	-- the village guard on his round (Config/Patroli)
+	prompt_patroli = { id = "Hansip Bejo", en = "Guard Bejo" },
+	prompt_patroli_coffee = { id = "Ajak ngopi (Rp %s)", en = "Buy him coffee (Rp %s)" },
+	patroli_say = { id = "Numpang lihat-lihat, Juragan.", en = "Just having a look around, boss." },
+	patroli_here = { id = "Hansip di lahanmu", en = "Guard in your yard" },
+	patroli_curious = { id = "Hansip mulai curiga!", en = "He is getting suspicious!" },
+	n_patroli_coming = {
+		id = "Hansip Bejo jalan ke lahanmu. Ada yang perlu dirapikan?",
+		en = "Guard Bejo is heading to your farm. Anything to tidy up?",
+	},
+	n_patroli_caught = { id = "Ketahuan hansip! Polisi langsung ditelepon.", en = "The guard saw it! He called the police." },
+	n_patroli_coffee = {
+		id = "Hansip Bejo ngopi dulu. Dia tidak lihat apa-apa.",
+		en = "Guard Bejo is on a coffee break. He saw nothing.",
+	},
+
 	-- order board (Config/Pesanan)
 	pesanan_title = { id = "Papan Pesanan", en = "Order Board" },
 	pesanan_empty = { id = "Belum ada pesanan", en = "No orders yet" },

@@ -61,8 +61,8 @@ return function(t, Env, Fakes)
 			onCheatSale = function() end,
 		})
 		env:mock("server/Farm/FarmService", {
-			getTileEntry = function()
-				return farm.entry
+			getTileEntry = function(_, index)
+				return if farm.entries then farm.entries[index] else farm.entry
 			end,
 			applyOplosan = function()
 				farm.oplosanCalls += 1
@@ -158,6 +158,28 @@ return function(t, Env, Fakes)
 			expect(fx.farm.stealCalls):toBe(0)
 			expect(#fx.sus.added):toBe(0)
 			expect(#fx.evidence.logged):toBe(0)
+		end)
+
+		t:it("the drum doses the rest of the bed, as far as the money reaches, for a little more Sus", function()
+			local fx = makeCheat({ cash = 90 })
+			fx.data.mesin = { owned = { semprot = "drum_oplosan" }, off = {} }
+			fx.farm.entries = {}
+			for index = 1, 14 do
+				fx.farm.entries[index] = freshEntry(fx)
+			end
+			fx.farm.entries[2].hot = true
+			fx.fire(fx.player, "oplosan", 1)
+			expect(fx.farm.oplosanCalls):toBe(4) -- Rp 20 each: the first and three more
+			expect(fx.data.cash):toBe(10)
+			expect(fx.sus.added[1].amount):toBe(16)
+		end)
+
+		t:it("without the drum one dose is one plant", function()
+			local fx = makeCheat()
+			fx.farm.entry = freshEntry(fx)
+			fx.fire(fx.player, "oplosan", 1)
+			expect(fx.farm.oplosanCalls):toBe(1)
+			expect(fx.data.cash):toBe(80)
 		end)
 
 		t:it("a cheat from a player whose save is gone is refused", function()

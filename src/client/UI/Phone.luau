@@ -15,6 +15,7 @@ local GameConfig = require(Shared.Config.Game)
 local LawConfig = require(Shared.Config.Law)
 local ToolsConfig = require(Shared.Config.Tools)
 local MesinConfig = require(Shared.Config.Mesin)
+local PetakLayout = require(Shared.PetakLayout)
 local WorkerConfig = require(Shared.Config.Worker)
 local PinjolConfig = require(Shared.Config.Pinjol)
 local QuestsConfig = require(Shared.Config.Quests)
@@ -1356,7 +1357,11 @@ local function buildDevice(ctx: any)
 		local result = {}
 		local mine = ownPlot()
 		for _, instance in CollectionService:GetTagged("Tile") do
-			if instance:GetAttribute("PlotIndex") == mine and instance:GetAttribute("State") == "growing" then
+			if
+				instance:GetAttribute("PlotIndex") == mine
+				and instance:GetAttribute("State") == "growing"
+				and not instance:GetAttribute("Hot")
+			then
 				local crop = instance:GetAttribute("Crop")
 				if type(crop) == "string" then
 					table.insert(result, { tile = instance:GetAttribute("TileIndex"), crop = crop })
@@ -1366,6 +1371,18 @@ local function buildDevice(ctx: any)
 		table.sort(result, function(a, b)
 			return a.tile < b.tile
 		end)
+		-- with the drum one dose does a bed, so a bed is one row
+		if MesinConfig.level("semprot", player:GetAttribute("Mesin_semprot")) > 0 then
+			local beds, perBed = {}, {}
+			for _, entry in result do
+				local bed = PetakLayout.bedOf(entry.tile)
+				if not beds[bed] then
+					beds[bed] = true
+					table.insert(perBed, entry)
+				end
+			end
+			result = perBed
+		end
 		-- the list on the phone, not the whole field
 		for index = #result, CHEAT_ROWS + 1, -1 do
 			result[index] = nil

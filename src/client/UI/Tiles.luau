@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 local TileLabel = require(Shared.TileLabel)
+local Patroli = require(Shared.Config.Patroli)
 local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
@@ -131,6 +132,7 @@ function Tiles.mount(_lang: string)
 		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },
 		KursiPrompt = { objectKey = "prompt_kursi", actionKey = "prompt_becak_sit" },
 		LesehanPrompt = { objectKey = "prompt_lesehan", actionKey = "prompt_becak_sit" },
+		PatroliPrompt = { objectKey = "prompt_patroli", actionKey = "prompt_patroli_coffee" },
 		KentonganPrompt = { objectKey = "prompt_kentongan", actionKey = "prompt_kentongan_hit" },
 	}
 
@@ -143,6 +145,8 @@ function Tiles.mount(_lang: string)
 				prompt.ObjectText = t(keys.objectKey)
 				if tag == "PakRTPrompt" then
 					prompt.ActionText = t(keys.actionKey, player:GetAttribute("BribePrice") or 100)
+				elseif tag == "PatroliPrompt" then
+					prompt.ActionText = t(keys.actionKey, Patroli.coffee(player:GetAttribute("Cash")))
 				elseif tag == "LahanPrompt" then
 					prompt.ActionText = t(keys.actionKey, prompt:GetAttribute("Price") or 0)
 				elseif tag == "JemuranPrompt" then
@@ -178,6 +182,12 @@ function Tiles.mount(_lang: string)
 	end
 	player:GetAttributeChangedSignal("BribePrice"):Connect(function()
 		for _, prompt in CollectionService:GetTagged("PakRTPrompt") do
+			localizePrompt(prompt)
+		end
+	end)
+
+	player:GetAttributeChangedSignal("Cash"):Connect(function()
+		for _, prompt in CollectionService:GetTagged("PatroliPrompt") do
 			localizePrompt(prompt)
 		end
 	end)

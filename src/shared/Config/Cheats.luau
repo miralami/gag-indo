@@ -11,6 +11,7 @@ export type Cheat = {
 	priceMultiplier: number?, -- gelap
 	shiftSeconds: number?, -- curi_air
 	cooldown: number?, -- curi_air, per victim
+	susPerExtra: number?, -- oplosan by the drum (Config/Mesin): for every further plant in the bed
 }
 
 local Cheats = {}
@@ -22,6 +23,7 @@ Cheats.list = {
 		sus = 15,
 		cost = 20,
 		growBonus = 0.40, -- remove 40% of the remaining time
+		susPerExtra = 0.5,
 		evidenceValue = 20,
 	},
 	-- Jual ke tengkulak gelap: +30% price, sells hot produce too.

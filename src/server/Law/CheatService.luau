@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
+local Mesin = require(Shared.Config.Mesin)
+local PetakLayout = require(Shared.PetakLayout)
 local Remotes = require(Shared.Remotes)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
@@ -19,7 +21,40 @@ local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 
 local CheatService = {}
 
-local function applyOplosan(player: Player, _data, tileIndex: number)
+local cheatHook: ((Player, string) -> ())? = nil
+
+-- PatroliService: somebody just cheated, was the guard looking?
+function CheatService.onCheat(hook: (Player, string) -> ())
+	cheatHook = hook
+end
+
+local function noticed(player: Player, cheatId: string)
+	if cheatHook then
+		cheatHook(player, cheatId)
+	end
+end
+
+-- With the drum (Config/Mesin) one dose reaches the whole bed, as far as the money does. Returns the further plants done.
+local function sprayBed(player: Player, data, tileIndex: number, cost: number): number
+	if not Mesin.value(data, "spray") then
+		return 0
+	end
+	local others = {}
+	for _, index in PetakLayout.slotsOf(tileIndex) do
+		local entry = if index ~= tileIndex then FarmService.getTileEntry(player, index) else nil
+		if entry and not entry.hot and data.cash >= cost * (#others + 1) then
+			if FarmService.applyOplosan(player, index) then
+				table.insert(others, index)
+			end
+		end
+	end
+	if #others > 0 then
+		EconomyService.trySpend(player, cost * #others, { sku = "cheat_oplosan" })
+	end
+	return #others
+end
+
+local function applyOplosan(player: Player, data, tileIndex: number)
 	local plot = PlotService.getPlotOf(player)
 	if not plot then
 		return
@@ -48,10 +83,12 @@ local function applyOplosan(player: Player, _data, tileIndex: number)
 		return
 	end
 
-	SusService.add(player, cheat.sus, "oplosan")
+	local extra = sprayBed(player, data, tileIndex, cheat.cost)
+	SusService.add(player, cheat.sus + math.floor(extra * (cheat.susPerExtra or 0)), "oplosan")
 	EvidenceService.logCheat(player, "oplosan", cheat.evidenceValue, tile.Position)
 	Notify.send(player, "n_oplosan_ok")
 	Analytics.track(player, "cheat_used", 1, { "oplosan" })
+	noticed(player, "oplosan")
 end
 
 local function applyCuriAir(player: Player, data, targetUserId: number)
@@ -92,6 +129,7 @@ local function applyCuriAir(player: Player, data, targetUserId: number)
 	EvidenceService.logCheat(player, "curi_air", cheat.evidenceValue, PlotService.getPlotPosition(theirPlot), target)
 	Notify.send(player, "n_steal_ok", cheat.sus)
 	Analytics.track(player, "cheat_used", 2, { "curi_air" })
+	noticed(player, "curi_air")
 end
 
 -- Registered with EconomyService: a black-market sale is a cheat event too.
@@ -104,6 +142,7 @@ function CheatService.handleSale(player: Player, cheatId: string, value: number,
 	EvidenceService.logCheat(player, "gelap", value, position)
 	Notify.send(player, "n_sus_up", cheat.sus)
 	Analytics.track(player, "cheat_used", 3, { "gelap" })
+	noticed(player, "gelap")
 end
 
 local function onApply(player: Player, cheatId: any, tile: any, targetUserId: any)

@@ -50,6 +50,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    **Rice and water (#30, PR 3), `LUNE-ONLY`:** rice of three ages in beds, a waterfall on a new knoll at the head of the channels (end of
    `gang_air_terjun`), four sluice gates, river stones, a rest hut and scarecrows, a second footbridge. Same upload block (`assets/sawah/`,
    `Install.sawah`). Steps to rerun: `terrain`, `sawah`, `air`, `street`, `trees`. Before the upload `air` skips the missing models.
+   **Yards and roadsides (#30, PR 4), `LUNE-ONLY`:** 109 packs from `tools/studio/village_halaman.py`; no main roadside is empty for more than 20 studs
+   but beside the gapura. Same upload block (`assets/halaman/`, `Install.yards`). New step `halaman`, before `trees`; rerun `houses` too.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

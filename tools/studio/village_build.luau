@@ -27,6 +27,7 @@ Builder.order = {
 	"sawah",
 	"air",
 	"street",
+	"halaman",
 	"trees",
 	"people",
 }
@@ -1161,7 +1162,12 @@ function Builder.new(plan)
 				local p = cf * Vector3.new(x, 0, z)
 				return place(tpl(name), g, p.X, p.Z, h.yaw + (yaw or 0))
 			end
-			if i % 2 == 0 then
+			-- a pack of steps.halaman may take the shrub's corner
+			local corner, taken = cf * Vector3.new(-18, 0, 22.5), false
+			for _, y in plan.yards or {} do
+				taken = taken or (y.x - corner.X) ^ 2 + (y.z - corner.Z) ^ 2 < 9 ^ 2
+			end
+			if i % 2 == 0 and not taken then
 				put(i % 4 == 0 and "semak_a" or "semak_b", -18, 22.5, i * 70)
 			end
 			if i % 3 == 0 then
@@ -1730,6 +1736,11 @@ function Builder.new(plan)
 					return true
 				end
 			end
+			for _, y in plan.yards or {} do
+				if (x - y.x) ^ 2 + (z - y.z) ^ 2 < (6 + r) ^ 2 then
+					return true
+				end
+			end
 			-- the view of the waterfall from its footpath stays open
 			local fall = plan.water.waterfall
 			if fall and (x - fall.x) ^ 2 + (z - fall.z) ^ 2 < (36 + r) ^ 2 then
@@ -1742,6 +1753,39 @@ function Builder.new(plan)
 			end
 		end
 		return lineDistance(x, z, riverLine) < river.width / 2 + 10 + r
+	end
+
+	-- 8b. Yards and roadsides: the packs of the plan (tools/studio/village_halaman.py says what goes where and why).
+	function steps.halaman()
+		local k = desa("Halaman")
+		local set, count, left = ServerStorage.VillageSet, {}, {}
+		for i, y in plan.yards or {} do
+			local cf = yawFrame(y.x, y.z, y.yaw)
+			for _, q in plan.packs[y.pack] do
+				local name, h = q.model, nil
+				if not set:FindFirstChild(name) then
+					name, h = q.fallback, q.h or (PROPS.jemuran[1] == q.fallback and PROPS.jemuran[2] or nil)
+				end
+				if name then
+					local p = cf * Vector3.new(q.x, 0, q.z)
+					place(tpl(name), k, p.X, p.Z, y.yaw + q.yaw, h)
+				else
+					left[q.model] = true
+				end
+			end
+			count[y.pack] = (count[y.pack] or 0) + 1
+			if i % 20 == 0 then
+				task.wait()
+			end
+		end
+		local out = {}
+		for name, n in count do
+			table.insert(out, name .. " " .. n)
+		end
+		for name in left do
+			table.insert(out, "not installed: " .. name)
+		end
+		return "yard packs: " .. table.concat(out, ", ")
 	end
 
 	function steps.trees()

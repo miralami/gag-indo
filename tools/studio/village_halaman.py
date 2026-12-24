@@ -1,0 +1,221 @@
+"""Yards and roadsides (issue #30, PR 4): what stands in an empty yard, and where along the main roads something is missing.
+
+Used by village_plan_d.py, which writes the result into village_plan_d.luau as `packs`, `yards` and `road_gaps`.
+    python tools/studio/village_halaman.py [out.jpg]   draws the map of packs from that file (needs lune and Pillow)
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+
+import village_plan_check as C
+
+MAIN = ("lingkar", "jalan_depan_pasar", "jalan_kebun_barat", "jalan_kebun_timur", "masuk")  # spawn to market to every plot
+EMPTY = 20  # studs of roadside with nothing on it: the most the issue allows
+SEEN = 16  # how far from the road's edge a thing still counts as standing beside it
+
+# A pack is about 12 wide and 7 deep, origin in the middle, front (towards the road) +z: { model, x, z, yaw, height? }.
+# `fallback` is an older model used until the new one is uploaded; without one the item is left out.
+PACKS = {
+    "jemuran": {"size": (12, 7), "items": [
+        {"model": "jemuran_baju", "x": 0, "z": -1.4, "yaw": 0, "fallback": "R5_jemuran"}, {"model": "bangku", "x": 1.5, "z": 2.3, "yaw": 0}]},
+    "pisang": {"size": (12, 7), "items": [
+        {"model": "pisang_c", "x": -2.8, "z": -0.6, "yaw": 40, "fallback": "pisang2", "h": 8.5}, {"model": "drum_biru", "x": 3, "z": 0.4, "yaw": 0},
+        {"model": "rumput_liar", "x": 4.6, "z": -2, "yaw": 0}]},
+    "ayam": {"size": (12, 7), "items": [
+        {"model": "kandang", "x": -2.4, "z": -0.8, "yaw": 0}, {"model": "ayam_betina", "x": 3.2, "z": 0.6, "yaw": 60},
+        {"model": "anak_ayam", "x": 4.6, "z": 2, "yaw": 30}]},
+    "pot": {"size": (9, 5), "items": [
+        {"model": "pagar_bambu", "x": 0, "z": -1.8, "yaw": 0}, {"model": "pot_kaleng", "x": 0, "z": 0.8, "yaw": 0, "fallback": "pot_bunga"}]},
+    "kebun": {"size": (12, 7), "items": [{"model": "kebun_kecil", "x": 0, "z": 0, "yaw": 0, "fallback": "pagar_hidup"}]},
+    "liar": {"size": (6, 3), "items": [{"model": "rumput_liar", "x": 0, "z": 0, "yaw": 0, "fallback": "rumpun_semak"}]},
+}
+YARD_TURN = ("jemuran", "pot", "kebun", "ayam", "pisang")  # yards, one after another
+ROAD_TURN = ("liar", "kebun", "liar", "pot", "pisang")  # roadsides without a house: no washing and no coop out there
+# where the yard kit of the drawing stands: -1 left, 1 right of the path, 0 both sides
+KIT_SIDE = {"jemuran": -1, "sumur": 1, "kebun": 0, "peti": -1, "gerobak": 1}
+
+
+def turned(p, x, z):
+    a = math.radians(p["yaw"])
+    return p["x"] + x * math.cos(a) + z * math.sin(a), p["z"] - x * math.sin(a) + z * math.cos(a)
+
+
+def outline(y, grow=0.0):
+    w, d = PACKS[y["pack"]]["size"]
+    return C.rect(y["x"], y["z"], w + grow, d + grow, y["yaw"])
+
+
+def gap(p, poly):
+    return 0.0 if C.inside(p, poly) else min(C.segd(p, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def solids(plan, plot_size):
+    """Polygons of everything big, and circles { x, z, r } of everything small."""
+    big = [q for _, kind, q in C.footprints(plan) if kind in ("hub", "house")]
+    big += [C.rect(p["x"], p["z"], plot_size, plot_size, p["yaw"]) for p in plan["plots"]]
+    big += [C.rect(q["x"], q["z"], q["w"], q["d"], q["yaw"]) for q in plan["sawah_petak"]]
+    dots = [(t["x"], t["z"], C.TREE_R[t["kind"]]) for t in plan["trees"]]
+    dots += [(t["x"], t["z"], C.PROP_R[t["kind"]]) for t in plan["props"]]
+    dots += [(t[0], t[1], 0.8) for t in plan["lamps"]] + [(t["x"], t["z"], 1.5) for t in plan["signs"]]
+    return big, dots
+
+
+def road_gaps(plan, plot_size, yards):
+    """Stretches of a main road, one side at a time, with nothing within SEEN studs: { road, side, length, points }."""
+    big, dots = solids(plan, plot_size)
+    packs = [outline(y) for y in yards]
+    # a green, a square or a forecourt is meant to be open
+    open_ground = [a["points"] for a in plan["areas"] if a["kind"] in ("alun_rumput", "paving", "halaman")]
+    out = []
+    for r in plan["roads"]:
+        if r["name"] not in MAIN:
+            continue
+        pts, step = C.line_of(r), 2.0
+        line = []
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, round(math.dist(a, b) / step))
+            line += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+                     for i in range(n) if a != b]
+        for side in (-1, 1):
+            run = []
+            for x, z, tx, tz in line:
+                nx, nz = -tz * side, tx * side
+                e, f = r["width"] / 2 + 1, r["width"] / 2 + SEEN
+                a, b = (x + nx * e, z + nz * e), (x + nx * f, z + nz * f)
+                mid = (x + nx * (e + 4), z + nz * (e + 4))
+                full = z > 300 or any(C.inside(mid, q) for q in open_ground)  # past the gate, or open on purpose
+                full = full or any(C.seg_poly(a, b, q) == 0 for q in big + packs) or any(C.segd((dx, dz), a, b) < dr for dx, dz, dr in dots)
+                # another road or a drive joins here
+                full = full or any(o["name"] != r["name"] and C.line_point(C.line_of(o), mid) < o["width"] / 2 + 1 for o in plan["roads"])
+                if full:
+                    if len(run) * step > EMPTY:
+                        out.append({"road": r["name"], "side": side, "length": len(run) * step, "points": run, "width": r["width"]})
+                    run = []
+                else:
+                    run.append((x, z, nx, nz))
+            if len(run) * step > EMPTY:
+                out.append({"road": r["name"], "side": side, "length": len(run) * step, "points": run, "width": r["width"]})
+    return out
+
+
+def place(plan, plot_size):
+    """The packs: one more for each house yard, then the least that closes the gaps along the main roads."""
+    big, dots = solids(plan, plot_size)
+    channels = [c for c in plan["water"]["channels"]]
+    people = [(m["x"], m["z"], 3.0) for m in plan["people"]] + [(plan["spawn"]["x"], plan["spawn"]["z"], 14.0), (plan["gapura"]["x"], plan["gapura"]["z"], 16.0)]
+    yards = []
+
+    def free(y, own=None, margin=1.0):
+        q = outline(y, margin)
+        return (not any(C.poly_poly(q, b) < 1 for b in big if b is not own)
+                and not any(gap((x, z), q) < r for x, z, r in dots + people)
+                and not any(C.poly_poly(q, outline(o)) < 2 for o in yards)
+                and not any(C.line_poly(C.line_of(r), q) < r["width"] / 2 + 1 for r in plan["roads"])
+                and not any(C.line_poly([tuple(p) for p in c["points"]], q) < c["width"] / 2 + 2 for c in channels)
+                and (not plan["water"].get("pond") or C.poly_poly(q, [tuple(p) for p in plan["water"]["pond"]["points"]]) > 2))
+
+    houses = [C.rect(h["x"], h["z"], 38, 28, h["yaw"], 10) for h in plan["houses"]]
+    turn = 0
+    for i, h in enumerate(plan["houses"]):
+        side = -KIT_SIDE[h["kit"]]
+        if side == 0:
+            continue  # bananas on both sides already
+        names = [n for n in YARD_TURN[turn % 5:] + YARD_TURN[:turn % 5] if n != h["kit"]]
+        x, z = turned(h, side * 13.2, 19)
+        y = {"pack": names[0], "x": round(x, 1), "z": round(z, 1), "yaw": h["yaw"], "house": i + 1}
+        others = [b for b in big if b != houses[i]]
+        if any(C.poly_poly(outline(y), b) < 0.5 for b in others) or any(gap((dx, dz), outline(y)) < r for dx, dz, r in dots):
+            continue
+        yards.append(y)
+        turn += 1
+
+    # Walk each long gap from its start and set a pack down only when almost EMPTY studs have gone by.
+    turn, stuck = 0, set()
+    for _ in range(12):
+        added = False
+        for g in road_gaps(plan, plot_size, yards):
+            key = (g["road"], g["side"], g["points"][0][:2])
+            if key in stuck:
+                continue
+            best = None
+            for name in dict.fromkeys((ROAD_TURN[turn % 5], "pot", "liar")):
+                w, d = PACKS[name]["size"]
+                far = min(int((EMPTY - 1 + w / 2) / 2), len(g["points"]) - 1)
+                if len(g["points"]) * 2 < EMPTY * 2:
+                    far = len(g["points"]) // 2  # a short gap: in its middle
+                for k in range(far, max(0, far - 7), -1):
+                    x, z, nx, nz = g["points"][k]
+                    off = g["width"] / 2 + 2.5 + d / 2
+                    y = {"pack": name, "x": round(x + nx * off, 1), "z": round(z + nz * off, 1), "yaw": round(math.degrees(math.atan2(-nx, -nz)), 1)}
+                    if free(y):
+                        best = y
+                        break
+                if best:
+                    break
+            if best:
+                yards.append(best)
+                turn += 1
+                added = True
+            else:
+                stuck.add(key)
+        if not added:
+            break
+    return yards
+
+
+def draw(plan, path):
+    from PIL import Image, ImageDraw, ImageFont
+    X0, X1, Z0, Z1, K = -470, 470, -345, 345, 2
+    im = Image.new("RGB", ((X1 - X0) * K, (Z1 - Z0) * K), "#dfe8c8")
+    d = ImageDraw.Draw(im)
+    at = lambda p: ((p[0] - X0) * K, (p[1] - Z0) * K)
+    poly = lambda q, c, o=None: d.polygon([at(p) for p in q], fill=c, outline=o)
+    for a in plan["areas"]:
+        poly(a["points"], "#cfe0a0" if a["kind"] == "alun_rumput" else "#e6dcc6")
+    for r in plan["roads"]:
+        d.line([at(p) for p in C.line_of(r)], fill="#8c8c8c" if r["kind"] == "aspal" else "#d2b48c", width=int(r["width"] * K), joint="curve")
+    big, dots = solids(plan, plan["plot"]["size"])
+    for q in big:
+        poly(q, "#f7f1e2", "#7a6a50")
+    for x, z, r in dots:
+        d.ellipse([*at((x - r, z - r)), *at((x + r, z + r))], fill="#8fb070")
+    for g in road_gaps(plan, plan["plot"]["size"], []):
+        d.line([at((x + nx * (g["width"] / 2 + 2), z + nz * (g["width"] / 2 + 2))) for x, z, nx, nz in g["points"]], fill="#e04030", width=3)
+    color = {"jemuran": "#3a78c8", "pisang": "#2f8a3a", "ayam": "#d08a20", "pot": "#b04a9a", "kebun": "#7a4a20", "liar": "#6aa030"}
+    font = ImageFont.truetype("arialbd.ttf", 18)
+    for i, y in enumerate(plan["yards"], 1):
+        poly(outline(y, 3), color[y["pack"]], "black")
+        px, pz = at((y["x"], y["z"]))
+        d.text((px, pz), str(i), font=font, fill="white", anchor="mm", stroke_width=2, stroke_fill="black")
+    d.rectangle([10, 10, 330, 240], fill="white", outline="black")
+    for i, (k, c) in enumerate(color.items()):
+        n = sum(y["pack"] == k for y in plan["yards"])
+        d.rectangle([22, 22 + i * 30, 44, 42 + i * 30], fill=c)
+        d.text((54, 32 + i * 30), f"{k}: {n}", font=font, fill="black", anchor="lm")
+    d.line([22, 218, 44, 218], fill="#e04030", width=4)
+    d.text((54, 218), "tepi jalan kosong > 20 stud", font=font, fill="black", anchor="lm")
+    im.save(path, quality=85)
+
+
+def main():
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(__file__))) as tmp:
+        script = os.path.join(tmp, "dump.luau")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write('require("@lune/stdio").write(require("@lune/serde").encode("json", require("../village_plan_d")))\n')
+        plan = json.loads(subprocess.check_output(["lune", "run", script], cwd=C.ROOT))
+    plan["sawah_petak"] = plan["rice"]
+    size = plan["plot"]["size"]
+    before, after = road_gaps(plan, size, []), road_gaps(plan, size, plan["yards"])
+    print(f"empty roadside over {EMPTY} studs: {len(before)} stretches, {sum(g['length'] for g in before):.0f} studs -> "
+          f"{len(after)} stretches, {sum(g['length'] for g in after):.0f} studs; packs {len(plan['yards'])}")
+    for g in after:
+        print("  left:", g["road"], g["side"], g["length"], [round(v) for v in g["points"][len(g["points"]) // 2][:2]])
+    if len(sys.argv) > 1:
+        draw(plan, sys.argv[1])
+
+
+if __name__ == "__main__":
+    main()

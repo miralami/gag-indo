@@ -266,6 +266,28 @@ function Install.sawah(centres, boxes)
 	return n
 end
 
+-- Washing line, paint-tin pots, vegetable bed and weeds (assets/halaman, as "ImportHalaman"), with the textures of the
+-- village set. All small and close to the ground: no shadows but the washing's.
+function Install.yards(centres, boxes)
+	local set = ServerStorage.VillageSet
+	local function picture(name)
+		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+	end
+	local plants, built = picture("kelapa"), picture("bangku")
+	local n = Install.more("ImportHalaman", centres, boxes)
+	for _, name in { "jemuran_baju", "pot_kaleng", "kebun_kecil", "rumput_liar" } do
+		for _, p in set[name]:GetChildren() do
+			if p:IsA("MeshPart") then
+				-- the tins are the first half of their file, the plants in them the second ("pot_kaleng2")
+				local wood = p.Name == "jemuran_baju" or p.Name == "pot_kaleng"
+				p.TextureID = if wood then built else plants
+				p.CastShadow = p.Name == "jemuran_baju"
+			end
+		end
+	end
+	return n
+end
+
 -- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.
 local MUKA_BOXES = {
 	{ 2.4, 14.2, 2.4, -24.4, 7.1, 50.5 },

@@ -104,6 +104,7 @@ local specs = {
 	require("./specs/map_v2_spec"),
 	require("./specs/horizon_spec"),
 	require("./specs/sawah_spec"),
+	require("./specs/halaman_spec"),
 	require("./specs/path_line_spec"),
 	require("./specs/motor_ride_spec"),
 	require("./specs/tile_soil_spec"),

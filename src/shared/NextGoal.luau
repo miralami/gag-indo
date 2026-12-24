@@ -30,7 +30,10 @@ local NextGoal = {}
 -- The cheapest machine this rank may buy next, or nil. The sketchy one is never suggested: cheating is found, not told.
 function NextGoal.machine(rank: string, owned: { [string]: string }): Mesin.Tier?
 	local best: Mesin.Tier? = nil
-	for _, lineId in if Mesin.enabled then Mesin.order else {} do
+	if not Mesin.enabled then
+		return nil
+	end
+	for _, lineId in Mesin.order do
 		local tier = Mesin.next(lineId, owned[lineId])
 		if
 			tier

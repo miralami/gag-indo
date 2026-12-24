@@ -118,7 +118,10 @@ end
 -- Position of a tier in its line; 0 for nothing owned or an id this config no longer knows.
 function Mesin.level(lineId: string, tierId: any): number
 	local line = Mesin.list[lineId]
-	for index, tier in if line then line.tiers else {} do
+	if not line then
+		return 0
+	end
+	for index, tier in line.tiers do
 		if tier.id == tierId then
 			return index
 		end

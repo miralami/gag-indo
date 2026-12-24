@@ -16,7 +16,9 @@ local Alam = {}
 Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
 -- files the map can do without: the old look stays until they are imported
 Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true, pasar_jauh = true }
-local QUARTERS = { 0, 90, 180, 270 }
+-- Studio sets an import down turned half a circle, so 180 comes first: it wins when the middles of a pile cannot tell
+-- (one mesh alone, or all of them on one spot).
+local QUARTERS = { 180, 0, 90, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
 function Alam.keyOf(part, file)

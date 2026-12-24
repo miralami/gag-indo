@@ -73,7 +73,7 @@ for n, x, y, yaw, teks in L["barang"]:
     if n == "meja_timbang": tulis(teks, m, (0,.9,10.4), 1.1, TINTA, 8.4)
 for x, y, naik in L["lampu"]:  # lampu lorong dinaikkan supaya papan harga tidak tertutup
     put("lampu_gantung", x, y, z=naik)
-    for dx in (-7, 7): atas = 16 + (47.9-abs(x+dx))*.38; box((.06,.06,atas-12.4-naik), I, (x+dx, y, (atas+12.4+naik)/2), KAYU)
+    for dx in (-7, 7): atas = 23.6 + (48.8-abs(x+dx))*.27; box((.06,.06,atas-12.4-naik), I, (x+dx, y, (atas+12.4+naik)/2), KAYU)
 ATAP = []
 for n in ("atap_los", "atap_terang"): put(n, *RK["roof_blender_xy"]); ATAP.append(sc.objects[-1])
 bening = mat("bening", (235,232,205)); b = next(k for k in bening.node_tree.nodes if k.type == "BSDF_PRINCIPLED"); b.inputs["Alpha"].default_value = .35
@@ -102,7 +102,7 @@ cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.object
 try: sc.render.engine = "BLENDER_EEVEE"
 except TypeError: sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.eevee.taa_render_samples = 16; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 88; sc.view_settings.view_transform = "Standard"
-SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "atap": ((-6,-20,6.5),(3,12,12),70,1500,750), "samping": ((42,-26,7),(-10,2,10),66,1500,750), "luar": ((-85,95,75),(0,0,8),42,1500,900), "belakang": ((-40,30,8),(20,-10,10),68,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
+SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "atap": ((-6,-20,6.5),(3,12,12),70,1500,750), "samping": ((42,-26,7),(-10,2,10),66,1500,750), "luar": ((-85,95,75),(0,0,8),42,1500,900), "depan": ((-70,-120,48),(0,-10,10),42,1500,900), "tepi": ((-88,-6,38),(-40,0,18),50,1500,900), "belakang": ((-40,30,8),(20,-10,10),68,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
 for n in MODES:
     for o in ATAP: o.hide_render = n == "atas"  # dari atas atapnya dibuka supaya isinya terlihat
     e, t, f, W, Hh = SUDUT[n]; cam.location = e; cam.rotation_euler = (Vector(t)-Vector(e)).to_track_quat("-Z","Y").to_euler()

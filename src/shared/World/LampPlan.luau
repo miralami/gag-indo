@@ -4,7 +4,7 @@
 
 local LampPlan = {}
 
-export type Kind = "street" | "torch" | "hub" | "window"
+export type Kind = "street" | "torch" | "hub" | "window" | "hall"
 
 -- Lit from this level up: the first number is the earliest lamp of its kind, the second the last one. Windows come on
 -- after the street and go dark after midnight, when people sleep.
@@ -13,6 +13,7 @@ local RANGE: { [Kind]: { number } } = {
 	torch = { 0.05, 0.4 },
 	street = { 0.1, 0.45 },
 	window = { 0.55, 0.95 },
+	hall = { 0, 0 }, -- under the market's closed roof: on day and night
 }
 
 LampPlan.LIGHT = {
@@ -20,6 +21,7 @@ LampPlan.LIGHT = {
 	torch = { range = 24, brightness = 1.4 },
 	street = { range = 34, brightness = 1.5 },
 	window = { range = 20, brightness = 1 },
+	hall = { range = 34, brightness = 1.2 },
 } :: { [Kind]: { range: number, brightness: number } }
 
 -- 0 to 1, fixed for a spot, so every player sees the same lamp come on first.

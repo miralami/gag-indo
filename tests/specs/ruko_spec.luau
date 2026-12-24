@@ -53,7 +53,7 @@ return function(t)
 			expect(#plan.market_roof.lamps > 8):toEqual(true)
 			for _, l in plan.market_roof.lamps do
 				local x, y, z = l[1], l[2], l[3]
-				expect(y > 12.5 and y < 20):toEqual(true) -- the roof is lowest, 16.3, at the shops
+				expect(y > 12.5 and y < 22):toEqual(true) -- the roof is lowest, 23.9, at the shops
 				expect(math.abs(x) <= 40 and math.abs(z) < 36):toEqual(true)
 			end
 		end)

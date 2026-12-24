@@ -572,114 +572,116 @@ def atlas(folder, name):
     return mat
 
 
-ROOF_AT = (0, 1.15)  # middle of the hall roof, in the market's frame
-HX, HY = 47.9, 37.55  # half the hall: from shop wall to shop wall, from the front building to the back wall
-PX, OX, JX = 25.0, 9.0, 11.0  # posts, opening under the raised ridge, eave of that ridge
+ROOF_AT = (0, -0.35)  # middle of the hall roof, in the market's frame
+HX, HY = 48.8, 39.85  # half the roof: its eaves pass over every shop, its ends over the front building and the back wall
+WX, WALL_Y = 47.2, (-39.2, 38.9)  # the walls that close the hall between the shops' roofs and this one
+PX, OX = 25.0, 9.0  # posts, inner struts
 ROWS = [y - ROOF_AT[1] for y in (-34.5, -20, -5.5, 9, 23.5, 37.5)]  # clear of the stalls and of the pendopo
-CLEAR = (-28.4, -13.9, 0.6, 15.1, 30.0)  # clear sheets, between the trusses
+GLASS_Y, GLASS_X = [y - ROOF_AT[1] for y in (-27.25, -12.75, 1.75, 16.25, 30.5)], (13.0, 31.0)  # glass tiles, between the trusses
 # hanging lamps in the market's frame: x, y, height of the bulb
 HALL_LAMPS = [(1, -27, 15.2), (1, -12.7, 15.6), (1, 2, 18.6)] + [(s * 36, y, 13.6) for y in (-27, -12.7, 2, 16.5, 31) for s in (-1, 1)]
 
 
 def slope_z(x):
-    return 16.3 + (HX - abs(x)) * 0.38
+    return 23.9 + (HX - abs(x)) * 0.27  # the highest shop ends at 23.2
 
 
-def hall_strips():
-    """The roof along the hall: (y0, y1, is it a clear sheet)."""
-    out, y = [], -HY
-    for c in CLEAR:
-        out += [(y, c - 1.5, False), (c - 1.5, c + 1.5, True)]
-        y = c + 1.5
-    return out + [(y, HY, False)]
-
-
-def hall_planes():
-    """Low and high edge of the roof planes on one side: (x0, z0, x1, z1)."""
-    lift = slope_z(OX) + 1.9
-    return (HX, slope_z(HX), OX - 0.8, slope_z(OX - 0.8)), (JX, lift, 0, lift + JX * 0.38)
+def patch(m, s, x0, x1, y0, y1, tile, cell, under=None, lift=0.0):
+    """A piece of the roof on side s between x0 (low) and x1 (high)."""
+    p = [V(s * x0, y0, slope_z(x0) + lift), V(s * x0, y1, slope_z(x0) + lift), V(s * x1, y1, slope_z(x1) + lift), V(s * x1, y0, slope_z(x1) + lift)]
+    p = p if s > 0 else p[::-1]
+    m.poly(p, tile, cell)
+    if under:
+        m.poly([q - UP * 0.25 for q in reversed(p)], under[0], under[1])
 
 
 def atap_los():
-    """One roof over the whole market, as on the owner's photo of a covered pasar: zinc on open trusses, a raised ridge, hanging lamps
-    and painted boards with a scalloped edge above the shops. High enough for the pendopo to stand under it."""
+    """One tiled roof over the whole market (the owner's photo of a covered pasar, with the shops' own tiles): straight eaves above every
+    shop, plastered walls with vents under them so no gap is left, open trusses, hanging lamps and painted scalloped boards."""
     m = M["Mesh"]()
-    lift, top = hall_planes()[1][1], hall_planes()[1][3]
+    tiles, planks = (9.6, 10.2), (PAPAN, (16, 14))
+    cuts = [-HY] + [v for y in GLASS_Y for v in (y - 1.4, y + 1.4)] + [HY]
+    a, b = WALL_Y[0] - ROOF_AT[1], WALL_Y[1] - ROOF_AT[1]
     for s in (-1, 1):
-        for k, (y0, y1, clear) in enumerate(hall_strips()):
-            if clear:
-                continue
-            for x0, z0, x1, z1 in hall_planes():
-                p = [V(s * x0, y0, z0), V(s * x0, y1, z0), V(s * x1, y1, z1), V(s * x1, y0, z1)]
-                p = p if s > 0 else p[::-1]
-                m.poly(p, SENG if k % 4 else SENG2, (8.7, 9.0))
-                m.poly([q - UP * 0.2 for q in reversed(p)], SENG2, (12, 14))
-        m.box(*sorted((s * (HX - 0.7), s * HX)), -HY, HY, 15.9, 16.5, IRON, (16, 4))  # gutter against the shops
-        m.box(*sorted((s * (JX - 0.1), s * (JX + 0.1))), -HY, HY, lift - 0.6, lift + 0.08, KAYU, (16, 2))
+        patch(m, s, HX, GLASS_X[1], -HY, HY, GENTENG, tiles, planks)
+        patch(m, s, GLASS_X[0], 0, -HY, HY, GENTENG, tiles, planks)
+        for k in range(0, len(cuts), 2):  # between the glass tiles
+            patch(m, s, GLASS_X[1], GLASS_X[0], cuts[k], cuts[k + 1], GENTENG, tiles, planks)
+        z = slope_z(HX)
+        m.box(*sorted((s * (HX - 0.12), s * (HX + 0.1))), -HY, HY, z - 0.6, z + 0.06, KAYU, (16, 2))
+        # wall from behind the shops up to the roof
+        top = slope_z(WX) - 0.2
+        for d, n in ((0, -s), (0.3, s)):
+            x = s * (WX + d)
+            M["quad"](m, [(x, a, 14.0), (x, b, 14.0), (x, b, top), (x, a, top)], P_CREAM, (n, 0, 0), 12)
+        m.box(*sorted((s * (WX - 0.25), s * WX)), a, b, 16.0, 16.6, KAYU, 16, skip="fb")
+        for i in range(9):
+            y = a + (b - a) * (i + 0.5) / 9
+            M["quad"](m, [(s * (WX - 0.05), y - 2.6, 18.2), (s * (WX - 0.05), y + 2.6, 18.2), (s * (WX - 0.05), y + 2.6, 21.6), (s * (WX - 0.05), y - 2.6, 21.6)], ROSTER, (-s, 0, 0), fit=True)
         # beams along the hall
         for x, w, h in ((PX, 0.6, 0.9), (OX, 0.4, 0.7), (17, 0.3, 0.4), (33, 0.3, 0.4), (41, 0.3, 0.4)):
             z = slope_z(x) - 0.3
-            m.box(s * x - w / 2, s * x + w / 2, -HY, HY, z - h, z, KAYU, 16, skip="u")
+            m.box(s * x - w / 2, s * x + w / 2, a, b, z - h, z, KAYU, 16, skip="ufb")
         for y in ROWS:
-            x = s * PX
-            m.box(x - 0.6, x + 0.6, y - 0.6, y + 0.6, 0, 2.4, KERAMIK, 2.6, skip="d")
-            m.box(x - 0.38, x + 0.38, y - 0.38, y + 0.38, 2.4, slope_z(PX) - 1.0, P_WHITE, 12, skip="du")
-            collide("atap_los", x - 0.6, x + 0.6, y - 0.6, y + 0.6, 0, 22, "tiang")
-            m.beam((s * (HX - 0.4), y, slope_z(HX) - 0.7), (s * OX, y, slope_z(OX) - 0.7), 0.42, KAYU, 0.75, 16)  # rafter
-            m.beam((s * OX, y, slope_z(OX) - 1), (s * OX, y, lift + 0.6), 0.4, KAYU)
-            m.beam((s * OX, y, lift + 0.4), (0, y, top - 0.6), 0.35, KAYU, 0.55, 12)
-            for x1 in (17.5, 32.5):  # struts from the post
-                m.beam((x, y, 19.0), (s * x1, y, slope_z(x1) - 0.9), 0.34, KAYU, cell=12)
+            x, open_row = s * PX, abs(y + ROOF_AT[1] - 23.5) > 1  # the pendopo stands under the other one
+            m.box(x - 0.7, x + 0.7, y - 0.7, y + 0.7, 0, 2.7, KERAMIK, 2.7, skip="d")
+            m.box(x - 0.45, x + 0.45, y - 0.45, y + 0.45, 2.7, slope_z(PX) - 1.0, P_WHITE, 14, skip="du")
+            collide("atap_los", x - 0.7, x + 0.7, y - 0.7, y + 0.7, 0, 28, "tiang")
+            m.beam((s * WX, y, slope_z(WX) - 0.7), (0, y, slope_z(0) - 0.7), 0.45, KAYU, 0.8, 16)  # rafter
+            m.box(*sorted((x, s * WX)), y - 0.2, y + 0.2, 22.6, 23.2, KAYU, 16, skip="lr")  # tie to the wall
+            for x1 in (17.0, 33.0):
+                m.beam((x, y, 23.2), (s * x1, y, slope_z(x1) - 0.9), 0.36, KAYU, cell=12)
+            m.beam((s * (WX - 0.2), y, 19.6), (s * 42.5, y, 22.7), 0.34, KAYU, cell=12)
             for d in (-1, 1):
-                if abs(y + d * 3.4) < HY:
-                    m.beam((x, y + d * 0.3, 20.2), (x, y + d * 3.4, slope_z(PX) - 1.1), 0.3, KAYU, cell=12)
-            if s > 0 and abs(y + ROOF_AT[1] - 23.5) > 1:  # the pendopo stands under that one
-                m.box(-PX, PX, y - 0.2, y + 0.2, 21.4, 22.0, KAYU, 16)
-            if abs(y + ROOF_AT[1] - 23.5) > 1:
-                m.beam((s * OX, y, 22.0), (s * OX, y, slope_z(OX) - 0.9), 0.36, KAYU, cell=12)
-                m.beam((s * OX, y, 22.0), (s * 17.5, y, slope_z(17.5) - 0.9), 0.3, KAYU, cell=12)
+                if not a < y + d * 3.8 < b:
+                    continue
+                m.beam((x, y + d * 0.3, 25.2), (x, y + d * 3.4, slope_z(PX) - 1.1), 0.32, KAYU, cell=12)
+            if open_row:
+                m.beam((s * OX, y, 23.0), (s * OX, y, slope_z(OX) - 0.9), 0.36, KAYU, cell=12)
+                m.beam((s * OX, y, 23.0), (s * 17.0, y, slope_z(17.0) - 0.9), 0.32, KAYU, cell=12)
+                m.beam((s * OX, y, 23.0), (0, y, slope_z(0) - 1.0), 0.32, KAYU, cell=12)
+                if s > 0:
+                    m.box(-PX, PX, y - 0.22, y + 0.22, 22.6, 23.2, KAYU, 16, skip="lr")
         # painted boards above the shops, scalloped along the top
-        x, n = s * (HX - 0.5), 9
+        x, n = s * (WX - 0.35), 9
         for i in range(n):
-            y0 = -39.4 - ROOF_AT[1] + i * 26.6 / 3 + 0.05
-            y0, y1 = max(y0, -HY), min(y0 + 26.6 / 3 - 0.1, HY)
+            y0, y1 = a + (b - a) * i / n + 0.05, a + (b - a) * (i + 1) / n - 0.05
             t = (CHILI, BIRU, JERUK, HIJAU)[(i + (s > 0) * 2) % 4]
             M["quad"](m, [(x, y0, 11.0), (x, y1, 11.0), (x, y1, 14.4), (x, y0, 14.4)], t, (-s, 0, 0), 12)
-            m.box(*sorted((x, x + s * 0.4)), y0, y1, 10.75, 11.0, P_WHITE, 10, skip="u")
+            m.box(*sorted((x, x + s * 1.2)), y0, y1, 10.75, 11.0, P_WHITE, 10, skip="u")
             w = (y1 - y0) / 6
             for k in range(6):
-                a = y0 + k * w
-                arc = [(x, a, 14.4), (x, a + w, 14.4), (x, a + w * 0.86, 14.95), (x, a + w * 0.5, 15.2), (x, a + w * 0.14, 14.95)]
+                c = y0 + k * w
+                arc = [(x, c, 14.4), (x, c + w, 14.4), (x, c + w * 0.86, 14.95), (x, c + w * 0.5, 15.2), (x, c + w * 0.14, 14.95)]
                 M["quad"](m, arc, t, (-s, 0, 0), 12)
-    # gable ends: boards above the front building and above the back wall
-    low = 21.6
-    xb = HX - (low - 16.3) / 0.38
-    for y in (-HY + 0.15, HY - 0.15):
-        for n in (-1, 1):
-            M["quad"](m, [(-xb, y, low), (xb, y, low), (OX, y, slope_z(OX) - 0.1), (-OX, y, slope_z(OX) - 0.1)], PAPAN, (0, n, 0), 10)
-            M["quad"](m, [(-JX, y, lift - 0.1), (JX, y, lift - 0.1), (0, y, top - 0.1)], LOUVRE, (0, n, 0), 5)
+    # gable walls over the front building and the back wall
+    for y, n, low in ((a, -1, 17.5), (b, 1, 21.9)):  # the front one goes down behind the roofs of the front shops
+        for d in (0, 0.3):
+            q = y + n * d
+            M["quad"](m, [(-WX - 0.3, q, low), (WX + 0.3, q, low), (WX + 0.3, q, slope_z(WX) - 0.2), (0, q, slope_z(0) - 0.2), (-WX - 0.3, q, slope_z(WX) - 0.2)],
+                      P_CREAM, (0, n if d else -n, 0), 14)
+        for x in (-30, -20, 20, 30):
+            for q, k in ((y - n * 0.05, -n), (y + n * 0.35, n)):
+                M["quad"](m, [(x - 2.6, q, 23.6), (x + 2.6, q, 23.6), (x + 2.6, q, 27.0), (x - 2.6, q, 27.0)], ROSTER, (0, k, 0), fit=True)
         for s in (-1, 1):
-            m.beam((s * HX, y, slope_z(HX)), (s * OX, y, slope_z(OX)), 0.4, KAYU, 0.8, 16)
-            m.beam((s * JX, y, lift), (0, y, top), 0.4, KAYU, 0.8, 12)
-    m.beam((0, -HY, top + 0.1), (0, HY, top + 0.1), 0.9, WUWUNG, 0.6, 16)
+            e = n * HY
+            m.beam((s * HX, e, slope_z(HX) - 0.1), (0, e, slope_z(0) - 0.1), 0.35, KAYU, 0.9, 16)
+            m.beam((s * HX, e, slope_z(HX) + 0.35), (0, e, slope_z(0) + 0.35), 0.8, WUWUNG, 0.4, 8)
+    m.box(-WX, WX, b, 40.3 - ROOF_AT[1], 21.9, 22.3, KAYU, 16, skip="lr")  # shelf between that wall and the back wall
+    m.beam((0, -HY, slope_z(0) + 0.15), (0, HY, slope_z(0) + 0.15), 1.1, WUWUNG, 0.8, 8)
     for x, y, z in HALL_LAMPS:  # a cable and an enamel shade; the game makes the bulb
         x, y = x - ROOF_AT[0], y - ROOF_AT[1]
-        up = slope_z(x) - 0.4 if abs(x) > OX else top - 0.6
-        m.box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, z + 0.9, up, IRON, 24, skip="du")
+        m.box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, z + 0.9, slope_z(x) - 0.3, IRON, 24, skip="du")
         m.prism((x, y, z + 0.1), 1.35, 0.3, 0.8, P_WHITE, 8)
     return m
 
 
 def atap_terang():
-    """The clear sheets of that roof: a mesh of their own, so the game can make them see-through and let the sun in."""
+    """The glass tiles of that roof: a mesh of their own, so the game can make them see-through and let the sun in."""
     m = M["Mesh"]()
     for s in (-1, 1):
-        for y0, y1, clear in hall_strips():
-            for x0, z0, x1, z1 in hall_planes() if clear else ():
-                p = [V(s * x0, y0, z0), V(s * x0, y1, z0), V(s * x1, y1, z1), V(s * x1, y0, z1)]
-                p = p if s > 0 else p[::-1]
-                m.poly(p, P_CREAM, 24)
-                m.poly([q - UP * 0.1 for q in reversed(p)], P_CREAM, 24)
+        for y in GLASS_Y:
+            patch(m, s, GLASS_X[1], GLASS_X[0], y - 1.4, y + 1.4, P_CREAM, 24, (P_CREAM, 24), -0.05)
     return m
 
 

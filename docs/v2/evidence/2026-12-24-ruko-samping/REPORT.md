@@ -4,11 +4,12 @@ Status: models, plan, builder and installer `LUNE-ONLY`; `UNVERIFIED` in Studio.
 - Six shops replace the flat painted sides: 26.6 wide, 12 deep, with a veranda, three kinds of roof and their own goods.
   Toko Tani & Pakan, Alat Tani and Pakaian are open (their goods exist in the game). Warteg, Buah & Sayur and Telur, Daging & Ikan wait
   for their feature behind a rolling door with the notice "Juragan sedang mudik".
-- One roof over the whole market (Ragun, after a photo of a covered pasar): `atap_los` + `atap_terang`, 96 x 75, 16 high at the shops and
-  37 at the ridge, on twelve posts. The clear sheets cast no shadow, so the sun falls in. The pendopo and the price board stay in sight.
-- Thirteen hanging lamps: their bulbs are named `Bohlam`, so `client/World/Lamps` lights them when it gets dark. No game script changed.
+- One tiled roof over the whole market (`atap_los`, glass tiles `atap_terang`), in the shops' own tiles: straight eaves at 24 studs, above
+  every shop, ridge at 37, twelve posts. Plastered walls with vents close the gaps to the shops, the front and the back (`atap_depan.jpg`).
+- Thirteen hanging lamps, parts named `Bohlam` with the attribute `Selalu`: `client/World/Lamps` keeps them on by day too, within the
+  light budget of the phone tier.
 - The shops are scenery for now: no prompt yet.
-- 26,648 triangles for all models together, 4,600 of them the roof (10,754 for the two flat sides), two atlases that the market already uses, no new texture.
+- 27,104 triangles for all models together, 5,056 of them the roof (10,754 for the two flat sides), two atlases that the market already uses, no new texture.
 - Layout: `assets/pasar_dalam/denah/denah.png`, data in `tata_letak.json`. The order board and the clothes stall are gone, the seed stall is two
   wide, and the produce stalls take turns at the daily order (proposal, no code).
 - The market grows from about 100 to 120 studs wide; its middle does not move. Five loose props beside the old walls left the plan.

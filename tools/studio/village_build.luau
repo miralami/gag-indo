@@ -855,7 +855,7 @@ function Builder.new(plan)
 			end
 			roof.Parent = k
 		end
-		-- client/World/Lamps lights every part of this name when it gets dark
+		-- client/World/Lamps lights every part of this name when it gets dark, and with "Selalu" by day too
 		for _, l in over.lamps do
 			local bulb = part(
 				k,
@@ -866,6 +866,7 @@ function Builder.new(plan)
 				Color3.fromRGB(255, 240, 205)
 			)
 			bulb.CanCollide, bulb.CastShadow = false, false
+			bulb:SetAttribute("Selalu", true)
 		end
 		return "shops " .. #plan.shops .. ", one roof, lamps " .. #over.lamps
 	end

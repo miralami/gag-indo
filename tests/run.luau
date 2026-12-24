@@ -63,6 +63,7 @@ local specs = {
 	require("./specs/jemuran_spec"),
 	require("./specs/lahan_spec"),
 	require("./specs/mesin_spec"),
+	require("./specs/mesin_model_spec"),
 	require("./specs/pesanan_spec"),
 	require("./specs/patroli_spec"),
 	require("./specs/seedfloor_spec"),

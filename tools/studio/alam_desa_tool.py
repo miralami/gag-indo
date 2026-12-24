@@ -13,7 +13,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-FILES = {"alam_desa": "ImportAlam", "pohon_variasi": "ImportPohon", "sawah": "ImportSawah", "halaman": "ImportHalaman"}
+FILES = {"alam_desa": "ImportAlam", "pohon_variasi": "ImportPohon", "sawah": "ImportSawah", "halaman": "ImportHalaman",
+         "ruko_samping": "ImportRuko"}
 MODULES = {"VillagePlanTool": "village_plan_d", "VillageBuildTool": "village_build", "VillageHorizonTool": "village_horizon",
            "VillageSawahTool": "village_sawah", "VillageInstallTool": "village_install", "VillageAlamTool": "village_alam"}
 

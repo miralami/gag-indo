@@ -785,6 +785,66 @@ function Builder.new(plan)
 		signText(parent, text, hubFrame(key) * CFrame.new(m:GetAttribute("Sign_" .. name)), size.X, size.Y, nil, ink)
 	end
 
+	local function shopsReady()
+		local set = ServerStorage:FindFirstChild("VillageSet")
+		for _, s in plan.shops or {} do
+			for _, name in { "ruko_" .. s.name, "isi_" .. s.name, s.door ~= "" and s.door or nil } do
+				if not (set and set:FindFirstChild(name)) then
+					return false
+				end
+			end
+		end
+		return plan.shops ~= nil
+	end
+
+	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
+	-- already; the other three wait behind a rolling door for their feature.
+	local FRONT_SIGNS =
+		{ ["BERAS & TELUR"] = "PULSA & TOKEN", ["PAKAIAN MURAH"] = "FOTOKOPI", ["BUAH LOKAL"] = "JAJANAN PASAR" }
+	function steps.pasar()
+		if not shopsReady() then
+			return "ruko_samping not installed, the old sides stay"
+		end
+		local k = desa("RukoPasar")
+		local pf = hubFrame("pasar")
+		local old = map.Desa:FindFirstChild("Hub")
+		for _, d in old and old:GetChildren() or {} do
+			local at3 = d:IsA("BasePart") and pf:PointToObjectSpace(d.Position)
+			-- the plaster, the wooden rail and the name boards that belonged to the flat sides
+			if d.Name == "pasar_samping" or at3 and math.abs(math.abs(at3.X) - 49) < 3 and math.abs(at3.Z) < 41 then
+				d:Destroy()
+			end
+		end
+		for _, d in old and old:GetDescendants() or {} do -- no two shops with the same trade
+			if d:IsA("TextLabel") and FRONT_SIGNS[d.Text] then
+				d.Text = FRONT_SIGNS[d.Text]
+			end
+		end
+		for _, s in plan.shops do
+			local cf = pf * CFrame.new(s.x, 0, s.z) * CFrame.Angles(0, math.rad(s.yaw), 0)
+			local function set(name, at2)
+				local m = tpl(name):Clone()
+				anchorAll(m)
+				m:PivotTo(at2)
+				m.Parent = k
+			end
+			set("ruko_" .. s.name, cf)
+			set("isi_" .. s.name, cf)
+			local dark = Color3.fromRGB(58, 34, 24)
+			local c = s.sign_at
+			-- white letters on the green cloth, dark ones on yellow and white
+			local ink = (s.name ~= "warteg" and s.name ~= "pakaian") and dark or nil
+			signText(k, s.sign, cf * CFrame.new(c[1], c[2], c[3]), 11, 1.7, nil, ink)
+			if s.door ~= "" then
+				local door = cf * CFrame.new(0, 0.5, s.face - 0.05)
+				set(s.door, door)
+				local side = s.door == "pintu_kanan" and -6.2 or 6.2
+				signText(k, "JURAGAN SEDANG MUDIK", door * CFrame.new(side, 5.3, 0.2), 4.8, 1.9, nil, dark)
+			end
+		end
+		return "shops " .. #plan.shops
+	end
+
 	function steps.hubs()
 		remember()
 		local k = desa("Hub")
@@ -844,7 +904,8 @@ function Builder.new(plan)
 			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)
 		end
 
-		for _, side in { 1, -1 } do
+		-- the flat painted sides, only until the six shops of assets/ruko_samping are installed
+		for _, side in shopsReady() and {} or { 1, -1 } do
 			local wall = tpl("pasar_samping"):Clone()
 			anchorAll(wall)
 			wall:PivotTo(pf * CFrame.new(side * 50.4, 0, -0.5) * CFrame.Angles(0, side == 1 and 0 or math.pi, 0))

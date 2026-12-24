@@ -87,6 +87,19 @@ def lua(v, depth=0):
     return "{\n" + "".join(f"{pad}{i},\n" for i in items) + "\t" * depth + "}"
 
 
+SHOP_NAMES = {"warteg": "WARTEG MURAH MERIAH", "buah": "BUAH & SAYUR", "daging": "TELUR DAGING IKAN",
+              "tani": "TOKO TANI & PAKAN", "alat": "ALAT TANI", "pakaian": "PAKAIAN"}
+
+
+def shops():
+    """The six shops on the sides of the market, in the market's own frame (z towards the gate)."""
+    with open(os.path.join(C.ROOT, "assets", "ruko_samping", "boxes.json"), encoding="utf-8") as f:
+        b = json.load(f)
+    return [{"name": n, "sign": SHOP_NAMES[n], "x": x, "z": -y, "yaw": yaw, "face": -b["faces"][n], "door": b["closed"].get(n, ""),
+             "sign_at": next(q["centre"] for q in b["boards"] if q["item"] == "ruko_" + n and q["name"] == "nama")}
+            for n, (x, y, yaw) in b["places_blender_xy_yaw"].items()]
+
+
 def water_things(plan):
     """Sluice gates, a second footbridge, and the hut and scarecrows in the rice (issue #30, PR 3)."""
     water = plan["water"]
@@ -150,6 +163,11 @@ def main():
                      if t["kind"] == "halte" or clear(t["x"], t["z"], C.PROP_R[t["kind"]])]
     # the drawing's loose pieces of bamboo fence stood along the roads and fenced nothing in; house yards have their own
     plan["props"] = [t for t in plan["props"] if t["kind"] != "pagar_bambu"]
+    # the shops on the market's sides stand where these leaned against its wall
+    m = plan["hubs"]["pasar"]
+    market = C.rect(m["x"], m["z"], 122, 81, m["yaw"])
+    for k, r in (("props", C.PROP_R), ("trees", C.TREE_R)):
+        plan[k] = [t for t in plan[k] if gap((t["x"], t["z"]), market) >= r[t["kind"]]]
     # a water jar belongs to somebody: only within 40 studs of a standing house or a village building
     homes = [(h["x"], h["z"]) for h in plan["houses"][:HOUSES] + list(plan["hubs"].values())]
     plan["props"] = [t for t in plan["props"] if t["kind"] != "gentong" or min(math.dist((t["x"], t["z"]), h) for h in homes) <= 40]
@@ -192,6 +210,7 @@ def main():
     out["rice"] = plan["sawah_petak"]
     out["stops"] = plan["stops"]
     out["keep"] = keep
+    out["shops"] = shops()
     out["packs"] = {k: v["items"] for k, v in Y.PACKS.items()}
     out["yards"] = Y.place(plan, D.PLOT)
     for g in Y.road_gaps(plan, D.PLOT, out["yards"]):

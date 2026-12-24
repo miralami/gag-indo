@@ -1,0 +1,63 @@
+--!nocheck
+-- The shops on the sides of the Pasar (assets/ruko_samping, issue #13): complete, side by side, nothing in their way.
+
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local serde = require("@lune/serde")
+
+return function(t)
+	local expect = t.expect
+
+	t:describe("Market shops", function()
+		local plan, boxes
+		t:beforeEach(function()
+			plan = plan or luau.load(fs.readFile("tools/studio/village_plan_d.luau"))()
+			boxes = boxes or serde.decode("json", fs.readFile("assets/ruko_samping/boxes.json"))
+		end)
+
+		t:it("has a building, goods, a name and, when closed, a door for every shop", function()
+			expect(#plan.shops):toEqual(6)
+			local open = 0
+			for _, s in plan.shops do
+				expect(boxes.stats["ruko_" .. s.name] ~= nil and boxes.stats["isi_" .. s.name] ~= nil):toEqual(true)
+				expect(#s.sign > 0):toEqual(true)
+				if s.door == "" then
+					open += 1
+				else
+					expect(boxes.stats[s.door] ~= nil):toEqual(true)
+				end
+			end
+			expect(open):toEqual(3)
+		end)
+
+		t:it("lets nobody and nothing stand inside a shop", function()
+			local h = plan.hubs.pasar
+			local a = math.rad(h.yaw)
+			local function clear(x, z, r)
+				local dx, dz = x - h.x, z - h.z
+				local lx = dx * math.cos(a) - dz * math.sin(a)
+				local lz = dx * math.sin(a) + dz * math.cos(a)
+				local ex, ez = math.max(math.abs(lx) - 60, 0), math.max(math.abs(lz) - 40, 0)
+				return math.abs(lx) < 48 or math.sqrt(ex * ex + ez * ez) > (r or 0)
+			end
+			for _, list in { plan.props, plan.trees, plan.people, plan.grass, plan.signs, plan.yards } do
+				for _, q in list do
+					expect(clear(q.x, q.z)):toEqual(true)
+				end
+			end
+			for _, l in plan.lamps do
+				expect(clear(l[1], l[2])):toEqual(true)
+			end
+			for _, r in plan.roads do
+				for i = 1, #r.points - 1 do
+					local p, q = r.points[i], r.points[i + 1]
+					for k = 0, 10 do
+						expect(clear(p[1] + (q[1] - p[1]) * k / 10, p[2] + (q[2] - p[2]) * k / 10, r.width / 2)):toEqual(
+							true
+						)
+					end
+				end
+			end
+		end)
+	end)
+end

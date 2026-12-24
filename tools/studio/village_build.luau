@@ -905,6 +905,64 @@ function Builder.new(plan)
 		end
 	end
 
+	-- The yard behind the market (assets/halaman_pasar): loading dock with its truck, motorbike parking, rubbish bin.
+	local function marketYard(k)
+		local yard, set = plan.market_yard, ServerStorage.VillageSet
+		for _, m in yard and yard.models or {} do
+			if not set:FindFirstChild(m.name) then
+				return "yard not installed: " .. m.name
+			end
+		end
+		if not yard then
+			return "no yard in this plan"
+		end
+		local top = GROUND + 0.1
+		-- plants of an earlier plan that would stand on the cement or lean over it (a bamboo clump is 4 wide); the step "trees" follows the new plan by itself
+		local plants = map.Desa:FindFirstChild("Pohon")
+		for _, d in plants and plants:GetChildren() or {} do
+			local at3 = d:IsA("PVInstance") and d:GetPivot().Position
+			for _, s in yard.slabs do
+				if at3 and at3.X > s[1] - 4 and at3.X < s[2] + 4 and at3.Z > s[3] and at3.Z < s[4] + 4 then
+					d:Destroy()
+					break
+				end
+			end
+		end
+		for _, s in yard.slabs do
+			part(
+				k,
+				"SemenHalaman",
+				Vector3.new(s[2] - s[1], 1, s[4] - s[3]),
+				CFrame.new((s[1] + s[2]) / 2, top - 0.5, (s[3] + s[4]) / 2),
+				M.Concrete,
+				Color3.fromRGB(176, 174, 166)
+			)
+		end
+		for _, m in yard.models do
+			place(tpl(m.name), k, m.x, m.z, m.yaw, nil, top)
+			if m.sign ~= "" then
+				local c = m.sign_at
+				local cf = yawFrame(m.x, m.z, m.yaw, top) * CFrame.new(c[1], c[2], c[3])
+				signText(k, m.sign, cf, c[4], c[5], nil, Color3.fromRGB(45, 35, 28))
+			end
+		end
+		for _, q in yard.motors do
+			place(tpl("motor_bebek"), k, q.x, q.z, q.yaw, 5.7, top)
+		end
+		for _, l in yard.lamps do
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.7, 0.7, 0.7),
+				CFrame.new(l[1], top + l[2] - 0.2, l[3]),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+		end
+		return "yard " .. #yard.models .. ", motorbikes " .. #yard.motors
+	end
+
 	function steps.pasar()
 		if not shopsReady() then
 			return "ruko_samping not installed, the old sides stay"
@@ -977,7 +1035,14 @@ function Builder.new(plan)
 			bulb.CanCollide, bulb.CastShadow = false, false
 			bulb:SetAttribute("Selalu", true)
 		end
-		return "shops " .. #plan.shops .. ", one roof, lamps " .. #over.lamps .. ", " .. marketInside(k, pf)
+		return "shops "
+			.. #plan.shops
+			.. ", one roof, lamps "
+			.. #over.lamps
+			.. ", "
+			.. marketInside(k, pf)
+			.. ", "
+			.. marketYard(k)
 	end
 
 	function steps.hubs()

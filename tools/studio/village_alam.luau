@@ -15,7 +15,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Alam = {}
 Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
 -- files the map can do without: the old look stays until they are imported
-Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true }
+Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true }
 local QUARTERS = { 0, 90, 180, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
@@ -282,6 +282,9 @@ function Alam.rapikan()
 		pasar_muka = function(...)
 			return Install.more("ImportPasarMuka", ...)
 		end,
+		halaman_pasar = function(...)
+			return Install.more("ImportHalamanPasar", ...)
+		end,
 	}
 	local n = 0
 	for name in piles do
@@ -336,10 +339,11 @@ function Alam.pasar(sure)
 			"impor dulu assets/" .. name .. "/" .. name .. ".glb lewat File > Import 3D, lalu jalankan rapikan()"
 		)
 	end
-	-- the footpath beside the market moved over for the verandas: only that strip of ground is drawn again
+	-- the footpath beside the market moved over for the verandas, and the yard behind it is paved: only that ground is
+	-- drawn again
 	local _, Builder, plan = tools()
 	assert(#others() == 0 or sure == true, "ada orang lain di place ini: " .. table.concat(others(), ", "))
-	print("[alam desa] tanah di samping pasar: " .. Builder.new(plan).terrain(0, 128))
+	print("[alam desa] tanah di samping pasar: " .. Builder.new(plan).terrain(-64, 128))
 	Alam.bangun(sure, { "pasar", "street" })
 end
 

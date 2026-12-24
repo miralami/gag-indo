@@ -100,6 +100,62 @@ return function(t)
 			end
 		end)
 
+		t:it("leaves room to walk behind the market, from the lane to the dock, the bikes and the bin", function()
+			local yard = plan.market_yard
+			local shapes = serde.decode("json", fs.readFile("assets/halaman_pasar/boxes.json")).colliders
+			expect(#yard.models):toEqual(5)
+			-- a person of radius 1.2 at this spot: on the cement and against nothing solid
+			local function free(x, z)
+				local paved = false
+				for _, s in yard.slabs do
+					paved = paved or (x >= s[1] and x <= s[2] and z >= s[3] and z <= s[4])
+				end
+				for _, m in yard.models do
+					local a = math.rad(m.yaw)
+					local dx, dz = x - m.x, z - m.z
+					local lx = dx * math.cos(a) - dz * math.sin(a)
+					local lz = dx * math.sin(a) + dz * math.cos(a)
+					for _, b in shapes[m.name] do
+						local near = math.abs(lx - b.centre[1]) < b.size[1] / 2 + 1.2
+						-- what is over the head or is a step does not stop anybody
+						local stops = b.centre[2] - b.size[2] / 2 < 5 and b.name ~= "tangga"
+						if near and stops and math.abs(lz - b.centre[3]) < b.size[3] / 2 + 1.2 then
+							return false
+						end
+					end
+				end
+				for _, q in yard.motors do
+					if math.abs(x - q.x) < 2 and math.abs(z - q.z) < 4.7 then
+						return false
+					end
+				end
+				return paved
+			end
+			local seen, todo = {}, { { 57, 109 } } -- where the footpath meets the yard
+			expect(free(57, 109)):toEqual(true)
+			while #todo > 0 do
+				local p = table.remove(todo)
+				local key = p[1] .. "," .. p[2]
+				if not seen[key] and free(p[1], p[2]) then
+					seen[key] = true
+					for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+						table.insert(todo, { p[1] + d[1], p[2] + d[2] })
+					end
+				end
+			end
+			expect(seen["46,88"]):toEqual(true) -- the steps of the dock
+			expect(seen["0,86"]):toEqual(true) -- the middle of the wall
+			expect(seen["-26,97"]):toEqual(true) -- the bike parking
+			expect(seen["-50,92"] or seen["-50,93"]):toEqual(true) -- the front of the bin
+			for _, list in { plan.props, plan.trees, plan.grass } do
+				for _, q in list do
+					for _, s in yard.slabs do
+						expect(q.x > s[1] and q.x < s[2] and q.z > s[3] and q.z < s[4]):toEqual(false)
+					end
+				end
+			end
+		end)
+
 		t:it("lets nobody and nothing stand inside a shop", function()
 			local h = plan.hubs.pasar
 			local a = math.rad(h.yaw)

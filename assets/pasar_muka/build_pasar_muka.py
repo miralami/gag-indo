@@ -791,19 +791,11 @@ def back():
         B.box(x - 0.5, x + 0.5, 42.6, 43.6, 32.8, 34.6, WUWUNG, 4, top=0.15)
     B.box(-17.6, 17.6, y, 44.1, 6.0, 11.8, KAYU, 8, skip="f")
     B.box(-17.0, 17.0, 44.1, 44.35, 6.4, 11.4, SIGN, skip="f", fit="b")
-    for x in (-43.75, -31.25, 31.25, 43.75):
+    for x in (-43.75, 31.25, 43.75):
         shutters(B, x, y, 6.2, 9.6, 8.0, face=1)
-    for i, x in enumerate((-37.5, -25.0, 25.0, 37.5)):
-        t = BANNER_R if i in (1, 2) else BANNER_Y
-        B.cloth([(x + 1.2, 44.9, 4.4), (x - 1.2, 44.9, 4.4), (x - 1.2, 44.9, 12.4), (x + 1.2, 44.9, 12.4)], t)
-        B.box(x - 1.5, x + 1.5, 44.4, 45.1, 12.3, 12.7, KAYU)
-    # goods stacked along the wall
-    for x, t in ((-33.5, CHILI), (-30.6, JERUK), (30.8, SAYUR), (45.5, JERUK)):
-        B.box(x - 1.3, x + 1.3, 44.3, 46.1, 0, 1.1, PAPAN, 5, skip="d")
-        B.box(x - 1.15, x + 1.15, 44.45, 45.95, 0.8, 1.4, t, 3, skip="d", top=0.82)
-    for x in (-46.5, -22.0, 22.0, 34.0):
-        B.prism((x, 45.3, 0), 0.9, 1.05, 1.4, RATAN, 7, cap=False)
-        B.prism((x, 45.3, 1.4), 1.05, 0.35, 0.8, RATAN, 7)
+    # rolling door of the loading dock (assets/halaman_pasar), whose platform is 2 studs high
+    B.box(-36.0, -26.5, y, y + 0.25, 1.9, 9.6, DOOR_B, skip="lrduf", fit="b")
+    B.box(-36.3, -26.2, y, y + 0.5, 9.4, 10.4, IRON, 8, skip="f")
 
 
 # ---------------------------------------------------------------------------------------------

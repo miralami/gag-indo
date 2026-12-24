@@ -147,6 +147,25 @@ def market_stalls():
     return out + [{"name": "lampu_gantung", "x": x, "y": up, "z": -y, "yaw": 0, "sign": ""} for x, y, up in layout["lampu"]]
 
 
+YARD_WALL = 43.6  # from the middle of the market to the outside of its back wall
+YARD_NAMES = {"bongkar_muat": "BONGKAR MUAT", "truk_sayur": "DOA IBU", "parkir_pasar": "PARKIR MOTOR", "bak_sampah": "DILARANG BUANG SAMPAH"}
+
+
+def market_yard(plan):
+    """The yard behind the market (assets/halaman_pasar), on the map: its models, motorbikes, cement and lamps."""
+    with open(os.path.join(C.ROOT, "assets", "halaman_pasar", "boxes.json"), encoding="utf-8") as f:
+        b = json.load(f)
+    m = plan["hubs"]["pasar"]
+    x0, z0 = m["x"], m["z"] + YARD_WALL  # the market looks north, so its back is on the south
+    boards = {q["item"]: q for q in b["boards"]}
+    return {"models": [{"name": n, "x": x0 + x, "z": z0 - y, "yaw": yaw, "sign": YARD_NAMES.get(n, ""),
+                        "sign_at": boards[n]["centre"] + boards[n]["size"] if n in boards else []}
+                       for n, (x, y, yaw) in b["places"].items()],
+            "motors": [{"x": x0 + x, "z": z0 - y, "yaw": yaw} for x, y, yaw in b["motors"]],
+            "slabs": [[x0 + a, x0 + c, round(z0 - e, 2), round(z0 - d, 2)] for a, c, d, e in b["slabs"]],
+            "lamps": [[x0 + x, h, z0 - y] for x, y, h in b["lamps"]]}
+
+
 def side_lane(plan):
     """The footpath along the market makes room for the shops' veranda (which ends 65 studs from the middle)."""
     lane = next(r for r in plan["roads"] if r["name"] == "gang_selatan")
@@ -200,6 +219,14 @@ def main():
     market = C.rect(m["x"], m["z"], 132, 81, m["yaw"])
     for k, r in (("props", C.PROP_R), ("trees", C.TREE_R)):
         plan[k] = [t for t in plan[k] if gap((t["x"], t["z"]), market) >= r[t["kind"]]]
+    # and nothing grows or lies about in the yard behind it, which is paved
+    yard = market_yard(plan)
+    for x0, x1, z0, z1 in yard["slabs"]:
+        q = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        plan["areas"].append({"kind": "paving", "name": "belakang_pasar", "points": [list(v) for v in q]})
+        for k, r in (("props", C.PROP_R), ("trees", C.TREE_R)):
+            plan[k] = [t for t in plan[k] if gap((t["x"], t["z"]), q) >= r[t["kind"]]]
+        plan["lamps"] = [t for t in plan["lamps"] if gap((t[0], t[1]), q) > 0.8]
     # a water jar belongs to somebody: only within 40 studs of a standing house or a village building
     homes = [(h["x"], h["z"]) for h in plan["houses"][:HOUSES] + list(plan["hubs"].values())]
     plan["props"] = [t for t in plan["props"] if t["kind"] != "gentong" or min(math.dist((t["x"], t["z"]), h) for h in homes) <= 40]
@@ -245,6 +272,7 @@ def main():
     out["shops"] = shops()
     out["market_roof"] = market_roof()
     out["market_stalls"] = market_stalls()
+    out["market_yard"] = yard
     out["packs"] = {k: v["items"] for k, v in Y.PACKS.items()}
     out["yards"] = Y.place(plan, D.PLOT)
     for g in Y.road_gaps(plan, D.PLOT, out["yards"]):

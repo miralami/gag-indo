@@ -43,6 +43,9 @@ return function(t, Env, Fakes)
 				readyTiles = function()
 					return table.clone(ready)
 				end,
+				plantAuto = function(_, limit)
+					return math.min(limit, 3)
+				end,
 				harvestToStorage = function(_, index)
 					if not hasReady(index) then
 						return false
@@ -59,6 +62,9 @@ return function(t, Env, Fakes)
 				capacity = function()
 					return 40
 				end,
+				haul = function(_, limit)
+					return limit
+				end,
 			})
 			env:mock("server/Economy/EconomyService", {
 				trySpend = function(_, amount)
@@ -70,6 +76,9 @@ return function(t, Env, Fakes)
 					return true
 				end,
 				sync = function() end,
+				hasRank = function(d, rank)
+					return d.rank == rank
+				end,
 			})
 
 			WorkerService = env:require("server/Farm/WorkerService")
@@ -122,6 +131,38 @@ return function(t, Env, Fakes)
 				expect(WorkerService.hire(player)):toBe(true)
 				expect(data.cash):toBe(1000)
 				expect(notify.keys(player)):toContain("n_worker_hired_auto")
+			end)
+		end)
+
+		t:describe("jobs", function()
+			t:it("hires the planter and the carrier apart from the harvester, from Petani on", function()
+				expect(WorkerService.hire(player, "tanam")):toBe(false)
+				data.rank = "petani"
+				expect(WorkerService.hire(player, "tanam")):toBe(true)
+				expect(WorkerService.hire(player, "tanam")):toBe(false)
+				expect(WorkerService.hire(player, "angkut")):toBe(true)
+				expect(WorkerService.hire(player, "ronda")):toBe(false)
+				expect(WorkerService.hire(player, {})):toBe(false)
+				expect(WorkerService.active(data)):toBe(false)
+				expect(data.cash):toBe(1000 - 2 * Worker.hireCost)
+			end)
+
+			t:it("pays the wage per item, only while the shift lasts and money is left", function()
+				data.rank = "petani"
+				WorkerService.hire(player, "tanam")
+				WorkerService.hire(player, "angkut")
+				local cash = data.cash
+				local planted, hauled = WorkerService.tickHelpers(player)
+				expect(planted):toBe(3)
+				expect(hauled):toBe(Worker.jobs.angkut.items)
+				expect(cash - data.cash):toBe((3 + hauled) * Worker.wagePerItem)
+				data.cash = 0
+				planted, hauled = WorkerService.tickHelpers(player)
+				expect(planted + hauled):toBe(0)
+				data.cash = 100
+				env:advance(Worker.hireSeconds + 1)
+				planted, hauled = WorkerService.tickHelpers(player)
+				expect(planted + hauled):toBe(0)
 			end)
 		end)
 

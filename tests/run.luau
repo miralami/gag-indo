@@ -63,6 +63,7 @@ local specs = {
 	require("./specs/jemuran_spec"),
 	require("./specs/lahan_spec"),
 	require("./specs/mesin_spec"),
+	require("./specs/pesanan_spec"),
 	require("./specs/seedfloor_spec"),
 	require("./specs/npcfactory_spec"),
 	require("./specs/decor_spec"),
@@ -167,7 +168,7 @@ local specs = {
 -- `--timing` prints a full per-spec table; without it only the slowest rows print. The first
 -- non-flag argument is still the name filter, so existing `lune run tests/run -- economy` usage
 -- keeps working.
--- `--shard=2/4` runs every fourth spec file, from the second: tools/test_all.sh runs the four parts side by side.
+-- `--shard=2/4` runs every fourth spec file, from the second: tools/test_all.sh runs all parts side by side.
 local shard, shards = 1, 1
 local filter
 local showTiming = false

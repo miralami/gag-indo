@@ -13,4 +13,14 @@ Worker.wagePerItem = 2 -- deducted per harvested item
 Worker.intervalSeconds = 20 -- between passes
 Worker.maxItemsPerPass = 5
 
+-- One farm hand per job, each hired for his own shift. `key` is where the end of the shift lives in `data.worker`.
+--   panen   ripe crops to the gudang     tanam   seeds from the bag into empty slots     angkut   sack to the gudang
+-- They bridge the time between doing it by hand and owning the machine for it (Config/Mesin).
+Worker.jobOrder = { "panen", "tanam", "angkut" }
+Worker.jobs = {
+	panen = { key = "hiredUntil", items = Worker.maxItemsPerPass },
+	tanam = { key = "tanamUntil", items = 5, rank = "petani" },
+	angkut = { key = "angkutUntil", items = 10, rank = "petani" },
+} :: { [string]: { key: string, items: number, rank: string? } }
+
 return Worker

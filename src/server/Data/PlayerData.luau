@@ -10,7 +10,7 @@
 --   v4  the drying floor: jemuran = { stacks, sun }.
 --   v5  land bought behind the yard: landOwned = number of pieces (Config/Lahan).
 --   v6  a tile became one plant: tilesOwned counts slots (D31).
---   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board.
+--   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board, a farm hand per job.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -64,8 +64,8 @@ local TEMPLATE = {
 	tools = {},
 	-- Toko Bibit shelves (v2 PLAN §3.4): deterministic per restock cycle, per player.
 	shop = { cycle = 0, restockAt = 0, musim = "", stock = {} },
-	-- Hired buruh tani (v2 PLAN §3.4): unix time the shift ends.
-	worker = { hiredUntil = 0 },
+	-- Hired buruh tani (v2 PLAN §3.4): unix time the shift ends, one per job (Config/Worker).
+	worker = { hiredUntil = 0, tanamUntil = 0, angkutUntil = 0 },
 	gudang = { capacity = GameConfig.gudangBaseCapacity, stacks = {} },
 	-- Drying floor (Config/Jemuran): produce stacks and the seconds of sun they have had.
 	jemuran = { stacks = {}, sun = 0 },
@@ -294,6 +294,11 @@ local function migrate(data)
 		if type(data.pesanan) ~= "table" then
 			data.pesanan = { list = {}, nextAt = 0, serial = 0 }
 		end
+		if type(data.worker) ~= "table" then
+			data.worker = { hiredUntil = 0 }
+		end
+		data.worker.tanamUntil = finiteNumber(data.worker.tanamUntil)
+		data.worker.angkutUntil = finiteNumber(data.worker.angkutUntil)
 		data.version = 7
 	end
 end

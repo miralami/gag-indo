@@ -14,8 +14,10 @@ local NAMES = {
 	"Storage_Withdraw", -- () -- move everything back to the sack
 	"Tool_Buy", -- (lineId: string) -- buy the next tier of one tool
 	"Mesin_Buy", -- (lineId: string) -- buy the next machine of one line (Config/Mesin)
+	"Pesanan_Send", -- (orderId: number) -- send goods on an order (Config/Pesanan)
+	"Pesanan_Reject", -- (orderId: number) -- take an untouched order off the board
 	"Mesin_Toggle", -- (lineId: string) -- switch an automatic machine on or off
-	"Worker_Hire", -- () -- hire the buruh tani for one shift
+	"Worker_Hire", -- (job: "panen"|"tanam"|"angkut"?) -- hire a buruh tani for one shift (Config/Worker)
 	"Market_Sell", -- (cropId: "all", channel: "pasar"|"gelap")
 	"Cheat_Apply", -- (cheatId: string, tile: number?, targetUserId: number?)
 	"Bribe_RT", -- ()

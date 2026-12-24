@@ -18,9 +18,12 @@ local MesinConfig = require(Shared.Config.Mesin)
 local WorkerConfig = require(Shared.Config.Worker)
 local PinjolConfig = require(Shared.Config.Pinjol)
 local QuestsConfig = require(Shared.Config.Quests)
+local PesananConfig = require(Shared.Config.Pesanan)
 local Strings = require(Shared.Strings)
 local Visuals = require(Shared.Config.Visuals)
 local Remotes = require(Shared.Remotes)
+local Produce = require(Shared.Produce)
+local Tiers = require(Shared.Config.Tiers)
 local Audio = require(script.Parent.Parent.Audio)
 local ClientState = require(script.Parent.Parent.State)
 local NavBridge = require(script.Parent.NavBridge)
@@ -599,6 +602,12 @@ local function buildDevice(ctx: any)
 			.. tostring(player:GetAttribute("WorkerActive"))
 			.. "|"
 			.. tostring(cash() >= WorkerConfig.hireCost)
+			.. "|"
+			.. tostring(player:GetAttribute("Rank"))
+		for _, job in WorkerConfig.jobOrder do
+			local untilAt = player:GetAttribute("WorkerUntil_" .. job) or 0
+			sig ..= "|" .. tostring(untilAt > os.time())
+		end
 		for _, cropId in Crops.order do
 			sig ..= "|" .. tostring(ReplicatedStorage:GetAttribute("Market_" .. cropId))
 		end
@@ -639,35 +648,39 @@ local function buildDevice(ctx: any)
 		})
 
 		Kit.section(page, t("phone_buruh"), nextOrder(), "worker")
-		local minutes = math.floor(WorkerConfig.hireSeconds / 60)
-		if player:GetAttribute("WorkerActive") == true then
-			Kit.row({
-				parent = page,
-				order = nextOrder(),
-				icon = "hat",
-				title = t("phone_buruh"),
-				subtitle = t("phone_buruh_active", os.date("%H:%M", player:GetAttribute("WorkerUntil") or 0)),
-				stripe = "owned",
-			})
-		else
+		for _, job in WorkerConfig.jobOrder do
+			local def = WorkerConfig.jobs[job]
+			local untilAt = if job == "panen"
+				then (if player:GetAttribute("WorkerActive") then player:GetAttribute("WorkerUntil") or 0 else 0)
+				else player:GetAttribute("WorkerUntil_" .. job) or 0
+			local working = if job == "panen" then player:GetAttribute("WorkerActive") == true else untilAt > os.time()
+			local locked = def.rank ~= nil and not hasRank(def.rank)
 			local short = WorkerConfig.hireCost - cash()
+			local subtitle = t("kit_worker_" .. job)
+			if working then
+				subtitle = t("phone_buruh_active", os.date("%H:%M", untilAt))
+			elseif not locked and short > 0 then
+				subtitle = t("kit_need_cash", Strings.formatNumber(short, activeLang))
+			end
 			Kit.row({
 				parent = page,
 				order = nextOrder(),
 				icon = "hat",
-				title = t("phone_buruh"),
-				subtitle = if short > 0
-					then t("kit_need_cash", Strings.formatNumber(short, activeLang))
-					else t("kit_worker_sub", minutes),
-				subtitleColor = if short > 0 then Kit.boldColor("alert") else nil,
-				value = rp(WorkerConfig.hireCost),
-				action = {
-					kind = if short > 0 then "disabled" else "primary",
-					text = t("kit_hire"),
-					onClick = function()
-						Remotes.Worker_Hire:FireServer()
-					end,
-				},
+				title = t("buruh_" .. job),
+				subtitle = subtitle,
+				subtitleColor = if not working and not locked and short > 0 then Kit.boldColor("alert") else nil,
+				value = if working then nil else rp(WorkerConfig.hireCost),
+				action = if working
+					then nil
+					elseif locked then { kind = "locked", text = t("rank_" .. def.rank) }
+					else {
+						kind = if short > 0 then "disabled" else "primary",
+						text = t("kit_hire"),
+						onClick = function()
+							Remotes.Worker_Hire:FireServer(job)
+						end,
+					},
+				stripe = if working then "owned" else nil,
 			})
 		end
 
@@ -1079,11 +1092,80 @@ local function buildDevice(ctx: any)
 	end
 
 	---------------------------------------------------------------- tugas
+	-- How many items the player could send on one order right now: common, clean, raw or processed as asked.
+	local function orderStock(order): number
+		local gudang = ClientState.get("gudang")
+		local total = 0
+		for _, sack in { gudang and gudang.stacks or {}, ClientState.get("produce") or {} } do
+			for _, stack in sack do
+				if
+					stack.crop == order.crop
+					and not Produce.isHot(stack)
+					and not Tiers.isRare(stack.tier)
+					and Produce.hasTrait(stack, "olahan") == order.olahan
+				then
+					total += stack.count
+				end
+			end
+		end
+		return total
+	end
+
+	local function renderPesanan(page: Instance, nextOrder: () -> number)
+		local orders = ClientState.get("pesanan")
+		Kit.section(page, t("pesanan_title"), nextOrder(), "report")
+		local list = orders and orders.list or {}
+		if #list == 0 then
+			Kit.empty(page, nextOrder(), "report", t("pesanan_empty"), t("pesanan_empty_sub"))
+			return
+		end
+		for _, order in list do
+			local left = order.count - order.sent
+			local have = math.min(orderStock(order), left)
+			local what = t("crop_" .. order.crop) .. (if order.olahan then " · " .. t("trait_olahan") else "")
+			Kit.row({
+				parent = page,
+				order = nextOrder(),
+				icon = "crop_" .. order.crop,
+				title = t("pesanan_row", what, order.count),
+				subtitle = t(
+					"pesanan_sub",
+					t("pesanan_" .. order.from),
+					math.max(0, math.ceil((order.endsAt - os.time()) / 60))
+				),
+				progress = { value = order.sent + have, max = order.count },
+				value = rp(order.reward),
+				action2 = if order.sent == 0
+					then {
+						kind = "secondary",
+						text = t("pesanan_reject"),
+						onClick = function()
+							Remotes.Pesanan_Reject:FireServer(order.id)
+						end,
+					}
+					else nil,
+				action = {
+					kind = if have >= left then "reward" elseif have > 0 then "primary" else "disabled",
+					text = t("pesanan_send"),
+					onClick = function()
+						Remotes.Pesanan_Send:FireServer(order.id)
+					end,
+				},
+				stripe = if have >= left then "claimable" else nil,
+			})
+		end
+	end
+
 	local function tugasSignature(): string
 		local sig = tostring(player:GetAttribute("LoginStreak")) .. "|" .. tostring(player:GetAttribute("LoginClaimed"))
 		local qData = ClientState.get("quests") or {}
 		for taskId, task in qData.tasks or {} do
 			sig ..= "|" .. taskId .. ":" .. tostring(task.progress) .. ":" .. tostring(task.done)
+		end
+		local orders = ClientState.get("pesanan")
+		for _, order in orders and orders.list or {} do
+			local have = orderStock(order)
+			sig ..= `|p{order.id}:{order.sent}:{have}:{math.ceil((order.endsAt - os.time()) / 60)}`
 		end
 		return sig
 	end
@@ -1161,6 +1243,10 @@ local function buildDevice(ctx: any)
 				},
 				stripe = if ready then "claimable" elseif task.done then "owned" else nil,
 			})
+		end
+
+		if PesananConfig.enabled and hasRank(PesananConfig.rank) then
+			renderPesanan(page, nextOrder)
 		end
 
 		Kit.section(page, t("lb_title"), nextOrder(), "trophy")

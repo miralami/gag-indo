@@ -22,6 +22,7 @@ State.SECTIONS = {
 	"tools",
 	"gudang",
 	"debt",
+	"pesanan",
 	"quests",
 	"almanak",
 	"story",
@@ -72,6 +73,8 @@ function State.section(data, name: string): any
 		}
 	elseif name == "debt" then
 		return copyDeep(data.debt or {})
+	elseif name == "pesanan" then
+		return copyDeep(data.pesanan or {})
 	elseif name == "quests" then
 		return copyDeep(data.quests or {})
 	elseif name == "almanak" then

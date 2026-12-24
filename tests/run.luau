@@ -104,6 +104,7 @@ local specs = {
 	require("./specs/map_v2_spec"),
 	require("./specs/path_line_spec"),
 	require("./specs/motor_ride_spec"),
+	require("./specs/football_spec"),
 	require("./specs/tile_soil_spec"),
 	require("./specs/season_admin_failure_spec"),
 	require("./specs/cosmetics_leaderboard_failure_spec"),

@@ -4,7 +4,7 @@
 
 local LampPlan = {}
 
-export type Kind = "street" | "torch" | "hub" | "window" | "hall" | "campfire"
+export type Kind = "street" | "torch" | "hub" | "window" | "hall" | "campfire" | "stall" | "glow"
 
 -- Lit from this level up: the first number is the earliest lamp of its kind, the second the last one. Windows come on
 -- after the street and go dark after midnight, when people sleep.
@@ -14,7 +14,9 @@ local RANGE: { [Kind]: { number } } = {
 	street = { 0.1, 0.45 },
 	window = { 0.55, 0.95 },
 	hall = { 0, 0 }, -- under the market's closed roof: on day and night
-	campfire = { 0, 0 }, -- POJOK SANTAI: never goes out
+	campfire = { 0, 0 }, -- the lobby: never goes out
+	stall = { 0.05, 0.3 }, -- its food stalls
+	glow = { 0.05, 0.35 }, -- lanterns and strings of bulbs: they shine but light nothing
 }
 
 LampPlan.LIGHT = {
@@ -24,6 +26,8 @@ LampPlan.LIGHT = {
 	window = { range = 15, brightness = 1.15 },
 	hall = { range = 34, brightness = 1.2 },
 	campfire = { range = 28, brightness = 1 },
+	stall = { range = 17, brightness = 1.05 },
+	glow = { range = 0, brightness = 0 },
 } :: { [Kind]: { range: number, brightness: number } }
 
 -- 0 to 1, fixed for a spot, so every player sees the same lamp come on first.

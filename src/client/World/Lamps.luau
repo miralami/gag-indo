@@ -19,6 +19,8 @@ local GLOW = {
 	street = Color3.fromRGB(255, 214, 150),
 	window = Color3.fromRGB(214, 150, 72),
 	hall = Color3.fromRGB(255, 214, 150),
+	stall = Color3.fromRGB(255, 220, 160),
+	glow = Color3.fromRGB(255, 200, 112),
 }
 local LIGHT = Color3.fromRGB(255, 196, 124)
 
@@ -89,7 +91,13 @@ local function collect()
 				item
 			)
 		elseif item:IsA("BasePart") and item.Name == "Bohlam" then
-			add(if item:GetAttribute("Selalu") then "hall" else "street", item.Position, item, item)
+			local kind: LampPlan.Kind = if item:GetAttribute("Selalu")
+				then "hall"
+				elseif item:GetAttribute("Jenis") == "stall" then "stall"
+				else "street"
+			add(kind, item.Position, item, item)
+		elseif item:IsA("BasePart") and (item.Name == "NyalaLampion" or item.Name == "NyalaKabel") then
+			add("glow", item.Position, item, item)
 		elseif item:IsA("BasePart") and string.match(item.Name, "^RumahWarga%a_Kaca$") then
 			add("window", item.Position, item, item)
 		end
@@ -138,12 +146,13 @@ local function step()
 	local lit, distances = {}, {}
 	for index, lamp in lamps do
 		lit[index] = preset.lampLevel >= lamp.threshold
-		distances[index] = (lamp.position - eye).Magnitude
+		-- a lamp that only glows never takes the place of one that lights the ground
+		distances[index] = if lamp.kind == "glow" then math.huge else (lamp.position - eye).Magnitude
 		glow(lamp, lit[index])
 	end
 	local casting = LampPlan.nearest(distances, lit, preset.maxLights)
 	for index, lamp in lamps do
-		lamp.light.Enabled = casting[index] == true
+		lamp.light.Enabled = casting[index] == true and lamp.kind ~= "glow"
 	end
 end
 

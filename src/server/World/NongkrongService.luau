@@ -1,94 +1,138 @@
 --!strict
--- NongkrongService: builds POJOK SANTAI, the place to hang out behind the market (data in Shared/Nongkrong). It starts
--- before DudukService, which puts the seats on it. Off: Nongkrong.ENABLED.
+-- NongkrongService: what the lobby behind the market does (words and numbers in Shared/Nongkrong). The cinema shows its slides,
+-- the ojek takes a player home to their land. Who appears here on joining: LobbyArrival. Off: Nongkrong.ENABLED.
 
-local ServerStorage = game:GetService("ServerStorage")
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Nongkrong = require(Shared.Nongkrong)
+local Strings = require(Shared.Strings)
 
-local PartKit = require(script.Parent.PartKit)
+local PlotService = require(script.Parent.Parent.Farm.PlotService)
+local RaidService = require(script.Parent.Parent.Law.RaidService)
+local RateLimit = require(script.Parent.Parent.Net.RateLimit)
+local Props = require(script.Parent.Props)
 
 local NongkrongService = {}
 
-local function flame(parent: Instance, at: CFrame, size: number, heat: number, always: boolean)
-	local holder = Instance.new("Part")
-	holder.Name = "Api"
-	holder.Anchored = true
-	holder.CanCollide, holder.CanQuery, holder.CanTouch = false, false, false
-	holder.CastShadow = false
-	holder.Transparency = 1
-	holder.Size = Vector3.one
-	holder.CFrame = at
-	if always then
-		holder:SetAttribute("Selalu", true) -- client World/Lamps leaves it burning by day
-	end
-	local fire = Instance.new("Fire")
-	fire.Size, fire.Heat = size, heat
-	fire.Color, fire.SecondaryColor = Color3.fromRGB(255, 170, 60), Color3.fromRGB(230, 80, 30)
-	fire.Parent = holder
-	holder.Parent = parent
-end
+local caught: string? = nil -- who was raided last
 
--- The wild tufts and the grass blades that would stick out of the paving.
-local function clearGround(map: Instance, origin: CFrame)
-	local radius = Nongkrong.RADIUS
-	for _, item in map:GetDescendants() do
-		if item:IsA("Model") and string.match(item.Name, "^rumput_") then
-			local away = item:GetPivot().Position - origin.Position
-			if Vector2.new(away.X, away.Z).Magnitude < radius then
-				item:Destroy()
-			end
+local function facts(): { [string]: string }
+	local out: { [string]: string } = {}
+	local most = 0
+	for _, player in Players:GetPlayers() do
+		local cash = player:GetAttribute("Cash")
+		if type(cash) == "number" and cash > most then
+			most = cash
+			out.juragan, out.uang = player.DisplayName, Strings.formatNumber(cash, "id")
 		end
 	end
-	for z = -radius + 2, radius - 2, 4 do
-		local half = math.sqrt(radius * radius - z * z)
-		local middle = origin.Position + Vector3.new(0, 0, z)
-		local strip = Region3.new(middle - Vector3.new(half, 6, 2), middle + Vector3.new(half, 6, 2)):ExpandToGrid(4)
-		Workspace.Terrain:ReplaceMaterial(strip, 4, Enum.Material.Grass, Enum.Material.LeafyGrass)
+	if caught then
+		out.kena = caught
 	end
+	return out
+end
+
+local function label(parent: Instance, y: number, height: number, font: Enum.Font, color: Color3): TextLabel
+	local text = Instance.new("TextLabel")
+	text.AnchorPoint = Vector2.new(0.5, 0)
+	text.Position = UDim2.fromScale(0.5, y)
+	text.Size = UDim2.fromScale(0.92, height)
+	text.BackgroundTransparency = 1
+	text.Font = font
+	text.TextColor3 = color
+	text.TextScaled = true
+	text.Parent = parent
+	return text
+end
+
+local function startCinema(screen: BasePart)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Film"
+	gui.Face = Enum.NormalId.Back -- +Z, towards the stands
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 24
+	gui.LightInfluence = 0
+	gui.MaxDistance = 320
+	local back = Instance.new("Frame")
+	back.Size = UDim2.fromScale(1, 1)
+	back.BorderSizePixel = 0
+	back.Parent = gui
+	local fade = Instance.new("UIGradient") -- an old projector: the edges stay dim
+	fade.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 150, 150)),
+		ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150)),
+	})
+	fade.Parent = back
+	local cream = Color3.fromRGB(255, 240, 205)
+	local icon = label(back, 0.08, 0.42, Enum.Font.FredokaOne, Color3.new(1, 1, 1))
+	local title = label(back, 0.53, 0.19, Enum.Font.FredokaOne, cream)
+	local line = label(back, 0.75, 0.13, Enum.Font.GothamBold, cream)
+	gui.Parent = screen
+
+	task.spawn(function()
+		local index = 0
+		while screen.Parent do
+			local text
+			index, text = Nongkrong.after(index, facts())
+			local slide = Nongkrong.SLIDES[index]
+			back.BackgroundColor3 = Color3.fromHex(slide.back)
+			icon.Text, title.Text, line.Text = slide.icon, slide.title, text
+			task.wait(Nongkrong.SLIDE_SECONDS)
+		end
+	end)
+end
+
+local function startOjek(post: Model)
+	local stand = Instance.new("Part")
+	stand.Name = "TukangOjek"
+	stand.Anchored = true
+	stand.CanCollide, stand.CanQuery, stand.CanTouch = false, false, false
+	stand.Transparency = 1
+	stand.Size = Vector3.one
+	stand.CFrame = post:GetPivot() * CFrame.new(0, 3.5, 3)
+	local prompt = Props.prompt(stand, "Ojek desa", "Ke lahanku")
+	prompt.MaxActivationDistance = 12
+	CollectionService:AddTag(prompt, "OjekPrompt") -- client/UI/Tiles translates it
+	prompt.Triggered:Connect(function(player)
+		if RateLimit.allow(player, "Ojek", 1, 1) and not RaidService.isBusy(player) then
+			local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.Health > 0 and not humanoid.SeatPart then
+				PlotService.teleportToPlot(player)
+			end
+		end
+	end)
+	stand.Parent = post
 end
 
 function NongkrongService.start()
-	local map = Workspace:FindFirstChild("JuraganMap") -- the greybox fallback has no room for it
-	if not Nongkrong.ENABLED or not map or map:FindFirstChild(Nongkrong.MODEL, true) then
+	local map = Workspace:FindFirstChild("JuraganMap") -- the greybox fallback has no lobby
+	local place = map and map:FindFirstChild(Nongkrong.FOLDER)
+	if not Nongkrong.ENABLED or not place then
 		return
 	end
-	local spot, across = Nongkrong.SPOT, Nongkrong.RADIUS * 2
-	local flat = CFrame.new(spot.x, 0, spot.z)
-	local ground, reason = PartKit.groundUnder(flat, across, across, Nongkrong.MAX_SLOPE)
-	if not ground then
-		warn(`[Nongkrong] not built: {reason}`)
-		return
+	local screen = place:FindFirstChild(Nongkrong.SCREEN)
+	if screen and screen:IsA("BasePart") then
+		startCinema(screen)
 	end
-	local origin = flat + Vector3.new(0, ground, 0)
-	clearGround(map, origin)
-	local model = PartKit.build(Nongkrong.MODEL, Nongkrong.parts(), origin)
-	flame(model, origin * CFrame.new(PartKit.vector(Nongkrong.FIRE.at)), Nongkrong.FIRE.size, Nongkrong.FIRE.heat, true)
-
-	local set = ServerStorage:FindFirstChild("VillageSet")
-	local missing = {}
-	for _, item in Nongkrong.MODELS do
-		local template = set and set:FindFirstChild(item.name)
-		if template and template:IsA("Model") then
-			local copy = template:Clone()
-			if item.scale then
-				copy:ScaleTo(item.scale)
+	local post = place:FindFirstChild(Nongkrong.OJEK)
+	if post and post:IsA("Model") then
+		startOjek(post)
+	end
+	local function watch(player: Player)
+		player:GetAttributeChangedSignal("InRaid"):Connect(function()
+			if player:GetAttribute("InRaid") then
+				caught = player.DisplayName
 			end
-			copy:PivotTo(origin * CFrame.new(item.x, Nongkrong.FLOOR, item.z) * CFrame.Angles(0, math.rad(item.yaw), 0))
-			if item.name == "obor" and not copy:FindFirstChildWhichIsA("Fire", true) then
-				flame(copy, origin * CFrame.new(item.x, Nongkrong.FLOOR + Nongkrong.TORCH_FLAME, item.z), 3, 5, false)
-			end
-			copy.Parent = model
-		else
-			table.insert(missing, item.name)
-		end
+		end)
 	end
-	model.Parent = map
-	if #missing > 0 then
-		warn(`[Nongkrong] not in ServerStorage.VillageSet: {table.concat(missing, ", ")}`)
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
 	end
-	print(`[Nongkrong] {Nongkrong.NAME} ready at {spot.x}, {spot.z}`)
+	print("[Nongkrong] lobby ready")
 end
 
 return NongkrongService

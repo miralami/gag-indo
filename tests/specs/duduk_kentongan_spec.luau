@@ -15,7 +15,7 @@ return function(t, Env)
 				expect(#spots > 0):toBe(true)
 				for _, spot in spots do
 					expect(#spot.at):toBe(3)
-					expect(spot.at[2] > 1 and spot.at[2] < 5):toBe(true)
+					expect(spot.at[2] > 0.1 and spot.at[2] < 5):toBe(true) -- the lowest is a mat on the ground
 					expect(type(spot.yaw)):toBe("number")
 				end
 			end

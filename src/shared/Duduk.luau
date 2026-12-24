@@ -3,7 +3,7 @@
 -- and no Roblox API, so it runs in Lune. Server World/DudukService puts the seats there, client World/Lesehan crosses
 -- the legs of whoever sits on a floor.
 
-local Nongkrong = require(script.Parent.Nongkrong)
+local LobbySeats = require(script.Parent.LobbySeats)
 
 export type Spot = { at: { number }, yaw: number, floor: boolean? }
 
@@ -80,7 +80,9 @@ local SPOTS: { [string]: { Spot } } = {
 		{ at = { -9.9, 1.85, -11.3 }, yaw = 180 },
 	},
 }
-SPOTS[Nongkrong.MODEL] = Nongkrong.seats()
+for name, spots in LobbySeats do -- the lobby's own models
+	SPOTS[name] = spots
+end
 Duduk.SPOTS = SPOTS
 
 return Duduk

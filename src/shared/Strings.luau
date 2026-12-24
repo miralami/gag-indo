@@ -181,6 +181,8 @@ local S: { [string]: { id: string, en: string } } = {
 	prompt_becak_sit = { id = "Duduk", en = "Sit" },
 	prompt_kursi = { id = "Kursi", en = "Seat" },
 	prompt_lesehan = { id = "Lesehan", en = "Floor seat" },
+	prompt_ojek = { id = "Ojek desa", en = "Village ojek" },
+	prompt_ojek_go = { id = "Ke lahanku", en = "To my land" },
 	prompt_kentongan = { id = "Kentongan", en = "Kentongan" },
 	prompt_kentongan_hit = { id = "Pukul", en = "Hit" },
 	n_duduk = { id = "Santai dulu. Lompat buat berdiri.", en = "Take it easy. Jump to stand up." },

@@ -35,6 +35,7 @@ local OnboardingService = require(script.Parent.Parent.Progression.OnboardingSer
 local QuestService = require(script.Parent.Parent.Progression.QuestService)
 local BadgeService = require(script.Parent.Parent.Progression.BadgeService)
 local PlotService = require(script.Parent.PlotService)
+local LobbyArrival = require(script.Parent.Parent.World.LobbyArrival)
 local CropModels = require(script.Parent.CropModels)
 local TileSoil = require(script.Parent.TileSoil)
 local SeasonsConfig = require(Shared.Config.Seasons)
@@ -1087,6 +1088,9 @@ local function onLoaded(player: Player, _data)
 
 	local function onCharacter(_character: Model)
 		task.wait(0.2) -- let the character finish spawning before moving it
+		if LobbyArrival.arrive(player) then
+			return -- in the lobby; the ojek there goes to the land
+		end
 		PlotService.teleportToPlot(player)
 	end
 	player.CharacterAdded:Connect(onCharacter)

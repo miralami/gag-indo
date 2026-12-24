@@ -108,7 +108,7 @@ return function(t, Env, Fakes)
 			})
 			Service = env:require("server/Farm/LahanService")
 			player = Fakes.player(env)
-			data = { cash = 1000000, landOwned = 0 }
+			data = { cash = 5000000, landOwned = 0 }
 		end)
 
 		t:it("sells both pieces in order, then nothing more", function()
@@ -118,7 +118,7 @@ return function(t, Env, Fakes)
 			Service.buy(player, data)
 			expect(data.landOwned):toBe(2)
 			local left = data.cash
-			expect(left):toBe(1000000 - Lahan.parcels[1].price - Lahan.parcels[2].price)
+			expect(left):toBe(5000000 - Lahan.parcels[1].price - Lahan.parcels[2].price)
 			expect(Service.buy(player, data)):toBeNil()
 			expect(data.cash):toBe(left)
 			expect(refreshed):toEqual({

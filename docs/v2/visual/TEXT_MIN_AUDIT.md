@@ -38,7 +38,7 @@ deliberate layout.
 | `src/client/UI/Admin.luau:162` | TextSize | 13 | designer decision | locked body=13; perf switch label in a 30 px grid cell |
 | `src/client/UI/Admin.luau:236` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Admin.luau:409` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Hud.luau:189` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
+| `src/client/UI/Hud.luau:190` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
 | `src/client/UI/Leaderboard.luau:153` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Leaderboard.luau:161` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/RaidOverlay.luau:66` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |

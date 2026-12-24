@@ -36,60 +36,60 @@ Mesin.list = {
 		label = "mesin_lumbung",
 		icon = "warehouse",
 		tiers = {
-			{ id = "lumbung_kayu", cost = 600, rank = "petani", store = 40 },
-			{ id = "lumbung_besar", cost = 4000, rank = "petani", store = 140 },
-			{ id = "gudang_beras", cost = 40000, rank = "juragan", store = 400 },
+			{ id = "lumbung_kayu", cost = 1000, rank = "petani", store = 40 },
+			{ id = "lumbung_besar", cost = 15000, rank = "juragan", store = 140 },
+			{ id = "gudang_beras", cost = 250000, rank = "tuanTanah", store = 400 },
 		},
 	},
 	tanam = {
 		label = "mesin_tanam",
 		icon = "tools",
 		tiers = {
-			{ id = "bajak", cost = 1200, rank = "petani", plantBed = true },
-			{ id = "traktor", cost = 12000, rank = "juragan", plantBed = true, plantAuto = 6, run = 2 },
-			{ id = "traktor_besar", cost = 90000, rank = "juragan", plantBed = true, plantAuto = 24, run = 2 },
+			{ id = "bajak", cost = 1500, rank = "petani", plantBed = true },
+			{ id = "traktor", cost = 70000, rank = "juragan", plantBed = true, plantAuto = 6, run = 2 },
+			{ id = "traktor_besar", cost = 600000, rank = "tuanTanah", plantBed = true, plantAuto = 24, run = 2 },
 		},
 	},
 	panen = {
 		label = "mesin_panen",
 		icon = "worker",
 		tiers = {
-			{ id = "sabit_besar", cost = 1500, rank = "petani", harvestBed = true },
-			{ id = "mesin_panen", cost = 18000, rank = "juragan", harvestBed = true, harvestAuto = 6, run = 3 },
-			{ id = "mesin_panen_besar", cost = 120000, rank = "juragan", harvestBed = true, harvestAuto = 24, run = 3 },
+			{ id = "sabit_besar", cost = 2000, rank = "petani", harvestBed = true },
+			{ id = "mesin_panen", cost = 90000, rank = "juragan", harvestBed = true, harvestAuto = 6, run = 3 },
+			{ id = "mesin_panen_besar", cost = 800000, rank = "tuanTanah", harvestBed = true, harvestAuto = 24, run = 3 },
 		},
 	},
 	air = {
 		label = "mesin_air",
 		icon = "garden",
 		tiers = {
-			{ id = "pintu_air", cost = 900, rank = "petani", grow = 1.1, noFlood = true },
-			{ id = "pompa", cost = 15000, rank = "juragan", grow = 1.3, noFlood = true, noDrought = true },
+			{ id = "pintu_air", cost = 3000, rank = "petani", grow = 1.1, noFlood = true },
+			{ id = "pompa", cost = 150000, rank = "juragan", grow = 1.3, noFlood = true, noDrought = true },
 		},
 	},
 	bibit = {
 		label = "mesin_bibit",
 		icon = "seed",
 		tiers = {
-			{ id = "langganan", cost = 2000, rank = "petani", shelf = 3 },
-			{ id = "agen_bibit", cost = 20000, rank = "juragan", shelf = 8, autoSeed = true },
+			{ id = "langganan", cost = 6000, rank = "petani", shelf = 3 },
+			{ id = "agen_bibit", cost = 90000, rank = "juragan", shelf = 8, autoSeed = true },
 		},
 	},
 	angkut = {
 		label = "mesin_angkut",
 		icon = "sack",
 		tiers = {
-			{ id = "gerobak_angkut", cost = 2500, rank = "petani", haul = 10 },
-			{ id = "pikap", cost = 25000, rank = "juragan", haul = 40, sell = 15, sellCut = 0.1 },
-			{ id = "truk", cost = 150000, rank = "juragan", haul = 100, sell = 60, sellCut = 0.05 },
+			{ id = "gerobak_angkut", cost = 4000, rank = "petani", haul = 10 },
+			{ id = "pikap", cost = 90000, rank = "juragan", haul = 40, sell = 15, sellCut = 0.1 },
+			{ id = "truk", cost = 1200000, rank = "tuanTanah", haul = 100, sell = 60, sellCut = 0.05 },
 		},
 	},
 	dapur = {
 		label = "mesin_dapur",
 		icon = "shop",
 		tiers = {
-			{ id = "tungku", cost = 3000, rank = "petani", cook = 1 },
-			{ id = "penggilingan", cost = 35000, rank = "juragan", cook = 5 },
+			{ id = "tungku", cost = 12000, rank = "petani", cook = 1 },
+			{ id = "penggilingan", cost = 300000, rank = "tuanTanah", cook = 5 },
 		},
 	},
 	semprot = {

@@ -46,8 +46,28 @@ return function(t, Env)
 			expect(goal.params[3]):toBe("@rank_juragan")
 		end)
 
-		t:it("points juragan to the daily tasks", function()
-			local goal = NextGoal.pick({ rank = "juragan", lifetimeEarned = 99999, tilesOwned = 20 })
+		t:it("names the machine that is nearer than the next rank, never the sketchy drum", function()
+			local goal = NextGoal.pick({ rank = "petani", lifetimeEarned = 2000, tilesOwned = 20, cash = 300, mesin = {} })
+			expect(goal.kind):toBe("mesin")
+			expect(goal.params[3]):toBe("@mesin_tier_lumbung_kayu")
+			goal = NextGoal.pick({ rank = "petani", lifetimeEarned = 2000, tilesOwned = 20, cash = 5000, mesin = {} })
+			expect(goal.key):toBe("goal_mesin_ready")
+			goal = NextGoal.pick({ rank = "petani", lifetimeEarned = 9900, tilesOwned = 20, cash = 0, mesin = {} })
+			expect(goal.kind):toBe("rank_money") -- a hundred rupiah to Juragan
+			goal = NextGoal.pick({ rank = "petani", lifetimeEarned = 12000, tilesOwned = 20, cash = 0, mesin = {} })
+			expect(goal.kind):toBe("rank_tiles")
+			goal = NextGoal.pick({ rank = "gurem", lifetimeEarned = 0, tilesOwned = 8, cash = 0, mesin = {} })
+			expect(goal.kind):toBe("rank_money")
+			local Mesin = env:require("shared/Config/Mesin")
+			local all = {}
+			for lineId, line in Mesin.list do
+				all[lineId] = if lineId ~= "semprot" then line.tiers[#line.tiers].id else nil
+			end
+			expect(NextGoal.machine("sultan", all)):toBeNil()
+		end)
+
+		t:it("points the top rank to the daily tasks", function()
+			local goal = NextGoal.pick({ rank = "sultan", lifetimeEarned = 99999, tilesOwned = 20 })
 			expect(goal.kind):toBe("daily")
 			expect(goal.key):toBe("goal_daily")
 		end)

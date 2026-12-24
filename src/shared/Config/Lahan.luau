@@ -14,8 +14,8 @@ Lahan.enabled = true
 Lahan.rank = "petani" -- the first session stays as simple as it was
 
 local parcels: { Parcel } = {
-	{ price = 40000, first = 193, last = 264 },
-	{ price = 150000, first = 265, last = 336 },
+	{ price = 200000, first = 193, last = 264 },
+	{ price = 1500000, first = 265, last = 336 },
 }
 Lahan.parcels = parcels
 

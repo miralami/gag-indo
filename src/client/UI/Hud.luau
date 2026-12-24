@@ -11,6 +11,7 @@ local GameConfig = require(Shared.Config.Game)
 local Tiers = require(Shared.Config.Tiers)
 local Strings = require(Shared.Strings)
 local NextGoal = require(Shared.NextGoal)
+local Mesin = require(Shared.Config.Mesin)
 local Remotes = require(Shared.Remotes)
 local Visuals = require(Shared.Config.Visuals)
 
@@ -325,7 +326,13 @@ function Hud.mount(initialLang: string?)
 
 	local function refreshGoal()
 		local stepId = player:GetAttribute("TutorialStep")
+		local mesin = {}
+		for _, lineId in Mesin.order do
+			mesin[lineId] = player:GetAttribute("Mesin_" .. lineId)
+		end
 		local goal = NextGoal.pick({
+			cash = player:GetAttribute("Cash"),
+			mesin = mesin,
 			tutorialStep = if type(stepId) == "string" then stepId else nil,
 			rank = player:GetAttribute("Rank"),
 			lifetimeEarned = player:GetAttribute("LifetimeEarned"),

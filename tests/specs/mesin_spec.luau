@@ -140,7 +140,7 @@ return function(t, Env, Fakes)
 			Service = env:require("server/Farm/MesinService")
 			player = Fakes.player(env)
 			data = playerData.set(player, Fakes.newData(env))
-			data.rank = "juragan"
+			data.rank = "tuanTanah"
 			data.cash = 1000000
 			data.mesin = { owned = {}, off = {} }
 		end)
@@ -151,6 +151,7 @@ return function(t, Env, Fakes)
 
 		t:it("sells the tiers in order for their price and stops at the last", function()
 			local line = Mesin.list.tanam
+			data.cash = 1e7
 			for _, tier in line.tiers do
 				local cash = data.cash
 				expect(Service.buy(player, "tanam")):toBe(true)

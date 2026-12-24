@@ -63,11 +63,14 @@ function Game.tilePrice(owned: number): number
 end
 
 -- Ranks, in order. Requirements are checked by RankService.
-Game.rankOrder = { "gurem", "petani", "juragan" }
-Game.rankIndex = { gurem = 1, petani = 2, juragan = 3 }
+-- The last two are for the hours after the first (D33): they open the big machines and the far piece of land.
+Game.rankOrder = { "gurem", "petani", "juragan", "tuanTanah", "sultan" }
+Game.rankIndex = { gurem = 1, petani = 2, juragan = 3, tuanTanah = 4, sultan = 5 }
 Game.rankRequirements = {
 	petani = { lifetimeEarned = 750, tilesOwned = 0 },
 	juragan = { lifetimeEarned = 10000, tilesOwned = 36 },
+	tuanTanah = { lifetimeEarned = 800000, tilesOwned = 72 },
+	sultan = { lifetimeEarned = 6000000, tilesOwned = 120 },
 }
 
 Game.maxSeedBuy = 50 -- max seeds per purchase click

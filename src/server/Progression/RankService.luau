@@ -17,6 +17,8 @@ local RANK_LABELS = {
 	gurem = "Petani Gurem",
 	petani = "Petani",
 	juragan = "Juragan",
+	tuanTanah = "Tuan Tanah",
+	sultan = "Sultan Desa",
 }
 
 local function clampNamaBaik(value: number): number

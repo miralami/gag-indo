@@ -22,8 +22,11 @@ local function prefixFor(source: TextSource?): string?
 		return nil
 	end
 	local labels: { string } = {}
-	if player:GetAttribute("Rank") == "juragan" then
+	local rank = player:GetAttribute("Rank")
+	if rank == "juragan" then
 		table.insert(labels, Strings.get(Language.current(), "tag_juragan"))
+	elseif rank == "tuanTanah" or rank == "sultan" then
+		table.insert(labels, Strings.get(Language.current(), "rank_" .. rank))
 	end
 	if player:GetAttribute("Pass_Ordal") then
 		table.insert(labels, Strings.get(Language.current(), "tag_ordal"))

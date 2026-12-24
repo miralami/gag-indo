@@ -27,6 +27,8 @@ local S: { [string]: { id: string, en: string } } = {
 	rank_gurem = { id = "Petani Gurem", en = "Smallholder" },
 	rank_petani = { id = "Petani", en = "Farmer" },
 	rank_juragan = { id = "Juragan", en = "Juragan" },
+	rank_tuanTanah = { id = "Tuan Tanah", en = "Landlord" },
+	rank_sultan = { id = "Sultan Desa", en = "Village Sultan" },
 
 	-- rarity tiers (Config/Tiers)
 	tier_biasa = { id = "Biasa", en = "Common" },
@@ -635,6 +637,8 @@ local S: { [string]: { id: string, en: string } } = {
 	-- Guide card: next goal after the tutorial (Shared/NextGoal)
 	goal_card_title = { id = "Tujuan Berikutnya", en = "Next Goal" },
 	goal_rank_money = { id = "Kumpulkan Rp %s / %s untuk naik ke %s", en = "Earn Rp %s / %s to reach %s" },
+	goal_mesin = { id = "Nabung Rp %s / %s untuk %s", en = "Save Rp %s / %s for the %s" },
+	goal_mesin_ready = { id = "Uangmu cukup untuk %s! HP, Toko, Mesin", en = "You can afford the %s! Phone, Shop, Machines" },
 	goal_rank_tiles = { id = "Punya %s / %s slot untuk naik ke %s", en = "Own %s / %s spots to reach %s" },
 	goal_daily = { id = "Cek Tugas Harian di HP", en = "Check Daily Tasks on your phone" },
 

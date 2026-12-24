@@ -140,7 +140,13 @@ local function report(piles, twice, data, near)
 				warn("  " .. name .. ": letak modelnya sudah bergeser. Hapus, lalu impor ulang tanpa memindahkannya.")
 			end
 		elseif installed(data[name]) and not near[name] then
-			print("  " .. name .. ": cetakannya sudah terpasang, tidak ada impor baru")
+			print(
+				"  "
+					.. name
+					.. ": memakai cetakan yang sudah ada; file "
+					.. name
+					.. ".glb yang baru tidak ditemukan di Workspace"
+			)
 		else
 			ok = false
 			warn("  " .. name .. ": belum ketemu di Workspace")
@@ -209,7 +215,11 @@ function Alam.cek()
 	if #people > 0 then
 		warn("  sedang ada orang lain di place ini: " .. table.concat(people, ", "))
 	end
-	print(ok and "  siap: lanjut rapikan()" or "  belum siap, lihat peringatan di atas")
+	if ok and not next(piles) then
+		print("  tidak ada file .glb baru untuk dirapikan: impor dulu lewat File > Import 3D")
+	else
+		print(ok and "  siap: lanjut rapikan()" or "  belum siap, lihat peringatan di atas")
+	end
 	return ok
 end
 
@@ -218,7 +228,10 @@ function Alam.rapikan()
 	local Install, _, _, data = tools()
 	local piles, twice, near = Alam.find(workspace, data)
 	assert(report(piles, twice, data, near), "belum siap: tidak ada yang diubah")
-	assert(next(piles), "tidak ada impor baru di Workspace: tidak ada yang diubah")
+	assert(
+		next(piles),
+		"tidak ada file .glb baru di Workspace: impor dulu lewat File > Import 3D. Tidak ada yang diubah."
+	)
 	local set = ServerStorage.VillageSet
 	local spare = Instance.new("Folder")
 	spare.Name = "CadanganAlam_" .. os.time()

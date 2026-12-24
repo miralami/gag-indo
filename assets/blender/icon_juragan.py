@@ -261,8 +261,8 @@ next(n for n in sarung.node_tree.nodes if n.type == "MAPPING").inputs["Rotation"
 
 # ---------------------------------------------------------------- character
 group("Karakter")
-slab("torso", [(760, 1150), (1330, 1100), (1490, 1235), (1590, 1500), (1640, 2150), (420, 2150),
-               (440, 1500), (640, 1170)], 0.0, 3.0, shirt, 0.9)
+slab("torso", [(760, 1150), (1330, 1100), (1490, 1235), (1520, 1500), (1500, 2150), (560, 2150),
+               (540, 1500), (640, 1170)], 0.0, 3.0, shirt, 0.9)
 slab("leher", [(830, 1080), (1150, 1080), (1150, 1220), (962, 1335), (830, 1200)], -0.12, 1.5, skin, 0.15)
 for sx, pts in (("L", [(700, 1150), (850, 1125), (970, 1330), (850, 1345), (740, 1250)]),
                 ("R", [(970, 1330), (1130, 1115), (1270, 1150), (1180, 1270), (1050, 1360)])):
@@ -286,16 +286,9 @@ ARM = {"kiri": (P(540, 1330, 1.0), P(260, 1860, 0.0), P(610, 1720, -1.9)),
        "kanan": (P(1530, 1310, 1.0), P(1745, 1850, -0.3), P(1340, 1850, -1.9))}
 for side, (sh, el, wr) in ARM.items():
     path = [sh, sh.lerp(el, 0.55), el, el.lerp(wr, 0.5), wr.lerp(el, 0.12), wr]
-    tube("lengan_" + side, path, 1.0, shirt, [1.6, 1.52, 1.45, 1.24, 1.2, 1.3])
-    ball("bahu_" + side, sh, (1.62, 1.62, 1.62), shirt)
-    for k, (t, rad) in enumerate(((0.12, 1.4), (0.24, 1.36))):
-        c = el.lerp(wr, t)
-        u = (wr - el).normalized()
-        a_ = u.cross(Vector((0, 1, 0))).normalized()
-        b_ = u.cross(a_)
-        tube("lipatan_siku_%s_%d" % (side, k), [c + (a_ * math.cos(x) + b_ * math.sin(x)) * rad + u * 0.25 * math.sin(x)
-                                               for x in np.linspace(-0.4, 3.6, 16)], 0.16, shirt,
-             [0.1] + [1] * 14 + [0.1])
+    tube("lengan_" + side, path, 1.0, shirt, [1.42, 1.3, 1.2, 1.14, 1.15, 1.24])
+    ball("bahu_" + side, sh, (1.44, 1.44, 1.44), shirt)
+
 
 trousers = mat("celana", (52, 40, 36), 0.85)
 sandal = mat("sandal", (110, 70, 38), 0.6)
@@ -411,21 +404,27 @@ def finger(name, a, b, y, w, depth=1.3):
     d = b3 - a3
     box(name, (a3 + b3) / 2, (d.length + S(w) * 0.5, depth, S(w)), skin, S(w) * 0.47,
         (0, -math.atan2(d.z, d.x), 0))
-def stub(name, a, b, y, w, depth=1.55):
-    a3, b3 = P(*a, y), P(*b, y)
-    d = b3 - a3
-    box(name, (a3 + b3) / 2, (d.length + S(w) * 0.35, depth, S(w)), skin, S(w) * 0.34,
-        (0, -math.atan2(d.z, d.x), 0))
-slab("telapak_kiri", [(520, 1500), (640, 1440), (790, 1455), (830, 1800), (660, 1885), (500, 1700)], -2.25, 1.35, skin, 0.55)
-stub("jari_1", (700, 1520), (880, 1474), -2.75, 128)
-stub("jari_2", (725, 1642), (935, 1586), -2.82, 128)
-stub("jari_3", (750, 1762), (945, 1712), -2.76, 122)
-stub("jempol_kiri", (640, 1470), (830, 1400), -1.35, 115, 1.2)
-slab("telapak_kanan", [(1220, 1790), (1390, 1750), (1490, 1990), (1340, 2140), (1180, 2130), (1210, 1950)],
-     -2.15, 1.45, skin, 0.55)
-stub("jari_4", (1065, 1855), (1270, 1805), -2.68, 130)
-stub("jari_5", (1055, 1980), (1285, 1925), -2.74, 130)
-stub("jempol_kanan", (1075, 2100), (1270, 2050), -2.66, 122)
+def fist(tag, grip, angle):
+    a = math.radians(angle)
+    f = Vector((math.cos(a), 0, math.sin(a)))
+    t = Vector((math.sin(a), 0, -math.cos(a)))
+    px = S(1, -2.6)
+    def at(u, v, y):
+        c = P(grip[0], grip[1], y)
+        return c + f * u * px + t * v * px
+    def part(name, u0, u1, v, height, y, depth, round_):
+        box("telapak_%s_%s" % (tag, name), at((u0 + u1) / 2, v, y), ((u1 - u0) * px, depth, height * px), skin,
+            round_ * px, (0, -a, 0))
+    # wide flat back of the hand, running into the cuff
+    part("punggung", -255, -35, 0, 360, -2.55, 1.6, 34)
+    part("pangkal", -300, -200, 0, 290, -2.3, 1.5, 40)
+    # three short square fingers, a hair apart, each with its tip turned back round the stems
+    for k in (-1, 0, 1):
+        part("jari_%d" % k, -80, 118, k * 119, 114, -2.9, 1.05, 24)
+        part("ujung_%d" % k, 55, 128, k * 119, 112, -2.15, 1.5, 24)
+    part("jempol", -90, 70, -130, 100, -0.9, 0.9, 30)
+fist("kiri", (850, 1565), 24)
+fist("kanan", (1168, 2012), 212)
 
 ring_c = P(825, 1590, -3.55)
 tube("cincin", [P(778, 1548, -3.5), ring_c, P(868, 1668, -3.5)], S(30, -3.5), gold)
@@ -460,6 +459,12 @@ def diamond():
         tube("kilat_%d" % k, [o2 - d, o2, o2 + d], 0.035, mat("kilat", (255, 250, 232), 0.5, emit=3.0),
              [0.02, 1, 0.02])
 diamond()
+bpy.context.view_layer.update()
+_old, _new = P(832, 1615, -3.75), P(872, 1556, -3.45)
+_m = Matrix.Translation(_new) @ Matrix.Scale(0.82, 4) @ Matrix.Translation(-_old)
+for _o in list(col.objects):
+    if _o.name.startswith(("cincin", "dudukan", "berlian", "bezel", "cakar", "kilat")):
+        _o.matrix_world = _m @ _o.matrix_world
 
 # ---------------------------------------------------------------- rice bundle
 group("Padi")
@@ -506,6 +511,11 @@ for i in range(52):
     tube("batang_%d" % i, [P(730 + dx * 130, 1430 + dz * 90, -1.9), P(1060 + dx * 62, 1790 + dz * 60, -1.95 + dz),
                            P(1165 + dx * 80, 2040 + dz * 60, -1.95 + dz),
                            P(1290 + dx * 170, 2300 + dz * 120, -1.9 + dz)], 0.08, straw)
+for i in range(46):
+    dx, dz = random.uniform(-0.75, 0.75), random.uniform(-0.3, 0.3)
+    tube("batang_bawah_%d" % i, [P(1060 + dx * 55, 1790 + dz * 40, -1.95 + dz),
+                                 P(1170 + dx * 95, 2045 + dz * 40, -1.95 + dz),
+                                 P(1292 + dx * 150, 2295 + random.uniform(-45, 45), -1.9 + dz)], 0.09, straw)
 rope = mat("tali", (112, 72, 36), 0.85)
 axis = (P(1100, 1880, -1.95) - P(1035, 1735, -1.95)).normalized()
 side_a = axis.cross(Vector((0, 1, 0))).normalized()
@@ -513,7 +523,7 @@ side_b = axis.cross(side_a).normalized()
 mid = P(1062, 1798, -1.95)
 for k in range(6):
     c = mid + axis * (k - 2.5) * 0.24
-    tube("tali_%d" % k, [c + (side_a * math.cos(a) + side_b * math.sin(a)) * 0.82 for a in np.linspace(0, 2 * math.pi, 25)],
+    tube("tali_%d" % k, [c + (side_a * math.cos(a) + side_b * math.sin(a)) * 1.0 for a in np.linspace(0, 2 * math.pi, 25)],
          0.13, rope, smooth=False)
 tube("tali_ujung", [mid + side_b * -0.9, mid + Vector((-0.5, -1.0, -0.9)), mid + Vector((-0.8, -1.0, -1.9))], 0.11, rope)
 
@@ -867,7 +877,7 @@ for o in list(bpy.data.collections["Karakter"].objects):
     if not o.name.startswith("lengan_mesh"):
         follow(o, bone_for(o))
 for o in list(bpy.data.collections["Tangan"].objects):
-    right = o.name.startswith(("telapak_kanan", "jari_4", "jari_5", "jempol"))
+    right = o.name.startswith("telapak_kanan")
     follow(o, "tangan_kanan" if right else "tangan_kiri")
 for name, owner in (("Padi", None), ("Kerbau", None)):
     root = obj("GESER_" + name, None)

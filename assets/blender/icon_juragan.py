@@ -81,26 +81,26 @@ def image_from(name, arr):
 def batik():
     n = 1024
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    a = np.zeros((n, n, 3), np.float32) + (118, 40, 24)
+    a = np.zeros((n, n, 3), np.float32) + (166, 54, 26)
     swirl = np.sin(xx / 17 + 3 * np.sin(yy / 41)) * np.sin(yy / 19 + 3 * np.sin(xx / 37))
-    a[swirl > 0.45] = (166, 80, 30)
-    a[np.abs(swirl) < 0.03] = (196, 138, 58)
+    a[swirl > 0.45] = (204, 100, 32)
+    a[np.abs(swirl) < 0.03] = (232, 170, 66)
     def stamp(cx, cy, r, petals, colour, rot=0.0):
         dx = (xx - cx + n / 2) % n - n / 2
         dy = (yy - cy + n / 2) % n - n / 2
         d = np.hypot(dx, dy)
         edge = r * (0.55 + 0.45 * np.abs(np.cos(petals / 2 * (np.arctan2(dy, dx) + rot))))
-        a[d < edge + 7] = (206, 150, 66)
+        a[d < edge + 7] = (234, 178, 72)
         a[d < edge] = colour
     for i in range(4):
         for j in range(4):
             cx, cy = i * 256 + (j % 2) * 128, j * 256
             for k in range(3):
                 ang = k * 2.1 + i + j
-                stamp(cx + 105 * math.cos(ang), cy + 105 * math.sin(ang), 42, 2, (62, 86, 58), -ang)
-            stamp(cx, cy, 82, 7, (152, 44, 30), i)
-            stamp(cx, cy, 44, 7, (190, 94, 46), i + 0.45)
-            stamp(cx, cy, 17, 12, (72, 68, 46))
+                stamp(cx + 105 * math.cos(ang), cy + 105 * math.sin(ang), 42, 2, (98, 74, 40), -ang)
+            stamp(cx, cy, 82, 7, (188, 46, 30), i)
+            stamp(cx, cy, 44, 7, (226, 108, 42), i + 0.45)
+            stamp(cx, cy, 17, 12, (94, 56, 34))
     return image_from("batik", a)
 
 def plaid():
@@ -219,17 +219,17 @@ def blade(name, base, mid, tip, width, material):
     return mesh(name, verts, faces, material)
 
 # ---------------------------------------------------------------- materials
-skin = mat("kulit", (226, 164, 120), 0.36)
+skin = mat("kulit", (226, 164, 120), 0.5)
 _b = next(n for n in skin.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 _b.inputs["Subsurface Weight"].default_value = 0.35
 _b.inputs["Subsurface Scale"].default_value = 0.35
 skin_dark = mat("kulit_bayang", (196, 128, 90), 0.5)
 hair = mat("rambut", (34, 26, 24), 0.5)
-felt = mat("peci", (30, 26, 25), 0.8)
+felt = mat("peci", (36, 30, 29), 0.85)
 _b = next(n for n in felt.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-_b.inputs["Sheen Weight"].default_value = 0.35
+_b.inputs["Sheen Weight"].default_value = 0.85
 _b.inputs["Sheen Roughness"].default_value = 0.35
-_b.inputs["Sheen Tint"].default_value = (*lin((150, 118, 92)), 1)
+_b.inputs["Sheen Tint"].default_value = (*lin((176, 140, 112)), 1)
 ink = mat("tinta", (24, 17, 15), 0.4)
 shirt = mat("batik", image=batik(), scale=0.082, rough=0.7)
 sarung = mat("sarung", image=plaid(), scale=0.33, rough=0.85)
@@ -263,9 +263,9 @@ next(n for n in sarung.node_tree.nodes if n.type == "MAPPING").inputs["Rotation"
 group("Karakter")
 slab("torso", [(760, 1150), (1330, 1100), (1490, 1235), (1520, 1500), (1500, 2150), (560, 2150),
                (540, 1500), (640, 1170)], 0.0, 3.0, shirt, 0.9)
-slab("leher", [(830, 1080), (1150, 1080), (1150, 1220), (962, 1335), (830, 1200)], -0.12, 1.5, skin, 0.15)
-for sx, pts in (("L", [(700, 1150), (850, 1125), (970, 1330), (850, 1345), (740, 1250)]),
-                ("R", [(970, 1330), (1130, 1115), (1270, 1150), (1180, 1270), (1050, 1360)])):
+slab("leher", [(830, 1080), (1150, 1080), (1150, 1220), (966, 1425), (830, 1200)], -0.12, 1.5, skin, 0.15)
+for sx, pts in (("L", [(700, 1150), (848, 1122), (968, 1420), (842, 1395), (735, 1262)]),
+                ("R", [(968, 1420), (1132, 1112), (1272, 1150), (1188, 1285), (1052, 1430)])):
     slab("kerah_" + sx, pts, -0.45, 0.4, shirt, 0.08)
 ball("kancing", P(982, 1395, -0.3), (0.22, 0.12, 0.22), mat("kancing", (110, 48, 30), 0.3))
 slab("sarung", [(1230, 1075), (1340, 1048), (1505, 1130), (1530, 1270), (1450, 1540), (1240, 1890), (960, 2230),
@@ -286,8 +286,17 @@ ARM = {"kiri": (P(540, 1330, 1.0), P(260, 1860, 0.0), P(610, 1720, -1.9)),
        "kanan": (P(1530, 1310, 1.0), P(1745, 1850, -0.3), P(1340, 1850, -1.9))}
 for side, (sh, el, wr) in ARM.items():
     path = [sh, sh.lerp(el, 0.55), el, el.lerp(wr, 0.5), wr.lerp(el, 0.12), wr]
-    tube("lengan_" + side, path, 1.0, shirt, [1.42, 1.3, 1.2, 1.14, 1.15, 1.24])
-    ball("bahu_" + side, sh, (1.44, 1.44, 1.44), shirt)
+    tube("lengan_" + side, path, 1.0, shirt, [1.4, 1.26, 1.18, 1.1, 1.06, 1.06])
+    ball("bahu_" + side, sh, (1.34, 1.34, 1.34), shirt)
+    brocade = mat("manset", image=noise_tex("brokat", (206, 154, 62), (112, 52, 26), 48), scale=0.55, rough=0.5)
+    tube("manset_" + side, [wr.lerp(el, 0.42), wr.lerp(el, 0.1)], 1.13, brocade, smooth=False)
+    _u = (wr - el).normalized()
+    _a = _u.cross(Vector((0, 1, 0))).normalized()
+    _b = _u.cross(_a)
+    for k, tt in enumerate((0.42, 0.1)):
+        tube("manset_lis_%s_%d" % (side, k), [wr.lerp(el, tt) + (_a * math.cos(x) + _b * math.sin(x)) * 1.13
+                                             for x in np.linspace(0, 2 * math.pi, 33)], 0.035,
+             mat("lis_manset", (214, 160, 58), 0.4, 0.6), smooth=False)
 
 
 trousers = mat("celana", (52, 40, 36), 0.85)
@@ -299,14 +308,14 @@ for side, x in (("kiri", -2.3), ("kanan", 2.3)):
 slab("rambut_belakang", [(612, 480), (1322, 480), (1328, 780), (1260, 900), (700, 900), (614, 780)], 2.6, 0.9, hair, 0.4)
 
 HROW = [505, 540, 580, 650, 760, 860, 940, 1000, 1045, 1085, 1118, 1140]
-HWID = [235, 295, 335, 346, 352, 362, 372, 362, 325, 262, 180, 75]
+HWID = [235, 295, 335, 346, 356, 382, 404, 398, 364, 298, 202, 80]
 HMID, HALF = 1.1, 2.1
 
 def NE_at(py):
     return float(np.interp(py, [505, 850, 1000, 1140], [3.6, 3.4, 2.7, 2.3]))
 def bulge(px, py):
     g = lambda cx, cy, rx, ry: math.exp(-(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2))
-    return 0.42 * (g(742, 895, 95, 105) + g(1190, 895, 95, 105)) + 0.34 * g(966, 1092, 190, 36) + 0.1 * g(966, 800, 45, 60)
+    return 0.66 * (g(742, 905, 100, 100) + g(1190, 905, 100, 100)) + 0.44 * g(966, 1094, 185, 34) - 0.16 * g(966, 1052, 175, 18) + 0.1 * g(966, 800, 45, 60)
 
 def half_depth(py):
     return HALF * float(np.interp(py, [505, 560, 990, 1085, 1140], [0.86, 1, 1, 0.8, 0.45]))
@@ -348,8 +357,8 @@ def peci():
     ring = lambda py, hw, yf, cx: [P(cx - hw, py + 8, -0.7), P(cx - hw * 0.55, py, yf), P(cx, py - 6, yf - 0.55),
                                    P(cx + hw * 0.55, py, yf), P(cx + hw, py + 8, -0.7),
                                    P(cx + hw * 0.6, py - 10, 3.0), P(cx - hw * 0.6, py - 10, 3.0)]
-    rings_ = [ring(545, 380, -1.45, 966), ring(360, 362, -1.4, 965), ring(215, 346, -1.35, 964),
-              ring(160, 330, -1.28, 964), ring(128, 292, -1.12, 964)]
+    rings_ = [ring(545, 380, -1.45, 966), ring(360, 364, -1.4, 965), ring(240, 350, -1.35, 964),
+              ring(182, 330, -1.28, 964), ring(146, 296, -1.16, 964), ring(124, 236, -0.95, 964)]
     lo = rings_[0]
     lo[0], lo[4] = P(588, 578, -0.7), P(1346, 578, -0.7)
     lo[1], lo[3] = P(690, 520, -1.45), P(1245, 524, -1.45)
@@ -364,20 +373,22 @@ def peci():
 peci()
 
 F = lambda px, py: surf(px, py) - 0.05
-stroke("alis_kiri", [(748, 582), (815, 540), (875, 552), (920, 582)], F, 40, hair, [0.45, 1.1, 1, 0.5])
-stroke("alis_kanan", [(1008, 628), (1080, 612), (1140, 598), (1188, 618)], F, 40, hair, [0.55, 1, 1.1, 0.4])
+stroke("alis_kiri", [(748, 602), (815, 560), (875, 572), (920, 602)], F, 40, hair, [0.45, 1.1, 1, 0.5])
+stroke("alis_kanan", [(1008, 648), (1080, 632), (1140, 618), (1188, 638)], F, 40, hair, [0.55, 1, 1.1, 0.4])
 for n, cx in (("kiri", 862), ("kanan", 1074)):
-    ball("mata_" + n, P(cx, 706, surf(cx, 706) + 0.02), (0.34, 0.14, 0.4), ink)
-    ball("kilau_" + n, P(cx - 9, 694, surf(cx, 694) - 0.15), (0.07, 0.04, 0.07), mat("putih", (255, 255, 255), 0.2, emit=0.6))
-    stroke("kelopak_" + n, [(cx - 56, 683), (cx, 676), (cx + 54, 680)], F, 17, ink, [0.3, 1, 0.8])
-    stroke("kantung_" + n, [(cx - 34, 758), (cx, 766), (cx + 34, 757)], F, 6, skin_dark, [0.2, 1, 0.2])
-stroke("mulut", [(835, 920), (900, 940), (1000, 938), (1075, 906), (1128, 852)], F, 17, ink, [0.3, 1, 1, 0.9, 0.7])
-stroke("sudut_mulut", [(1106, 838), (1136, 856), (1146, 884)], F, 13, ink, [0.5, 1, 0.3])
+    ball("mata_" + n, P(cx, 732, surf(cx, 732) + 0.02), (0.42, 0.15, 0.44), mat("mata", (6, 5, 5), 1.0))
+    next(n for n in mats["mata"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.0
+    stroke("kelopak_" + n, [(cx - 66, 712), (cx, 706), (cx + 64, 710)], F, 24, ink, [0.3, 1, 0.8])
+    stroke("kantung_" + n, [(cx - 40, 789), (cx, 798), (cx + 40, 788)], F, 8, skin_dark, [0.2, 1, 0.2])
+stroke("mulut", [(835, 936), (900, 956), (1000, 954), (1075, 922), (1128, 868)], F, 17, ink, [0.3, 1, 1, 0.9, 0.7])
+stroke("sudut_mulut", [(1106, 854), (1136, 872), (1146, 900)], F, 13, ink, [0.5, 1, 0.3])
 stroke("dagu", [(925, 985), (975, 975), (1030, 968)], F, 12, skin_dark, [0.2, 1, 0.2])
 stroke("dagu_lipat", [(850, 1078), (966, 1096), (1085, 1074)], F, 9, skin_dark, [0.1, 1, 0.1])
 stroke("pipi", [(655, 930), (672, 985), (715, 1025)], F, 8, skin_dark, [0.2, 1, 0.2])
+for _side, _pts in (("kiri", [(800, 872), (782, 925), (806, 975)]), ("kanan", [(1150, 850), (1182, 902), (1164, 966)])):
+    stroke("pipi_senyum_" + _side, _pts, F, 12, skin_dark, [0.15, 1, 0.1])
 stroke("kerut", [(975, 590), (985, 625), (1002, 642)], F, 9, skin_dark, [0.3, 1, 0.4])
-for side, x0, y0, sgn in (("kiri", 945, 862, -1), ("kanan", 982, 858, 1)):
+for side, x0, y0, sgn in (("kiri", 945, 877, -1), ("kanan", 982, 873, 1)):
     for i in range(34):
         t = i / 33
         x = x0 + sgn * t * 105 + random.uniform(-4, 4)
@@ -385,10 +396,10 @@ for side, x0, y0, sgn in (("kiri", 945, 862, -1), ("kanan", 982, 858, 1)):
         stroke("kumis_%s_%d" % (side, i), [(x, y), (x + sgn * 14, y + 20)], F, 7, hair, [1, 0.3])
 
 slab("plaket", [(945, 1335), (1012, 1335), (1030, 2000), (955, 2000)], -0.32, 0.3, shirt, 0.08)
-for py in (1395, 1545):
-    ball("kancing_%d" % py, P(982, py, -0.5), (0.2, 0.12, 0.2), mat("kancing", (110, 48, 30), 0.3))
-for n, pix in (("kiri", [(700, 1150), (740, 1250), (850, 1345), (970, 1330)]),
-               ("kanan", [(970, 1330), (1050, 1360), (1180, 1270), (1270, 1150)])):
+for py in (1475, 1600):
+    ball("kancing_%d" % py, P(982, py, -0.5), (0.27, 0.16, 0.27), mat("kancing", (92, 46, 24), 0.25))
+for n, pix in (("kiri", [(700, 1150), (735, 1262), (842, 1395), (968, 1420)]),
+               ("kanan", [(968, 1420), (1052, 1430), (1188, 1285), (1272, 1150)])):
     stroke("kerah_lis_" + n, pix, -0.5, 9, mat("lis_kerah", (190, 128, 54), 0.6))
 for i, (pix, y, w) in enumerate((
         ([(1300, 1075), (1210, 1260), (1060, 1520), (880, 1800), (640, 2120), (520, 2320)], -0.95, 88),
@@ -396,39 +407,71 @@ for i, (pix, y, w) in enumerate((
         ([(1500, 1165), (1470, 1340), (1340, 1580), (1170, 1870), (960, 2160), (860, 2340)], -0.8, 84),
         ([(1530, 1780), (1330, 1930), (1060, 2070), (760, 2200), (560, 2300)], -0.75, 130),
         ([(1540, 1920), (1360, 2070), (1100, 2190), (840, 2300)], -0.6, 110))):
-    stroke("sarung_gelung_%d" % i, pix, y + 0.12, w * 1.18, sarung, [0.6] + [1] * (len(pix) - 2) + [0.55])
+    stroke("sarung_gelung_%d" % i, pix, y + (0.34 if i % 2 else -0.12), w * 1.26, sarung, [0.6] + [1] * (len(pix) - 2) + [0.55])
 
 group("Tangan")
-def finger(name, a, b, y, w, depth=1.3):
-    a3, b3 = P(*a, y), P(*b, y)
-    d = b3 - a3
-    box(name, (a3 + b3) / 2, (d.length + S(w) * 0.5, depth, S(w)), skin, S(w) * 0.47,
-        (0, -math.atan2(d.z, d.x), 0))
-def fist(tag, grip, angle):
+def loft(verts, faces, path, half_a, half_b, axis, expo, cap=0.9, n=28):
+    """Rounded-square tube along path: half_a measured along axis, half_b across it."""
+    rings_ = []
+    tangents = [(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized() for i in range(len(path))]
+    for i, (c, d) in enumerate(zip(path, tangents)):
+        side = (axis - d * axis.dot(d)).normalized()
+        rings_.append((c, side, d.cross(side), half_a[i], half_b[i]))
+    def rounded(end, sign):
+        c, a_, b_, ha, hb = rings_[end]
+        d = tangents[end]
+        return [(c + d * sign * min(ha, hb) * cap * math.sin(f), a_, b_, ha * math.cos(f) ** 0.6, hb * math.cos(f) ** 0.6)
+                for f in (0.4, 0.8, 1.15, 1.42)]
+    rings_ = rounded(0, -1)[::-1] + rings_ + rounded(-1, 1)
+    start = len(verts)
+    for c, a_, b_, ha, hb in rings_:
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            x = math.copysign(abs(math.cos(t)) ** (2 / expo), math.cos(t))
+            z = math.copysign(abs(math.sin(t)) ** (2 / expo), math.sin(t))
+            verts.append(c + a_ * x * ha + b_ * z * hb)
+    for j in range(len(rings_) - 1):
+        for k in range(n):
+            a, b = start + j * n + k, start + j * n + (k + 1) % n
+            faces.append((a, b, b + n, a + n))
+    faces.append(tuple(range(start, start + n))[::-1])
+    faces.append(tuple(range(len(verts) - n, len(verts))))
+
+GRIP_R, GRIP_D = 1.2, 1.36
+
+def grip_frame(grip, angle):
     a = math.radians(angle)
     f = Vector((math.cos(a), 0, math.sin(a)))
     t = Vector((math.sin(a), 0, -math.cos(a)))
-    px = S(1, -2.6)
-    def at(u, v, y):
-        c = P(grip[0], grip[1], y)
-        return c + f * u * px + t * v * px
-    def part(name, u0, u1, v, height, y, depth, round_):
-        box("telapak_%s_%s" % (tag, name), at((u0 + u1) / 2, v, y), ((u1 - u0) * px, depth, height * px), skin,
-            round_ * px, (0, -a, 0))
-    # wide flat back of the hand, running into the cuff
-    part("punggung", -255, -35, 0, 360, -2.55, 1.6, 34)
-    part("pangkal", -300, -200, 0, 290, -2.3, 1.5, 40)
-    # three short square fingers, a hair apart, each with its tip turned back round the stems
-    for k in (-1, 0, 1):
-        part("jari_%d" % k, -80, 118, k * 119, 114, -2.9, 1.05, 24)
-        part("ujung_%d" % k, 55, 128, k * 119, 112, -2.15, 1.5, 24)
-    part("jempol", -90, 70, -130, 100, -0.9, 0.9, 30)
-fist("kiri", (850, 1565), 24)
-fist("kanan", (1168, 2012), 212)
+    def point(deg, v):
+        """A point on the curl round the stems: -90 is the knuckle side, 0 faces the camera, 130 is behind."""
+        th = math.radians(deg)
+        si = math.copysign(abs(math.sin(th)) ** 0.85, math.sin(th))
+        return P(grip[0], grip[1], -1.95) + t * v + f * GRIP_R * si + Vector((0, -GRIP_D * math.cos(th), 0))
+    return f, t, point
 
-ring_c = P(825, 1590, -3.55)
-tube("cincin", [P(778, 1548, -3.5), ring_c, P(868, 1668, -3.5)], S(30, -3.5), gold)
-ball("dudukan", P(832, 1615, -3.75), (S(62), 0.22, S(68)), gold)
+def hand(tag, grip, angle, wrist):
+    f, t, point = grip_frame(grip, angle)
+    verts, faces = [], []
+    for v, length in ((-1.32, 118), (-0.44, 132), (0.44, 126), (1.32, 108)):
+        degs = [-62 + (length + 62) * i / 13 for i in range(14)]
+        path = [point(d, v) for d in degs]
+        wide = [float(np.interp(i / 13, [0, 0.3, 0.75, 1], [0.46, 0.455, 0.435, 0.39])) for i in range(14)]
+        thick = [float(np.interp(i / 13, [0, 0.18, 0.45, 0.75, 1], [0.5, 0.54, 0.44, 0.42, 0.36])) for i in range(14)]
+        loft(verts, faces, path, wide, thick, t, 2.7)
+    knuckle = P(grip[0], grip[1], -2.78) - f * 1.05
+    back = [wrist, wrist.lerp(knuckle, 0.35) + Vector((0, -0.2, 0)), wrist.lerp(knuckle, 0.7) + Vector((0, -0.22, 0)),
+            knuckle, P(grip[0], grip[1], -3.0) - f * 0.62]
+    loft(verts, faces, back, [1.05, 1.36, 1.66, 1.76, 1.66], [0.92, 0.96, 0.82, 0.6, 0.36], t, 2.9, cap=0.5)
+    o = mesh("telapak_" + tag, verts, faces, skin)
+    m = o.modifiers.new("Remesh", "REMESH")
+    m.mode, m.voxel_size, m.use_smooth_shade = "VOXEL", 0.045, True
+    sm = o.modifiers.new("Halus", "SMOOTH")
+    sm.factor, sm.iterations = 0.6, 7
+
+hand("kiri", (850, 1565), 24, P(610, 1720, -1.9))
+hand("kanan", (1168, 2012), 212, P(1340, 1850, -1.9))
+
 def diamond():
     n, c = 16, P(834, 1614, -4.0)
     def circ(r_, dy, off=0.0):
@@ -460,11 +503,18 @@ def diamond():
              [0.02, 1, 0.02])
 diamond()
 bpy.context.view_layer.update()
-_old, _new = P(832, 1615, -3.75), P(872, 1556, -3.45)
-_m = Matrix.Translation(_new) @ Matrix.Scale(0.82, 4) @ Matrix.Translation(-_old)
+_f, _t, _point = grip_frame((850, 1565), 24)
+_c = _point(6, 0.44)
+_n = Vector((_f.x * math.sin(math.radians(20)), -math.cos(math.radians(20)), _f.z * math.sin(math.radians(20)))).normalized()
+tube("cincin", [_c + _t * math.copysign(abs(math.cos(x)) ** 0.75, math.cos(x)) * 0.48
+                + _n * math.copysign(abs(math.sin(x)) ** 0.75, math.sin(x)) * 0.47
+                for x in np.linspace(0, 2 * math.pi, 33)], 0.1, gold, smooth=False)
+_new = _c + _n * 0.62
+_m = Matrix.Translation(_new) @ Matrix.Scale(0.68, 4) @ Matrix.Translation(-P(834, 1614, -3.9))
 for _o in list(col.objects):
-    if _o.name.startswith(("cincin", "dudukan", "berlian", "bezel", "cakar", "kilat")):
+    if _o.name.startswith(("berlian", "bezel", "cakar", "kilat")):
         _o.matrix_world = _m @ _o.matrix_world
+ball("dudukan", _new - _n * 0.1, (0.34, 0.16, 0.34), gold)
 
 # ---------------------------------------------------------------- rice bundle
 group("Padi")
@@ -515,8 +565,8 @@ for i in range(46):
     dx, dz = random.uniform(-0.75, 0.75), random.uniform(-0.3, 0.3)
     tube("batang_bawah_%d" % i, [P(1060 + dx * 55, 1790 + dz * 40, -1.95 + dz),
                                  P(1170 + dx * 95, 2045 + dz * 40, -1.95 + dz),
-                                 P(1292 + dx * 150, 2295 + random.uniform(-45, 45), -1.9 + dz)], 0.09, straw)
-rope = mat("tali", (112, 72, 36), 0.85)
+                                 P(1330 + dx * 170, 2370 + random.uniform(-55, 55), -1.9 + dz)], 0.09, straw)
+rope = mat("tali", (178, 138, 70), 0.85)
 axis = (P(1100, 1880, -1.95) - P(1035, 1735, -1.95)).normalized()
 side_a = axis.cross(Vector((0, 1, 0))).normalized()
 side_b = axis.cross(side_a).normalized()
@@ -524,7 +574,7 @@ mid = P(1062, 1798, -1.95)
 for k in range(6):
     c = mid + axis * (k - 2.5) * 0.24
     tube("tali_%d" % k, [c + (side_a * math.cos(a) + side_b * math.sin(a)) * 1.0 for a in np.linspace(0, 2 * math.pi, 25)],
-         0.13, rope, smooth=False)
+         0.095, rope, smooth=False)
 tube("tali_ujung", [mid + side_b * -0.9, mid + Vector((-0.5, -1.0, -0.9)), mid + Vector((-0.8, -1.0, -1.9))], 0.11, rope)
 
 for i, (b, m, t, w, y) in enumerate([
@@ -533,12 +583,12 @@ for i, (b, m, t, w, y) in enumerate([
         ((620, 1350), (260, 1050), (0, 965), 0.6, -1.4), ((700, 1420), (500, 1350), (210, 1620), 0.4, -3.3)]):
     blade("daun_padi_%d" % i, P(*b, y), P(*m, y), P(*t, y), w, leafy)
 
-grass_m = mat("tanah", image=noise_tex("rumput", (150, 172, 52), (104, 142, 38)), scale=0.08, rough=0.9)
-paddy = mat("padi_hijau", image=noise_tex("padi", (178, 190, 56), (112, 150, 38)), scale=0.12, rough=0.9)
+grass_m = mat("tanah", image=noise_tex("rumput", (150, 160, 72), (106, 130, 56)), scale=0.08, rough=0.9)
+paddy = mat("padi_hijau", image=noise_tex("padi", (174, 176, 78), (116, 140, 56)), scale=0.12, rough=0.9)
 dirt = mat("pematang", image=noise_tex("tanah_t", (142, 104, 62), (104, 74, 44)), scale=0.15, rough=0.95)
 # ---------------------------------------------------------------- buffalo
 group("Kerbau")
-hide = mat("kerbau", (98, 86, 80), 0.55)
+hide = mat("kerbau", (128, 116, 108), 0.55)
 cloth_bump(hide, 1.0)
 hide_l = mat("kerbau_moncong", (140, 118, 112), 0.6)
 horn = mat("tanduk", (112, 100, 88), 0.5)
@@ -571,7 +621,13 @@ ball("kerbau_badan", Vector((11.6, 9.6, -1.4)), (3.6, 5.2, 3.3), hide)
 ball("kerbau_pundak", Vector((10.6, 6.6, -0.6)), (3.0, 2.6, 3.0), hide)
 limb("kerbau_leher", Vector((9.2, 4.4, 0.2)), Vector((10.6, 7.0, -0.8)), 3.6, hide)
 for n, x, y in (("dkn", 9.2, 6.4), ("dkr", 12.8, 6.8), ("bkn", 9.6, 12.6), ("bkr", 13.4, 12.8)):
-    tube("kaki_" + n, [Vector((x, y, -2.0)), Vector((x, y - 0.2, -5.2)), Vector((x, y, BANK + 0.6))], 0.95, hide, [1.25, 0.8, 0.72])
+    if n.startswith("d"):
+        path = [(x, y, -1.8), (x + 0.15, y - 0.1, -3.7), (x - 0.05, y - 0.45, -5.2), (x, y, -6.5), (x, y - 0.25, BANK + 0.6)]
+        rad = [1.55, 0.92, 0.9, 0.5, 0.68]
+    else:
+        path = [(x, y - 0.2, -1.6), (x + 0.3, y - 0.8, -3.5), (x - 0.2, y + 0.7, -5.4), (x, y + 0.35, -6.8), (x, y + 0.1, BANK + 0.6)]
+        rad = [1.75, 1.15, 0.78, 0.52, 0.68]
+    tube("kaki_" + n, [Vector(v_) for v_ in path], 0.95, hide, rad)
     box("kuku_" + n, Vector((x, y - 0.15, BANK + 0.4)), (1.7, 1.9, 0.9), horn, 0.3)
 tube("ekor", [Vector((12.0, 14.4, 0.2)), Vector((12.6, 15.4, -2.4)), Vector((12.4, 15.2, -5.0))], 0.22, hide)
 ball("ekor_ujung", Vector((12.4, 15.2, -5.5)), (0.4, 0.4, 0.8), hair)
@@ -586,7 +642,7 @@ for i in range(16):
 group("Latar")
 mesh("sawah", [(x, y, z) for y, z in KEYS for x in (-400, 400)],
      [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(KEYS) - 1)], grass_m, smooth=False)
-paddy2 = mat("padi_kuning", image=noise_tex("padi_k", (206, 186, 66), (140, 156, 40)), scale=0.12, rough=0.9)
+paddy2 = mat("padi_kuning", image=noise_tex("padi_k", (196, 174, 86), (142, 148, 60)), scale=0.12, rough=0.9)
 
 # rice clumps: a few meshes, instanced
 def clump(name, m, eared):
@@ -612,16 +668,18 @@ def clump(name, m, eared):
             top = Vector((math.cos(a) * 0.22, math.sin(a) * 0.22, random.uniform(0.6, 0.8)))
             ears += [(top + Vector((math.cos(a), math.sin(a), -1.2)) * 0.018 * j, j) for j in range(7)]
     return me, ears
-green = mat("rumpun", (116, 160, 34), 0.75)
-green2 = mat("rumpun_kuning", (168, 178, 46), 0.75)
+green = mat("rumpun", (114, 144, 52), 0.75)
+green2 = mat("rumpun_kuning", (164, 164, 68), 0.75)
 clumps = [clump("rumpun_%d" % i, green if i % 2 else green2, i < 3) for i in range(6)]
 clumps_slope = clumps[3:]
 # terraces rising on the left, each a curved bank with a green top
 for i, (py_top, right, y) in enumerate([(830, 700, 24), (770, 670, 30), (705, 640, 36), (645, 590, 42),
                                         (590, 500, 48), (545, 390, 54)]):
     for part, a, b, m, dy in (("atas", py_top - 8, py_top + 34, paddy2 if i % 2 else paddy, 0.0), ("tebing", py_top + 30, py_top + 62, dirt, 0.3)):
-        slab("teras_%s_%d" % (part, i), [(-520, a), (right * 0.5, a + 6), (right, a + 34), (right - 30, b + 34),
-                                         (right * 0.5, b + 8), (-520, b)], y + dy, 5.0, m, 0.4)
+        xs = [-520 + (right + 520) * k / 14 for k in range(15)]
+        top_edge = [(x, a + (34 if x > right - 1 else 0) * 0.6 + random.uniform(-9, 9) + 14 * max(0, x / right) ** 3) for x in xs]
+        low_edge = [(x - (30 if x > right - 1 else 0), b + random.uniform(-9, 9) + 30 * max(0, x / right) ** 3) for x in xs]
+        slab("teras_%s_%d" % (part, i), top_edge + low_edge[::-1], y + dy, 5.0, m, 0.4)
     if i == 0:
         top = [P(-520, py_top + 55, y + 0.5), P(right - 40, py_top + 85, y + 0.5)]
         foot = [Vector((v.x, y - 9, H(y - 9) - 0.3)) for v in top]
@@ -727,12 +785,12 @@ for i in range(3600):
     plant(random.uniform(-550, 2450), y, random.uniform(1.6, 2.6), str(i))
 for i, (py_top, right, y) in enumerate([(830, 700, 24), (770, 670, 30), (705, 640, 36), (645, 590, 42),
                                         (590, 500, 48), (545, 390, 54)]):
-    for k in range(90):
-        px = random.uniform(-500, right - 30)
+    for k in range(220):
+        px = random.uniform(-500, right - 10)
         me, _ = random.choice(clumps)
         o = obj("tepi_%d_%d" % (i, k), me)
-        o.location = P(px, py_top + random.uniform(-2, 30), y - 0.3)
-        r_ = S(random.uniform(16, 34), y)
+        o.location = P(px, py_top + random.uniform(-6, 44), y - 0.3)
+        r_ = S(random.uniform(16, 50), y)
         o.scale, o.rotation_euler = (r_, r_, r_), (0, 0, random.uniform(0, 6.28))
 # near stalks across the bottom edge, out of focus
 for i in range(150):
@@ -750,6 +808,29 @@ for i in range(150):
         g = obj("butir_depan", grain_mes[i % 3])
         g.location = pos + Matrix.Rotation(rot, 3, "Z") @ (p_ * h)
         g.scale = (0.075, 0.075, 0.16)
+
+tall_green = mat("rumpun_depan", (104, 150, 40), 0.7)
+for i in range(70):
+    left = i % 2 == 0
+    u = random.uniform(-90, 330) if left else random.uniform(1640, 2030)
+    y = random.uniform(-5.5, -1.0)
+    edge = min(1, abs(u - 965) / 965)
+    top = q(u, random.uniform(1500, 1850) + 260 * (1 - edge), y)
+    base = q(u + random.uniform(-70, 70), 2150, y)
+    for k in range(5):
+        tip = top + Vector((random.uniform(-1.6, 1.6), random.uniform(-0.6, 0.6), random.uniform(-1.6, 0.5)))
+        blade("rumput_depan_%d_%d" % (i, k), base, base.lerp(top, 0.8) + Vector((0, 0, 1.0)), tip,
+              random.uniform(0.2, 0.34), tall_green)
+    if i % 3 == 0:
+        droop = top + Vector((random.uniform(0.6, 1.6) * (1 if left else -1), 0, -1.3))
+        curve = lambda t: base * (1 - t) ** 2 + (top + Vector((0, 0, 1.2))) * 2 * t * (1 - t) + droop * t * t
+        tube("batang_depan_%d" % i, [curve(k / 8) for k in range(9)], 0.05, straw)
+        for k in range(16):
+            t = 0.62 + 0.38 * k / 15
+            g = obj("butir_depan_t_%d_%d" % (i, k), grain_mes[k % 3])
+            g.location = curve(t) + Vector((0.11 if k % 2 else -0.11, 0, 0))
+            g.rotation_euler = (0, math.radians(150 if k % 2 else 210), 0)
+            g.scale = (0.1, 0.1, 0.25)
 
 # ---------------------------------------------------------------- houses
 group("Rumah")
@@ -849,7 +930,7 @@ HEAD = ("kepala", "rambut", "peci", "alis", "mata", "kilau", "kelopak_", "kantun
 def bone_for(o):
     n = o.name
     side = "kanan" if "kanan" in n else "kiri"
-    if n.startswith("lipatan_siku"):
+    if n.startswith("manset"):
         return "lengan_bawah_" + side
     if n.startswith(("paha", "kaki_sandal")):
         return "kaki_" + side
@@ -897,6 +978,29 @@ _a, _b = P(1654, 852, 3.0), q(1718, 1022, 10.0)
 _m = Matrix.Translation(_b) @ Matrix.Scale(0.9 * 70 / 63, 4) @ Matrix.Translation(-_a)
 _root.matrix_world = _m @ _root.matrix_world
 
+def add_ao(name, distance, floor):
+    nt = mats[name].node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    sock = b.inputs["Base Color"]
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = distance
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.25, 0.95
+    mr.inputs["To Min"].default_value = floor
+    scale_ = nt.nodes.new("ShaderNodeVectorMath")
+    scale_.operation = "SCALE"
+    if sock.links:
+        nt.links.new(sock.links[0].from_socket, scale_.inputs[0])
+    else:
+        scale_.inputs[0].default_value = sock.default_value[:3]
+    nt.links.new(ao.outputs["AO"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], scale_.inputs["Scale"])
+    nt.links.new(scale_.outputs[0], sock)
+for _name, _d, _f in (("kulit", 1.1, 0.5), ("batik", 1.0, 0.55), ("sarung", 1.0, 0.45), ("gabah", 0.8, 0.3),
+                      ("gabah_tua", 0.8, 0.3), ("gabah_muda", 0.8, 0.35), ("jerami", 0.7, 0.3), ("daun_kering", 0.8, 0.4),
+                      ("tali", 0.6, 0.35), ("kerbau", 1.4, 0.4)):
+    add_ao(_name, _d, _f)
+
 # ---------------------------------------------------------------- camera, sky, light
 group("Kamera_Lampu")
 cam = bpy.data.cameras.new("kamera_icon")
@@ -924,9 +1028,9 @@ nt.links.new(tc.outputs["Generated"], sep.inputs[0])
 nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
 els = ramp.color_ramp.elements
 els[0].position, els[0].color = 0.0, (*lin((228, 240, 232)), 1)
-els[1].position, els[1].color = 0.06, (*lin((180, 220, 244)), 1)
+els[1].position, els[1].color = 0.06, (*lin((160, 208, 244)), 1)
 e = els.new(0.2)
-e.color = (*lin((112, 178, 232)), 1)
+e.color = (*lin((78, 150, 226)), 1)
 nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
 bg.inputs["Strength"].default_value = 0.55
 
@@ -941,7 +1045,7 @@ pw = nt.nodes.new("ShaderNodeMath")
 pw.operation = "POWER"
 pw.inputs[1].default_value = 2.0
 em.inputs["Color"].default_value = (*lin((255, 236, 188)), 1)
-em.inputs["Strength"].default_value = 1.05
+em.inputs["Strength"].default_value = 1.3
 nt.links.new(gt.outputs["Object"], gr.inputs["Vector"])
 nt.links.new(gr.outputs["Fac"], pw.inputs[0])
 nt.links.new(pw.outputs[0], mix.inputs["Fac"])
@@ -949,13 +1053,13 @@ nt.links.new(tr.outputs[0], mix.inputs[1])
 nt.links.new(em.outputs[0], mix.inputs[2])
 nt.links.new(mix.outputs[0], out.inputs["Surface"])
 disc = mesh("silau_matahari", [(-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], glow)
-disc.location, disc.scale = q(40, 30, 90), (qs(1100, 90), 1, qs(1100, 90))
+disc.location, disc.scale = q(40, 30, 90), (qs(1600, 90), 1, qs(1600, 90))
 def haze(y, amount):
     m = mat("kabut_%d" % y, (255, 238, 204))
     nt = m.node_tree
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
     em, tr, mix = (nt.nodes.new(t) for t in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader"))
-    em.inputs["Color"].default_value = (*lin((236, 232, 206)), 1)
+    em.inputs["Color"].default_value = (*lin((248, 232, 188)), 1)
     tc, sep, mr = (nt.nodes.new(t) for t in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMapRange"))
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
@@ -968,7 +1072,7 @@ def haze(y, amount):
     o = mesh("silau_kabut_%d" % y, [(x, y, z) for x, z in ((-300, -60), (300, -60), (300, 18), (-300, 18))],
              [(0, 1, 2, 3)], m)
     o.visible_shadow = False
-for y, a in ((34, 0.07), (58, 0.12), (105, 0.2)):
+for y, a in ((34, 0.06), (58, 0.19), (105, 0.42)):
     haze(y, a)
 for o in col.objects:
     if o.name.startswith("silau"):
@@ -980,7 +1084,7 @@ def sun(name, direction, energy, colour, angle=8):
     o = obj(name, l)
     o.rotation_euler = Vector(direction).to_track_quat("Z", "Y").to_euler()
 sun("matahari", (-0.7, -0.5, 0.5), 2.7, (1.0, 0.8, 0.56), 12)
-sun("isi", (0.5, -0.82, 0.2), 1.15, (0.86, 0.9, 1.0), 40)
+sun("isi", (0.5, -0.82, 0.2), 1.1, (0.86, 0.9, 1.0), 40)
 sun("tepi", (-0.6, 0.55, 0.55), 6.5, (1.0, 0.72, 0.36), 4)
 sun("tepi_kerbau", (-0.85, 0.45, 0.3), 7.0, (1.0, 0.66, 0.28), 3)
 bpy.data.objects["tepi_kerbau"].light_linking.receiver_collection = bpy.data.collections["Kerbau"]
@@ -1004,7 +1108,7 @@ for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
         print("GPU", kind)
         break
 scene.view_settings.view_transform = "Standard"
-scene.view_settings.exposure = 0.28
+scene.view_settings.exposure = 0.32
 try:
     scene.view_settings.look = "Medium High Contrast"
 except TypeError:
@@ -1021,7 +1125,7 @@ def bloom(path):
     a = np.empty(w * h * 4, np.float32)
     img.pixels.foreach_get(a)
     a = a.reshape(h, w, 4)
-    glow_ = np.clip(a[..., :3] - 0.72, 0, None) * np.array((1.0, 0.86, 0.6), np.float32)
+    glow_ = np.clip(a[..., :3] - 0.66, 0, None) * np.array((1.0, 0.86, 0.6), np.float32)
     k = max(3, w // 60)
     for _ in range(3):
         for ax in (0, 1):

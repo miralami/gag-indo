@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,236 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,248 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -27,6 +27,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
 - **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
   chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
+- **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
+  Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
+  Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
 - **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
   `Config/Jemuran`. Save schema v4.
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are

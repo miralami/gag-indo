@@ -15,7 +15,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Alam = {}
 Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
 -- files the map can do without: the old look stays until they are imported
-Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true }
+Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true, pasar_jauh = true }
 local QUARTERS = { 0, 90, 180, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
@@ -284,6 +284,9 @@ function Alam.rapikan()
 		end,
 		halaman_pasar = function(...)
 			return Install.more("ImportHalamanPasar", ...)
+		end,
+		pasar_jauh = function(...)
+			return Install.more("ImportPasarJauh", ...)
 		end,
 	}
 	local n = 0

@@ -1,0 +1,15 @@
+{
+ "frame": "x right, y up, z toward the front; studs from the middle of the market",
+ "colliders": {},
+ "boards": [],
+ "stats": {
+  "pasar_jauh": {
+   "tris": 392,
+   "size_xyz": [
+    130.0,
+    121.1,
+    45.0
+   ]
+  }
+ }
+}

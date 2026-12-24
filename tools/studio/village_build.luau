@@ -856,6 +856,7 @@ function Builder.new(plan)
 			local m = tpl(s.name):Clone()
 			anchorAll(m)
 			m:PivotTo(cf)
+			m:SetAttribute("Lapis", "dalam") -- client/World/MarketLod leaves it out from afar
 			m.Parent = k
 			if s.sign ~= "" then -- the blank board of assets/pasar_dalam
 				signText(k, s.sign, cf * CFrame.new(0, 8.95, 5.9), 4.9, 1, nil, Color3.fromRGB(45, 35, 28))
@@ -965,12 +966,80 @@ function Builder.new(plan)
 		return "yard " .. #yard.models .. ", motorbikes " .. #yard.motors
 	end
 
+	-- Every .glb brings its own copy of the two atlases of the market (the same picture, byte for byte). All meshes wear the
+	-- first copy, so a phone holds each picture once.
+	local ATLASES = {
+		{ "^pasar_muka_", "^pasar_belakang", "^ruko_", "^atap_", "^pintu_" },
+		{
+			"^isi_",
+			"^pasar_isi_depan",
+			"^lapak_",
+			"^lampu_gantung",
+			"^bongkar_muat",
+			"^truk_sayur",
+			"^parkir_pasar",
+			"^bak_sampah",
+			"^gerobak_dorong",
+		},
+	}
+
+	local function shareAtlases(k)
+		local changed = 0
+		for _, names in ATLASES do
+			local first, look
+			for _, m in k:GetChildren() do
+				local ours = false
+				for _, start in names do
+					ours = ours or m.Name:find(start) ~= nil
+				end
+				for _, d in ours and m:GetDescendants() or {} do
+					local own = d:IsA("MeshPart") and d:FindFirstChildWhichIsA("SurfaceAppearance")
+					if d:IsA("MeshPart") and not first then
+						if own or d.TextureID ~= "" then
+							first, look = d, own
+						end
+					elseif d:IsA("MeshPart") then
+						if own then
+							own:Destroy()
+						end
+						d.TextureID = first.TextureID
+						if look then
+							look:Clone().Parent = d
+						end
+						changed += 1
+					end
+				end
+			end
+		end
+		return changed
+	end
+
+	-- The whole market as one light mesh (assets/pasar_jauh), unseen until client/World/MarketLod shows it from afar.
+	local function marketFar(k, pf)
+		local set = ServerStorage.VillageSet
+		if not (frontReady() and set:FindFirstChild("truk_sayur") and set:FindFirstChild("pasar_jauh")) then
+			return "far version not installed"
+		end
+		local m = tpl("pasar_jauh"):Clone()
+		anchorAll(m)
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = 1, false, false, false, false
+			end
+		end
+		m:PivotTo(pf)
+		m:SetAttribute("Lapis", "jauh")
+		m.Parent = k
+		return "far version ready"
+	end
+
 	function steps.pasar()
 		if not shopsReady() then
 			return "ruko_samping not installed, the old sides stay"
 		end
 		local k = desa("RukoPasar")
 		local pf = hubFrame("pasar")
+		k:SetAttribute("Bingkai", pf) -- the market's frame, for client/World/MarketLod
 		local old = map.Desa:FindFirstChild("Hub")
 		for _, d in old and old:GetChildren() or {} do
 			local at3 = d:IsA("BasePart") and pf:PointToObjectSpace(d.Position)
@@ -1045,6 +1114,10 @@ function Builder.new(plan)
 			.. marketInside(k, pf)
 			.. ", "
 			.. marketYard(k)
+			.. ", "
+			.. marketFar(k, pf)
+			.. ", shared pictures "
+			.. shareAtlases(k)
 	end
 
 	function steps.hubs()

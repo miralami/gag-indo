@@ -106,6 +106,7 @@ local specs = {
 	require("./specs/sawah_spec"),
 	require("./specs/halaman_spec"),
 	require("./specs/ruko_spec"),
+	require("./specs/market_view_spec"),
 	require("./specs/path_line_spec"),
 	require("./specs/chicken_walk_spec"),
 	require("./specs/motor_ride_spec"),

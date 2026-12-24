@@ -81,6 +81,7 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
 0. **The lobby (D32), next: issue #39.** The owner finds it busy but cluttered (2026-12-25); a blind judge gave calm 2/10. First take away: cables, pennants, poles, loose
    props, half the villagers. Then food to buy (Ragun's Warung Bu Tini and warteg are ready as models), then fishing in the pond. No new props before the first part is judged.
+   Before that, settle the scale (D36): things big enough, the player a bit small. How and how much is open in the issue.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the

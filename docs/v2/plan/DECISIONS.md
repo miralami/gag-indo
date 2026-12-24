@@ -52,6 +52,7 @@ Status values: **open** · **decided** · **changed**
 | D33 | What the core loop is | **Tycoon is the core**: upgrading and managing the land is the main thing, with automation and tech that opens new mechanics. Another mechanic is fused in as a layer on top (owner, 2026-12-25). Take proven mechanics from existing games, on Roblox or not. **Still open:** which mechanic, and the details; the owner wants Ragun's interpretation. Options and questions: `plan/CORE_LOOP.md` | **decided** 2026-12-25 (direction only) |
 | D34 | Who steers gameplay | **Ragun, nearly on a par with the owner** (owner, 2026-12-25): their gameplay ideas and direction are approved to build without asking first. Merging into `main` and the hard limits stay as they are | **decided** 2026-12-25 |
 | D35 | Side features and the core | **Side features such as the workshop and minigames are welcome from anyone, as they come.** Big changes to the core (the tycoon loop, saves, the economy) are talked over with the owner or Ragun first, because everything hangs on it (owner, 2026-12-25). `CONTRIBUTING.md` says the same | **decided** 2026-12-25 |
+| D36 | Scale of the world against the player | **Everything big enough, the player a bit smaller than life** (owner, 2026-12-25: "a core principle"). Real proportions stay between things. **Still open** (issue #39): shrink the avatar or enlarge the models, and the number. First try: 0.78, `docs/v2/evidence/2026-12-25-lobby/skala_pemain.jpg` | **decided** 2026-12-25 (principle only) |
 
 ## How to change one
 

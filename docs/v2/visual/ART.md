@@ -102,6 +102,10 @@ first. A scene uses at most 3 dominant hues plus `tinta`.
 The village house is the yardstick: `rumah_desa` at scale 1.1 is 28 x 29 studs, 23.5 high, with a 5 x 9.4 door. Its size
 is right; everything else is sized against it, a little larger than life where that helps play. Not 1:1.
 
+**Core principle (D36, owner 2026-12-25): the world feels big enough, the player a bit small.** Things keep their real proportions to each other, but are
+sized as if the player were a little shorter than they are. Big enough, not giant. A place that looks busy gets fewer and bigger things, not more. How this is
+done, and by how much, is open in issue #39; the table below still holds the sizes in use now.
+
 | Thing | Target (studs) |
 |---|---|
 | Player | 5.3 tall |

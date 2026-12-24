@@ -1038,4 +1038,6 @@ model.alam_desa,model,assets/alam_desa/build_alam_desa.py,assets/alam_desa/alam_
 model.pohon_variasi,model,assets/pohon_variasi/build_pohon_variasi.py,assets/pohon_variasi/pohon_variasi.glb,original work,,88861883108522,miralami,SEEN-IN-STUDIO
 model.sawah,model,assets/sawah/build_sawah.py,assets/sawah/sawah.glb,original work,,90641171862101,miralami,SEEN-IN-STUDIO
 model.halaman,model,assets/halaman/build_halaman.py,assets/halaman/halaman.glb,original work,,76727740002964,miralami,SEEN-IN-STUDIO
+model.lobby,model,assets/lobby/build_lobby.py,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,120158310437019,miralami,SEEN-IN-STUDIO
+model.lobby_unused,model,earlier upload of the same file: do not use,assets/lobby/lobby.glb,original work,,132552019936475,miralami,UNVERIFIED
 ```

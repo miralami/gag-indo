@@ -235,7 +235,7 @@ def main():
 
     keep = [{"x": h["x"], "z": h["z"], "w": 42, "d": 44, "yaw": h["yaw"]} for h in plan["houses"][HOUSES:]]
     keep += [{"x": q["x"], "z": q["z"], "w": q["w"], "d": q["d"], "yaw": q["yaw"]} for q in plan["places"]]
-    keep.append({"x": -6, "z": 146, "w": 56, "d": 56, "yaw": 0})  # POJOK SANTAI, src/shared/Nongkrong.luau
+    keep.append({"x": 28, "z": 168, "w": 250, "d": 112, "yaw": 0})  # the lobby, tools/studio/lobby_build.luau
     plan["houses"] = plan["houses"][:HOUSES]
     for i, d in enumerate(drives, 1):
         plan["roads"].append({"name": f"masuk_lahan_{i}", "width": 10, "kind": "jalur", "closed": False,

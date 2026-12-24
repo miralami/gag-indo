@@ -51,9 +51,11 @@ This is the only record of project state: replace lines, do not append history. 
 - **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
   Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
   Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
-- **POJOK SANTAI, the place to hang out (2026-12-25, beyond MVP):** behind the market (-6, 146), a campfire that never goes out, logs, saung, tikar, benches, a food
-  cart, strings of bulbs and 28 seats, built when Play starts from the map's own models and parts. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pojok-santai/`.
-  `UNVERIFIED`: several players, a real phone. Layout, place and off switch: `src/shared/Nongkrong.luau`. No reward for sitting.
+- **The lobby (D32, 2026-12-25, beyond MVP):** POJOK SANTAI fills the ground behind the market: food stalls, a banyan with a deck, an open-air cinema with village
+  news, a koi pond with huts, an ojek that takes you to your land, 142 seats, 35 villagers. Who has done the tutorial appears there on joining. In the map as
+  `JuraganMap.Lobby`. `SEEN-IN-STUDIO` in a tighter layout; the wider one now in the map only in Edit, so `UNVERIFIED` in Play.
+  `docs/v2/evidence/2026-12-25-lobby/`. Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`. To change the layout: `tools/studio/lobby_build.luau`,
+  loaded as `tools/studio/lobby_tool.py` says; `undo()` puts the old ground back.
 - **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
   benches, stools, bus shelters, porches, and cross-legged on lesehan. A raid makes you stand up. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kentongan-duduk/`.
   `UNVERIFIED`: the knock by ear, a real phone, two players. Places and off switches: `src/shared/Kentongan.luau`, `src/shared/Duduk.luau`.
@@ -77,9 +79,8 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`: free concepts
-   first (K1 to K8), then details for the one the owner picks. A first plan to scale, to redraw after that choice: `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
-   minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.
+0. **The lobby (D32), next:** Play once on the wider layout (first view, walks to every part, night). Then buying at the warkop, then one minigame at a time: the greased
+   pole, sack race and tops stand there as scenery. Measure fps on a phone: it is the densest place on the map.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
@@ -119,7 +120,8 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
   version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
-- **Lobby (D32):** the pictures, and whether players start there after the tutorial (the agent's default) or always.
+- **Lobby (D32):** does a new player start there too, or on their own land until the tutorial is done (now)? One word: `Nongkrong.ARRIVE`. Also say what to change
+  about the names on the stalls and the cinema's jokes.
 - **Night in the first session:** night falls at minute 3 and lasts until about minute 14, so a new player sees mostly night. That follows D19; D21 asks for
   bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
 - **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.

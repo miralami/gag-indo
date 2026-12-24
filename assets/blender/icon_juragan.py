@@ -257,18 +257,19 @@ def cloth_bump(m, strength):
     nt.links.new(bu.outputs["Normal"], b.inputs["Normal"])
 cloth_bump(shirt, 0.6)
 cloth_bump(sarung, 0.8)
+next(n for n in sarung.node_tree.nodes if n.type == "MAPPING").inputs["Rotation"].default_value = (0, math.radians(40), 0)
 
 # ---------------------------------------------------------------- character
 group("Karakter")
-slab("torso", [(760, 1150), (1330, 1100), (1560, 1200), (1650, 1500), (1660, 2150), (420, 2150),
+slab("torso", [(760, 1150), (1330, 1100), (1490, 1235), (1590, 1500), (1640, 2150), (420, 2150),
                (440, 1500), (640, 1170)], 0.0, 3.0, shirt, 0.9)
 slab("leher", [(830, 1080), (1150, 1080), (1150, 1220), (962, 1335), (830, 1200)], -0.12, 1.5, skin, 0.15)
 for sx, pts in (("L", [(700, 1150), (850, 1125), (970, 1330), (850, 1345), (740, 1250)]),
                 ("R", [(970, 1330), (1130, 1115), (1270, 1150), (1180, 1270), (1050, 1360)])):
     slab("kerah_" + sx, pts, -0.45, 0.4, shirt, 0.08)
 ball("kancing", P(982, 1395, -0.3), (0.22, 0.12, 0.22), mat("kancing", (110, 48, 30), 0.3))
-slab("sarung", [(1250, 1070), (1330, 1050), (1500, 1130), (1515, 1190), (1420, 1430), (1150, 1900),
-                (900, 2150), (620, 2150), (900, 1760), (1100, 1440), (1210, 1190)], -0.9, 0.9, sarung, 0.35)
+slab("sarung", [(1230, 1075), (1340, 1048), (1505, 1130), (1530, 1270), (1450, 1540), (1240, 1890), (960, 2230),
+                (820, 2340), (470, 2340), (640, 2090), (890, 1760), (1100, 1430), (1205, 1190)], -0.85, 0.9, sarung, 0.35)
 for i, pix in enumerate(([(1270, 1100), (1215, 1330), (1010, 1690), (800, 2050)],
                          [(1420, 1130), (1340, 1390), (1150, 1760), (950, 2090)])):
     stroke("sarung_lipat_%d" % i, pix, -0.93, 26, sarung)
@@ -284,44 +285,54 @@ brocade = mat("manset_emas", (184, 96, 30), 0.65)
 ARM = {"kiri": (P(540, 1330, 1.0), P(260, 1860, 0.0), P(610, 1720, -1.9)),
        "kanan": (P(1530, 1310, 1.0), P(1745, 1850, -0.3), P(1340, 1850, -1.9))}
 for side, (sh, el, wr) in ARM.items():
-    ball("bahu_" + side, sh, (1.7, 1.6, 1.7), shirt)
-    limb("lengan_atas_" + side, sh, el, 2.9, shirt)
-    limb("lengan_bawah_" + side, el, wr, 2.6, shirt)
-    limb("manset_" + side, wr.lerp(el, 0.17), wr.lerp(el, 0.02), 2.78, shirt, round_=0.3)
+    path = [sh, sh.lerp(el, 0.55), el, el.lerp(wr, 0.5), wr.lerp(el, 0.12), wr]
+    tube("lengan_" + side, path, 1.0, shirt, [1.6, 1.52, 1.45, 1.24, 1.2, 1.3])
+    ball("bahu_" + side, sh, (1.62, 1.62, 1.62), shirt)
+    for k, (t, rad) in enumerate(((0.12, 1.4), (0.24, 1.36))):
+        c = el.lerp(wr, t)
+        u = (wr - el).normalized()
+        a_ = u.cross(Vector((0, 1, 0))).normalized()
+        b_ = u.cross(a_)
+        tube("lipatan_siku_%s_%d" % (side, k), [c + (a_ * math.cos(x) + b_ * math.sin(x)) * rad + u * 0.25 * math.sin(x)
+                                               for x in np.linspace(-0.4, 3.6, 16)], 0.16, shirt,
+             [0.1] + [1] * 14 + [0.1])
 
 trousers = mat("celana", (52, 40, 36), 0.85)
 sandal = mat("sandal", (110, 70, 38), 0.6)
-box("pinggul_sarung", Vector((0.0, 1.5, -12.6)), (8.4, 3.1, 3.2), sarung, 1.3)
+box("pinggul", Vector((0.0, 1.5, -12.6)), (8.4, 3.1, 3.2), shirt, 1.3)
 for side, x in (("kiri", -2.3), ("kanan", 2.3)):
     limb("paha_" + side, Vector((x, 1.5, -13.6)), Vector((x, 1.5, -17.2)), 3.2, trousers, 2.9, 0.25)
     box("kaki_sandal_" + side, Vector((x, 0.9, -17.6)), (3.4, 4.4, 0.8), sandal, 0.3)
 slab("rambut_belakang", [(612, 480), (1322, 480), (1328, 780), (1260, 900), (700, 900), (614, 780)], 2.6, 0.9, hair, 0.4)
 
-HROW = [470, 500, 560, 650, 760, 860, 940, 1000, 1050, 1095, 1125, 1145]
-HWID = [235, 285, 336, 345, 350, 358, 368, 362, 332, 275, 205, 95]
-HMID, HALF, NE = 1.1, 2.1, 3.6
+HROW = [505, 540, 580, 650, 760, 860, 940, 1000, 1045, 1085, 1118, 1140]
+HWID = [235, 295, 335, 346, 352, 362, 372, 362, 325, 262, 180, 75]
+HMID, HALF = 1.1, 2.1
 
+def NE_at(py):
+    return float(np.interp(py, [505, 850, 1000, 1140], [3.6, 3.4, 2.7, 2.3]))
 def bulge(px, py):
     g = lambda cx, cy, rx, ry: math.exp(-(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2))
-    return 0.42 * (g(742, 895, 95, 105) + g(1190, 895, 95, 105)) + 0.2 * g(966, 1085, 150, 45) + 0.1 * g(966, 800, 45, 60)
+    return 0.42 * (g(742, 895, 95, 105) + g(1190, 895, 95, 105)) + 0.34 * g(966, 1092, 190, 36) + 0.1 * g(966, 800, 45, 60)
 
 def half_depth(py):
-    return HALF * float(np.interp(py, [470, 540, 1010, 1095, 1145], [0.86, 1, 1, 0.82, 0.5]))
+    return HALF * float(np.interp(py, [505, 560, 990, 1085, 1140], [0.86, 1, 1, 0.8, 0.45]))
 
 def surf(px, py):
     u = min(abs(px - 966) / float(np.interp(py, HROW, HWID)), 0.98)
-    return HMID - half_depth(py) * (1 - u ** NE) ** (1 / NE) - bulge(px, py)
+    e = NE_at(py)
+    return HMID - half_depth(py) * (1 - u ** e) ** (1 / e) - bulge(px, py)
 
 def make_head():
     rows, n = 90, 96
     verts, faces = [], []
     for j in range(rows + 1):
-        py = 505 + (1145 - 505) * j / rows
+        py = 505 + (1140 - 505) * j / rows
         w, hd = float(np.interp(py, HROW, HWID)), half_depth(py)
         for i in range(n):
             a = 2 * math.pi * i / n
-            cx = math.copysign(abs(math.cos(a)) ** (2 / NE), math.cos(a))
-            cy = math.copysign(abs(math.sin(a)) ** (2 / NE), math.sin(a))
+            cx = math.copysign(abs(math.cos(a)) ** (2 / NE_at(py)), math.cos(a))
+            cy = math.copysign(abs(math.sin(a)) ** (2 / NE_at(py)), math.sin(a))
             px = 966 + w * cx
             yy = HMID + hd * cy
             if cy < 0:
@@ -344,16 +355,19 @@ def peci():
     ring = lambda py, hw, yf, cx: [P(cx - hw, py + 8, -0.7), P(cx - hw * 0.55, py, yf), P(cx, py - 6, yf - 0.55),
                                    P(cx + hw * 0.55, py, yf), P(cx + hw, py + 8, -0.7),
                                    P(cx + hw * 0.6, py - 10, 3.0), P(cx - hw * 0.6, py - 10, 3.0)]
-    lo, hi = ring(545, 380, -1.45, 966), ring(135, 335, -1.3, 964)
+    rings_ = [ring(545, 380, -1.45, 966), ring(360, 362, -1.4, 965), ring(215, 346, -1.35, 964),
+              ring(160, 330, -1.28, 964), ring(128, 292, -1.12, 964)]
+    lo = rings_[0]
     lo[0], lo[4] = P(588, 578, -0.7), P(1346, 578, -0.7)
     lo[1], lo[3] = P(690, 520, -1.45), P(1245, 524, -1.45)
     lo[2] = P(966, 488, -2.0)
-    hi[2] = P(968, 98, -1.85)
     n = 7
-    faces = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
-    faces += [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
-    o = bevel(mesh("peci", lo + hi, faces, felt), 0.48)
-    o.modifiers["Bevel"].angle_limit = math.radians(20)
+    verts = [v for rg in rings_ for v in rg]
+    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)
+             for k in range(len(rings_) - 1) for i in range(n)]
+    faces += [tuple(range(n)), tuple(range(len(verts) - 1, len(verts) - n - 1, -1))]
+    o = bevel(mesh("peci", verts, faces, felt), 0.75, 8)
+    o.modifiers["Bevel"].angle_limit = math.radians(24)
 peci()
 
 F = lambda px, py: surf(px, py) - 0.05
@@ -384,11 +398,12 @@ for n, pix in (("kiri", [(700, 1150), (740, 1250), (850, 1345), (970, 1330)]),
                ("kanan", [(970, 1330), (1050, 1360), (1180, 1270), (1270, 1150)])):
     stroke("kerah_lis_" + n, pix, -0.5, 9, mat("lis_kerah", (190, 128, 54), 0.6))
 for i, (pix, y, w) in enumerate((
-        ([(1300, 1075), (1215, 1240), (1105, 1480), (960, 1700), (780, 1930)], -0.95, 74),
-        ([(1420, 1105), (1375, 1250), (1245, 1500), (1100, 1760), (930, 2060)], -0.9, 82),
-        ([(1490, 1170), (1470, 1310), (1360, 1520), (1270, 1700)], -0.7, 62),
-        ([(1240, 1120), (1140, 1330), (1010, 1540)], -1.05, 48))):
-    stroke("sarung_gelung_%d" % i, pix, y, w, sarung, [0.6] + [1] * (len(pix) - 2) + [0.5])
+        ([(1300, 1075), (1210, 1260), (1060, 1520), (880, 1800), (640, 2120), (520, 2320)], -0.95, 88),
+        ([(1420, 1100), (1360, 1280), (1210, 1540), (1030, 1830), (800, 2130), (690, 2330)], -0.95, 100),
+        ([(1500, 1165), (1470, 1340), (1340, 1580), (1170, 1870), (960, 2160), (860, 2340)], -0.8, 84),
+        ([(1530, 1780), (1330, 1930), (1060, 2070), (760, 2200), (560, 2300)], -0.75, 130),
+        ([(1540, 1920), (1360, 2070), (1100, 2190), (840, 2300)], -0.6, 110))):
+    stroke("sarung_gelung_%d" % i, pix, y + 0.12, w * 1.18, sarung, [0.6] + [1] * (len(pix) - 2) + [0.55])
 
 group("Tangan")
 def finger(name, a, b, y, w, depth=1.3):
@@ -396,33 +411,54 @@ def finger(name, a, b, y, w, depth=1.3):
     d = b3 - a3
     box(name, (a3 + b3) / 2, (d.length + S(w) * 0.5, depth, S(w)), skin, S(w) * 0.47,
         (0, -math.atan2(d.z, d.x), 0))
-slab("telapak_kiri", [(520, 1500), (640, 1455), (780, 1760), (640, 1865), (500, 1690)], -2.3, 1.3, skin, 0.45)
-finger("jari_1", (600, 1500), (870, 1430), -2.7, 122)
-finger("jari_2", (660, 1630), (940, 1545), -2.8, 128)
-finger("jari_3", (700, 1760), (975, 1670), -2.7, 122)
-slab("telapak_kanan", [(1230, 1730), (1360, 1690), (1480, 1960), (1300, 2060), (1180, 1900)], -2.1, 1.4, skin, 0.45)
-finger("jari_4", (1050, 1825), (1300, 1760), -2.6, 135)
-finger("jari_5", (1010, 1975), (1290, 1885), -2.7, 140)
-finger("jempol_kanan", (1020, 2090), (1250, 2010), -2.5, 130)
+def stub(name, a, b, y, w, depth=1.55):
+    a3, b3 = P(*a, y), P(*b, y)
+    d = b3 - a3
+    box(name, (a3 + b3) / 2, (d.length + S(w) * 0.35, depth, S(w)), skin, S(w) * 0.34,
+        (0, -math.atan2(d.z, d.x), 0))
+slab("telapak_kiri", [(520, 1500), (640, 1440), (790, 1455), (830, 1800), (660, 1885), (500, 1700)], -2.25, 1.35, skin, 0.55)
+stub("jari_1", (700, 1520), (880, 1474), -2.75, 128)
+stub("jari_2", (725, 1642), (935, 1586), -2.82, 128)
+stub("jari_3", (750, 1762), (945, 1712), -2.76, 122)
+stub("jempol_kiri", (640, 1470), (830, 1400), -1.35, 115, 1.2)
+slab("telapak_kanan", [(1220, 1790), (1390, 1750), (1490, 1990), (1340, 2140), (1180, 2130), (1210, 1950)],
+     -2.15, 1.45, skin, 0.55)
+stub("jari_4", (1065, 1855), (1270, 1805), -2.68, 130)
+stub("jari_5", (1055, 1980), (1285, 1925), -2.74, 130)
+stub("jempol_kanan", (1075, 2100), (1270, 2050), -2.66, 122)
 
 ring_c = P(825, 1590, -3.55)
 tube("cincin", [P(778, 1548, -3.5), ring_c, P(868, 1668, -3.5)], S(30, -3.5), gold)
 ball("dudukan", P(832, 1615, -3.75), (S(62), 0.22, S(68)), gold)
 def diamond():
-    n, c = 12, P(834, 1614, -4.0)
-    def circ(r, dy, off=0.0):
-        return [c + Vector((r * math.cos(2 * math.pi * (i + off) / n), dy, r * math.sin(2 * math.pi * (i + off) / n)))
+    n, c = 16, P(834, 1614, -4.0)
+    def circ(r_, dy, off=0.0):
+        return [c + Vector((r_ * math.cos(2 * math.pi * (i + off) / n), dy, r_ * math.sin(2 * math.pi * (i + off) / n)))
                 for i in range(n)]
-    v = circ(S(50), 0.05) + circ(S(28), -0.2, 0.5) + [c + Vector((0, 0.3, 0))]
-    f = [tuple(range(n, 2 * n))]
-    for i in range(n):
-        j = (i + 1) % n
-        f += [(i, j, n + i), (j, n + j, n + i), (j, i, 2 * n)]
-    mesh("berlian", v, f, gem, smooth=False)
+    v = circ(S(50), 0.05) + circ(S(36), -0.2, 0.5) + circ(S(20), -0.33) + [c + Vector((0, 0.3, 0))]
+    f = [tuple(range(2 * n, 3 * n))]
+    for ring in (0, 1):
+        for i in range(n):
+            j, a = (i + 1) % n, ring * n
+            f += [(a + i, a + j, a + n + i), (a + j, a + n + j, a + n + i)]
+    f += [((i + 1) % n, i, 3 * n) for i in range(n)]
+    o = mesh("berlian", v, f, gem, smooth=False)
+    facets = [mat("facet_%d" % k, rgb, 0.02, met, emit=e) for k, (rgb, met, e) in enumerate(
+        [((255, 255, 255), 0.6, 0.9), ((255, 232, 180), 1.0, 0.25), ((150, 146, 140), 1.0, 0.0),
+         ((255, 250, 238), 1.0, 0.1)])]
+    for m in facets:
+        o.data.materials.append(m)
+    for poly_ in o.data.polygons:
+        poly_.material_index = (0, 2, 4, 1, 3, 2, 1)[poly_.index % 7]
     tube("bezel", circ(S(56), 0.12) + circ(S(56), 0.12)[:1], 0.11, gold, smooth=False)
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         ball("cakar_%d" % k, c + Vector((0.5 * math.cos(a), -0.05, 0.5 * math.sin(a))), (0.11, 0.11, 0.11), gold)
+    for k, a in enumerate((0, math.pi / 2)):
+        d = Vector((math.cos(a), 0, math.sin(a))) * 0.62
+        o2 = c + Vector((-0.2, -0.5, 0.2))
+        tube("kilat_%d" % k, [o2 - d, o2, o2 + d], 0.035, mat("kilat", (255, 250, 232), 0.5, emit=3.0),
+             [0.02, 1, 0.02])
 diamond()
 
 # ---------------------------------------------------------------- rice bundle
@@ -465,20 +501,22 @@ for i in range(16):
     tx, ty = random.uniform(0, 760), random.uniform(720, 1650)
     blade("daun_panjang_%d" % i, P(random.uniform(700, 850), random.uniform(1420, 1600), -2.0),
           P(tx * 0.6 + 260, ty - 260, -2.0), P(tx, ty, random.uniform(-3.2, -1.0)), random.uniform(0.22, 0.4), leafy)
-rope = mat("tali", (150, 112, 62), 0.9)
-for k, (cx, cy) in enumerate(((1010, 1735), (1140, 1910))):
-    pts = []
-    for i in range(61):
-        t = i / 60
-        a = t * 2 * math.pi * 4
-        pts.append(P(cx + 55 * t - 74 * math.cos(a), cy + 75 * t + 52 * math.cos(a), -1.9 - 0.75 * math.sin(a)))
-    tube("tali_%d" % k, pts, 0.085, rope, smooth=False)
-for i in range(46):
-    dx, dz = random.uniform(-0.45, 0.45), random.uniform(-0.3, 0.3)
-    tube("batang_%d" % i, [P(730 + dx * 130, 1430 + dz * 90, -1.9), tie + Vector((dx, dz, 0)),
-                           P(1190 + dx * 150, 2010 + dz * 70, -1.9)], 0.075, straw)
-for i, z in enumerate((-22, 0, 22)):
-    stroke("ikat_%d" % i, [(985, 1800 + z), (1070, 1750 + z), (1130, 1715 + z)], -2.95, 26, mat("tali_ikat", (132, 92, 48), 0.9))
+for i in range(52):
+    dx, dz = random.uniform(-0.5, 0.5), random.uniform(-0.28, 0.28)
+    tube("batang_%d" % i, [P(730 + dx * 130, 1430 + dz * 90, -1.9), P(1060 + dx * 62, 1790 + dz * 60, -1.95 + dz),
+                           P(1165 + dx * 80, 2040 + dz * 60, -1.95 + dz),
+                           P(1290 + dx * 170, 2300 + dz * 120, -1.9 + dz)], 0.08, straw)
+rope = mat("tali", (112, 72, 36), 0.85)
+axis = (P(1100, 1880, -1.95) - P(1035, 1735, -1.95)).normalized()
+side_a = axis.cross(Vector((0, 1, 0))).normalized()
+side_b = axis.cross(side_a).normalized()
+mid = P(1062, 1798, -1.95)
+for k in range(6):
+    c = mid + axis * (k - 2.5) * 0.24
+    tube("tali_%d" % k, [c + (side_a * math.cos(a) + side_b * math.sin(a)) * 0.82 for a in np.linspace(0, 2 * math.pi, 25)],
+         0.13, rope, smooth=False)
+tube("tali_ujung", [mid + side_b * -0.9, mid + Vector((-0.5, -1.0, -0.9)), mid + Vector((-0.8, -1.0, -1.9))], 0.11, rope)
+
 for i, (b, m, t, w, y) in enumerate([
         ((720, 1360), (460, 1010), (228, 705), 0.55, -1.5), ((640, 1300), (520, 1000), (472, 770), 0.42, -1.8),
         ((790, 1450), (715, 1200), (712, 995), 0.4, -3.2), ((800, 1500), (460, 1230), (20, 1640), 0.55, -3.0),
@@ -495,7 +533,7 @@ cloth_bump(hide, 1.0)
 hide_l = mat("kerbau_moncong", (140, 118, 112), 0.6)
 horn = mat("tanduk", (112, 100, 88), 0.5)
 inner = mat("kuping_dalam", (132, 98, 96), 0.7)
-white = mat("sklera", (206, 196, 176), 0.4)
+white = mat("sklera", (246, 240, 224), 0.35, emit=0.22)
 Y = 3.0
 slab("kerbau_kepala", [(1545, 705), (1640, 690), (1800, 705), (1850, 790), (1800, 960), (1755, 1085),
                        (1520, 1090), (1515, 940), (1510, 790)], Y, 1.8, hide, 0.55)
@@ -617,16 +655,13 @@ def palm(i, base, mid, top, y, size):
             d.append(t * (1 - u) ** 2 + md * 2 * u * (1 - u) + tip * u * u)
         tube("pelepah_%d_%d" % (i, k), d, S(size * 0.012, y), leaf2)
         for s in range(1, 13):
-            s2 = s
             along = (d[s + 1] - d[s - 1]).normalized()
             side = along.cross(Vector((0, 1, 0))).normalized()
             for sgn in (-1, 1):
-                end = d[s] + side * sgn * R * 0.2 * math.sin(math.pi * s / 14) + along * R * 0.13 + Vector((0, 0, -R * 0.05))
-                blade("anak_%d_%d_%d_%d" % (i, k, s, sgn), d[s], (d[s] + end) / 2 + Vector((0, 0, R * 0.02)), end,
-                      R * 0.038, leaf if k % 2 else leaf2)
-                mid_pt = (d[s] + d[s + 1]) / 2
-                blade("anakb_%d_%d_%d_%d" % (i, k, s, sgn), mid_pt, (mid_pt + end) / 2, end + along * R * 0.07,
-                      R * 0.03, leaf2 if k % 3 else leaf)
+                end = d[s] + side * sgn * R * 0.34 * math.sin(math.pi * (s + 1) / 15) + along * R * 0.2
+                end.z -= R * random.uniform(0.08, 0.16)
+                blade("anak_%d_%d_%d_%d" % (i, k, s, sgn), d[s], d[s].lerp(end, 0.45) + Vector((0, 0, R * 0.05)), end,
+                      R * 0.028, leaf if (k + s) % 3 else leaf2)
     for k in range(4):
         ball("buah_%d_%d" % (i, k), t + Vector((random.uniform(-.1, .1) * R, -0.08 * R, -random.uniform(.05, .14) * R)),
              (R * 0.075,) * 3, nut)
@@ -694,7 +729,7 @@ for i in range(150):
     u = random.uniform(-80, 2010)
     y = random.uniform(-7, -3.6) if 260 < u < 1650 else random.uniform(-6, 2)
     edge = min(1, abs(u - 965) / 965)
-    v = random.uniform(1880, 2020) - 420 * edge ** 3 * random.random()
+    v = random.uniform(1960, 2080) - 500 * edge ** 3 * random.random()
     me, ears = random.choice(clumps[:3])
     top = q(u, v, y)
     h = qs(random.uniform(270, 430) + 180 * edge ** 2, y)
@@ -804,17 +839,33 @@ HEAD = ("kepala", "rambut", "peci", "alis", "mata", "kilau", "kelopak_", "kantun
 def bone_for(o):
     n = o.name
     side = "kanan" if "kanan" in n else "kiri"
-    if n.startswith(("lengan_atas", "lengan_bawah")):
-        return n.split(".")[0]
-    if n.startswith(("manset", "lis_")):
+    if n.startswith("lipatan_siku"):
         return "lengan_bawah_" + side
     if n.startswith(("paha", "kaki_sandal")):
         return "kaki_" + side
     if n.startswith(HEAD):
         return "kepala"
     return "badan"
+for side, (sh, el, wr) in ARM.items():
+    cu_obj = bpy.data.objects["lengan_" + side]
+    me = bpy.data.meshes.new_from_object(cu_obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    o = bpy.data.objects.new("lengan_mesh_" + side, me)
+    bpy.data.collections["Karakter"].objects.link(o)
+    bpy.data.objects.remove(cu_obj)
+    up, low = o.vertex_groups.new(name="lengan_atas_" + side), o.vertex_groups.new(name="lengan_bawah_" + side)
+    for v in me.vertices:
+        d_up = (v.co - (sh + el) / 2).length
+        d_low = (v.co - (el + wr) / 2).length
+        t = min(1.0, max(0.0, 0.5 + (d_up - d_low) / 2.5))
+        up.add([v.index], 1 - t, "REPLACE")
+        low.add([v.index], t, "REPLACE")
+    for poly_ in me.polygons:
+        poly_.use_smooth = True
+    o.modifiers.new("Tulang", "ARMATURE").object = arm
+    o.parent = arm
 for o in list(bpy.data.collections["Karakter"].objects):
-    follow(o, bone_for(o))
+    if not o.name.startswith("lengan_mesh"):
+        follow(o, bone_for(o))
 for o in list(bpy.data.collections["Tangan"].objects):
     right = o.name.startswith(("telapak_kanan", "jari_4", "jari_5", "jempol"))
     follow(o, "tangan_kanan" if right else "tangan_kiri")
@@ -846,7 +897,7 @@ cam.shift_y = -(1131.5 - HORIZON_PY) / 2559
 cam.clip_end = 2000
 cam.dof.use_dof = True
 cam.dof.focus_distance = D - 1
-cam.dof.aperture_fstop = 0.3
+cam.dof.aperture_fstop = 1.1
 co = obj("kamera_icon", cam)
 co.location, co.rotation_euler = (0, -D, HZ), (math.radians(90), 0, 0)
 scene.camera = co
@@ -895,11 +946,16 @@ def haze(y, amount):
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
     em, tr, mix = (nt.nodes.new(t) for t in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader"))
     em.inputs["Color"].default_value = (*lin((236, 232, 206)), 1)
-    mix.inputs["Fac"].default_value = amount
+    tc, sep, mr = (nt.nodes.new(t) for t in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMapRange"))
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = -4, 16
+    mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = amount, 0
+    nt.links.new(mr.outputs["Result"], mix.inputs["Fac"])
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
-    o = mesh("silau_kabut_%d" % y, [(x, y, z) for x, z in ((-300, -60), (300, -60), (300, 6), (-300, 6))],
+    o = mesh("silau_kabut_%d" % y, [(x, y, z) for x, z in ((-300, -60), (300, -60), (300, 18), (-300, 18))],
              [(0, 1, 2, 3)], m)
     o.visible_shadow = False
 for y, a in ((34, 0.07), (58, 0.12), (105, 0.2)):
@@ -916,6 +972,8 @@ def sun(name, direction, energy, colour, angle=8):
 sun("matahari", (-0.7, -0.5, 0.5), 2.7, (1.0, 0.8, 0.56), 12)
 sun("isi", (0.5, -0.82, 0.2), 1.15, (0.86, 0.9, 1.0), 40)
 sun("tepi", (-0.6, 0.55, 0.55), 6.5, (1.0, 0.72, 0.36), 4)
+sun("tepi_kerbau", (-0.85, 0.45, 0.3), 7.0, (1.0, 0.66, 0.28), 3)
+bpy.data.objects["tepi_kerbau"].light_linking.receiver_collection = bpy.data.collections["Kerbau"]
 
 scene.render.engine = "CYCLES"
 scene.cycles.samples = int(os.environ.get("SAMPLES", "128"))

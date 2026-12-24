@@ -245,6 +245,27 @@ function Install.trees(centres, boxes)
 	return n
 end
 
+-- Rice of other ages, sluice gate, stones, scarecrow and waterfall (assets/sawah, as "ImportSawah"), with the textures
+-- of the village set. Young rice casts no shadow, like the ripe one.
+function Install.sawah(centres, boxes)
+	local set = ServerStorage.VillageSet
+	local function picture(name)
+		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+	end
+	local plants, built = picture("padi_petak"), picture("bangku")
+	local n = Install.more("ImportSawah", centres, boxes)
+	for name in centres do
+		local rice = name:find("^padi") ~= nil
+		for _, p in set[name]:GetChildren() do
+			if p:IsA("MeshPart") then
+				p.TextureID = if rice then plants else built
+				p.CastShadow = not rice
+			end
+		end
+	end
+	return n
+end
+
 -- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.
 local MUKA_BOXES = {
 	{ 2.4, 14.2, 2.4, -24.4, 7.1, 50.5 },

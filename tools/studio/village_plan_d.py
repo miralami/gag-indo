@@ -86,6 +86,32 @@ def lua(v, depth=0):
     return "{\n" + "".join(f"{pad}{i},\n" for i in items) + "\t" * depth + "}"
 
 
+def water_things(plan):
+    """Sluice gates, a second footbridge, and the hut and scarecrows in the rice (issue #30, PR 3)."""
+    water = plan["water"]
+    water["waterfall"]["height"] = 28  # 22 in the drawing: it has to show over the trees along its footpath
+    water["waterfall"]["yaw"] = 50  # and to face the people who walk up that path
+
+    def on(channel, z):
+        """The point of a channel nearest to this z, and the way it runs there."""
+        pts = next(c for c in water["channels"] if c["name"] == channel)["points"]
+        i = min(range(1, len(pts) - 1), key=lambda k: abs(pts[k][1] - z))
+        return pts[i][0], pts[i][1], math.degrees(math.atan2(pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1]))
+
+    water["gates"] = []
+    for channel, z in (("irigasi_barat", -118), ("irigasi_barat", 121), ("irigasi_utara", -232), ("irigasi_timur", 20)):
+        x, z, yaw = on(channel, z)
+        water["gates"].append({"x": x, "z": z, "yaw": round(yaw, 1)})
+    x, z, yaw = on("irigasi_timur", 60)
+    bridges = plan["small_bridges"] + [{"x": x, "z": z, "yaw": round(yaw - 90, 1)}]
+    # `clear`: studs around it without rice
+    props = [{"kind": "saung", "x": -517, "z": 146, "yaw": 90, "clear": 7},
+             {"kind": "orang_orangan", "x": -550, "z": 60, "yaw": 90, "clear": 1},
+             {"kind": "orang_orangan", "x": -545, "z": -90, "yaw": 70, "clear": 1},
+             {"kind": "orang_orangan", "x": 520, "z": 70, "yaw": -90, "clear": 1}]
+    return water, bridges, props
+
+
 def main():
     D.patch_checker()
     with open(os.path.join(D.DIR, "denah_final.json"), encoding="utf-8") as f:
@@ -153,6 +179,7 @@ def main():
     names = ("extent", "roads", "water", "areas", "sawah", "hubs", "houses", "lamps", "trees", "props", "signs", "people",
              "walkers", "drivers", "bridge", "small_bridges", "gapura", "spawn")
     out = {k: plan[k] for k in names}
+    out["water"], out["small_bridges"], out["field_props"] = water_things(plan)
     out["plots"] = plan["plots"]
     out["plot"] = {"size": D.PLOT, "gate": GATE, "zones": {k: list(v) for k, v in ZONES.items()}}
     out["neighbors"] = NEIGHBOURS

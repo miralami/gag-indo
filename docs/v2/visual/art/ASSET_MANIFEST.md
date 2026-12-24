@@ -916,6 +916,7 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | Motor bebek, body and two wheels | `assets/kendaraan/` | 87521611599981 | 120663861809693 | shapes from the owner's file `ImageToStl.com_supra+x+125.fbx`, **licence unknown, owner to confirm before release**; paint and added parts original | SEEN-IN-STUDIO |
 | Redesigned hubs: balai desa, Pak RT, warung, musala, polsek (owner's Gemini references, `docs/v2/visual/art/refs/2026-12-24-hubs/`) | `assets/desa_hubs/` | 118416975121155 | 90370523567372 | original work | SEEN-IN-STUDIO |
 | Frangipani (two) and roadside shrubs, replacing those of sets 1 and 3 (Ragun) | `assets/alam_desa/` | not uploaded | not uploaded | original work | UNVERIFIED |
+| Young and green rice, sluice gate, river stones, scarecrow, waterfall (Ragun) | `assets/sawah/` | not uploaded | shares those of village set | original work | UNVERIFIED |
 | Second shapes and light far versions of the village trees (Ragun) | `assets/pohon_variasi/` | not uploaded | shares those of village set and village set 2 | original work | UNVERIFIED |
 
 ## Blocked assets (never load, bake or insert)

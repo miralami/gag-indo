@@ -99,10 +99,53 @@ local function tail(last)
 	return line
 end
 
+-- The hill the irrigation water falls from (plan.water.waterfall): a wooded knoll with a rock face,
+-- a stream in a notch on top and a pool at the foot. `pool` is where its water stands.
+Horizon.SPRING = { wide = 88, deep = 95, pool = 13, poolLevel = GROUND - 1.6 }
+
+-- Height, material name and water level at a point of the spring hill, or nil away from it.
+local function springAt(w, x, z)
+	local S = Horizon.SPRING
+	-- its own frame: `dx` along the face, `back` into the hill; the yaw is where the water falls towards
+	local sin, cos = math.sin(math.rad(w.yaw)), math.cos(math.rad(w.yaw))
+	local dx = (x - w.x) * cos - (z - w.z) * sin
+	local back = -(x - w.x) * sin - (z - w.z) * cos
+	local r = math.sqrt(dx * dx + (back + 9) ^ 2)
+	if r < S.pool then
+		return GROUND - 5 + math.max(0, r - S.pool * 0.55) * 1.0, "Sand", S.poolLevel
+	end
+	local out = math.sqrt((dx / S.wide) ^ 2 + ((back - 50) / S.deep) ^ 2)
+	if out >= 1 or back <= -4 then
+		return nil
+	end
+	local rough = math.noise(x / 9, z / 9, 2.7) * 3
+	local face = smooth((back + rough + math.abs(dx) * 0.35) / (7 + math.abs(dx) * 0.5))
+	local crest = w.height + 9 * smooth((math.abs(dx) - 6) / 22) + 8 * smooth((back - 34) / 30)
+	local h = GROUND + crest * smooth((1 - out) * 1.9) * face
+	local water
+	if back > 3 and back < 44 and math.abs(dx) < 14 then
+		local bed = GROUND + w.height - 3.5 + math.max(0, math.abs(dx) - 3) * 1.1
+		h = math.min(h, bed)
+		-- only over the stream's own bed: on the open face it would stand there as a wall of water
+		if h > GROUND + w.height - 4.5 then
+			water = GROUND + w.height - 0.6
+		end
+	end
+	local rock = back < 13 + math.abs(dx) * 0.25 + rough and h > 2 and math.abs(dx) < 52
+	return h, rock and "Rock" or "LeafyGrass", water
+end
+
 -- `shelfAt(x, z)` is how high the rice terraces stand at the nearest village edge, so no step shows there.
 function Horizon.new(plan, shelfAt)
 	local E, river = plan.extent, plan.water.river
-	local self = {}
+	local self = { spring = plan.water.waterfall }
+
+	function self.springAt(x, z)
+		if self.spring then
+			return springAt(self.spring, x, z)
+		end
+		return nil
+	end
 
 	local west, east = tail(river.points[1]), tail(river.points[#river.points])
 	self.riverLine = table.clone(river.points)
@@ -163,6 +206,9 @@ function Horizon.new(plan, shelfAt)
 		if z > 100 then
 			local rd = self.riverDistance(x, z)
 			h = math.min(h, RIVER_BED + math.max(0, rd - river.width * 0.275) * 0.55)
+		end
+		if self.spring then
+			h = math.max(h, (springAt(self.spring, x, z)) or h)
 		end
 		local rim = math.max(math.abs(x) - 1180, z - 1010, -1500 - z)
 		if rim > 0 then

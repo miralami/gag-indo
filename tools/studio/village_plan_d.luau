@@ -938,7 +938,13 @@ return {
 			},
 			width = 34,
 		},
-		waterfall = { height = 22, x = -467, yaw = 0, z = -346 },
+		waterfall = { height = 28, x = -467, yaw = 50, z = -346 },
+		gates = {
+			{ x = -481, z = -118.3, yaw = -1.7 },
+			{ x = -478.7, z = 121.3, yaw = -1.9 },
+			{ x = 449, z = -232.9, yaw = 44.6 },
+			{ x = 452.7, z = 19.8, yaw = 0.7 },
+		},
 	},
 	areas = {
 		{
@@ -1632,9 +1638,16 @@ return {
 	bridge = { x = 0, yaw = 0, z = 332 },
 	small_bridges = {
 		{ x = -479, yaw = -85.7, z = 146.7 },
+		{ x = 453.3, z = 56.2, yaw = -88.8 },
 	},
 	gapura = { x = 0, yaw = 0, z = 284 },
 	spawn = { x = 0, yaw = 0, z = -62 },
+	field_props = {
+		{ kind = "saung", x = -517, z = 146, yaw = 90, clear = 7 },
+		{ kind = "orang_orangan", x = -550, z = 60, yaw = 90, clear = 1 },
+		{ kind = "orang_orangan", x = -545, z = -90, yaw = 70, clear = 1 },
+		{ kind = "orang_orangan", x = 520, z = 70, yaw = -90, clear = 1 },
+	},
 	plots = {
 		{ x = -199, z = 41, yaw = -177.03 },
 		{ x = -381, z = 55, yaw = 137.71 },

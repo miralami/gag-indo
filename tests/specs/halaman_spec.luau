@@ -92,6 +92,15 @@ return function(t)
 			end
 			for _, q in plan.props do
 				expect(q.kind ~= "pagar_bambu"):toEqual(true)
+				if q.kind == "gentong" then -- a water jar stands by a house or a village building
+					local near = math.huge
+					for _, group in { plan.houses, plan.hubs } do
+						for _, h in group do
+							near = math.min(near, math.sqrt((q.x - h.x) ^ 2 + (q.z - h.z) ^ 2))
+						end
+					end
+					expect(near <= 40):toEqual(true)
+				end
 			end
 		end)
 

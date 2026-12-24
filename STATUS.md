@@ -53,7 +53,7 @@ This is the only record of project state: replace lines, do not append history. 
   Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
 - **The lobby (D32, 2026-12-25, beyond MVP):** POJOK SANTAI fills the ground behind the market: food stalls, a banyan with a deck, an open-air cinema with village
   news, a koi pond with huts, an ojek that takes you to your land, 142 seats, 35 villagers. Who has done the tutorial appears there on joining. In the map as
-  `JuraganMap.Lobby`. `SEEN-IN-STUDIO` in a tighter layout; the wider one now in the map only in Edit, so `UNVERIFIED` in Play.
+  `JuraganMap.Lobby`. `SEEN-IN-STUDIO`, a real phone and several players `UNVERIFIED`.
   `docs/v2/evidence/2026-12-25-lobby/`. Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`. To change the layout: `tools/studio/lobby_build.luau`,
   loaded as `tools/studio/lobby_tool.py` says; `undo()` puts the old ground back.
 - **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
@@ -79,8 +79,8 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (D32), next:** Play once on the wider layout (first view, walks to every part, night). Then buying at the warkop, then one minigame at a time: the greased
-   pole, sack race and tops stand there as scenery. Measure fps on a phone: it is the densest place on the map.
+0. **The lobby (D32), next:** buying at the warkop, then one minigame at a time: the greased pole, sack race and tops stand there as scenery, and the pond with its
+   pier is ready for fishing. Measure fps on a phone: it is the densest place on the map.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the

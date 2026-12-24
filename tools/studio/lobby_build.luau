@@ -153,7 +153,7 @@ local TABLES =
 	{ { -37, 211, 58, 6 }, { -56, 187, 74, 6 }, { -32, 190, 60, 6 }, { -66, 163, 92, 4 }, { -48, 174, 84, 4 } }
 
 -- Poles, and strings between points: { x, height, z }
-local POLES = { { -19, 197 }, { -32, 176 }, { 42, 193 }, { 27, 167 }, { 76, 183 }, { 76, 204 }, { 52, 178 } }
+local POLES = { { -19, 197 }, { -32, 176 }, { 42, 193 }, { 15, 169 }, { 76, 183 }, { 76, 204 }, { 52, 178 } }
 local function top(i)
 	return { POLES[i][1], 16.6, POLES[i][2] }
 end
@@ -700,6 +700,18 @@ function L.models()
 	for i = 0, 4 do -- logs round the fire
 		local a = rad(i * 72 + 20)
 		put(lobby, set, "batang_duduk", 62 + 9.5 * math.sin(a), 191 + 9.5 * math.cos(a), i * 72 + 200)
+	end
+	-- a lantern in every hut over the water; unlike those in the banyan it lights the floor and the pond round it
+	for _, m in lobby:GetChildren() do
+		if m.Name == "saung" then
+			local at = m:GetPivot() * CFrame.new(0, 11.2, 0)
+			local lantern = set.lampion:Clone()
+			lantern:PivotTo(at)
+			local core = lantern:FindFirstChild("NyalaLampion")
+			core.Name = "Bohlam"
+			core:SetAttribute("Jenis", "stall")
+			lantern.Parent = lobby
+		end
 	end
 	local fire = Instance.new("Part")
 	fire.Name = "Api"

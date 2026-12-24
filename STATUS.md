@@ -11,7 +11,7 @@ This is the only record of project state: replace lines, do not append history. 
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
   v7, F2 admin panel. Covered by specs.
 - **The farm as a tycoon (D33, 2026-12-25, beyond MVP), all `LUNE-ONLY`, nothing of it seen in Play yet.** Each part has its own switch:
-  - Machines (`Config/Mesin`, `Farm/MesinService`): eight lines, 21 tiers, bought in HP > Toko > Mesin from Petani on. Bed-wide swings, a tractor and a harvester that work by
+  - Machines (`Config/Mesin`, `Farm/MesinService`): eight lines, 19 tiers, bought in HP > Toko > Mesin from Petani on. Bed-wide swings, a tractor and a harvester that work by
     themselves for fuel, water works against flood and drought, seed supply, cart to truck, kitchen (3 goods become 1), barn, and a drum that doses a whole bed with oplosan.
     They stand in the yard as part models (`shared/MesinModel`; a model named after the tier in `ServerStorage.MesinModels` replaces one).
   - Farm hands per job: harvest, plant, carry (`Config/Worker`). Order board in HP > Tugas (`Config/Pesanan`).

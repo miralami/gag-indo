@@ -64,7 +64,7 @@ menyusul. Kebun plus automasi saja sudah ada di Roblox (Build A Farm Factory), j
 
 | Bagian | Isi | Atur di |
 |---|---|---|
-| Mesin | delapan jalur, 21 tingkat, dari Bajak Kerbau sampai Truk Sayur | `Config/Mesin` |
+| Mesin | delapan jalur, 19 tingkat, dari Bajak Kerbau sampai Truk Sayur | `Config/Mesin` |
 | Buruh | panen, tanam, angkut; disewa per 5 menit | `Config/Worker` |
 | Dapur | 3 hasil jadi 1 olahan, harganya naik seperempat | `Config/Mesin`, `Config/Traits` |
 | Pesanan (D) | tiga pesanan di HP > Tugas, dibayar 1,6 kali harga dasar | `Config/Pesanan` |

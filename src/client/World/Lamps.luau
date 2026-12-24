@@ -81,7 +81,13 @@ local function collect()
 	end
 	for _, item in map:GetDescendants() do
 		if item:IsA("Fire") and item.Parent and item.Parent:IsA("BasePart") then
-			add("torch", item.Parent.Position, item.Parent, nil, item)
+			add(
+				if item.Parent:GetAttribute("Selalu") then "campfire" else "torch",
+				item.Parent.Position,
+				item.Parent,
+				nil,
+				item
+			)
 		elseif item:IsA("BasePart") and item.Name == "Bohlam" then
 			add(if item:GetAttribute("Selalu") then "hall" else "street", item.Position, item, item)
 		elseif item:IsA("BasePart") and string.match(item.Name, "^RumahWarga%a_Kaca$") then

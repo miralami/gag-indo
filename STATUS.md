@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,328 passing · selene 0/0/0
+**Updated:** 2026-12-25 · suite 2,334 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -41,6 +41,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
   Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
   Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
+- **POJOK SANTAI, the place to hang out (2026-12-25, beyond MVP):** behind the market (-6, 146), a campfire that never goes out, logs, saung, tikar, benches, a food
+  cart, strings of bulbs and 28 seats, built when Play starts from the map's own models and parts. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pojok-santai/`.
+  `UNVERIFIED`: several players, a real phone. Layout, place and off switch: `src/shared/Nongkrong.luau`. No reward for sitting.
 - **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
   benches, stools, bus shelters, porches, and cross-legged on lesehan. A raid makes you stand up. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kentongan-duduk/`.
   `UNVERIFIED`: the knock by ear, a real phone, two players. Places and off switches: `src/shared/Kentongan.luau`, `src/shared/Duduk.luau`.
@@ -96,6 +99,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
   version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
+- **POJOK SANTAI:** the place, the name and the four joke boards are the agent's choice; say what to change. It touches the ground kept for the dangdut stage by
+  one stud and its path crosses it, so the stage would have to move a little.
 - **Night in the first session:** night falls at minute 3 and lasts until about minute 14, so a new player sees mostly night. That follows D19; D21 asks for
   bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
 - **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.

@@ -3,6 +3,8 @@
 -- and no Roblox API, so it runs in Lune. Server World/DudukService puts the seats there, client World/Lesehan crosses
 -- the legs of whoever sits on a floor.
 
+local Nongkrong = require(script.Parent.Nongkrong)
+
 export type Spot = { at: { number }, yaw: number, floor: boolean? }
 
 local Duduk = {}
@@ -78,6 +80,7 @@ local SPOTS: { [string]: { Spot } } = {
 		{ at = { -9.9, 1.85, -11.3 }, yaw = 180 },
 	},
 }
+SPOTS[Nongkrong.MODEL] = Nongkrong.seats()
 Duduk.SPOTS = SPOTS
 
 return Duduk

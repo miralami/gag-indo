@@ -192,6 +192,17 @@ local function grade(dt: number?)
 		current[field] = value
 		target[property] = value
 	end
+
+	-- Clouds sit under Terrain, not Lighting, and may not have replicated yet.
+	local terrain = Workspace:FindFirstChildOfClass("Terrain")
+	local cloud = terrain and terrain:FindFirstChildOfClass("Clouds")
+	if cloud then
+		local before = current.cloudColor
+		current.cloudColor = if before == nil or alpha >= 1
+			then preset.cloudColor
+			else mix(before, preset.cloudColor, alpha)
+		cloud.Color = current.cloudColor
+	end
 end
 
 -- The parts only the weather decides.

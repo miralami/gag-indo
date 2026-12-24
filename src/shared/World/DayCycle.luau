@@ -30,6 +30,7 @@ type Phase = {
 	tint: Color3,
 	air: Color3, -- Atmosphere colour, and the fog
 	airDecay: Color3,
+	clouds: Color3, -- Terrain clouds: left white they glow as pale sheets in the dark
 	seasonShare: number, -- 0 to 1: how much of the season's own colours shows through
 	saturationDelta: number,
 	exposureDelta: number, -- on top of the daytime exposure: night is dark blue, but the ground stays readable
@@ -76,6 +77,7 @@ local PHASES: { Phase } = {
 		tint = rgb(205, 216, 244),
 		air = rgb(38, 50, 92),
 		airDecay = rgb(22, 30, 62),
+		clouds = rgb(70, 80, 112),
 		seasonShare = 0.1,
 		saturationDelta = -0.1,
 		exposureDelta = 0.32,
@@ -98,6 +100,7 @@ local PHASES: { Phase } = {
 		tint = rgb(228, 222, 240),
 		air = rgb(150, 132, 160),
 		airDecay = rgb(214, 140, 110),
+		clouds = rgb(170, 160, 190),
 		seasonShare = 0.15,
 		saturationDelta = -0.05,
 		exposureDelta = 0.5,
@@ -120,6 +123,7 @@ local PHASES: { Phase } = {
 		tint = rgb(252, 243, 228),
 		air = rgb(214, 216, 224),
 		airDecay = rgb(180, 170, 170),
+		clouds = rgb(252, 242, 232),
 		seasonShare = 0.4,
 		saturationDelta = 0.02,
 		exposureDelta = 0.05,
@@ -142,6 +146,7 @@ local PHASES: { Phase } = {
 		tint = rgb(255, 250, 240),
 		air = rgb(196, 218, 244),
 		airDecay = rgb(106, 156, 224),
+		clouds = rgb(255, 255, 255),
 		seasonShare = 0.5,
 		saturationDelta = 0,
 		exposureDelta = 0,
@@ -164,6 +169,7 @@ local PHASES: { Phase } = {
 		tint = rgb(253, 250, 242),
 		air = rgb(200, 220, 244),
 		airDecay = rgb(116, 162, 224),
+		clouds = rgb(255, 255, 255),
 		seasonShare = 0.4,
 		saturationDelta = -0.08,
 		exposureDelta = 0,
@@ -186,6 +192,7 @@ local PHASES: { Phase } = {
 		tint = rgb(255, 238, 212),
 		air = rgb(214, 206, 206),
 		airDecay = rgb(150, 140, 160),
+		clouds = rgb(255, 244, 228),
 		seasonShare = 0.7,
 		saturationDelta = 0.02,
 		exposureDelta = 0,
@@ -208,6 +215,7 @@ local PHASES: { Phase } = {
 		tint = rgb(250, 214, 204),
 		air = rgb(196, 128, 136),
 		airDecay = rgb(220, 104, 72),
+		clouds = rgb(170, 125, 140),
 		seasonShare = 0.1,
 		saturationDelta = 0.04,
 		exposureDelta = 0.15,
@@ -230,6 +238,7 @@ local PHASES: { Phase } = {
 		tint = rgb(210, 220, 246),
 		air = rgb(72, 92, 146),
 		airDecay = rgb(44, 58, 104),
+		clouds = rgb(70, 80, 112),
 		seasonShare = 0.1,
 		saturationDelta = -0.12,
 		exposureDelta = 0.32,
@@ -283,6 +292,7 @@ local COLOR_FIELDS = {
 	tint = { "tint" },
 	air = { "atmosphereColor", "fogColor" },
 	airDecay = { "atmosphereDecay" },
+	clouds = { "cloudColor" },
 }
 
 local function finite(value: any): boolean
@@ -415,6 +425,12 @@ function DayCycle.presetFor(elapsedSeconds: any, seasonPreset: any, tier: any): 
 			local grey = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
 			out[field] = lerpColor(c, Color3.new(grey, grey, grey), mist)
 		end
+		-- Rain clouds are grey and darker than fair-weather ones.
+		local c = out.cloudColor
+		local grey = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
+		local shade = 1 - 0.4 * mist
+		local wet = lerpColor(c, Color3.new(grey, grey, grey), mist)
+		out.cloudColor = Color3.new(wet.R * shade, wet.G * shade, wet.B * shade)
 	end
 
 	out.exposureDelta = lerp(from.exposureDelta, to.exposureDelta, alpha)

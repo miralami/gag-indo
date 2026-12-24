@@ -46,6 +46,16 @@ return function(t, Env)
 			expect(night.exposureDelta):toBeNear(0.32, 1e-9)
 		end)
 
+		t:it("darkens the clouds at night and greys them in rain", function()
+			local fair = Seasons.skyFor("hujan", "cerah")
+			local noon = DayCycle.presetFor(at(13), fair, "Sedang").cloudColor
+			local night = DayCycle.presetFor(at(21), fair, "Sedang").cloudColor
+			local rainy = DayCycle.presetFor(at(21), Seasons.skyFor("hujan", "hujan"), "Sedang").cloudColor
+			expect(luminance(night)):toBeLessThan(luminance(noon) * 0.5)
+			expect(luminance(rainy)):toBeLessThan(luminance(night))
+			expect(rainy.B - rainy.R):toBeLessThan(night.B - night.R)
+		end)
+
 		t:it("keeps the ground readable all night: more fill light and exposure than by day", function()
 			local day = DayCycle.presetFor(at(13), Seasons.skyFor("hujan", "cerah"), "Sedang")
 			for _, clock in { 19, 21, 23.5, 0.5, 2, 3.5 } do

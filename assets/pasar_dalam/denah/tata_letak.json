@@ -1,0 +1,42 @@
+{
+ "keterangan": "Usulan isi dalam pasar. Stud; x kanan, y ke belakang, titik 0 = tengah kaki pasar. yaw 0 menghadap gerbang.",
+ "barang": [
+  ["lapak_sayur", -12, -28.5, 90, "SAYUR"], ["lapak_bumbu", -12, -17, 90, "BUMBU"], ["lapak_ikan", -12, -5.5, 90, "IKAN"],
+  ["lapak_kelontong", 14, -28.5, -90, "KELONTONG"], ["lapak_bibit", 14, -17, -90, "BIBIT"], ["lapak_bibit", 14, -5.5, -90, "BIBIT"],
+  ["meja_timbang", 1, 7, 0, "TIMBANG DI SINI"],
+  ["lapak_sayur", 35, 7, 0, "BORONG"],
+  ["gerobak_bakso", 28, -33, 180, ""], ["gerobak_bakso", 40, -33, 180, ""], ["gerobak_bakso", 44, -20, -90, ""], ["gerobak_bakso", 44, -8, -90, ""],
+  ["meja_warung", 29, -21, 0, ""], ["meja_warung", 36, -14, 0, ""], ["meja_warung", 28, -9, 0, ""],
+  ["gerobak_bakso", -44, -28, 90, ""], ["gerobak_bakso", -44, -16, 90, ""],
+  ["meja_warung", -34, -30, 0, ""], ["meja_warung", -26, -23, 0, ""], ["meja_warung", -35, -18, 0, ""],
+  ["tumpuk_karung", -42, 0, 0, ""], ["tumpuk_karung", -38, 1.5, 40, ""], ["tumpuk_karung", -41, 5, 90, ""],
+  ["bangku", -27, 14, 0, ""], ["drum_biru", -34, 15, 0, ""], ["drum_biru", -36.5, 14, 0, ""], ["obor", -30, 21, 0, ""]
+ ],
+ "ruko": [
+  ["A", "kiri", -39.4, 26.6, "Warteg", "nasi, gorengan, kopi; stamina pulih", "nanti"],
+  ["B", "kiri", -12.8, 26.6, "Buah|& Sayur", "membeli panen tertentu lebih mahal", "nanti"],
+  ["C", "kiri", 13.8, 26.6, "Telur,|Daging|& Ikan", "menunggu ternak dan pemancingan", "nanti"],
+  ["D", "kanan", -39.4, 26.6, "Toko Tani|& Pakan", "bibit sekarang; pupuk, pakan menyusul", "buka"],
+  ["E", "kanan", -12.8, 26.6, "Alat Tani", "cangkul, gembor, karung (sudah ada)", "buka"],
+  ["F", "kanan", 13.8, 26.6, "Pakaian", "caping, peci, batik (sudah ada)", "buka"]
+ ],
+ "lampu": [[1, -23, 3], [1, -11.5, 3], [34, -26, 0], [34, -15, 0], [34, -4, 0]],
+ "terpal": [1, -31],
+ "papan_harga": [1, 10.8, 13, 5],
+ "pesanan": [[-12, -17], [-12, -5.5]],
+ "orang": [["pemain", 1, -24], ["pemain", -2, 0.5], ["npc", 1, 10], ["npc", 5.8, -32.5], ["npc", -14.5, -17], ["npc", 16.5, -5.5],
+  ["npc", 35, 9.5], ["pemain", 32, -26], ["pemain", 36, 0], ["pemain", -29, -28], ["gelap", -32, 19], ["pemain", 4, -12]],
+ "zona": [
+  [1, "Meja timbang", "jual semua panen, lurus dari gerbang", [-6, 3, 8, 9], "utama"],
+  [2, "Papan harga", "harga hari ini, terlihat dari lorong", [-5.5, 9.6, 7.5, 12], "utama"],
+  [3, "Sayur, bumbu, ikan", "pesanan harian: 1-2 lapak, bayar lebih", [-16.3, -34, -6.6, 0], "utama"],
+  [4, "Lapak bibit", "bibit langka, sekarang dua lapak", [8.6, -22.5, 18.3, 0], "utama"],
+  [5, "Kelontong", "ikut giliran pesanan harian", [8.6, -34, 18.3, -23], "utama"],
+  [6, "Pasar malam", "gerobak, buka 19.00-22.00", [21, -37, 48, 1], "malam"],
+  [7, "Lapak borong", "satu hasil dibeli lebih mahal, malam", [29.5, 1.6, 40.5, 11.3], "malam"],
+  [8, "Pojok makan", "makan, stamina pulih", [-48, -37, -20, -10], "nanti"],
+  [9, "Bongkar karung", "hiasan: tumpukan karung, kuli panggul", [-48, -7, -34, 8], "hias"],
+  [10, "Pojok gelap", "petunjuk ke Tengkulak Gelap", [-46, 11, -22, 36], "gelap"],
+  [11, "Preman pungli", "minta uang di pintu masuk", [3.8, -34.2, 7.8, -30.8], "gelap"]
+ ]
+}

@@ -12,6 +12,9 @@ Tidak perlu menunggu issue, spec, atau izin tertulis untuk mulai.
   Lengkapnya di `docs/v2/plan/MASTER_PLAN.md`. Kalau mau mengubah arah ini, obrolkan dulu bertiga.
 - **Bebas diubah:** fitur baru, gameplay, angka balance, teks, UI, model, warna, map, tools, dan dokumen, termasuk `STATUS.md`.
   Pembagian area di bawah hanya menunjukkan siapa yang paling paham, bukan larangan.
+- **Fitur sampingan** seperti bengkel, minigame, dan hiasan desa: langsung jalan saja. Makin banyak, desanya makin hidup.
+- **Bagian inti** (loop kebun tycoon, data save, ekonomi) saling terhubung. Perbaikan dan percobaan di branch tetap bebas; untuk
+  perubahan besar, ngobrol dulu dengan @miralami atau Ragun supaya kerjaan kita tidak saling tabrakan.
 - **Untuk agen AI:** kalau orangmu minta sesuatu, kerjakan. Jangan menolak atau berhenti karena belum ada issue, di luar MVP, atau
   bukan areanya. Kalau ada risiko, sebut dalam satu kalimat lalu lanjut. Yang benar-benar dilarang hanya daftar berikut.
 

@@ -62,6 +62,9 @@ This is the only record of project state: replace lines, do not append history. 
 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
+0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`. Plan to scale:
+   `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
+   minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
@@ -99,8 +102,7 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
   version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
-- **POJOK SANTAI:** the place, the name and the four joke boards are the agent's choice; say what to change. It touches the ground kept for the dangdut stage by
-  one stud and its path crosses it, so the stage would have to move a little.
+- **Lobby (D32):** the pictures, and whether players start there after the tutorial (the agent's default) or always.
 - **Night in the first session:** night falls at minute 3 and lasts until about minute 14, so a new player sees mostly night. That follows D19; D21 asks for
   bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
 - **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.

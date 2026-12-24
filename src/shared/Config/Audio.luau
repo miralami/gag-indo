@@ -51,6 +51,20 @@ Audio.weather = {
 -- no player here yet: it needs its on/off setting first (DAY_CYCLE.md, Q2).
 Audio.phaseAmbience = { malam = "jangkrik", dini_hari = "jangkrik", subuh = "ayam" }
 
+-- A rooster near the player crows from where it stands (World/Chickens). It borrows the dawn bed: `crows` are the seconds
+-- of the two crows inside that recording. Distances in studs, waits in seconds. `enabled = false` silences them.
+Audio.rooster = {
+	enabled = true,
+	sound = "ayam",
+	crows = { { 3.1, 6.1 }, { 16.6, 18.5 } },
+	volume = 0.6,
+	within = 40, -- of the player's character
+	fullWithin = 8,
+	silentAt = 70,
+	firstWait = { 1, 3 }, -- after coming near
+	wait = { 10, 22 }, -- between crows
+}
+
 function Audio.ambienceFor(cuaca: any, phase: any): string?
 	local key = if type(cuaca) == "string" then Audio.weather[cuaca] else nil
 	if cuaca == "hujan" or cuaca == "badai" then

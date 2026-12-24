@@ -1,7 +1,62 @@
 # Prompt gambar untuk lobby desa
 
-Untuk owner: salin satu kotak ke Gemini, satu kotak satu gambar. Mulai dari nomor 1 sampai 3, karena itu yang menentukan arah.
-Denah berskala: `denah_lobby.png`. Taruh hasilnya di `assets/lobby/refs/` (folder ini tidak masuk git) dengan nama nomor promptnya, misalnya `05.png`.
+Untuk owner: salin satu kotak ke Gemini, satu kotak satu gambar. Hasilnya masuk `assets/lobby/refs/` (tidak masuk git).
+
+## TAHAP 1: KONSEP BEBAS (mulai dari sini)
+
+Jangan lampirkan denah atau foto game: biarkan Gemini mengarang sendiri. Pilih yang kamu suka, boleh campuran. Simpan sebagai `K1.png` dan seterusnya.
+
+### K1. Empat ide sekaligus
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Show four very different ideas for this place in a 2 by 2 grid, each with its own layout, landmark, colours and time of day. Surprise me. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K2. Kampung angkringan
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: a whole little quarter of angkringan carts and coffee stalls with crooked roofs, narrow lanes, smoke, steam and hundreds of warm bulbs, opening onto a square. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K3. Pasar malam
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: a village night fair with a small hand-cranked ferris wheel, a carousel, game stalls and a cinema screen, very colourful and noisy. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K4. Beringin raksasa
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: everything happens around and inside one gigantic banyan tree, with wooden decks, stairs, hanging lanterns, swings and a coffee stall between its roots. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K5. Kampung di atas air
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: a floating hangout on a big fish pond, with thatched huts, bamboo bridges, boats that sell coffee, and a cinema screen standing in the water. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K6. Warkop raksasa
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: one enormous, slightly crooked bamboo coffee house with several open floors, balconies, slides and game corners, the silliest and proudest building in the village. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K7. Tribun layar tancap
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: a round sunken square with grassy terraces like an amphitheatre around a stage and a giant cloth cinema screen, food carts along the upper edge. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+### K8. Pesta tujuh belasan
+
+```text
+Concept art for the main lobby of a Roblox farming game set in an Indonesian village: a wide, busy hangout place where players meet, buy coffee and snacks at an angkringan, watch an open-air cinema and play small village games. Idea: an independence day village party that never ends, red and white flags everywhere, a greased pole with prizes, sack races, tug of war and long food tables. Wide shot, stylized 3D, chunky shapes, warm and funny. You decide the layout. No text, no logos, no user interface. 16:9.
+```
+
+## TAHAP 2: DETAIL (setelah konsepnya dipilih)
+
+Bagian ini ditulis untuk denah pertama dan akan disesuaikan dengan konsep yang menang.
 
 - Prompt 1 sampai 3: lampirkan juga `denah_lobby.png` dan satu foto desa dari game supaya gayanya nyambung.
 - Kalau nomor 1 sudah cocok, lampirkan itu ke semua prompt berikutnya supaya bangunannya sama.

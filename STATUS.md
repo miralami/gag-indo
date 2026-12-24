@@ -62,8 +62,8 @@ This is the only record of project state: replace lines, do not append history. 
 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
-0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`. Plan to scale:
-   `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
+0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`: free concepts
+   first (K1 to K8), then details for the one the owner picks. A first plan to scale, to redraw after that choice: `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
    minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy

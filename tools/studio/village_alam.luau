@@ -31,7 +31,7 @@ end
 
 -- { file name -> { root, parts = { key -> part }, scale, turn, off } } of the piles found under `where`.
 function Alam.find(where, data)
-	local out, twice = {}, {}
+	local out, twice, near = {}, {}, {}
 	for _, root in where:GetChildren() do
 		if root.Name ~= "JuraganMap" and (root:IsA("Model") or root:IsA("Folder")) then
 			for name, file in data do
@@ -45,6 +45,15 @@ function Alam.find(where, data)
 						parts[key] = p
 						n += 1
 					end
+				end
+				if n > 0 and n < total and n > (near[name] and near[name].n or 0) then
+					local gone = {}
+					for key in file.sizes do
+						if not parts[key] then
+							table.insert(gone, key)
+						end
+					end
+					near[name] = { n = n, total = total, root = root, gone = gone }
 				end
 				if n == total then
 					if out[name] then
@@ -83,7 +92,7 @@ function Alam.find(where, data)
 		end
 		pile.off = best
 	end
-	return out, twice
+	return out, twice, near
 end
 
 local function others()
@@ -97,7 +106,7 @@ local function others()
 	return names
 end
 
-local function report(piles, twice, data)
+local function report(piles, twice, data, near)
 	local ok = true
 	for name in data do
 		local pile = piles[name]
@@ -118,6 +127,25 @@ local function report(piles, twice, data)
 		else
 			ok = false
 			warn("  " .. name .. ": belum ketemu di Workspace")
+			local close = near[name]
+			if close then
+				warn(
+					string.format(
+						"    paling mirip %s: %d dari %d, kurang %s",
+						close.root:GetFullName(),
+						close.n,
+						close.total,
+						table.concat(close.gone, ", ")
+					)
+				)
+				local seen = {}
+				for _, d in close.root:GetDescendants() do
+					if d:IsA("MeshPart") and #seen < 40 then
+						table.insert(seen, d.Name)
+					end
+				end
+				warn("    isinya: " .. table.concat(seen, ", "))
+			end
 		end
 	end
 	for _, name in twice do
@@ -141,7 +169,8 @@ end
 function Alam.cek()
 	local data = require(script.Parent.AlamData)
 	print("[alam desa] place " .. game.PlaceId .. ": " .. game.Name)
-	local ok = report(Alam.find(workspace, data))
+	local piles, twice, near = Alam.find(workspace, data)
+	local ok = report(piles, twice, data, near)
 	for _, name in { "VillageSet", "WargaModels", "VillageRoads" } do
 		if not ServerStorage:FindFirstChild(name) then
 			ok = false
@@ -170,8 +199,8 @@ end
 function Alam.rapikan()
 	stopped()
 	local Install, _, _, data = tools()
-	local piles, twice = Alam.find(workspace, data)
-	assert(report(piles, twice, data), "belum siap: tidak ada yang diubah")
+	local piles, twice, near = Alam.find(workspace, data)
+	assert(report(piles, twice, data, near), "belum siap: tidak ada yang diubah")
 	local set = ServerStorage.VillageSet
 	local spare = Instance.new("Folder")
 	spare.Name = "CadanganAlam_" .. os.time()

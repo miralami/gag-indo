@@ -16,10 +16,10 @@ local RANGE: { [Kind]: { number } } = {
 }
 
 LampPlan.LIGHT = {
-	hub = { range = 30, brightness = 0.7 },
-	torch = { range = 24, brightness = 1.4 },
-	street = { range = 34, brightness = 1.5 },
-	window = { range = 20, brightness = 1 },
+	hub = { range = 22.5, brightness = 0.8 },
+	torch = { range = 18, brightness = 1.6 },
+	street = { range = 25.5, brightness = 1.7 },
+	window = { range = 15, brightness = 1.15 },
 } :: { [Kind]: { range: number, brightness: number } }
 
 -- 0 to 1, fixed for a spot, so every player sees the same lamp come on first.

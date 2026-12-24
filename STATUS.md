@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,268 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,288 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -22,6 +22,8 @@ This is the only record of project state: replace lines, do not append history. 
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
+- **New light look (D29, 2026-12-24):** warmer day, slightly darker maghrib, darker night, tighter lamp pools. `LUNE-ONLY`: the look was approved from
+  override previews in Play at one spot; the synced scripts, rain, dawn and phone size are not yet seen.
 - **Day and night (D19, 2026-12-24):** 24-minute day from 16:00, lamps, torches and windows at dusk, crickets at night, visible rain, weather in six-minute
   spells. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-siang-malam/`. Off switch: `DayCycle.ENABLED`. The adzan is not wired: it needs its on/off setting.
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.

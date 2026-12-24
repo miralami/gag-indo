@@ -43,6 +43,22 @@ local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
 
+-- D29, the warm day: added after the season's colours are mixed in, so every season gets the same shift. Colours are
+-- in 0-255 steps. It applies in full to the four day phases and fades out into dawn and dusk.
+local DAY_LOOK = {
+	colors = {
+		ambient = { 6, 3, 1 },
+		outdoorAmbient = { 6, 6, 10 },
+		colorShiftTop = { 0, -20, -62 },
+		tint = { 0, -3, -14 },
+		atmosphereColor = { 9, 1, -25 },
+		fogColor = { 9, 1, -25 },
+		atmosphereDecay = { 8, 14, 6 },
+	},
+	numbers = { saturation = -0.06, contrast = 0.02, atmosphereDensity = 0.01, bloom = -0.03 },
+}
+local DAY_PHASES = { pagi = true, dhuha = true, siang_bolong = true, sore = true }
+
 -- Ordered by game hour. Gaps between `finish` and the next `start` blend; malam wraps to
 -- dini_hari across midnight. Night keeps a floor on brightness/fogEnd so paths stay readable.
 local PHASES: { Phase } = {
@@ -53,16 +69,16 @@ local PHASES: { Phase } = {
 		finish = 3.5,
 		brightnessMultiplier = 0.6,
 		fogEndMultiplier = 0.55,
-		ambient = rgb(84, 96, 140),
-		outdoorAmbient = rgb(116, 130, 178),
-		colorShiftTop = rgb(120, 146, 214),
+		ambient = rgb(70, 80, 122),
+		outdoorAmbient = rgb(97, 113, 162),
+		colorShiftTop = rgb(109, 138, 208),
 		colorShiftBottom = rgb(58, 62, 86),
 		tint = rgb(205, 216, 244),
 		air = rgb(38, 50, 92),
 		airDecay = rgb(22, 30, 62),
 		seasonShare = 0.1,
 		saturationDelta = -0.1,
-		exposureDelta = 0.4,
+		exposureDelta = 0.32,
 		sunRaysDelta = -0.02,
 		lampLevel = 0.6,
 		soundBed = "bed_dini_hari",
@@ -185,8 +201,8 @@ local PHASES: { Phase } = {
 		finish = 18.5,
 		brightnessMultiplier = 0.7,
 		fogEndMultiplier = 0.7,
-		ambient = rgb(100, 86, 114),
-		outdoorAmbient = rgb(138, 116, 140),
+		ambient = rgb(97, 82, 113),
+		outdoorAmbient = rgb(133, 109, 138),
 		colorShiftTop = rgb(255, 132, 96),
 		colorShiftBottom = rgb(112, 78, 98),
 		tint = rgb(250, 214, 204),
@@ -194,7 +210,7 @@ local PHASES: { Phase } = {
 		airDecay = rgb(220, 104, 72),
 		seasonShare = 0.1,
 		saturationDelta = 0.04,
-		exposureDelta = 0.25,
+		exposureDelta = 0.15,
 		sunRaysDelta = 0.02,
 		lampLevel = 0.5,
 		soundBed = "bed_maghrib",
@@ -207,16 +223,16 @@ local PHASES: { Phase } = {
 		finish = 23.5,
 		brightnessMultiplier = 0.68,
 		fogEndMultiplier = 0.6,
-		ambient = rgb(92, 104, 148),
-		outdoorAmbient = rgb(128, 142, 190),
-		colorShiftTop = rgb(126, 152, 220),
+		ambient = rgb(70, 80, 122),
+		outdoorAmbient = rgb(97, 113, 162),
+		colorShiftTop = rgb(109, 138, 208),
 		colorShiftBottom = rgb(64, 68, 94),
 		tint = rgb(210, 220, 246),
 		air = rgb(72, 92, 146),
 		airDecay = rgb(44, 58, 104),
 		seasonShare = 0.1,
-		saturationDelta = -0.06,
-		exposureDelta = 0.45,
+		saturationDelta = -0.12,
+		exposureDelta = 0.32,
 		sunRaysDelta = -0.02,
 		lampLevel = 1,
 		soundBed = "bed_malam",
@@ -377,6 +393,19 @@ function DayCycle.presetFor(elapsedSeconds: any, seasonPreset: any, tier: any): 
 			local own = base[target]
 			out[target] = if own then lerpColor(graded, own, share) else graded
 		end
+	end
+
+	local day = lerp(if DAY_PHASES[from.id] then 1 else 0, if DAY_PHASES[to.id] then 1 else 0, alpha)
+	for field, shift in DAY_LOOK.colors do
+		local c = out[field]
+		out[field] = Color3.new(
+			math.clamp(c.R + shift[1] / 255 * day, 0, 1),
+			math.clamp(c.G + shift[2] / 255 * day, 0, 1),
+			math.clamp(c.B + shift[3] / 255 * day, 0, 1)
+		)
+	end
+	for field, shift in DAY_LOOK.numbers do
+		out[field] = numberOr(out[field], (DEFAULT_BASE :: any)[field]) + shift * day
 	end
 
 	local mist = math.clamp(numberOr(base.mist, 0), 0, 1)

@@ -116,6 +116,7 @@ function FootballService.start()
 	end
 	local field = fieldAround(ball)
 	if not field then
+		warn("[Football] no chalk lines (Garis) next to " .. ball:GetFullName() .. ", so the ball stays put")
 		return
 	end
 	for _, goal in (ball.Parent :: Instance):GetChildren() do
@@ -124,6 +125,7 @@ function FootballService.start()
 		end
 	end
 	run(ball, field)
+	print("[Football] ball ready")
 end
 
 return FootballService

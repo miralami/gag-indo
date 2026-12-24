@@ -25,6 +25,8 @@ This is the only record of project state: replace lines, do not append history. 
 - **Day and night (D19, 2026-12-24):** 24-minute day from 16:00, lamps, torches and windows at dusk, crickets at night, visible rain, weather in six-minute
   spells. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-siang-malam/`. Off switch: `DayCycle.ENABLED`. The adzan is not wired: it needs its on/off setting.
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
+- **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
+  chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
 - **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
   `Config/Jemuran`. Save schema v4.
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are

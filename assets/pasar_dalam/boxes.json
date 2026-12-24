@@ -672,7 +672,7 @@
  },
  "stats": {
   "lapak_sayur": {
-   "tris": 1445,
+   "tris": 1511,
    "size_xyz": [
     11.0,
     9.66,
@@ -680,7 +680,7 @@
    ]
   },
   "lapak_bumbu": {
-   "tris": 1672,
+   "tris": 1738,
    "size_xyz": [
     11.0,
     9.66,
@@ -688,7 +688,7 @@
    ]
   },
   "lapak_ikan": {
-   "tris": 549,
+   "tris": 615,
    "size_xyz": [
     11.0,
     9.66,
@@ -696,7 +696,7 @@
    ]
   },
   "lapak_daging": {
-   "tris": 878,
+   "tris": 944,
    "size_xyz": [
     11.0,
     9.66,
@@ -704,7 +704,7 @@
    ]
   },
   "lapak_kelontong": {
-   "tris": 1040,
+   "tris": 1120,
    "size_xyz": [
     11.0,
     9.66,
@@ -712,7 +712,7 @@
    ]
   },
   "lapak_baju": {
-   "tris": 774,
+   "tris": 840,
    "size_xyz": [
     11.0,
     9.66,
@@ -720,7 +720,7 @@
    ]
   },
   "lapak_bibit": {
-   "tris": 1218,
+   "tris": 1298,
    "size_xyz": [
     11.0,
     9.66,
@@ -733,22 +733,6 @@
     14.42,
     5.04,
     11.4
-   ]
-  },
-  "lantai_semen": {
-   "tris": 4,
-   "size_xyz": [
-    16.0,
-    16.0,
-    0.01
-   ]
-  },
-  "terpal_lorong": {
-   "tris": 104,
-   "size_xyz": [
-    15.76,
-    11.97,
-    2.67
    ]
   },
   "lampu_gantung": {

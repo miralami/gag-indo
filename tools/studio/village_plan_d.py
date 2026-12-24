@@ -134,10 +134,34 @@ def water_things(plan):
     return water, bridges, props
 
 
+# the drawing's market, in the market's own frame; what waits for its feature gets a plain name
+STALL_NAMES = {"BORONG": "BUAH"}
+
+
+def market_stalls():
+    """Stalls, food carts, tables and small things under the market's roof. The weighing table waits: selling is still in the pendopo."""
+    with open(os.path.join(C.ROOT, "assets", "pasar_dalam", "denah", "tata_letak.json"), encoding="utf-8") as f:
+        layout = json.load(f)
+    out = [{"name": n, "x": x, "z": -y, "yaw": yaw, "sign": STALL_NAMES.get(sign, sign)}
+           for n, x, y, yaw, sign in layout["barang"] if n not in ("meja_timbang", "obor")]
+    return out + [{"name": "lampu_gantung", "x": x, "y": up, "z": -y, "yaw": 0, "sign": ""} for x, y, up in layout["lampu"]]
+
+
+def side_lane(plan):
+    """The footpath along the market makes room for the shops' veranda (which ends 65 studs from the middle)."""
+    lane = next(r for r in plan["roads"] if r["name"] == "gang_selatan")
+    lane["points"] = [[68.5 if -5 < z < 80 else x + (2 if -12 < z < 90 else 0), z] for x, z in lane["points"]]
+    lane["width"] = 6  # the warung is on its other side
+    for t in plan["props"]:
+        if t["kind"] == "becak" and 70 < t["x"] < 78 and 0 < t["z"] < 80:
+            t["x"], t["z"] = 79, 64
+
+
 def main():
     D.patch_checker()
     with open(os.path.join(D.DIR, "denah_final.json"), encoding="utf-8") as f:
         plan = json.load(f)
+    side_lane(plan)
     bad, _, fp = C.check(plan)
     solid = [p for _, _, p in fp]
 
@@ -173,7 +197,7 @@ def main():
     plan["props"] = [t for t in plan["props"] if t["kind"] != "pagar_bambu"]
     # the shops on the market's sides stand where these leaned against its wall
     m = plan["hubs"]["pasar"]
-    market = C.rect(m["x"], m["z"], 122, 81, m["yaw"])
+    market = C.rect(m["x"], m["z"], 132, 81, m["yaw"])
     for k, r in (("props", C.PROP_R), ("trees", C.TREE_R)):
         plan[k] = [t for t in plan[k] if gap((t["x"], t["z"]), market) >= r[t["kind"]]]
     # a water jar belongs to somebody: only within 40 studs of a standing house or a village building
@@ -220,6 +244,7 @@ def main():
     out["keep"] = keep
     out["shops"] = shops()
     out["market_roof"] = market_roof()
+    out["market_stalls"] = market_stalls()
     out["packs"] = {k: v["items"] for k, v in Y.PACKS.items()}
     out["yards"] = Y.place(plan, D.PLOT)
     for g in Y.road_gaps(plan, D.PLOT, out["yards"]):

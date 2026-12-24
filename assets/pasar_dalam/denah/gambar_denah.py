@@ -2,7 +2,7 @@
 import json, os
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(H, "tata_letak.json"), encoding="utf8"))
-S, W, HT, OX = 11, 2130, 1240, 770  # OX: piksel titik 0
+S, W, HT, OX = 11, 2210, 1240, 790  # OX: piksel titik 0
 im = Image.new("RGB", (W, HT), "#f7f3e8"); d = ImageDraw.Draw(im)
 F = lambda s, b=0: ImageFont.truetype("arialbd.ttf" if b else "arial.ttf", s)
 P = lambda x, y: (OX+x*S, 610-y*S)
@@ -10,7 +10,7 @@ def R(x0, y0, x1, y1, **k):
     a, b = P(x0, y1), P(x1, y0); d.rounded_rectangle((*a, *b), k.pop("r", 6), **k)
 def T(x, y, s, size=20, b=0, c="#3a2d1e", a="mm"): d.text(P(x, y), s, font=F(size, b), fill=c, anchor=a)
 W_ = {"utama": ("#cfe6b0", "#4d7a1f"), "hias": ("#e9ddc3", "#a08a62"), "nanti": ("#f3d9cf", "#a8543a"), "malam": ("#f8d79a", "#b9770e"), "gelap": ("#d3cbe0", "#5b4a86")}
-d.text((40, 28), "Denah isi dalam Pasar Desa", font=F(36, 1), fill="#3a2d1e"); d.text((40, 74), "Dilihat dari atas, 1 kotak lantai = 16 stud. Gerbang di bawah. Ruko samping A-F menghadap ke luar, dalamnya 12 stud.", font=F(20), fill="#6d5c45")
+d.text((40, 28), "Denah isi dalam Pasar Desa", font=F(36, 1), fill="#3a2d1e"); d.text((40, 74), "Dilihat dari atas, 1 kotak lantai = 16 stud. Gerbang di bawah. Ruko samping A-F menghadap ke luar, dalamnya 17 stud: ruang 9, teras 7.", font=F(20), fill="#6d5c45")
 R(-48, 37, 48, 41, fill="#c9b08a", outline="#7a6444", width=3); R(-48, -39.3, 48, 37, fill="#e4e0d5", r=0)
 for i in range(1, 6): d.line((*P(-48+16*i, 37), *P(-48+16*i, -39.3)), fill="#d3cec0")
 for j in range(5): d.line((*P(-48, 30-16*j), *P(48, 30-16*j)), fill="#d3cec0")
@@ -18,10 +18,10 @@ R(-53, -52, -8, -39.3, fill="#d9a48c", outline="#7a6444", width=2); R(8, -52, 53
 T(-30, -45.6, "Toko depan: yang kecil, mis. Servis HP", 18); T(30, -45.6, "Toko depan: yang kecil, mis. jajanan", 18); T(0, -47, "GERBANG", 20, 1)
 RK = {"buka": ("#cfe6b0", "#4d7a1f"), "nanti": ("#f3d9cf", "#a8543a")}
 for hf, sisi, y0, pj, nama, _, k in L["ruko"]:
-    x = -60 if sisi == "kiri" else 48
-    R(x, y0, x+12, y0+pj, fill=RK[k][0], outline=RK[k][1], width=3)
-    c = P(x+6, y0+pj-7); d.ellipse((c[0]-17, c[1]-17, c[0]+17, c[1]+17), fill=RK[k][1]); d.text(c, hf, font=F(20, 1), fill="white", anchor="mm")
-    for i, t in enumerate(nama.split("|")): T(x+6, y0+pj-11.5-2.2*i, t, 20, 1)
+    x = -65 if sisi == "kiri" else 48
+    R(x, y0, x+17, y0+pj, fill=RK[k][0], outline=RK[k][1], width=3)
+    c = P(x+8.5, y0+pj-7); d.ellipse((c[0]-17, c[1]-17, c[0]+17, c[1]+17), fill=RK[k][1]); d.text(c, hf, font=F(20, 1), fill="white", anchor="mm")
+    for i, t in enumerate(nama.split("|")): T(x+8.5, y0+pj-11.5-2.2*i, t, 20, 1)
 R(-18, 13.3, 22, 35, fill="#b5673f", outline="#6b3518", width=3); T(2, 25, "Pendopo", 24, 1, "#fff5e6"); T(2, 21.5, "tengkulak dan meja jual", 18, 0, "#fff5e6")
 for n, _, _, (a, b, c, e), k in L["zona"]: R(a, b, c, e, fill=W_[k][0], outline=W_[k][1], width=3)
 SZ = {"gerobak_bakso": (3.5, 2), "meja_warung": (3, 2.2), "tumpuk_karung": (1.5, 1.8), "bangku": (3.5, .9), "drum_biru": (1.2, 1.2), "obor": (.8, .8)}
@@ -50,7 +50,7 @@ for n, _, _, (x0, y0, x1, y1), k in L["zona"]:
     if n == 5: c = P(13.4, -26)
     if n == 4: c = P(13.4, -11.3)
     d.ellipse((c[0]-17, c[1]-17, c[0]+17, c[1]+17), fill=W_[k][1]); d.text(c, str(n), font=F(20, 1), fill="white", anchor="mm")
-LX, y = 1455, 122
+LX, y = 1530, 122
 d.text((LX, y), "Ruko samping", font=F(26, 1), fill="#3a2d1e"); y += 40
 for hf, sisi, _, _, nama, isi, k in L["ruko"]:
     d.ellipse((LX, y, LX+34, y+34), fill=RK[k][1]); d.text((LX+17, y+17), hf, font=F(18, 1), fill="white", anchor="mm")

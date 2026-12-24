@@ -38,6 +38,7 @@ return function(t)
 				posts += 1
 				local x, z = r.x + b.centre[1], r.z + b.centre[3]
 				for _, q in layout.barang do
+					expect(#plan.market_stalls > 20):toEqual(true)
 					-- stalls and carts are at most 11 wide; tables and small things 7
 					local reach = q[1]:find("^lapak") and 5.6 or 3.6
 					local clear = math.abs(x - q[2]) > reach or math.abs(z + q[3]) > reach
@@ -47,6 +48,18 @@ return function(t)
 				expect(math.abs(x - 2) > 22.2 or z > -14.7 or z < -36.8):toEqual(true)
 			end
 			expect(posts):toEqual(12)
+		end)
+
+		t:it("keeps every ware behind the door line, so the veranda is free to walk", function()
+			for name, face in boxes.faces do
+				for _, b in boxes.colliders["ruko_" .. name] do
+					-- z runs to the front: only the floor, the piers and the veranda posts pass the door line
+					local front = b.centre[3] + b.size[3] / 2
+					local ware = b.name ~= "lantai" and b.name ~= "pilar" and b.name ~= "tiang" and b.name ~= "dinding"
+					expect(not ware or front <= -face):toEqual(true)
+				end
+				expect(boxes.front["isi_" .. name] <= -face):toEqual(true)
+			end
 		end)
 
 		t:it("hangs the lamps over people's heads and under the roof", function()
@@ -65,7 +78,7 @@ return function(t)
 				local dx, dz = x - h.x, z - h.z
 				local lx = dx * math.cos(a) - dz * math.sin(a)
 				local lz = dx * math.sin(a) + dz * math.cos(a)
-				local ex, ez = math.max(math.abs(lx) - 60, 0), math.max(math.abs(lz) - 40, 0)
+				local ex, ez = math.max(math.abs(lx) - 65, 0), math.max(math.abs(lz) - 40, 0)
 				return math.abs(lx) < 48 or math.sqrt(ex * ex + ez * ez) > (r or 0)
 			end
 			for _, list in { plan.props, plan.trees, plan.people, plan.grass, plan.signs, plan.yards } do

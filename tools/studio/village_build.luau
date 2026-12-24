@@ -706,7 +706,11 @@ function Builder.new(plan)
 		g.Name = "Lapak_" .. id
 		for _, d in hubModel("pasar"):GetDescendants() do
 			if d:IsA("MeshPart") and d.Name:find("Stall_" .. id .. "_", 1, true) then
-				d:Clone().Parent = g
+				local c = d:Clone()
+				if c:GetAttribute("Tersimpan") then -- put away in the market itself, see marketInside
+					c.Transparency, c.CanCollide = 0, true
+				end
+				c.Parent = g
 			end
 		end
 		local lo, hi = bounds(g)
@@ -797,6 +801,57 @@ function Builder.new(plan)
 		return plan.shops ~= nil and set:FindFirstChild("atap_los") ~= nil and set:FindFirstChild("atap_terang") ~= nil
 	end
 
+	-- Under the roof: one slab of smooth cement, the tarp stalls, food carts and tables. The first stalls and loose things of the
+	-- market only turn invisible, because stall() still copies them for the warung and the alleys.
+	local function marketInside(k, pf)
+		for _, s in plan.market_stalls or {} do
+			if not ServerStorage.VillageSet:FindFirstChild(s.name) then
+				return "stalls not installed: " .. s.name
+			end
+		end
+		local ground
+		for _, d in hubModel("pasar"):GetDescendants() do
+			if d:IsA("BasePart") then
+				if d.Name:find("^Ground_Dirt") then
+					ground = d
+				elseif d.Name:find("^Stall_") or d.Name:find("^Env_") or d.Name:find("^Ground_Path") then
+					d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = 1, false, false, false, false
+					d:SetAttribute("Tersimpan", true)
+				end
+			end
+		end
+		-- the market stands on a slab of its own, about a stud over the village's ground
+		local top = 1.07
+		if ground then
+			local cf, half = ground.CFrame, ground.Size / 2
+			top = cf.Y
+				+ math.abs(cf.RightVector.Y) * half.X
+				+ math.abs(cf.UpVector.Y) * half.Y
+				+ math.abs(cf.LookVector.Y) * half.Z
+				- pf.Y
+		end
+		top += 0.08
+		part(
+			k,
+			"LantaiSemen",
+			Vector3.new(95.6, 1, 78.8),
+			pf * CFrame.new(0, top - 0.5, -0.5),
+			M.Concrete,
+			Color3.fromRGB(186, 184, 176)
+		)
+		for _, s in plan.market_stalls do
+			local cf = pf * CFrame.new(s.x, top + (s.y or 0), s.z) * CFrame.Angles(0, math.rad(s.yaw), 0)
+			local m = tpl(s.name):Clone()
+			anchorAll(m)
+			m:PivotTo(cf)
+			m.Parent = k
+			if s.sign ~= "" then -- the blank board of assets/pasar_dalam
+				signText(k, s.sign, cf * CFrame.new(0, 8.95, 5.9), 4.9, 1, nil, Color3.fromRGB(45, 35, 28))
+			end
+		end
+		return "cement floor, stalls " .. #plan.market_stalls
+	end
+
 	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
 	-- already; the other three wait behind a rolling door for their feature.
 	local FRONT_SIGNS =
@@ -868,7 +923,7 @@ function Builder.new(plan)
 			bulb.CanCollide, bulb.CastShadow = false, false
 			bulb:SetAttribute("Selalu", true)
 		end
-		return "shops " .. #plan.shops .. ", one roof, lamps " .. #over.lamps
+		return "shops " .. #plan.shops .. ", one roof, lamps " .. #over.lamps .. ", " .. marketInside(k, pf)
 	end
 
 	function steps.hubs()

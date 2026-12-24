@@ -68,7 +68,7 @@ def solids(plan, plot_size):
     """Polygons of everything big, and circles { x, z, r } of everything small."""
     big = [q for _, kind, q in C.footprints(plan) if kind in ("hub", "house")]
     m = plan["hubs"]["pasar"]
-    big.append(C.rect(m["x"], m["z"], 122, 81, m["yaw"]))  # the market with the shops on its sides (assets/ruko_samping)
+    big.append(C.rect(m["x"], m["z"], 132, 81, m["yaw"]))  # the market with the shops on its sides (assets/ruko_samping)
     big += [C.rect(p["x"], p["z"], plot_size, plot_size, p["yaw"]) for p in plan["plots"]]
     big += [C.rect(q["x"], q["z"], q["w"], q["d"], q["yaw"]) for q in plan["sawah_petak"]]
     dots = [(t["x"], t["z"], C.TREE_R[t["kind"]]) for t in plan["trees"]]

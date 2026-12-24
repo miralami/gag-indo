@@ -68,8 +68,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    `pohon_variasi` now also replaces the first trees of the village set. Crops on the plots are unchanged. `tanaman()` swaps the plants in place.
    **Installing #30 by hand, without a Rojo sync:** `python tools/studio/alam_desa_tool.py` packs one `.rbxm`; its `cek()`, `rapikan()` and `bangun()`
    (`tools/studio/village_alam.luau`) turn the four piled imports into templates and rebuild. Finding the piles is `LUNE-ONLY`, the rest `UNVERIFIED` in Studio.
-   **Shops on the sides of the Pasar (#13, Ragun), `LUNE-ONLY`:** six shops 12 studs deep (`assets/ruko_samping/`) replace the flat painted sides, three open and
-   three behind a rolling door, and one tiled roof with 13 lamps, on day and night, covers the whole market. Scenery, no prompts yet. Import `ruko_samping.glb`, then `rapikan()` and `pasar()`; without it the old sides stay. Same upload block.
+   **Shops on the sides of the Pasar (#13, Ragun), `LUNE-ONLY`:** six shops 17 studs deep (`assets/ruko_samping/`) replace the flat painted sides, three open and
+   three behind a rolling door, and one tiled roof with 13 lamps, on day and night, covers the whole market; under it a cement floor and tarp stalls (`assets/pasar_dalam/`). Scenery, no prompts yet. Import `ruko_samping.glb` and `pasar_dalam.glb`, then `rapikan()` and `pasar()`; without it the old sides stay. Same upload block.
    Next: prompts for the three open shops, the daily order at the produce stalls. `docs/v2/evidence/2026-12-24-ruko-samping/`.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
@@ -110,7 +110,7 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 - **Padi shelf (BUG-030):** raised to 8 to 14 seeds per restock (was 2 to 10) so a new player is not left waiting. Yes or no.
 - `StreamingEnabled` stays off (D16) until fps is measured on a phone; the code is ready for it.
 - House colours, hub signs and the market front: agent's choice, yes or no.
-- **Pasar layout (#13, Ragun):** the whole market is roofed, it gets about 120 studs wide instead of 100, and selling would move from the pendopo to the weighing table in front
+- **Pasar layout (#13, Ragun):** the whole market is roofed, it gets about 130 studs wide instead of 100 (`gang_selatan` moves up to 4 studs for it), and selling would move from the pendopo to the weighing table in front
   of it (not built). Plan with numbers: `assets/pasar_dalam/denah/denah.png`. Yes or no.
 - Fonts chosen on a phone; pass and product IDs and prices (D9).
 - Ten Indonesian copy edits proposed for `Strings.luau`, in `docs/v2/archive/WORK_QUEUE.md`, "Round 3 item 19".

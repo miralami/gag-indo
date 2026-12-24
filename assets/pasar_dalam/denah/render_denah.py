@@ -62,8 +62,7 @@ def cahaya(x, y, z, e, c=(1,.72,.38)):
 
 I = Matrix()
 box((900,900,.2), I, (0,0,-.4), RUMPUT)
-for i in range(6):
-    for j in range(5): put("lantai_semen", -40+16*i, -31.4+16*j)
+box((95.6,78.8,.2), I, (0,.5,0), mat("semen", (186,184,176)))
 for n, (x, y, yaw) in RK["places_blender_xy_yaw"].items():
     put("ruko_"+n, x, y, yaw); put("isi_"+n, x, y, yaw)
     if n in RK["closed"]: put(RK["closed"][n], x + (RK["faces"][n]+.05)*(1 if x < 0 else -1), y, yaw, .5)
@@ -71,9 +70,8 @@ for n, x, y, yaw, teks in L["barang"]:
     m = put(n, x, y, yaw)
     if n.startswith("lapak"): tulis(teks, m, (0,-5.52,8.95), .8, TINTA, 4.5)
     if n == "meja_timbang": tulis(teks, m, (0,.9,10.4), 1.1, TINTA, 8.4)
-for x, y, naik in L["lampu"]:  # lampu lorong dinaikkan supaya papan harga tidak tertutup
+for x, y, naik in L["lampu"]:  # lampu lorong dinaikkan supaya papan harga tidak tertutup; talinya ikut model atap
     put("lampu_gantung", x, y, z=naik)
-    for dx in (-7, 7): atas = 23.6 + (48.8-abs(x+dx))*.27; box((.06,.06,atas-12.4-naik), I, (x+dx, y, (atas+12.4+naik)/2), KAYU)
 ATAP = []
 for n in ("atap_los", "atap_terang"): put(n, *RK["roof_blender_xy"]); ATAP.append(sc.objects[-1])
 bening = mat("bening", (235,232,205)); b = next(k for k in bening.node_tree.nodes if k.type == "BSDF_PRINCIPLED"); b.inputs["Alpha"].default_value = .35

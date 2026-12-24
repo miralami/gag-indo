@@ -146,16 +146,20 @@ def frame(m, item, roof, front=9.7, back=11.6, lamp=True):
             collide(item, x - 0.25, x + 0.25, y - 0.25, y + 0.25, 0, 9, "tiang")
         m.beam((x, -D + 0.4, front - 0.2), (x, D - 0.4, back - 0.2), 0.35, DARK, skip="fb")
     m.beam((-W, -D + 0.4, front - 0.3), (W, -D + 0.4, front - 0.3), 0.4, DARK)
-    # roof sheet, seen from below too; it hangs a little over the aisle
-    lo, hi = front - 0.35, back + 0.12
-    a, b, c, d = V(-W - 0.5, -D - 1.0, lo), V(W + 0.5, -D - 1.0, lo), V(W + 0.5, D + 0.3, hi), V(-W - 0.5, D + 0.3, hi)
-    m.poly([a, b, c, d], roof)
-    m.poly([p - UP * 0.12 for p in (d, c, b, a)], roof)
-    if roof in (BLUETARP, REDTARP):  # cloth edge, scalloped
-        n = 7
-        for i in range(n):
-            x0, x1 = -W - 0.5 + (2 * W + 1) * i / n, -W - 0.5 + (2 * W + 1) * (i + 1) / n
-            m.tri2((x0, a.y, lo), (x1, a.y, lo), ((x0 + x1) / 2, a.y - 0.05, lo - 0.7), roof)
+    # a tarp tied over the frame: it sags between the poles and hangs a little over the aisle
+    lo, hi, nx, ny = front - 0.2, back + 0.12, 6, 4
+
+    def cloth(i, j):
+        u, t = i / nx * 2 - 1, j / ny
+        z = lo + (hi - lo) * t - (1 - u * u) * (0.25 + 2.6 * t * (1 - t))
+        return V(u * (W + 0.5), -D - 1.0 + (2 * D + 1.3) * t, z)
+
+    for i in range(nx):
+        for j in range(ny):
+            q = [cloth(i, j), cloth(i + 1, j), cloth(i + 1, j + 1), cloth(i, j + 1)]
+            uv = [(a / nx, b / ny) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+            m.raw(q, uv, roof)
+            m.raw([p - UP * 0.07 for p in q[::-1]], uv[::-1], roof)
     # the name board is blank; the game writes on it
     m.box(-2.7, 2.7, -D - 1.3, -D - 1.12, 8.25, 9.65, DARK)
     m.box(-2.55, 2.55, -D - 1.36, -D - 1.3, 8.4, 9.5, COL_A_WHITE, skip="b")
@@ -333,7 +337,7 @@ def lapak_daging():
 
 def lapak_kelontong():
     m, rng, item = Mesh(), random.Random(5), "lapak_kelontong"
-    frame(m, item, ZINC)
+    frame(m, item, REDTARP)
     counter(m, item, WOOD, GOODS)
     m.box(-W + 0.5, W - 0.5, 2.9, 3.4, 0, 8.6, DARK, skip="d", cell=5.0)
     for z in (1.0, 3.0, 5.0, 7.0):  # shelves full of packets
@@ -398,7 +402,7 @@ def lapak_baju():
 
 def lapak_bibit():
     m, rng, item = Mesh(), random.Random(7), "lapak_bibit"
-    frame(m, item, ZINC)
+    frame(m, item, BLUETARP)
     counter(m, item, WOOD, y0=-3.4, y1=-1.6, top=2.6)
     m.box(-W + 0.6, W - 0.6, -1.6, 0.2, 0, 3.9, WOOD, skip="d", cell=5.0)
     for y, z in ((-2.5, 2.6), (-0.7, 3.9)):  # seedling trays on two steps
@@ -457,35 +461,6 @@ def meja_timbang():
     return m
 
 
-def lantai_semen():
-    """16 x 16 tile of wet cement with a covered drain along one side; lay it edge to edge."""
-    m = Mesh()
-    m.poly([(-8, -8, 0.12), (8, -8, 0.12), (8, 8, 0.12), (-8, 8, 0.12)], WETFLOOR, 16.0)
-    m.poly([(-8, -7.6, 0.13), (8, -7.6, 0.13), (8, -6.9, 0.13), (-8, -6.9, 0.13)], DARK, 16.0)
-    return m
-
-
-def terpal_lorong():
-    """A patched tarp sagging over an aisle 14 wide, 11 long; the origin is on the floor below it."""
-    m = Mesh()
-    nx, ny = 6, 3
-
-    def p(i, j):
-        u, v = i / nx * 2 - 1, j / ny * 2 - 1
-        return V(u * 7.0, v * 5.5, 13.4 - 1.5 * (1 - u * u) - 0.35 * math.cos(v * 4))
-
-    for i in range(nx):
-        for j in range(ny):
-            q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]
-            uv = [(a / nx, b / ny) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
-            m.raw(q, uv, BLUETARP if (i // 2) % 2 else REDTARP)
-            m.raw([a - UP * 0.06 for a in q[::-1]], uv[::-1], BLUETARP if (i // 2) % 2 else REDTARP)
-    for x in (-7, 7):
-        for y in (-5.5, 5.5):
-            m.beam((x, y, p(0, 0).z), (x * 1.12, y * 1.08, 14.4), 0.08, ("A", 1), skip="fb")
-    return m
-
-
 def lampu_gantung():
     """A string of five bulbs over an aisle 14 wide; the origin is on the floor below it."""
     m = Mesh()
@@ -499,7 +474,7 @@ def lampu_gantung():
 
 
 ITEMS = [(lapak_sayur, 1800), (lapak_bumbu, 1800), (lapak_ikan, 1800), (lapak_daging, 1800), (lapak_kelontong, 1800),
-         (lapak_baju, 1800), (lapak_bibit, 1800), (meja_timbang, 900), (lantai_semen, 60), (terpal_lorong, 150), (lampu_gantung, 400)]
+         (lapak_baju, 1800), (lapak_bibit, 1800), (meja_timbang, 900), (lampu_gantung, 400)]
 
 # Where each stall goes, in the frame of pasar_diorama.blend: the spots of the old Stall_* models. yaw 0 faces -Y.
 PLACES = {

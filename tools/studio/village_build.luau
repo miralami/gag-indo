@@ -1296,6 +1296,15 @@ function Builder.new(plan)
 	-- 8. Street furniture, water crossings and everything the plan lists by name ---------------------------
 
 	-- plan prop kind -> template, height (nil = own size)
+	-- Name and height of the model for a tree; the original while the other shapes are not installed yet.
+	local function treeShape(kind, roll, distance)
+		local name, h = Horizon.tree(kind, roll, distance)
+		if name ~= kind and not ServerStorage.VillageSet:FindFirstChild(name) then
+			return kind, Horizon.TREES[kind].shapes[1][2]
+		end
+		return name, h or 34
+	end
+
 	local PROPS = {
 		barrel = { "drum_biru" },
 		drum = { "drum_biru" },
@@ -1638,6 +1647,9 @@ function Builder.new(plan)
 				goal(k, p)
 			elseif p.kind == "proyek_rangka" then
 				abandonedFrame(k, yawFrame(p.x, p.z, p.yaw))
+			elseif p.kind == "kamboja" and not p.h then
+				local name, h = treeShape("pohon_kamboja", (p.x * 0.618) % 1, 0)
+				place(tpl(name), k, p.x, p.z, p.yaw or 0, h)
 			elseif def then
 				place(tpl(def[1]), k, p.x, p.z, p.yaw or 0, p.h or def[2])
 				if p.kind == "gerobak_bakso" then
@@ -1677,8 +1689,6 @@ function Builder.new(plan)
 	end
 
 	-- 9. Trees: the composed ones, then groves outside the village ----------------------------------------
-
-	local TREE = { kelapa = 30, beringin = 34, beringin_kecil = 22, mangga = 18, randu = 32, pisang2 = 13, bambu = 20 }
 
 	-- Is there anything at this spot a wild tree must not stand on?
 	local function blocked(x, z, r)
@@ -1757,15 +1767,11 @@ function Builder.new(plan)
 			if kind == "beringin" and (t.h or 34) < 26 then
 				kind = "beringin_kecil"
 			end
-			place(
-				tpl(kind),
-				k,
-				t.x,
-				t.z,
-				i * 47,
-				(t.h and t.h * (kind == "pisang2" and 1.2 or 1)) or TREE[kind],
-				y - 0.25
-			)
+			-- a height in the plan is for the first shape; the others keep their own proportion to it
+			local name, h = treeShape(kind, (i * 0.618) % 1, 0)
+			local first = Horizon.TREES[kind]
+			local grow = t.h and t.h * (kind == "pisang2" and 1.2 or 1) / (first and first.shapes[1][2] or h) or 1
+			place(tpl(name), k, t.x, t.z, i * 47, h * grow, y - 0.25)
 		end
 		local cells, count = {}, {}
 		local function near(x, z, r)
@@ -1786,26 +1792,27 @@ function Builder.new(plan)
 			if not y or ny < 0.72 or y < -1 then
 				return false
 			end
-			place(tpl(kind), k, x, z, rng:NextNumber(0, 360), TREE[kind] * rng:NextNumber(0.85, 1.2), y - 0.5)
+			local name, h = treeShape(kind, rng:NextNumber(), outsideDistance(x, z))
+			place(tpl(name), k, x, z, rng:NextNumber(0, 360), h * rng:NextNumber(0.85, 1.2), y - 0.5)
 			local key = math.floor(x / 20) .. "," .. math.floor(z / 20)
 			cells[key] = cells[key] or {}
 			table.insert(cells[key], { x, z })
-			count[kind] = (count[kind] or 0) + 1
+			count[name] = (count[name] or 0) + 1
 			total += 1
 			if total % 25 == 0 then
 				task.wait()
 			end
 			return true
 		end
-		-- the woods round the village: the same number of trees, but standing together on the near hills
+		-- the woods round the village: standing together on the near hills, with open grass between
 		local tries = 0
-		while total < 380 and tries < 20000 do
+		while total < Horizon.WOODS.trees and tries < 20000 do
 			tries += 1
 			local x, z = rng:NextNumber(E.x0 - 260, E.x1 + 260), rng:NextNumber(E.z0 - 300, E.z1 + 240)
 			if
 				outsideDistance(x, z) > 4
 				and math.noise(x / 90, z / 90, 5.5) > 0.1
-				and not near(x, z, 13)
+				and not near(x, z, Horizon.WOODS.spacing)
 				and not blocked(x, z, 4)
 			then
 				local roll = rng:NextNumber()
@@ -1819,10 +1826,10 @@ function Builder.new(plan)
 		-- leftover lawns inside: a coconut or mango with a banana or a bush at its foot
 		tries = 0
 		local clumps = 0
-		while clumps < 60 and tries < 9000 do
+		while clumps < Horizon.WOODS.lawns and tries < 9000 do
 			tries += 1
 			local x, z = rng:NextNumber(E.x0, E.x1), rng:NextNumber(E.z0, E.z1)
-			if not near(x, z, 28) and not blocked(x, z, 6) then
+			if not near(x, z, Horizon.WOODS.lawnSpacing) and not blocked(x, z, 6) then
 				if add(rng:NextNumber() < 0.6 and "kelapa" or "mangga", x, z) then
 					clumps += 1
 					for _ = 1, rng:NextInteger(0, 2) do

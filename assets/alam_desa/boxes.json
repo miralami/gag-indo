@@ -3,28 +3,46 @@
  "colliders": {
   "pohon_kamboja": [
    {
-    "diameter": 2,
-    "height": 5
+    "name": "trunk",
+    "centre": [
+     0,
+     2.5,
+     0
+    ],
+    "size": [
+     1.8,
+     5,
+     1.8
+    ]
    }
   ],
-  "pohon_kamboja_2": [
+  "pohon_kamboja_b": [
    {
-    "diameter": 2,
-    "height": 5
+    "name": "trunk",
+    "centre": [
+     0,
+     2.5,
+     0
+    ],
+    "size": [
+     1.8,
+     5,
+     1.8
+    ]
    }
   ]
  },
  "stats": {
   "pohon_kamboja": {
-   "tris": 1392,
+   "tris": 1536,
    "size_xyz": [
     12.0,
     12.0,
     12.0
    ]
   },
-  "pohon_kamboja_2": {
-   "tris": 1392,
+  "pohon_kamboja_b": {
+   "tris": 1536,
    "size_xyz": [
     11.0,
     11.0,
@@ -32,11 +50,11 @@
    ]
   },
   "rumpun_semak": {
-   "tris": 640,
+   "tris": 576,
    "size_xyz": [
     7.0,
     4.0,
-    2.56
+    2.6
    ]
   },
   "semak_a": {
@@ -48,7 +66,7 @@
    ]
   },
   "semak_b": {
-   "tris": 456,
+   "tris": 424,
    "size_xyz": [
     5.0,
     4.0,

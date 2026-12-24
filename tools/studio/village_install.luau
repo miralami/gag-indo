@@ -226,6 +226,25 @@ function Install.more(importName, centres, boxes)
 	return n
 end
 
+-- The other shapes and the light versions of the trees (assets/pohon_variasi, as "ImportPohon"): installed like the
+-- rest, then given the texture of the originals, so the file's own copy of the same picture is never loaded.
+function Install.trees(centres, boxes)
+	local set = ServerStorage.VillageSet
+	local function picture(name)
+		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+	end
+	local plants, bananas = picture("kelapa"), picture("pisang2")
+	local n = Install.more("ImportPohon", centres, boxes)
+	for name in centres do
+		for _, p in set[name]:GetChildren() do
+			if p:IsA("MeshPart") then
+				p.TextureID = if name:find("^pisang") then bananas else plants
+			end
+		end
+	end
+	return n
+end
+
 -- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.
 local MUKA_BOXES = {
 	{ 2.4, 14.2, 2.4, -24.4, 7.1, 50.5 },

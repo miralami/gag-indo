@@ -20,6 +20,32 @@ Horizon.VOLCANOES = {
 	{ x = -1080, z = -260, h = 210, r = 470, crater = 0, seed = 23 },
 }
 
+-- The trees. `shapes`: the original first, then its other shapes (assets/pohon_variasi), with their height in studs.
+-- `far` is the light version for the hills, past FAR studs from the village edge. The big banyan stays the only one of its kind.
+Horizon.FAR = 90
+Horizon.WOODS = { trees = 220, spacing = 18, lawns = 42, lawnSpacing = 34 } -- open enough to see between the trunks
+Horizon.TREES = {
+	kelapa = { shapes = { { "kelapa", 30 }, { "kelapa_b", 27 }, { "kelapa_c", 18 } }, far = "kelapa_jauh" },
+	beringin_kecil = { shapes = { { "beringin_kecil", 22 } }, far = "beringin_kecil_jauh" },
+	mangga = { shapes = { { "mangga", 18 }, { "mangga_b", 15 } }, far = "mangga_jauh" },
+	randu = { shapes = { { "randu", 32 }, { "randu_b", 26 } } },
+	pisang2 = { shapes = { { "pisang2", 13 }, { "pisang_b", 12 }, { "pisang_c", 8.5 } } },
+	bambu = { shapes = { { "bambu", 20 }, { "bambu_b", 16 } }, far = "bambu_jauh" },
+	pohon_kamboja = { shapes = { { "pohon_kamboja", 9 }, { "pohon_kamboja_b", 7.5 } } },
+}
+
+-- Which model stands for a `kind` of tree: name and height. `roll` is 0 to 1, `distance` is from the village edge.
+function Horizon.tree(kind, roll, distance)
+	local tree = Horizon.TREES[kind]
+	if not tree then
+		return kind, nil
+	elseif tree.far and distance > Horizon.FAR then
+		return tree.far, tree.shapes[1][2]
+	end
+	local pick = tree.shapes[math.min(#tree.shapes, 1 + math.floor(roll * #tree.shapes))]
+	return pick[1], pick[2]
+end
+
 local GROUND, RIVER_BED = 0.5, -12
 
 local function smooth(t)

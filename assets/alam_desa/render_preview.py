@@ -8,7 +8,7 @@ import bpy
 from mathutils import Vector
 
 scene = bpy.context.scene
-for name, x, y in (("pohon_kamboja", -11, 6), ("pohon_kamboja_2", 13, 7), ("rumpun_semak", -8, -5), ("semak_a", 0, -5), ("semak_b", 7, -5)):
+for name, x, y in (("pohon_kamboja", -11, 6), ("pohon_kamboja_b", 13, 7), ("rumpun_semak", -8, -5), ("semak_a", 0, -5), ("semak_b", 7, -5)):
     bpy.data.objects[name].location = (x, y, 0)
 
 

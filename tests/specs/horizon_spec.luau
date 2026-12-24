@@ -74,5 +74,34 @@ return function(t)
 				expect(top > ridge.h + ridge.vary):toEqual(true)
 			end
 		end)
+
+		t:it("gives every tree its shapes near the village and the light one on the hills", function()
+			for kind, tree in Horizon.TREES do
+				local seen = {}
+				for i = 0, 20 do
+					local name, height = Horizon.tree(kind, i / 20, 0)
+					seen[name] = true
+					expect(height > 0):toEqual(true)
+				end
+				for _, shape in tree.shapes do
+					expect(seen[shape[1]]):toEqual(true)
+				end
+				expect((Horizon.tree(kind, 0.5, Horizon.FAR + 1)) == tree.far):toEqual(tree.far ~= nil)
+			end
+			expect((Horizon.tree("beringin", 0.9, 500))):toEqual("beringin")
+		end)
+
+		t:it("knows only trees that a model file really holds", function()
+			local files = ""
+			for _, f in { "village_set", "village_set2", "village_set3", "alam_desa", "pohon_variasi" } do
+				files ..= fs.readFile("assets/" .. f .. "/" .. f .. ".glb"):sub(1, 60000)
+			end
+			for _, tree in Horizon.TREES do
+				for _, shape in tree.shapes do
+					expect(files:find('"' .. shape[1] .. '"', 1, true) ~= nil):toEqual(true)
+				end
+				expect(tree.far == nil or files:find('"' .. tree.far .. '"', 1, true) ~= nil):toEqual(true)
+			end
+		end)
 	end)
 end

@@ -98,6 +98,32 @@ def bloom(m, rng, c, r, petal, heart, petals=5, face=None):
     m.out(q, heart, tilt, uvs=[(0.2, 0.2), (0.8, 0.2), (0.8, 0.8), (0.2, 0.8)])
 
 
+def arc(m, base, direction, length, width, tile, bend=0.9, both=True):
+    """Long round-tipped leaf that arches over: up at the stalk, hanging at the tip. 4 triangles a side."""
+    d = Vector(direction).normalized()
+    side = d.cross(UP)
+    side = side.normalized() if side.length > 1e-3 else V(1, 0, 0)
+    base, pts, uv = Vector(base), [], []
+    for t, w in ((0, 0), (0.42, 0.86), (0.8, 1.0), (1.0, 0)):
+        p = base + d * length * t - UP * bend * length * t * t * 0.62
+        if w == 0:
+            pts.append((p,))
+            uv.append(((0.5, t),))
+        else:
+            k = side * width * w / 2
+            pts.append((p - k, p + k))
+            uv.append(((0.5 - w / 2, t), (0.5 + w / 2, t)))
+    tris = [((0, 0), (1, 1), (1, 0)), ((1, 0), (1, 1), (2, 1)), ((1, 0), (2, 1), (2, 0)), ((2, 0), (2, 1), (3, 0))]
+    top = side.cross(d)
+    for tri in tris:
+        q, w = [pts[i][k] for i, k in tri], [uv[i][k] for i, k in tri]
+        if (q[1] - q[0]).cross(q[2] - q[0]).dot(top) < 0:
+            q, w = q[::-1], w[::-1]
+        m.raw(q, w, tile)
+        if both:
+            m.raw([p - top * 0.02 for p in q[::-1]], w[::-1], tile)
+
+
 def fit(m, sx, sy, sz):
     for axis, size in ((0, sx), (1, sy), (2, sz)):
         lo, hi = min(p[axis] for p in m.v), max(p[axis] for p in m.v)
@@ -129,15 +155,16 @@ def kamboja(seed, height, spread):
     m.lathe((0, 0, 0), [(0, 1.2), (0.6, 0.78)], BARK, 6, cap=False)
     for p in tips:
         spin = rng.uniform(0, TAU)
-        for i in range(13):  # a dome: drooping skirt, a level ring, then leaves standing up
+        m.blob(p + V(0, 0, 0.35), 0.75, KAMBOJA, (1, 1, 0.7), 0.1, rng)  # closes the middle of the tuft
+        for i in range(14):  # a full round tuft: hanging skirt, arching ring, young leaves standing up
             a = spin + i * 2.39996
-            up = -0.55 if i < 5 else 0.2 if i < 9 else 1.1
-            out = V(math.cos(a), math.sin(a), up + rng.uniform(-0.1, 0.1))
-            blunt(m, p + V(0, 0, 0.1), out, UP, rng.uniform(1.6, 1.95), rng.uniform(1.0, 1.2), KAMBOJA, droop=0.18)
-        for i in range(3):  # a posy tucked into the leaves, looking outward
-            a = math.atan2(p.y, p.x) + (i - 1) * 0.9
+            up, bend, ln = (0.12, 0.95, 2.2) if i < 6 else (0.62, 0.85, 2.0) if i < 11 else (1.7, 0.45, 1.5)
+            out = V(math.cos(a), math.sin(a), up + rng.uniform(-0.12, 0.12))
+            arc(m, p + V(0, 0, 0.15 + 0.03 * i), out, ln * rng.uniform(0.9, 1.1), rng.uniform(0.72, 0.86), KAMBOJA, bend)
+        for i in range(2):  # small flowers sitting in the leaves
+            a = math.atan2(p.y, p.x) + (i - 0.5) * 1.3
             out = V(math.cos(a), math.sin(a), 0)
-            bloom(m, rng, p + out * 0.75 + V(0, 0, 0.75 + 0.3 * (i % 2)), 0.6, F_WHITE, F_YELLOW, face=out + UP * 0.6)
+            bloom(m, rng, p + out * 0.7 + V(0, 0, 1.0 + 0.2 * i), 0.42, F_WHITE, F_YELLOW, face=out * 0.8 + UP)
     fit(m, spread, spread, height)
     return m
 
@@ -146,28 +173,28 @@ def pohon_kamboja():
     return kamboja(27, 12.0, 12.0)
 
 
-def pohon_kamboja_2():
+def pohon_kamboja_b():
     return kamboja(41, 10.0, 11.0)
 
 
-def mass(m, rng, c, rx, ry, h, tile, n, length, width, droop=0.25):
-    """A full round shrub: leafy core inside, broad leaves over all of it."""
-    m.blob((c[0], c[1], h * 0.42), 1.0, CORE, (rx * 0.7, ry * 0.7, h * 0.48), 0.08, rng)
+def mass(m, rng, c, rx, ry, h, tile, n, length, width, bend=0.25):
+    """A full round shrub: leaves lying like roof tiles on a leafy core, so only their outside is needed."""
+    m.blob((c[0], c[1], h * 0.46), 1.0, CORE, (rx * 0.74, ry * 0.74, h * 0.46), 0.08, rng)
     for i in range(n):
-        t = (i + 0.5) / n
-        a = i * 2.39996 + c[0]
-        nz = 1 - 1.05 * t
+        nz = 1 - 1.6 * (i + 0.5) / n
         s = math.sqrt(max(0, 1 - nz * nz))
-        p = V(c[0] + rx * 0.62 * s * math.cos(a), c[1] + ry * 0.62 * s * math.sin(a), h * (0.2 + 0.62 * max(0, nz)))
-        d = V(math.cos(a) * (0.25 + s), math.sin(a) * (0.25 + s), 0.25 + 0.8 * max(0, nz))
-        blunt(m, p, d, UP, length * rng.uniform(0.85, 1.15), width * rng.uniform(0.9, 1.1), tile, droop)
+        a = i * 2.39996 + c[0]
+        n_ = V(math.cos(a) * s, math.sin(a) * s, nz)
+        p = V(c[0] + rx * 0.72 * n_.x, c[1] + ry * 0.72 * n_.y, h * (0.5 + 0.42 * nz) + 0.1)
+        d = V(math.cos(a), math.sin(a), -0.85 + 1.25 * max(0, nz) + rng.uniform(-0.15, 0.2))
+        arc(m, p, d, length * rng.uniform(0.85, 1.15), width * rng.uniform(0.9, 1.1), tile, bend, both=False)
 
 
 def fern(m, rng, x, y, n, ln):
     for i in range(n):
         a = TAU * i / n + x
         out = V(math.cos(a), math.sin(a), 0)
-        blunt(m, (x, y, 0.1), out * 0.75 + UP, UP, ln, ln * 0.36, PAKIS, droop=0.55, wide=0.5)
+        arc(m, (x, y, 0.1), out * 0.75 + UP, ln * 1.2, ln * 0.34, PAKIS, 0.9)
 
 
 def taro(m, rng, x, y, n, h):
@@ -183,8 +210,8 @@ def taro(m, rng, x, y, n, h):
 def rumpun_semak():
     """Hibiscus, croton and fern, the long roadside clump."""
     m, rng = Mesh(), random.Random(83)
-    mass(m, rng, (-1.7, 0.2), 1.6, 1.4, 2.5, HIBISCUS, 34, 1.05, 0.85)
-    mass(m, rng, (1.4, 0.3), 1.3, 1.2, 1.8, CROTON, 22, 1.0, 0.62)
+    mass(m, rng, (-1.7, 0.2), 1.6, 1.4, 2.5, HIBISCUS, 56, 1.1, 0.8)
+    mass(m, rng, (1.4, 0.3), 1.3, 1.2, 1.8, CROTON, 40, 0.95, 0.62)
     fern(m, rng, 2.7, -0.7, 7, 1.5)
     fern(m, rng, -0.1, -1.1, 6, 1.3)
     for x, y, z in ((-2.6, -0.8, 1.7), (-1.6, -0.9, 2.1), (-0.8, -0.3, 2.3), (-2.3, 0.8, 2.2)):
@@ -207,7 +234,7 @@ def semak_a():
 def semak_b():
     """A round light-green bush with pink flowers."""
     m, rng = Mesh(), random.Random(6)
-    mass(m, rng, (0, 0), 1.9, 1.8, 2.5, LIGHT, 44, 1.05, 0.85)
+    mass(m, rng, (0, 0), 1.9, 1.8, 2.5, LIGHT, 80, 1.15, 0.85)
     for i in range(7):
         a = i * 2.4
         bloom(m, rng, (math.cos(a) * 1.25, math.sin(a) * 1.25, 2.15 + 0.2 * (i % 2)), 0.38, F_PINK2, F_YELLOW)
@@ -215,7 +242,7 @@ def semak_b():
     return m
 
 
-ITEMS = [(pohon_kamboja, 1600), (pohon_kamboja_2, 1600), (rumpun_semak, 700), (semak_a, 400), (semak_b, 500)]
+ITEMS = [(pohon_kamboja, 1600), (pohon_kamboja_b, 1600), (rumpun_semak, 700), (semak_a, 400), (semak_b, 500)]
 
 
 def main():
@@ -228,10 +255,10 @@ def main():
         size = [round(max(p[i] for p in mesh.v) - min(p[i] for p in mesh.v), 2) for i in range(3)]
         stats[name] = {"tris": mesh.tris(), "size_xyz": size}
         print(f"ITEM {name} tris={mesh.tris()} limit={limit} {'OVER' if mesh.tris() > limit else 'ok'} size={size}")
-    trunk = {"diameter": 2, "height": 5}
+    trunk = {"name": "trunk", "centre": [0, 2.5, 0], "size": [1.8, 5, 1.8]}
     with open(os.path.join(HERE, "boxes.json"), "w") as f:
         json.dump({"frame": "x right, y up, z toward the front; studs from each model origin",
-                   "colliders": {"pohon_kamboja": [trunk], "pohon_kamboja_2": [trunk]}, "stats": stats}, f, indent=1)
+                   "colliders": {"pohon_kamboja": [trunk], "pohon_kamboja_b": [trunk]}, "stats": stats}, f, indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "alam_desa.blend"), compress=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "alam_desa.glb"), export_format="GLB", export_cameras=False, export_lights=False)
 

@@ -1,0 +1,260 @@
+{
+ "frame": "x right, y up, z toward the front; studs from each model origin",
+ "colliders": {
+  "kelapa_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     -2.6,
+     3.0,
+     0
+    ],
+    "size": [
+     1.8,
+     6,
+     1.8
+    ]
+   }
+  ],
+  "kelapa_c": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     5.5,
+     0
+    ],
+    "size": [
+     1.8,
+     11,
+     1.8
+    ]
+   }
+  ],
+  "pisang_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     3.0,
+     0
+    ],
+    "size": [
+     1.6,
+     6,
+     1.6
+    ]
+   }
+  ],
+  "pisang_c": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     2.0,
+     0
+    ],
+    "size": [
+     1.4,
+     4,
+     1.4
+    ]
+   }
+  ],
+  "bambu_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     4.5,
+     0
+    ],
+    "size": [
+     3.6,
+     9,
+     3.6
+    ]
+   }
+  ],
+  "mangga_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     3.0,
+     0
+    ],
+    "size": [
+     2.2,
+     6,
+     2.2
+    ]
+   }
+  ],
+  "randu_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     9.0,
+     0
+    ],
+    "size": [
+     2.2,
+     18,
+     2.2
+    ]
+   }
+  ],
+  "kelapa_jauh": [
+   {
+    "name": "trunk",
+    "centre": [
+     0.3,
+     5.0,
+     0
+    ],
+    "size": [
+     1.8,
+     10,
+     1.8
+    ]
+   }
+  ],
+  "beringin_kecil_jauh": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     4.5,
+     0
+    ],
+    "size": [
+     3.6,
+     9,
+     3.6
+    ]
+   }
+  ],
+  "mangga_jauh": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     3.5,
+     0
+    ],
+    "size": [
+     2.2,
+     7,
+     2.2
+    ]
+   }
+  ],
+  "bambu_jauh": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     4.5,
+     0
+    ],
+    "size": [
+     3.6,
+     9,
+     3.6
+    ]
+   }
+  ]
+ },
+ "stats": {
+  "kelapa_b": {
+   "tris": 1080,
+   "size_xyz": [
+    19.2,
+    22.4,
+    27.0
+   ]
+  },
+  "kelapa_c": {
+   "tris": 1004,
+   "size_xyz": [
+    21.2,
+    19.5,
+    18.0
+   ]
+  },
+  "pisang_b": {
+   "tris": 672,
+   "size_xyz": [
+    11.6,
+    11.6,
+    13.0
+   ]
+  },
+  "pisang_c": {
+   "tris": 744,
+   "size_xyz": [
+    10.7,
+    8.8,
+    8.5
+   ]
+  },
+  "bambu_b": {
+   "tris": 1962,
+   "size_xyz": [
+    12.2,
+    14.7,
+    16.0
+   ]
+  },
+  "mangga_b": {
+   "tris": 1888,
+   "size_xyz": [
+    17.2,
+    14.5,
+    15.0
+   ]
+  },
+  "randu_b": {
+   "tris": 1704,
+   "size_xyz": [
+    19.1,
+    19.6,
+    26.0
+   ]
+  },
+  "kelapa_jauh": {
+   "tris": 204,
+   "size_xyz": [
+    18.5,
+    19.4,
+    30.0
+   ]
+  },
+  "beringin_kecil_jauh": {
+   "tris": 550,
+   "size_xyz": [
+    21.1,
+    23.5,
+    22.0
+   ]
+  },
+  "mangga_jauh": {
+   "tris": 438,
+   "size_xyz": [
+    16.3,
+    17.3,
+    18.0
+   ]
+  },
+  "bambu_jauh": {
+   "tris": 504,
+   "size_xyz": [
+    16.2,
+    16.6,
+    20.0
+   ]
+  }
+ }
+}

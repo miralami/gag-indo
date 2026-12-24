@@ -1,13 +1,16 @@
-# Frangipani and roadside shrubs (part of issue #30, PR 2)
-Status: `UNVERIFIED` in Studio: a Blender render, nothing uploaded. Answers the 23 Dec review ("flat spikes", "bits of paper").
+# Pohon dan semak (#30, PR 2): LUNE-ONLY
 
-| Mesh | Triangles old > new | Size |
+Gambar di sini render Blender, bukan foto Studio. Belum di-upload.
+
+- **Kamboja dan semak:** daun melengkung dan bergerombol (`alam.jpg`). Beringin besar tidak diubah.
+- **Bentuk baru:** kelapa 3, pisang 3, kamboja 2, bambu 2, mangga 2, randu 2 (`dekat_1.jpg`, `dekat_2.jpg`; yang asli di kiri tiap jenis). Tekstur sama dengan yang lama.
+- **Versi jauh**, lebih dari 90 stud dari tepi desa (`jauh.jpg`, dilihat dari 150 stud).
+- **Lebih jarang:** pohon sekeliling desa 380 -> 220, jarak minimal 16 -> 18 stud; kelompok pohon di halaman 60 -> 42.
+
+| Segitiga (perkiraan dari 10 sebaran acak) | Sebelum | Sesudah |
 |---|---|---|
-| `pohon_kamboja` (+ `pohon_kamboja_2`, a smaller one) | 1,518 > 1,392 | 12 x 12 x 12, 11 x 11 x 10 |
-| `rumpun_semak` | 724 > 640 | 7 x 4 x 2.6 |
-| `semak_a` | 2,224 > 258 | as before |
-| `semak_b` | 1,800 > 456 | as before |
+| Hutan sekeliling desa | 962.000 | 206.000 |
+| Pohon di halaman | 234.000 | 126.000 |
+| `rumpun_semak`, tiap rumpun (87 di peta) | 724 | 576 |
 
-- Names and sizes match the old meshes, so the plan keeps working once `alam_desa.glb` is installed over them.
-- Not done in PR 2: kelapa, pisang, bambu, mangga and randu variations, far versions. PR 1 (horizon), 3 and 4 not started.
-  Banyan and mountains stay as they are, as the review asked.
+`UNVERIFIED`: tampilan di Studio dan angka asli di emulator HP. `BLOCKED`: upload, butuh kunci akun @miralami.

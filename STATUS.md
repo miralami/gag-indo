@@ -44,6 +44,9 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    **New horizon (#30, Ragun), `LUNE-ONLY`:** `village_horizon.luau` adds two rows of wooded hills in front of the untouched volcanoes and
    bends the river behind them, so no player spot looks out over the end of the terrain. The dev place still has the old land: rerun the steps
    `terrain`, `sawah` and `trees`. `UNVERIFIED`: looks in Studio, triangles and fps on a phone.
+   **Trees (#30, PR 2), `LUNE-ONLY`:** new shapes, light far versions and new shrubs in `assets/pohon_variasi/` and `assets/alam_desa/`; fewer trees,
+   further apart. `BLOCKED` on the upload (key and account of @miralami). Then `Install.more("ImportAlam", ...)`, `Install.trees(...)` with the
+   tables of `glb_centres.py`, and the steps `street` and `trees`. Until then the builder uses the old shapes.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

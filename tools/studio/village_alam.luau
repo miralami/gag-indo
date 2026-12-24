@@ -17,7 +17,7 @@ Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees"
 -- files the map can do without: the old look stays until they are imported
 Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true, pasar_jauh = true }
 -- Studio sets an import down turned half a circle, so 180 comes first: it wins when the middles of a pile cannot tell
--- (one mesh alone, or all of them on one spot).
+-- (one mesh alone, or all of them on one spot) and no other pile shows the way.
 local QUARTERS = { 180, 0, 90, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
@@ -74,6 +74,7 @@ function Alam.find(where, data)
 			end
 		end
 	end
+	local shown -- the turn of a pile that does tell
 	for name, pile in out do
 		local file, scale, count = data[name], 0, 0
 		for key, p in pile.parts do
@@ -84,7 +85,7 @@ function Alam.find(where, data)
 		pile.scale = scale / count
 		-- the pile as a whole may stand turned: the way the middles lie from each other shows how far
 		local first = next(pile.parts)
-		local best = math.huge
+		local best, worst = math.huge, 0
 		for _, deg in QUARTERS do
 			local r, off = CFrame.Angles(0, math.rad(deg), 0), 0
 			for key, p in pile.parts do
@@ -95,11 +96,18 @@ function Alam.find(where, data)
 					((p.CFrame.Position - pile.parts[first].CFrame.Position) * pile.scale - want).Magnitude
 				)
 			end
+			worst = math.max(worst, off)
 			if off < best - 0.05 then
 				best, pile.turn = off, deg
 			end
 		end
-		pile.off = best
+		pile.off, pile.unsure = best, worst - best < 0.5
+		shown = not pile.unsure and pile.turn or shown
+	end
+	for _, pile in out do
+		if pile.unsure and shown then
+			pile.turn = shown
+		end
 	end
 	return out, twice, near
 end

@@ -1,6 +1,6 @@
 """Render usulan isi pasar dari tata_letak.json, memakai model yang sudah ada.
 
-    blender --background assets/pasar_dalam/pasar_dalam.blend --python assets/pasar_dalam/denah/render_denah.py -- atas|lorong|malam|pasar_malam
+    blender --background assets/pasar_dalam/pasar_dalam.blend --python assets/pasar_dalam/denah/render_denah.py -- atas|lorong|atap|samping|malam|pasar_malam
 """
 import json, math, os, sys
 import bpy
@@ -73,9 +73,9 @@ for n, x, y, yaw, teks in L["barang"]:
     if n == "meja_timbang": tulis(teks, m, (0,.9,10.4), 1.1, TINTA, 8.4)
 for x, y, naik in L["lampu"]:  # lampu lorong dinaikkan supaya papan harga tidak tertutup
     put("lampu_gantung", x, y, z=naik)
-    for dx in (-7, 7): box((.35,.35,12.4+naik), I, (x+dx, y, (12.4+naik)/2), KAYU)
+    for dx in (-7, 7) if x > 20 else (): box((.35,.35,12.4+naik), I, (x+dx, y, (12.4+naik)/2), KAYU)
     if MALAM: cahaya(x, y, 9.5+naik, 2600)
-put("terpal_lorong", *L["terpal"])
+put("atap_los", *RK["roof_blender_xy"])
 x, y, w, h = L["papan_harga"]; m = Matrix.Translation((x, y, 0))
 for dx in (-w/2, w/2): box((.5,.5,17), m, (dx,0,8.5), KAYU)
 box((w+.8,.3,h+.8), m, (0,.05,14.4), KAYU); box((w,.4,h), m, (0,0,14.4), PAPAN)
@@ -97,7 +97,7 @@ cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.object
 try: sc.render.engine = "BLENDER_EEVEE"
 except TypeError: sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.eevee.taa_render_samples = 16; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 88; sc.view_settings.view_transform = "Standard"
-SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
+SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "atap": ((-6,-20,6.5),(3,12,12),70,1500,750), "samping": ((27,-30,7),(-6,6,9),66,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
 for n in MODES:
     e, t, f, W, Hh = SUDUT[n]; cam.location = e; cam.rotation_euler = (Vector(t)-Vector(e)).to_track_quat("-Z","Y").to_euler()
     cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(f); cam.data.clip_end = 2000

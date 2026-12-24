@@ -20,8 +20,7 @@
   ["E", "kanan", -12.8, 26.6, "Alat Tani", "cangkul, gembor, karung (sudah ada)", "buka"],
   ["F", "kanan", 13.8, 26.6, "Pakaian", "caping, peci, batik (sudah ada)", "buka"]
  ],
- "lampu": [[1, -23, 3], [1, -11.5, 3], [34, -26, 0], [34, -15, 0], [34, -4, 0]],
- "terpal": [1, -31],
+ "lampu": [[1, -27.25, 5], [1, -12.75, 5], [34, -26, 0], [34, -15, 0], [34, -4, 0]],
  "papan_harga": [1, 10.8, 13, 5],
  "pesanan": [[-12, -17], [-12, -5.5]],
  "orang": [["pemain", 1, -24], ["pemain", -2, 0.5], ["npc", 1, 10], ["npc", 5.8, -32.5], ["npc", -14.5, -17], ["npc", 16.5, -5.5],

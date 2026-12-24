@@ -2,7 +2,7 @@
 import json, os
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(H, "tata_letak.json"), encoding="utf8"))
-S, W, HT, OX = 11, 2130, 1230, 770  # OX: piksel titik 0
+S, W, HT, OX = 11, 2130, 1240, 770  # OX: piksel titik 0
 im = Image.new("RGB", (W, HT), "#f7f3e8"); d = ImageDraw.Draw(im)
 F = lambda s, b=0: ImageFont.truetype("arialbd.ttf" if b else "arial.ttf", s)
 P = lambda x, y: (OX+x*S, 610-y*S)
@@ -30,6 +30,14 @@ for n, x, y, yaw, _ in L["barang"]:
         w, h = SZ[n]; w, h = (h, w) if abs(yaw) == 90 else (w, h); R(x-w, y-h, x+w, y+h, fill="#fffaf0", outline="#7a6444", width=2, r=4)
 for y, t in ((-28.5, "Sayur"), (-17, "Bumbu"), (-5.5, "Ikan")): T(-11.4, y-2.6, t, 18)
 for y, t in ((-28.5, "Kelontong"), (-17, "Bibit"), (-5.5, "Bibit")): T(13.4, y-2.6, t, 18)
+# atap los di atas lorong, lapak dan meja timbang: garis putus = tepi atap, kotak = tiang
+RB = json.load(open(os.path.join(H, "..", "..", "ruko_samping", "boxes.json"), encoding="utf8")); rx, ry = RB["roof_blender_xy"]
+AT = "#2f6ea8"; x0, x1, y0, y1 = rx-24.6, rx+24.6, ry-22.9, ry+22.9
+def putus(a, b):
+    n = round((abs(b[0]-a[0]) + abs(b[1]-a[1])) / 1.6)
+    for i in range(0, n, 2): d.line((*P(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n), *P(a[0]+(b[0]-a[0])*(i+1)/n, a[1]+(b[1]-a[1])*(i+1)/n)), fill=AT, width=4)
+for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))): putus(a, b)
+for q in RB["colliders"]["atap_los"]: cx, cy = rx+q["centre"][0], ry-q["centre"][2]; R(cx-.7, cy-.7, cx+.7, cy+.7, fill=AT, r=1)
 # alur jual
 g = "#c0392b"; d.line((*P(1, -44), *P(1, 1.5)), fill=g, width=6); q = P(1, 2.6); d.polygon([q, (q[0]-13, q[1]+22), (q[0]+13, q[1]+22)], fill=g)
 a, b = P(-6.6, -36), P(8.6, -36); T(1.8, -25, "15 stud", 18, 1, g, "lm")
@@ -54,4 +62,6 @@ for n, t, u, _, k in L["zona"]:
 y += 12
 for (a, b), t in ((W_["utama"], "Berfungsi, dibuat pertama"), (RK["nanti"], "Tutup dulu, menunggu fiturnya"), (W_["malam"], "Pasar malam, menyusul"), (W_["gelap"], "Sisi curang, menyusul"), (W_["hias"], "Hiasan, tanpa tombol")):
     d.rounded_rectangle((LX, y, LX+34, y+22), 5, fill=a, outline=b, width=3); d.text((LX+48, y), t, font=F(18), fill="#3a2d1e"); y += 28
+for i in range(3): d.line((LX+i*13, y+11, LX+8+i*13, y+11), fill=AT, width=4)
+d.text((LX+48, y), "Tepi atap los tengah, kotak = tiang", font=F(18), fill="#3a2d1e")
 im.save(os.path.join(H, "denah.png"), optimize=True)

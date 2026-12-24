@@ -100,6 +100,13 @@ def shops():
             for n, (x, y, yaw) in b["places_blender_xy_yaw"].items()]
 
 
+def market_roof():
+    """The high roof over the middle of the market (atap_los), in the market's own frame."""
+    with open(os.path.join(C.ROOT, "assets", "ruko_samping", "boxes.json"), encoding="utf-8") as f:
+        x, y = json.load(f)["roof_blender_xy"]
+    return {"x": x, "z": -y}
+
+
 def water_things(plan):
     """Sluice gates, a second footbridge, and the hut and scarecrows in the rice (issue #30, PR 3)."""
     water = plan["water"]
@@ -211,6 +218,7 @@ def main():
     out["stops"] = plan["stops"]
     out["keep"] = keep
     out["shops"] = shops()
+    out["market_roof"] = market_roof()
     out["packs"] = {k: v["items"] for k, v in Y.PACKS.items()}
     out["yards"] = Y.place(plan, D.PLOT)
     for g in Y.road_gaps(plan, D.PLOT, out["yards"]):

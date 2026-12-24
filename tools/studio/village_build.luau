@@ -794,7 +794,7 @@ function Builder.new(plan)
 				end
 			end
 		end
-		return plan.shops ~= nil
+		return plan.shops ~= nil and set:FindFirstChild("atap_los") ~= nil
 	end
 
 	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
@@ -842,7 +842,12 @@ function Builder.new(plan)
 				signText(k, "JURAGAN SEDANG MUDIK", door * CFrame.new(side, 5.3, 0.2), 4.8, 1.9, nil, dark)
 			end
 		end
-		return "shops " .. #plan.shops
+		-- the roof over the middle: its posts stand clear of the stalls
+		local roof = tpl("atap_los"):Clone()
+		anchorAll(roof)
+		roof:PivotTo(pf * CFrame.new(plan.market_roof.x, 0, plan.market_roof.z))
+		roof.Parent = k
+		return "shops " .. #plan.shops .. ", roof over the middle"
 	end
 
 	function steps.hubs()

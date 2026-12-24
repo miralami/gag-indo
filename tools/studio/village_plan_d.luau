@@ -1763,6 +1763,7 @@ return {
 			sign_at = { 0, 14.85, 8.4 },
 		},
 	},
+	market_roof = { x = 1, z = 12.75 },
 	packs = {
 		jemuran = {
 			{ model = "jemuran_baju", x = 0, z = -1.4, yaw = 0, fallback = "R5_jemuran" },

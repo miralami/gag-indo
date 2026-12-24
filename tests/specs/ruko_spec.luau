@@ -30,6 +30,25 @@ return function(t)
 			expect(open):toEqual(3)
 		end)
 
+		t:it("holds the roof over the middle clear of every stall and of the price board", function()
+			local layout = serde.decode("json", fs.readFile("assets/pasar_dalam/denah/tata_letak.json"))
+			local r = plan.market_roof
+			local posts = 0
+			for _, b in boxes.colliders.atap_los do
+				posts += 1
+				local x, z = r.x + b.centre[1], r.z + b.centre[3]
+				for _, q in layout.barang do
+					-- stalls and carts are at most 11 wide; tables and small things 7
+					local reach = q[1]:find("^lapak") and 5.6 or 3.6
+					local clear = math.abs(x - q[2]) > reach or math.abs(z + q[3]) > reach
+					expect(clear):toEqual(true)
+				end
+				-- and between the shops at the sides and the front hall
+				expect(math.abs(x) < 47 and z < 36):toEqual(true)
+			end
+			expect(posts):toEqual(8)
+		end)
+
 		t:it("lets nobody and nothing stand inside a shop", function()
 			local h = plan.hubs.pasar
 			local a = math.rad(h.yaw)

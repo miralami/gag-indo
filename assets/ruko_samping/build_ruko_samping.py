@@ -572,6 +572,57 @@ def atlas(folder, name):
     return mat
 
 
+ROOF_AT = (1, -12.75)  # middle of the market hall roof, in the market's frame
+
+
+def atap_los():
+    """The high open roof over the aisle, its stalls and the weighing table: two slopes and a raised ridge that lets light in.
+
+    Eight posts, clear of the old stalls and of the new ones. The collar beams stay above 17, so the price board is seen from the gate.
+    """
+    m = M["Mesh"]()
+    M["D"] = m
+    HY, PX, EX, SX = 22.9, 22.6, 24.6, 8.0  # half length; post, eave and opening from the middle
+    at = lambda x: 14.0 + (EX - abs(x)) * 0.36  # height of the big slopes
+    rows = (-21.75, -7.25, 7.25, 21.75)
+    under = lambda pts, tile, cell: m.poly([Vector(p) - UP * 0.3 for p in reversed(pts)], tile, cell)
+    # sheets along the hall: zinc, with a clear one between them now and then
+    strips = [(-HY, -16.2, SENG), (-16.2, -13.8, P_CREAM), (-13.8, -1.2, SENG2), (-1.2, 1.2, P_CREAM), (1.2, 13.8, SENG), (13.8, 16.2, P_CREAM), (16.2, HY, SENG2)]
+    lo, hi, top = 9.8, at(SX) + 1.8, at(SX) + 5.0
+    for s in (-1, 1):
+        for y0, y1, t in strips:
+            for x0, z0, x1, z1 in ((EX, at(EX), SX - 0.8, at(SX - 0.8)), (lo, hi, 0, top)):
+                p = [V(s * x0, y0, z0), V(s * x0, y1, z0), V(s * x1, y1, z1), V(s * x1, y0, z1)]
+                p = p if s > 0 else p[::-1]
+                m.poly(p, t, (8.7, 9.0))
+                under(p, P_CREAM if t == P_CREAM else PAPAN, 13)
+        for x, z in ((EX, at(EX)), (lo, hi)):  # eave boards
+            m.box(*sorted((s * (x - 0.1), s * (x + 0.12))), -HY, HY, z - 0.65, z + 0.08, KAYU, (16, 2))
+        for y in (-HY, HY):  # barge boards
+            m.beam((s * EX, y, at(EX) - 0.1), (s * (SX - 0.8), y, at(SX - 0.8) - 0.1), 0.3, KAYU, 0.8, 18)
+            m.beam((s * lo, y, hi - 0.1), (0, y, top - 0.1), 0.3, KAYU, 0.8, 18)
+        # long beams on the posts and under the opening
+        m.box(*sorted((s * (PX - 0.25), s * (PX + 0.25))), -HY + 0.3, HY - 0.3, at(PX) - 1.0, at(PX) - 0.35, KAYU, 16)
+        m.box(*sorted((s * (SX - 0.2), s * (SX + 0.2))), -HY + 0.3, HY - 0.3, at(SX) - 0.9, at(SX) - 0.3, KAYU, 16)
+        for y in rows:
+            x = s * PX
+            m.box(x - 0.6, x + 0.6, y - 0.6, y + 0.6, 0, 2.4, KERAMIK, 2.6, skip="d")
+            m.box(x - 0.38, x + 0.38, y - 0.38, y + 0.38, 2.4, at(PX) - 1.0, P_WHITE, 8, skip="du")
+            collide("atap_los", x - 0.6, x + 0.6, y - 0.6, y + 0.6, 0, 14, "tiang")
+            for d in (-1, 1):  # brackets along the hall
+                if abs(y + d * 2.4) < HY:
+                    m.beam((x, y + d * 0.3, 11.2), (x, y + d * 2.4, at(PX) - 0.9), 0.3, KAYU)
+            m.beam((x - s * 0.3, y, 11.0), (x - s * 4.0, y, at(PX - 4) - 0.8), 0.32, KAYU)
+            m.beam((x, y, at(PX) - 0.7), (s * SX, y, at(SX) - 0.7), 0.42, KAYU, 0.7, 16)  # rafter
+            m.beam((s * SX, y, 17.6), (s * SX, y, hi + 0.4), 0.4, KAYU)
+            m.beam((s * SX, y, hi + 0.3), (0, y, top - 0.6), 0.35, KAYU, 0.55, 12)
+            M["lamp"](s * 13.2, y, at(13.2) - 0.9)
+    for y in rows:
+        m.box(-14.4, 14.4, y - 0.2, y + 0.2, 17.35, 17.95, KAYU, 15)  # collar beam
+    m.beam((0, -HY, top + 0.1), (0, HY, top + 0.1), 0.9, WUWUNG, 0.6, 16)
+    return m
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
@@ -592,12 +643,13 @@ def main():
         if look["roof"] == "datar":
             laundry(g, look["face"], look["H"], (WHITE, BATIK, BLUE, RED, WHITE) if name == "buah" else (BATIK, DENIM, BATIK, PINK, YELLOW))
         keep("isi_" + name, g, 4500)
+    keep("atap_los", atap_los(), 2200, house)
     for name, up in (("pintu_kiri", -1), ("pintu_kanan", 1)):
         keep(name, doors(name, up), 100, house)
     print("TOTAL", sum(s["tris"] for s in stats.values()))
     with open(os.path.join(HERE, "boxes.json"), "w") as f:
         json.dump({"frame": "x right, y up, z toward the front; studs from each model origin", "colliders": COLLIDERS, "boards": BOARDS, "stats": stats,
-                   "places_blender_xy_yaw": PLACES, "closed": CLOSED, "faces": {n: s[1]["face"] for n, s in SHOPS.items()}}, f, indent=1)
+                   "places_blender_xy_yaw": PLACES, "roof_blender_xy": ROOF_AT, "closed": CLOSED, "faces": {n: s[1]["face"] for n, s in SHOPS.items()}}, f, indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "ruko_samping.blend"), compress=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "ruko_samping.glb"), export_format="GLB", export_cameras=False, export_lights=False)
 

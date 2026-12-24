@@ -46,6 +46,7 @@ Status values: **open** · **decided** · **changed**
 | D27 | How strict the repo is for the team | **Creative freedom inside the same game direction.** Willy and Ragun may add features and change anything without an issue, spec or flag first; talking about it is enough. Issues are ideas, not contracts. Still fixed: the owner approves merges into `main`, and the hard limits in `AGENTS.md`. | **decided** 2026-12-24 |
 | D28 | Raids on the far plots; work beyond the MVP | **The raid choice appears when the police are close**, not on a timer. Mechanics for the new yards may be built, and work may go past the MVP **as long as it is marked as such** (`plan/FUTURE.md`). Map stage 2 waits. | **decided** 2026-12-24 |
 | D29 | How the day, dusk and night look | **A warmer, yellower day with a little blue haze; the purple maghrib a touch darker; a darker night that a torch or ground lamp helps with but that stays comfortable.** Lamp pools are about a quarter narrower. Day shift: `DAY_LOOK` in `World/DayCycle`. | **decided** 2026-12-24 |
+| D30 | Size of a player's land | **Big**: the yard, the house, the kitchen and the pen too, and the map may move for it. Curved beds with irrigation instead of squares, after the owner's pictures; land beside the plot to expand into; no solar panels, a pump at most as a later upgrade (owner, 2026-12-24) | **decided** 2026-12-24 |
 
 ## How to change one
 

@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local GameConfig = require(Shared.Config.Game)
+local Lahan = require(Shared.Config.Lahan)
 local Remotes = require(Shared.Remotes)
 local Inventory = require(Shared.Inventory)
 local Produce = require(Shared.Produce)
@@ -107,6 +108,11 @@ local function moveTo(player: Player, position: Vector3): boolean
 	return true
 end
 
+-- One by one, or with bought land (Config/Lahan), like FarmService.
+local function owns(data, index: number): boolean
+	return index <= data.tilesOwned or Lahan.owns(data.landOwned, index)
+end
+
 local function firstEmptyTile(data): number?
 	for index = 1, data.tilesOwned do
 		if data.tiles["t" .. index] == nil then
@@ -123,7 +129,7 @@ local function plantRefusal(data, index: number, cropId: string): string
 	if not crop then
 		return "unknown crop"
 	end
-	if index > data.tilesOwned then
+	if not owns(data, index) then
 		return `tile {index} is not owned`
 	end
 	if data.tiles["t" .. index] ~= nil then
@@ -153,7 +159,7 @@ local function plant(player: Player, value: any): (any?, string?)
 		return nil, "no empty owned tile"
 	end
 	-- The prompt path checks ownership before it opens an attempt; do the same.
-	if index < 1 or index > data.tilesOwned then
+	if index < 1 or not owns(data, index) then
 		return nil, `tile {index} is not owned`
 	end
 
@@ -180,7 +186,7 @@ local function harvest(player: Player, value: any): (any?, string?)
 	if not index then
 		return nil, "no ready tile"
 	end
-	if index > data.tilesOwned then
+	if not owns(data, index) then
 		return nil, `tile {index} is not owned`
 	end
 

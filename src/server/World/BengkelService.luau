@@ -41,7 +41,8 @@ local function paint(part: BasePart, text: string, color: Color3)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Back -- +Z, the front of the building
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 50
+	-- scaled text stops at 100 pixels, so a tall board gets fewer pixels per stud and its words still fill it
+	gui.PixelsPerStud = math.min(50, 100 / (part.Size.Y * 0.86))
 	gui.LightInfluence = 0.7
 	gui.Parent = part
 	local label = Instance.new("TextLabel")

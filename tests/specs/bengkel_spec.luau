@@ -1,6 +1,9 @@
 --!nocheck
 -- UBENGKEL: the workshop's parts stay on their plot of ground, and a player can walk in.
 
+-- Names that exist in Enum.Material; any other name errors in Studio and stops the server while it starts.
+local MATERIALS = { SmoothPlastic = true, Metal = true, Concrete = true, Wood = true, WoodPlanks = true, Neon = true }
+
 return function(t, Env)
 	local expect = t.expect
 
@@ -28,9 +31,10 @@ return function(t, Env)
 					expect(part.size[axis] > 0):toBe(true)
 				end
 				expect(string.match(part.color, "^%x%x%x%x%x%x$") ~= nil):toBe(true)
+				expect(MATERIALS[part.material]):toBe(true)
 				expect((part.text == nil) == (part.textColor == nil)):toBe(true)
 			end
-			expect(#parts <= 220):toBe(true)
+			expect(#parts <= 240):toBe(true)
 		end)
 
 		t:it("stands on the ground the village plan keeps free", function()

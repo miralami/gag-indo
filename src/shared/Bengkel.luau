@@ -126,8 +126,27 @@ function Bengkel.parts(): { PartDef }
 	end
 	block("Balok", { 28, 1.2, 1 }, { 0, WALL_TOP - 0.6, 2.7 }, BLUE, true)
 	-- the shutter, rolled up over the bay
-	add("RollingDoor", "Cylinder", { 15, 1.7, 1.7 }, { -5.2, 11, 1.6 }, STEEL, false, nil, "CorrugatedMetal")
-	block("RollingDoorUjung", { 15, 1.1, 0.2 }, { -5.2, 10, 2.4 }, STEEL, false, "CorrugatedMetal")
+	add("RollingDoor", "Cylinder", { 15, 1.7, 1.7 }, { -5.2, 11, 1.6 }, STEEL, false, nil, "Metal")
+	block("RollingDoorUjung", { 15, 1.1, 0.2 }, { -5.2, 10, 2.4 }, STEEL, false, "Metal")
+
+	-- the waves of a tin sheet: ribs on its upper side, given the sheet's own middle, tilt and thickness
+	local function ribs(
+		count: number,
+		gap: number,
+		length: number,
+		y: number,
+		z: number,
+		tilt: number,
+		thick: number,
+		color
+	)
+		local lift, lean = thick / 2 + 0.04, math.rad(tilt)
+		for i = 0, count - 1 do
+			local x = (i - (count - 1) / 2) * gap
+			local at = { x, y + lift * math.cos(lean), z + lift * math.sin(lean) }
+			block("GelombangSeng", { 0.4, 0.2, length }, at, color, false, "Metal", { tilt, 0, 0 })
+		end
+	end
 
 	-- tin roof
 	local run = 8.7
@@ -140,15 +159,18 @@ function Bengkel.parts(): { PartDef }
 			{ 0, WALL_TOP + RISE - run / 2 * RISE / HALF_SPAN + 0.24, MIDDLE + half * run / 2 },
 			if half > 0 then "a5543a" else "96492f",
 			true,
-			"CorrugatedMetal",
+			"Metal",
 			{ half * angle, 0, 0 }
 		)
+		local y = WALL_TOP + RISE - run / 2 * RISE / HALF_SPAN + 0.24
+		ribs(13, 2.3, along, y, MIDDLE + half * run / 2, half * angle, 0.4, if half > 0 then "8c4530" else "7f3c27")
 	end
 	block("Nok", { 30.6, 0.5, 1.1 }, { 0, WALL_TOP + RISE + 0.45, MIDDLE }, "7b3b28")
 
 	-- canopy over the apron, its lowest edge above 9 studs
-	block("Kanopi", { 29, 0.3, 8.9 }, { 0, 10.75, 7.25 }, STEEL, true, "CorrugatedMetal", { 14.5, 0, 0 })
-	block("KanopiTambal", { 5, 0.12, 4 }, { 8.4, 10.8, 8 }, "9a5a36", false, "CorrugatedMetal", { 14.5, 0, 0 })
+	block("Kanopi", { 29, 0.3, 8.9 }, { 0, 10.75, 7.25 }, STEEL, true, "Metal", { 14.5, 0, 0 })
+	ribs(12, 2.4, 8.9, 10.75, 7.25, 14.5, 0.3, "8d9494")
+	block("KanopiTambal", { 5, 0.12, 4 }, { 8.4, 10.8, 8 }, "9a5a36", false, "Metal", { 14.5, 0, 0 })
 	for _, x in { -13.2, 13.2 } do
 		block("TiangKanopi", { 0.6, 9.2, 0.6 }, { x, FLOOR + 4.6, 10.4 }, BLUE, true)
 		block("KakiTiang", { 1.2, 1, 1.2 }, { x, FLOOR + 0.5, 10.4 }, YELLOW, true)

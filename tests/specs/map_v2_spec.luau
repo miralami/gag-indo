@@ -61,8 +61,8 @@ return function(t, Env)
 		end)
 	end)
 
-	-- Option D, stage 1 (tools/studio/village_plan_d.luau): the map that stands in the dev place since 2026-12-24.
-	t:describe("Village plan (option D)", function()
+	-- The big plots (tools/studio/village_plan_d.luau, drawn by village_lahan.py).
+	t:describe("Village plan (big plots)", function()
 		local env, MapSpec, Game, plan
 		t:beforeEach(function()
 			env = Env.new()
@@ -93,21 +93,41 @@ return function(t, Env)
 			end
 		end)
 
-		t:it("fits the 34-stud bed in its zone and puts the game's spawn point on the plot's path", function()
-			local bed, path, half = plan.plot.zones.kebun, plan.plot.zones.jalan, plan.plot.size / 2
-			expect(bed[3] - bed[1]):toBe(34)
-			expect(bed[4] - bed[2]):toBe(34)
-			-- PlotService spawns 22 studs in front of the bed's middle; the builder turns the bed towards +x
-			local x, z = (bed[1] + bed[3]) / 2 + 22, (bed[2] + bed[4]) / 2
-			expect(x > path[1] and x < path[3]):toBe(true)
-			expect(math.abs(z) < half):toBe(true)
+		t:it("gives every zone room inside the yard and the garden the size of its beds", function()
+			local Layout = env:require("shared/PetakLayout")
+			local bed, w, d = plan.plot.zones.kebun, plan.plot.width / 2, plan.plot.depth / 2
+			expect(bed[3] - bed[1]):toBe(Layout.WIDTH)
+			expect(bed[4] - bed[2]):toBe(Layout.DEPTH)
+			for name, z in plan.plot.zones do
+				expect(z[1] >= -w and z[3] <= w and z[2] >= -d and z[4] <= d):toBe(true)
+				for other, q in plan.plot.zones do
+					local apart = z[3] <= q[1] or q[3] <= z[1] or z[4] <= q[2] or q[4] <= z[2]
+					expect(name == other or apart):toBe(true)
+				end
+			end
+		end)
+
+		t:it("puts the land for sale inside its zones, and the spawn on the yard's path", function()
+			local Layout, Lahan = env:require("shared/PetakLayout"), env:require("shared/Config/Lahan")
+			local zones = plan.plot.zones
+			local mx, mz = (zones.kebun[1] + zones.kebun[3]) / 2, (zones.kebun[2] + zones.kebun[4]) / 2
+			for number, parcel in Lahan.parcels do
+				local z = zones["perluasan_" .. number]
+				for index = parcel.first, parcel.last do
+					local b = Layout.beds[index]
+					expect(mx + b.x - b.w / 2 >= z[1] and mx + b.x + b.w / 2 <= z[3]):toBe(true)
+					expect(mz + b.z - b.d / 2 >= z[2] and mz + b.z + b.d / 2 <= z[4]):toBe(true)
+				end
+			end
+			-- PlotService spawns at (40, 24) in the garden's frame
+			expect(mx + 40 > zones.jalan[1] and mx + 40 < zones.jalan[3]):toBe(true)
 		end)
 
 		t:it("puts a shelter within three seconds' walk of every gate", function()
 			for _, p in plan.plots do
 				local a = math.rad(p.yaw)
-				local gx = p.x + plan.plot.gate * math.cos(a) + plan.plot.size / 2 * math.sin(a)
-				local gz = p.z - plan.plot.gate * math.sin(a) + plan.plot.size / 2 * math.cos(a)
+				local gx = p.x + plan.plot.gate * math.cos(a) + plan.plot.depth / 2 * math.sin(a)
+				local gz = p.z - plan.plot.gate * math.sin(a) + plan.plot.depth / 2 * math.cos(a)
 				local best = math.huge
 				for _, prop in plan.props do
 					if prop.kind == "halte" then

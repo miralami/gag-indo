@@ -48,6 +48,51 @@ function CropModels.turn(tileIndex: any): number
 	return (index * 90 + (index // 4) * 90) % 360
 end
 
+-- Trees need more room than a clump of rice, so fewer of them stand in a bed.
+CropModels.TREES = { sawit = true, durian = true, kakao = true, cengkeh = true }
+CropModels.TREE_SCALE = 1.15
+CropModels.ROW = 3 -- never more than 3 x 3 plants, for the phones
+
+-- Where the plants of one bed stand, from its middle: { x, z } in rows, at least one.
+function CropModels.spots(wide: number, deep: number, cropId: string?): { { number } }
+	local room = if cropId and CropModels.TREES[cropId] then 7.2 else 4.1
+	local columns, rows =
+		math.clamp(math.floor((wide - 0.6) / room), 1, CropModels.ROW),
+		math.clamp(math.floor((deep - 0.6) / room), 1, CropModels.ROW)
+	local stepX, stepZ = math.min(room * 1.25, wide / columns), math.min(room * 1.25, deep / rows)
+	local out = {}
+	for row = 1, rows do
+		for column = 1, columns do
+			table.insert(out, { (column - (columns + 1) / 2) * stepX, (row - (rows + 1) / 2) * stepZ })
+		end
+	end
+	return out
+end
+
+-- Fills the bed: `part` (from plant) moves to the first spot, and copies of it hang under it on the others.
+function CropModels.fill(tile: any, part: any, cropId: string)
+	if CropModels.TREES[cropId] then
+		part.CFrame += Vector3.new(0, part.Size.Y * (CropModels.TREE_SCALE - 1) / 2, 0)
+		part.Size *= CropModels.TREE_SCALE
+	end
+	local middle, turn = part.CFrame, CropModels.turn(tile:GetAttribute("TileIndex"))
+	local copies = {}
+	for index, spot in CropModels.spots(tile.Size.X, tile.Size.Z, cropId) do
+		local plant = if index == 1 then part else part:Clone()
+		plant.CFrame = (tile.CFrame * CFrame.new(spot[1], 0, spot[2])).Rotation
+				* CFrame.Angles(0, math.rad(turn + index * 90), 0)
+			+ middle.Position
+			+ tile.CFrame:VectorToWorldSpace(Vector3.new(spot[1], 0, spot[2]))
+		if index > 1 then
+			plant.Name = "Rumpun"
+			table.insert(copies, plant)
+		end
+	end
+	for _, plant in copies do
+		plant.Parent = part
+	end
+end
+
 -- Stands the mesh on the tile. The caller owns it.
 function CropModels.plant(tile: any, template: any): any
 	local part = template:Clone()

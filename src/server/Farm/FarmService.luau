@@ -11,6 +11,7 @@ local CropShapes = require(Shared.CropShapes)
 local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
+local Lahan = require(Shared.Config.Lahan)
 local Tiers = require(Shared.Config.Tiers)
 local Visuals = require(Shared.Config.Visuals)
 local Remotes = require(Shared.Remotes)
@@ -155,6 +156,7 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	local template = if visual then nil else CropModels.template(cropId, stageName, hot)
 	if template then
 		visual = CropModels.plant(tile, template)
+		CropModels.fill(tile, visual, cropId)
 		visual:SetAttribute("Look", signature)
 	end
 	if not visual then
@@ -276,6 +278,11 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	end
 end
 
+-- A bed is yours one by one (tilesOwned) or with the piece of land it lies on (Config/Lahan).
+local function ownsTile(data, index: number): boolean
+	return index <= data.tilesOwned or Lahan.owns(data.landOwned, index)
+end
+
 -- Push one tile's save data into the world (attributes, prompt, visuals).
 local function refreshTile(player: Player, data, plot, index: number)
 	local tile = plot.tiles[index]
@@ -287,7 +294,8 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local visualTier = entry and entry.tier
 	tile:SetAttribute("Price", nil)
 
-	if index > data.tilesOwned then
+	if not ownsTile(data, index) then
+		TileSoil.flood(tile, false)
 		tile.Color = LOCKED_COLOR
 		tile.Transparency = 0.6
 		setCropVisual(tile, nil, false, false, nil)
@@ -313,10 +321,13 @@ local function refreshTile(player: Player, data, plot, index: number)
 
 	tile.Color = OWNED_COLOR
 	tile.Transparency = 0
-	TileSoil.dress(tile, "empty")
+	if TileSoil.dress(tile, "empty") then
+		tile.Transparency = 1
+	end
 	prompt.Enabled = true
 
 	if entry == nil then
+		TileSoil.flood(tile, false)
 		tile:SetAttribute("PlantedAt", nil)
 		tile:SetAttribute("GrowSeconds", nil)
 		tile:SetAttribute("State", "empty")
@@ -338,6 +349,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 	tile:SetAttribute("Crop", entry.crop)
 	tile:SetAttribute("ReadyAt", readyAt)
 	tile:SetAttribute("Hot", entry.hot == true)
+	TileSoil.flood(tile, entry.crop == "padi" and not ready)
 	setCropVisual(tile, entry.crop, ready, entry.hot == true, visualTier)
 	if growing[player] then
 		growing[player][index] = if ready then nil else readyAt
@@ -558,7 +570,7 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 		data.tiles = {}
 	end
 
-	if index > owned then
+	if not ownsTile(data, index) then
 		buyTile(player, data, plot, index)
 		return
 	end
@@ -707,7 +719,7 @@ function FarmService.applyOplosan(player: Player, index: number): boolean
 		return false
 	end
 	local entry = data.tiles[tileKey(index)]
-	if not entry or entry.hot or index > data.tilesOwned then
+	if not entry or entry.hot or not ownsTile(data, index) then
 		return false
 	end
 	local now = os.time()
@@ -779,6 +791,17 @@ function FarmService.confiscateHotTiles(player: Player): number
 		end
 	end
 	return count
+end
+
+-- LahanService sold a piece of land: its beds are ready to plant.
+function FarmService.refreshBeds(player: Player, first: number, last: number)
+	local data = PlayerData.get(player)
+	local plot = PlotService.getPlotOf(player)
+	if data and plot then
+		for index = first, last do
+			refreshTile(player, data, plot, index)
+		end
+	end
 end
 
 function FarmService.getTileEntry(player: Player, index: number): any?

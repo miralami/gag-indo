@@ -18,10 +18,12 @@ import village_plan_check as C  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 DIR = os.path.join(C.ROOT, "docs", "v2", "visual", "mockups")
-PLOT = 76
+PLOT_W, PLOT_D = 76, 76  # the bigger plots of village_lahan.py set their own
 WIDTH = 2400
 rng = random.Random(11)
 
+GATE_X = 3
+STOP_SHARE = 75  # gates closer than this along the road share a stop
 ZONES = [(-36, -36, -2, -10, "#d9b383"), (-36, -8, -20, 0, "#8a6a45"), (-18, -8, -2, 0, "#9fc4d6"), (-36, 2, -2, 36, "#86a83c"),
          (8, -36, 36, -14, "#b8492f"), (8, -12, 36, 0, "#e07a58"), (8, 2, 36, 11, "#ecd9a6"), (8, 13, 24, 26, "#c99a5a"),
          (26, 13, 36, 36, "#c9c3b4"), (8, 28, 24, 36, "#b98a5a")]
@@ -77,7 +79,7 @@ def road(plan, name):
 
 
 def plot_poly(p):
-    return C.rect(p["x"], p["z"], PLOT, PLOT, p["yaw"])
+    return C.rect(p["x"], p["z"], PLOT_W, PLOT_D, p["yaw"])
 
 
 def house_poly(h):
@@ -115,12 +117,12 @@ def market_street(plan):
 
 def stops(plan):
     """One stop in front of every plot; neighbours whose gates are close share the one between them."""
-    gates = [C.front(p, PLOT / 2) for p in plan["plots"]]
+    gates = [C.front(p, PLOT_D / 2) for p in plan["plots"]]
     groups = []
     for i, g in enumerate(gates):
         q = nearest(plan, g, DRIVE)[1]
         for group in groups:
-            if all(math.dist(q, o) < 75 for _, o in group):
+            if all(math.dist(q, o) < STOP_SHARE for _, o in group):
                 group.append((i, q))
                 break
         else:
@@ -192,7 +194,7 @@ def enrich(plan):
     fixed += [plot_poly(p) for p in plan["plots"]] + [house_poly(h) for h in plan["houses"]]
     drives = []
     for p in plan["plots"]:
-        gate = C.front(p, PLOT / 2)
+        gate = C.front(p, PLOT_D / 2)
         drives.append([gate, nearest(plan, gate, DRIVE)[1]])
     ground = Ground(plan, fixed, drives)
     places, sawah, missed = [], [], []
@@ -312,7 +314,7 @@ def draw(plan, path):
                     for x in (-s["w"] / 2 + 3, s["w"] / 2 - 3)]
             d.line([P(*ends[0]), P(*ends[1])], fill="#6f8f34", width=3)
     for p in plots:  # driveways under the plots
-        gate = C.front(p, PLOT / 2)
+        gate = C.front(p, PLOT_D / 2)
         d.line([P(*gate), P(*nearest(plan, gate, DRIVE)[1])], fill="#b08a58", width=int(8 * k))
     for n, p in enumerate(plots, 1):
         a = math.radians(p["yaw"])
@@ -323,11 +325,12 @@ def draw(plan, path):
         def quad(x0, z0, x1, z1, fill, w=1):
             d.polygon([P(*world(x, z)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], fill=fill, outline="#4d3419", width=w)
 
-        quad(-38, -38, 38, 38, "#d9bd86", 4)
+        w, h = PLOT_W / 2, PLOT_D / 2
+        quad(-w, -h, w, h, "#d9bd86", 4)
         for zone in ZONES:
             quad(*zone)
-        quad(-1, -38, 7, 38, "#ead7a8")
-        quad(-4, 36, 10, 40, "#a8452f")
+        quad(GATE_X - 4, -h, GATE_X + 4, h, "#ead7a8")
+        quad(GATE_X - 7, h - 2, GATE_X + 7, h + 2, "#a8452f")
         d.text(P(*world(3, 0)), str(n), font=font(34), fill="#1f2a14", anchor="mm", stroke_width=5, stroke_fill="#fffbeb")
     names = []
     for place in plan["places"]:
@@ -388,7 +391,7 @@ def main():
     pasar = plan["hubs"]["pasar"]
     loket = C.side_of(pasar, 49, 9)
     at = C.dijkstra(plan, C.grid(plan, fp), loket)
-    walk = [at(C.front(p, PLOT / 2 + 6)) / C.SPEED for p in plan["plots"]]
+    walk = [at(C.front(p, PLOT_D / 2 + 6)) / C.SPEED for p in plan["plots"]]
     market = min(math.dist((s["x"], s["z"]), loket) for s in stop_list)
     print(f"places {len(places)} missed {missed}; new houses {houses} (total {len(plan['houses'])}); sawah patches {len(sawah)}")
     print(f"stops {len(stop_list)}; gate to stop max {max(gate_walk) / C.SPEED:.1f} s; market stop to counter {market / C.SPEED:.1f} s")

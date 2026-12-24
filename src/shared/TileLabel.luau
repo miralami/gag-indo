@@ -14,7 +14,7 @@ export type Kind = "none" | "time" | "cropTime" | "ready" | "readyShort" | "pric
 local TileLabel = {}
 
 -- How close a tile must be to count as the one the player stands at.
-TileLabel.nearDistance = 9
+TileLabel.nearDistance = 11
 
 function TileLabel.kind(input: Input): Kind
 	if input.state == "growing" and input.crop ~= nil then

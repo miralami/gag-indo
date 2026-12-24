@@ -12,16 +12,19 @@ local Props = require(script.Parent.Parent.World.Props)
 local Map = require(script.Parent.Parent.World.Map)
 local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
 local TileSoil = require(script.Parent.TileSoil)
+local PetakLayout = require(Shared.PetakLayout)
 
-local TILE_SIZE = 6
-local TILE_GAP = 1.5
-local STEP = TILE_SIZE + TILE_GAP
+local GROUND = 0.5 -- the top of the village's ground
+local SLAB = 0.5 -- thickness of what a player stands on in a bed
+local PROMPT_DISTANCE = 12 -- a bed is up to 18 studs long; client/UI/Tiles uses the same
+local GARDEN_BEDS = 16 -- without the land for sale
 
 export type Plot = {
 	index: number,
 	model: Model,
 	owner: Player?,
 	tiles: { [number]: BasePart },
+	frame: CFrame, -- the garden's own frame: x towards the yard's path, z towards the gate
 	spawnCFrame: CFrame,
 	sign: TextLabel,
 }
@@ -53,8 +56,8 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		cf = CFrame.lookAt(center, Vector3.new(0, 0, 0))
 	end
 
-	local cols = GameConfig.tileColumns
-	local rows = math.ceil(GameConfig.tilesBuilt / cols)
+	-- PetakLayout is drawn in the garden's own frame; the anchor looks out to the path along -Z.
+	local frame = cf * CFrame.Angles(0, math.rad(90), 0)
 
 	local model = Instance.new("Model")
 	model.Name = "Plot_" .. index
@@ -63,44 +66,22 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 
 	local base = Props.part({
 		Name = "Base",
-		Size = Vector3.new(cols * STEP + 4, 0.4, rows * STEP + 4),
-		CFrame = cf * CFrame.new(0, 0.7, 0),
+		Size = Vector3.new(PetakLayout.WIDTH, 0.2, PetakLayout.DEPTH),
+		CFrame = frame * CFrame.new(0, GROUND + 0.05, 0),
 		Color = Color3.fromRGB(172, 128, 86),
 		Material = Enum.Material.Ground,
 	})
 	base.Parent = model
 	model.PrimaryPart = base
 
-	-- A plank kerb round the bed, so it reads as a raised garden bed instead of a slab on the soil.
-	local width, depth = cols * STEP + 4, rows * STEP + 4
-	for _, side in
-		{
-			{ x = 0, z = -depth / 2, w = width + 0.8, d = 0.8 },
-			{ x = 0, z = depth / 2, w = width + 0.8, d = 0.8 },
-			{ x = -width / 2, z = 0, w = 0.8, d = depth - 0.8 },
-			{ x = width / 2, z = 0, w = 0.8, d = depth - 0.8 },
-		}
-	do
-		local plank = Props.part({
-			Name = "Kerb",
-			Size = Vector3.new(side.w, 0.9, side.d),
-			CFrame = cf * CFrame.new(side.x, 0.75, side.z),
-			Color = Color3.fromRGB(134, 88, 50),
-			Material = Enum.Material.WoodPlanks,
-		})
-		plank.Parent = model
-	end
-
 	local tiles = {}
-	for i = 1, GameConfig.tilesBuilt do
-		local row = math.floor((i - 1) / cols)
-		local col = (i - 1) % cols
-		local x = (col - (cols - 1) / 2) * STEP
-		local z = (row - (rows - 1) / 2) * STEP
+	-- The land for sale lies behind the yard: only the designer's map keeps ground for it.
+	for i = 1, if anchorCFrame then GameConfig.tilesBuilt else GARDEN_BEDS do
+		local bed = PetakLayout.beds[i]
 		local tile = Props.part({
 			Name = "Tile_" .. i,
-			Size = Vector3.new(TILE_SIZE, 0.5, TILE_SIZE),
-			CFrame = cf * CFrame.new(x, 1.1, z),
+			Size = Vector3.new(bed.w, SLAB, bed.d),
+			CFrame = frame * CFrame.new(bed.x, GROUND + bed.top - SLAB / 2, bed.z),
 			Color = Color3.fromRGB(100, 100, 100),
 			Material = Enum.Material.Ground,
 			Transparency = 0.6,
@@ -111,6 +92,7 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		tile:SetAttribute("Hot", false)
 		local prompt = Props.prompt(tile, "Petak", "Tanam / Panen")
 		prompt.Name = "Prompt"
+		prompt.MaxActivationDistance = PROMPT_DISTANCE
 		CollectionService:AddTag(tile, "Tile") -- client finds tiles by tag (works with streaming)
 		prompt.Enabled = false
 		prompt.Triggered:Connect(function(player)
@@ -130,7 +112,7 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 	local signPost = Props.part({
 		Name = "SignPost",
 		Size = Vector3.new(6, 3, 0.4),
-		CFrame = cf * CFrame.new(-17, 2.5, -(rows * STEP / 2 + 12)),
+		CFrame = frame * CFrame.new(28, 3.5, 43),
 		Color = Color3.fromRGB(140, 100, 60),
 		Material = Enum.Material.Wood,
 		-- Only the floating name is shown: it hides close up (Tiles), which left a blank plank.
@@ -150,7 +132,9 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		model = model,
 		owner = nil,
 		tiles = tiles,
-		spawnCFrame = cf * CFrame.new(0, 4, -(rows * STEP / 2 + 7)) * CFrame.Angles(0, math.pi, 0),
+		frame = frame,
+		-- on the yard's path, looking at the garden
+		spawnCFrame = frame * CFrame.new(40, 4, 24) * CFrame.Angles(0, math.rad(90), 0),
 		sign = sign,
 	}
 end
@@ -237,6 +221,7 @@ function PlotService.release(player: Player)
 		tile:SetAttribute("Hot", false)
 		tile.Color = Color3.fromRGB(100, 100, 100)
 		tile.Transparency = if TileSoil.dress(tile, "noowner") then 1 else 0.6
+		TileSoil.flood(tile, false)
 		local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
 		if prompt then
 			prompt.Enabled = false

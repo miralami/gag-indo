@@ -13,7 +13,7 @@ return function(t, Env)
 
 		t:it("is wild until the tile is owned, tilled afterwards", function()
 			for _, state in { "noowner", "locked", "buy" } do
-				expect(TileSoil.meshFor(state)):toBe("petak_liar")
+				expect(TileSoil.meshFor(state)):toBe("liar")
 			end
 			for _, state in { "empty", "growing", "ready" } do
 				expect(TileSoil.meshFor(state)):toBe("petak")

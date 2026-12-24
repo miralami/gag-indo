@@ -58,14 +58,14 @@ return function(t)
 			end
 		end)
 
-		t:it("puts nothing inside a player's plot: its empty zones are not decided yet", function()
-			local half = plan.plot.size / 2
+		t:it("puts nothing inside a player's plot", function()
+			local w, d = plan.plot.width / 2, plan.plot.depth / 2
 			for _, p in plan.plots do
 				local a = math.rad(p.yaw)
 				for _, q in things do
 					local dx, dz = q.x - p.x, q.z - p.z
 					local lx, lz = dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
-					expect(math.abs(lx) > half + 1 or math.abs(lz) > half + 1):toEqual(true)
+					expect(math.abs(lx) > w + 1 or math.abs(lz) > d + 1):toEqual(true)
 				end
 			end
 		end)

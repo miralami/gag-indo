@@ -61,6 +61,7 @@ local specs = {
 	require("./specs/sky_spec"),
 	require("./specs/day_cycle_spec"),
 	require("./specs/jemuran_spec"),
+	require("./specs/lahan_spec"),
 	require("./specs/seedfloor_spec"),
 	require("./specs/npcfactory_spec"),
 	require("./specs/decor_spec"),

@@ -13,7 +13,7 @@ local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
 local player = Players.LocalPlayer
-local PROMPT_DISTANCE = 10 -- matches PlotService/Props prompt defaults
+local PROMPT_DISTANCE = 12 -- matches PlotService
 
 local Tiles = {}
 
@@ -127,6 +127,7 @@ function Tiles.mount(_lang: string)
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
 		BecakPrompt = { objectKey = "prompt_becak", actionKey = "prompt_motor_ride" },
 		JemuranPrompt = { objectKey = "prompt_jemuran", actionKey = "prompt_jemuran_empty" },
+		LahanPrompt = { objectKey = "prompt_lahan", actionKey = "prompt_lahan_buy" },
 		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },
 		KursiPrompt = { objectKey = "prompt_kursi", actionKey = "prompt_becak_sit" },
 		LesehanPrompt = { objectKey = "prompt_lesehan", actionKey = "prompt_becak_sit" },
@@ -142,6 +143,8 @@ function Tiles.mount(_lang: string)
 				prompt.ObjectText = t(keys.objectKey)
 				if tag == "PakRTPrompt" then
 					prompt.ActionText = t(keys.actionKey, player:GetAttribute("BribePrice") or 100)
+				elseif tag == "LahanPrompt" then
+					prompt.ActionText = t(keys.actionKey, prompt:GetAttribute("Price") or 0)
 				elseif tag == "JemuranPrompt" then
 					local state = prompt:GetAttribute("State")
 					prompt.ActionText = if state == "drying"
@@ -162,15 +165,17 @@ function Tiles.mount(_lang: string)
 		end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(localizePrompt)
 	end
-	local function followJemuran(prompt: Instance)
+	local function follow(prompt: Instance)
 		prompt.AttributeChanged:Connect(function()
 			localizePrompt(prompt)
 		end)
 	end
-	for _, prompt in CollectionService:GetTagged("JemuranPrompt") do
-		followJemuran(prompt)
+	for _, tag in { "JemuranPrompt", "LahanPrompt" } do
+		for _, prompt in CollectionService:GetTagged(tag) do
+			follow(prompt)
+		end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(follow)
 	end
-	CollectionService:GetInstanceAddedSignal("JemuranPrompt"):Connect(followJemuran)
 	player:GetAttributeChangedSignal("BribePrice"):Connect(function()
 		for _, prompt in CollectionService:GetTagged("PakRTPrompt") do
 			localizePrompt(prompt)

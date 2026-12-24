@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,289 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,306 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -47,6 +47,23 @@ This is the only record of project state: replace lines, do not append history. 
   gone (`LUNE-ONLY`; world, water, sky and sounds not re-checked in Play). `LookDevAssetLoader` and
   `AssetBlocklist` stay.
 - **UI redesign (D20):** phases 1 to 4 `SEEN-IN-STUDIO` (5-tab phone panel, Toko, HUD).
+
+## In progress: big plots (owner, 2026-12-24)
+
+Code and models are done (`LUNE-ONLY`); **the dev place still has the old map**, so until the install below a Play shows the new garden on the old
+76 x 76 yards. Do not play-test or publish before that.
+
+- **Plan:** plots 132 x 180 (yard 132 x 136, was 76 x 76, and 44 studs of land for sale behind it), drawn by `tools/studio/village_lahan.py`, built from
+  `village_plan_d.luau`. Channels, outer rice fields, garden roads and some houses moved; hubs, ring road, pond and football field did not.
+- **Garden:** 16 curved beds in terraces beside a channel with a sluice gate, up to 9 plants per bed, water under growing rice (`assets/kebun/`,
+  `src/shared/PetakLayout.luau`). House, kitchen, barn, pen, compost and parking fill the yard. Version 1 of the models: `assets/kebun/versi_1/`.
+- **Land for sale (BEYOND MVP):** two pieces with 6 beds each, `Config/Lahan` (placeholder prices Rp 5,000 and 15,000, from Petani). Save schema v5.
+- **Installed in the place:** the templates in `VillageSet` and `CropModels` (asset 96391161881430), looked at in Edit.
+- **To install the map:** `BLOCKED` on the owner's word, a teammate was in the place. Copy the tools as in "Next" 1, plus `village_alam` and
+  `kebun_data` (as `KebunData`) and `alam_desa_tool.data_module()` (as `AlamData`); `rapikan()` for the four #30 imports in Workspace; then the steps
+  `terrain plots houses roads sawah air street halaman trees people`, `check()`, and one Play.
+- The diesel pump house (`rumah_pompa`) is a template only: an idea for an upgrade, its place in the yard is kept free.
+- `UNVERIFIED`: everything in Play, phone fps, first-session timing with the longer walks.
 
 ## Next
 

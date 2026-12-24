@@ -13,7 +13,8 @@ import tempfile
 
 import village_plan_check as C
 
-MAIN = ("lingkar", "jalan_depan_pasar", "jalan_kebun_barat", "jalan_kebun_timur", "masuk")  # spawn to market to every plot
+MAIN = ("lingkar", "jalan_depan_pasar", "jalan_kebun_barat", "jalan_kebun_timur", "jalan_ujung_barat",
+        "jalan_ujung_utara", "jalan_ujung_timur", "masuk")  # spawn to market to every plot
 EMPTY = 20  # studs of roadside with nothing on it: the most the issue allows
 SEEN = 16  # how far from the road's edge a thing still counts as standing beside it
 
@@ -67,7 +68,7 @@ def gap(p, poly):
 def solids(plan, plot_size):
     """Polygons of everything big, and circles { x, z, r } of everything small."""
     big = [q for _, kind, q in C.footprints(plan) if kind in ("hub", "house")]
-    big += [C.rect(p["x"], p["z"], plot_size, plot_size, p["yaw"]) for p in plan["plots"]]
+    big += [C.rect(p["x"], p["z"], *plot_size, p["yaw"]) for p in plan["plots"]]
     big += [C.rect(q["x"], q["z"], q["w"], q["d"], q["yaw"]) for q in plan["sawah_petak"]]
     dots = [(t["x"], t["z"], C.TREE_R[t["kind"]]) for t in plan["trees"]]
     dots += [(t["x"], t["z"], C.PROP_R[t["kind"]]) for t in plan["props"]]
@@ -261,7 +262,7 @@ def grass(plan, plot_size, yards, count=125, apart=17):
 
 def draw(plan, path):
     from PIL import Image, ImageDraw, ImageFont
-    X0, X1, Z0, Z1, K = -470, 470, -345, 345, 2
+    X0, X1, Z0, Z1, K = -620, 610, -345, 345, 2
     im = Image.new("RGB", ((X1 - X0) * K, (Z1 - Z0) * K), "#dfe8c8")
     d = ImageDraw.Draw(im)
     at = lambda p: ((p[0] - X0) * K, (p[1] - Z0) * K)
@@ -270,12 +271,12 @@ def draw(plan, path):
         poly(a["points"], "#cfe0a0" if a["kind"] == "alun_rumput" else "#e6dcc6")
     for r in plan["roads"]:
         d.line([at(p) for p in C.line_of(r)], fill="#8c8c8c" if r["kind"] == "aspal" else "#d2b48c", width=int(r["width"] * K), joint="curve")
-    big, dots = solids(plan, plan["plot"]["size"])
+    big, dots = solids(plan, (plan["plot"]["width"], plan["plot"]["depth"]))
     for q in big:
         poly(q, "#f7f1e2", "#7a6a50")
     for x, z, r in dots:
         d.ellipse([*at((x - r, z - r)), *at((x + r, z + r))], fill="#8fb070")
-    for g in road_gaps(plan, plan["plot"]["size"], []):
+    for g in road_gaps(plan, (plan["plot"]["width"], plan["plot"]["depth"]), []):
         d.line([at((x + nx * (g["width"] / 2 + 2), z + nz * (g["width"] / 2 + 2))) for x, z, nx, nz in g["points"]], fill="#e04030", width=3)
     color = {"jemuran": "#3a78c8", "pisang": "#2f8a3a", "ayam": "#d08a20", "pot": "#b04a9a", "kebun": "#7a4a20", "liar": "#6aa030",
              "semak": "#1f6b4a", "bunga": "#d06090", "rumpun": "#2fa08a", "teduh": "#5a5ad0"}
@@ -303,7 +304,7 @@ def main():
             f.write('require("@lune/stdio").write(require("@lune/serde").encode("json", require("../village_plan_d")))\n')
         plan = json.loads(subprocess.check_output(["lune", "run", script], cwd=C.ROOT))
     plan["sawah_petak"] = plan["rice"]
-    size = plan["plot"]["size"]
+    size = (plan["plot"]["width"], plan["plot"]["depth"])
     before, after = road_gaps(plan, size, []), road_gaps(plan, size, plan["yards"])
     print(f"empty roadside over {EMPTY} studs: {len(before)} stretches, {sum(g['length'] for g in before):.0f} studs -> "
           f"{len(after)} stretches, {sum(g['length'] for g in after):.0f} studs; packs {len(plan['yards'])}")

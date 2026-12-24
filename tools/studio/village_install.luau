@@ -16,6 +16,7 @@ Install.assets = {
 	ImportSet2 = 97824381898284,
 	ImportSet3 = 73838422962833,
 	ImportHubs = 118416975121155,
+	ImportKebun = 96391161881430,
 }
 
 local function take(importName, folderName)
@@ -313,6 +314,87 @@ function Install.yards(centres, boxes)
 		end
 	end
 	return n
+end
+
+-- The big plots (assets/kebun, as "ImportKebun"; `data` is tools/studio/kebun_data.luau): the bunds, channels and yard
+-- buildings become VillageSet models, the meshes of the single beds go to CropModels, where TileSoil looks for them.
+-- Meshes are named <model>__<look>.
+local THIN =
+	{ air = true, basah = true, daun = true, rumput = true, liar = true, galur = true, tanah = true, bara = true }
+function Install.kebun(data)
+	local set, crops = ServerStorage:FindFirstChild("VillageSet"), ServerStorage:FindFirstChild("CropModels")
+	local folder = take("ImportKebun", "ImportKebunParts")
+	local models, beds, unknown = {}, 0, 0
+	local bedParts = {}
+	for _, p in folder:GetChildren() do
+		local base, look = string.match(p.Name, "^(.-)__(%a+)")
+		local c = base and data.centres[base .. "__" .. look]
+		if not c then
+			unknown += 1
+			p:Destroy()
+			continue
+		end
+		p.Name = look
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.CollisionFidelity = Enum.CollisionFidelity.Box
+		p.Material = if look == "bara" then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		p.CastShadow = not THIN[look]
+		if look == "air" or look == "basah" then
+			p.Transparency, p.Reflectance = 0.15, 0.08
+		end
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		if base:find("^petak_") or base:find("^liar_") or base:find("^basah_") then
+			bedParts[base] = bedParts[base] or {}
+			bedParts[base][look] = p
+			continue
+		end
+		local m = models[base]
+		if not m then
+			local old = set:FindFirstChild(base)
+			if old then
+				old:Destroy()
+			end
+			m = Instance.new("Model")
+			m.Name = base
+			models[base] = m
+		end
+		p.Parent = m
+	end
+	-- a bed is one part; its clods or weeds hang under it
+	for base, parts in bedParts do
+		local main = parts.galur or parts.liar or parts.basah
+		for look, p in parts do
+			if p ~= main then
+				p.Parent = main
+			end
+		end
+		local old = crops:FindFirstChild(base)
+		if old then
+			old:Destroy()
+		end
+		main.Name = base
+		main.Parent = crops
+		beds += 1
+	end
+	folder:Destroy()
+	local n = 0
+	for base, m in models do
+		for _, b in data.boxes[base] or {} do
+			local box = Instance.new("Part")
+			box.Name = "Tabrak"
+			box.Anchored = true
+			box.Transparency = 1
+			box.CastShadow = false
+			box.Size = Vector3.new(b[1], b[2], b[3])
+			box.CFrame = CFrame.new(b[4], b[5], b[6])
+			box.Parent = m
+		end
+		m.WorldPivot = CFrame.new()
+		m:SetAttribute("SetModel", true)
+		m.Parent = set
+		n += 1
+	end
+	return string.format("models %d, beds %d, unknown %d", n, beds, unknown)
 end
 
 -- Columns, kiosks and the back wall of the market front: size, then centre, in the market's frame.

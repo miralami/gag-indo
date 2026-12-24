@@ -52,8 +52,11 @@ local SIGN_RED = Color3.fromRGB(170, 54, 40)
 
 function Builder.new(plan)
 	local steps = {}
-	-- half of a plot's yard: 54 studs on map v2 (D23), 76 with zones in "option D"
-	local YARD = (plan.plot and plan.plot.size or 54) / 2
+	-- half of a plot: 54 x 54 studs on map v2 (D23), 132 x 180 with zones since the big plots (village_lahan.py)
+	local YARD = (plan.plot and plan.plot.width or 54) / 2
+	local DEEP = (plan.plot and plan.plot.depth or 54) / 2
+	-- where a big plot is trodden earth; the rest of the yard is grass and the garden brings its own ground
+	local BARE = { "jalan", "kandang", "kompos", "dapur", "jemuran", "lumbung", "meja", "parkir" }
 	local map = workspace:FindFirstChild("JuraganMap")
 
 	-- Helpers --------------------------------------------------------------------------------------
@@ -449,8 +452,23 @@ function Builder.new(plan)
 					end
 				end
 				for _, p in near.plots do
-					if inBox(x, z, p.x, p.z, p.yaw, YARD * 2, YARD * 2) then
-						mat = M.Ground
+					if inBox(x, z, p.x, p.z, p.yaw, YARD * 2, DEEP * 2) then
+						mat = plan.plot and M.Grass or M.Ground
+						local zones = plan.plot and plan.plot.zones or {}
+						local q = CFrame.Angles(0, math.rad(-p.yaw), 0) * Vector3.new(x - p.x, 0, z - p.z)
+						for _, name in BARE do
+							local b = zones[name]
+							local grow = wobble - 0.5
+							if
+								b
+								and q.X > b[1] - grow
+								and q.X < b[3] + grow
+								and q.Z > b[2] - grow
+								and q.Z < b[4] + grow
+							then
+								mat = M.Ground
+							end
+						end
 					end
 				end
 				for _, q in near.rice do
@@ -536,7 +554,7 @@ function Builder.new(plan)
 					end
 				end
 				for _, p in plan.plots do
-					if touches(rectOf({ { p.x, p.z } }, YARD * 1.5), cx, x1, cz, z1) then
+					if touches(rectOf({ { p.x, p.z } }, math.sqrt(YARD ^ 2 + DEEP ^ 2)), cx, x1, cz, z1) then
 						table.insert(near.plots, p)
 					end
 				end
@@ -978,85 +996,98 @@ function Builder.new(plan)
 		fire.Parent = flame
 	end
 
-	-- Option D: a 76-stud yard. The bed keeps its 34 x 34 and looks at the path down the middle, so the game's own
-	-- spawn point (22 studs in front of the bed) lands on that path. The other zones are only marked out.
-	local ZONES = {
-		kandang = { M.Concrete, Color3.fromRGB(178, 136, 90), "KANDANG" },
-		kompos = { M.Concrete, Color3.fromRGB(112, 80, 52) },
-		rumah = { M.Concrete, Color3.fromRGB(196, 160, 112), "RUMAH" },
-		dapur = { M.Brick, Color3.fromRGB(176, 104, 76), "DAPUR OLAHAN" },
-		jemuran = { M.Concrete, Color3.fromRGB(206, 196, 168) },
-		lumbung = { M.WoodPlanks, Color3.fromRGB(150, 110, 70) },
-		meja = { M.WoodPlanks, Color3.fromRGB(134, 94, 58) },
-		parkir = { M.Pebble, Color3.fromRGB(172, 166, 152) },
-		jalan = { M.Concrete, Color3.fromRGB(214, 180, 128) },
-	}
+	-- A big plot: fence and gate, the garden with its channel (assets/kebun), a house, the kitchen, the barn, the pen, and
+	-- two strips of land for sale behind the yard. Coordinates are in the plot's frame, gate at +Z.
 	local function bigPlot(k, i, p)
 		local gate, half = plan.plot.gate, 7
 		local cf = yawFrame(p.x, p.z, p.yaw)
 		local zones = plan.plot.zones
-		local bed = zones.kebun
-		local anchor = map.LogicAnchors["PlotAnchor_" .. i]
-		anchor.CFrame = yawFrame(p.x, p.z, p.yaw, 0)
-			* CFrame.new((bed[1] + bed[3]) / 2, 0, (bed[2] + bed[4]) / 2)
+		local bed, sale = zones.kebun, zones.perluasan_1[4] + 2
+		local mx, mz = (bed[1] + bed[3]) / 2, (bed[2] + bed[4]) / 2
+		-- the game builds the beds round this anchor; it looks out to the path along -Z (PlotService)
+		map.LogicAnchors["PlotAnchor_" .. i].CFrame = yawFrame(p.x, p.z, p.yaw, 0)
+			* CFrame.new(mx, 0, mz)
 			* CFrame.Angles(0, math.rad(-90), 0)
 		local f = child(k, "Kebun_" .. i)
-		-- a run of fence from a to b (corner coordinates in the plot's frame)
+		local function put(name, lx, lz, yaw, h, y)
+			local q = cf * Vector3.new(lx, 0, lz)
+			return place(tpl(name), f, q.X, q.Z, p.yaw + (yaw or 0), h, y)
+		end
+		-- a run of fence from a to b; the panels stretch a little to end on the corner
 		local function run(ax, az, bx, bz)
 			local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 			local n = math.max(1, math.floor(len / 10.8 + 0.5))
 			for q = 1, n do
 				local t = (q - 0.5) / n
-				local at = CFrame.new(ax + (bx - ax) * t, 0, az + (bz - az) * t)
-					* CFrame.Angles(0, math.atan2(-(bz - az), bx - ax), 0)
-				for _, d in fencePanel(f, cf * at):GetDescendants() do
-					if d:IsA("MeshPart") then
-						d.Size *= Vector3.new(len / n / 10.8, 1, 1)
-					end
+				local m = put(
+					"pagar_lahan",
+					ax + (bx - ax) * t,
+					az + (bz - az) * t,
+					math.deg(math.atan2(-(bz - az), bx - ax))
+				)
+				for _, d in m:GetChildren() do
+					local off = (m:GetPivot():ToObjectSpace(d.CFrame)).X
+					d.Size *= Vector3.new(len / n / 10.8, 1, 1)
+					d.CFrame += m:GetPivot():VectorToWorldSpace(Vector3.new(off * (len / n / 10.8 - 1), 0, 0))
 				end
 			end
 		end
-		run(-YARD, -YARD, YARD, -YARD)
-		run(-YARD, -YARD, -YARD, YARD)
-		run(YARD, -YARD, YARD, YARD)
-		run(-YARD, YARD, gate - half, YARD)
-		run(gate + half, YARD, YARD, YARD)
-		for _, x in { gate - half, gate + half } do
-			gateTorch(f, cf * Vector3.new(x, 0, YARD), p.yaw)
+		local W, D = YARD - 0.6, DEEP - 0.6
+		run(-W, -D, W, -D)
+		run(-W, -D, -W, D)
+		run(W, D, W, -D)
+		run(-W, D, gate - half, D)
+		run(gate + half, D, W, D)
+		-- the yard's back fence, open where the path ends
+		run(-W, sale, gate - half, sale)
+		run(gate + half, sale, W, sale)
+		for side = -1, 1, 2 do
+			put("pintu_lahan", gate + side * half, D, side < 0 and 75 or 105)
+			gateTorch(f, cf * Vector3.new(gate + side * (half + 1.8), 0, D + 1.4), p.yaw)
 		end
-		local flat = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
-		for name, z in zones do
-			local look = ZONES[name]
-			if look then
-				local mid = cf * CFrame.new((z[1] + z[3]) / 2, 0.03, (z[2] + z[4]) / 2)
-				part(f, "Zona_" .. name, Vector3.new(z[3] - z[1], 0.14, z[4] - z[2]), mid, look[1], look[2], flat)
-				if look[3] then
-					-- four pegs and a small board facing the path: the place is taken, nothing works here yet
-					for _, c in { { 1, 2 }, { 3, 2 }, { 1, 4 }, { 3, 4 } } do
-						local peg = cf * CFrame.new(z[c[1]], 0, z[c[2]])
-						post(f, "Patok", peg, 1.6, 0.4, M.Wood, WOOD_DARK)
-					end
-					local edge = z[1] < 0 and z[3] - 1.5 or z[1] + 1.5
-					local at = cf
-						* CFrame.new(edge, 0, (z[2] + z[4]) / 2)
-						* CFrame.Angles(0, math.rad(z[1] < 0 and 90 or -90), 0)
-					post(f, "Tiang", at * CFrame.new(0, 0, 0.4), 2.6, 0.4, M.Wood, WOOD_DARK)
-					board(f, look[3], at * CFrame.new(0, 3.2, 0), 5.6, 1.5)
-				end
-			end
+		for name, at in { utama = { mx, mz }, perluasan_1 = { mx, mz - 114 }, perluasan_2 = { mx + 65, mz - 114 } } do
+			put("kebun_" .. name, at[1], at[2])
 		end
-		local function put(name, lx, lz, yaw, h, y)
-			local q = cf * Vector3.new(lx, 0, lz)
-			place(tpl(name), f, q.X, q.Z, p.yaw + yaw, h, y)
+		-- the drying floor; the game finds it by this name (JemuranService)
+		local z = zones.jemuran
+		part(
+			f,
+			"Zona_jemuran",
+			Vector3.new(z[3] - z[1] - 1, 0.3, z[4] - z[2]),
+			cf * CFrame.new((z[1] + z[3]) / 2, 0.02, (z[2] + z[4]) / 2),
+			M.Concrete,
+			Color3.fromRGB(196, 190, 172),
+			{ CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+		)
+		put("lantai_jemur", 40, 37)
+		-- everything on the right looks to the path
+		local home = ServerStorage:FindFirstChild("WargaModels")
+		local look = home
+			and home:FindFirstChild("RumahWarga_" .. string.sub("ABCDE", (i - 1) % 5 + 1, (i - 1) % 5 + 1))
+		if look then
+			local m = look:Clone()
+			m:PivotTo(cf * CFrame.new(43, -0.05, -22) * CFrame.Angles(0, math.rad(90), 0))
+			m.Name = "RumahPemain"
+			m.Parent = f
 		end
-		put("prop_sumur_v2", -10, -4, 0, 7)
-		put("tumpuk_karung", 21, 20, 90)
-		put("prop_crate_v2", 15, 15.5, 6 + i * 11, 2.8)
-		put("drum_biru", 21, 15.5, 0)
-		put("prop_crate_v2", 19, 34.5, i * 17, 2.3)
-		put("pisang2", 33, -33, i * 40, 10)
+		put("dapur", 41, 15, -90)
+		put("lumbung", 31, 57, -90)
+		put("meja_kemas", 55, 57, -90)
+		put("atap_parkir", 40, 79, -90)
 		-- its nose to the path, with nothing between them: facing the fence it could not get out
-		put("motor_bebek", 31, 27, -90, 5.7)
+		put("motor_bebek", 40, 79, -90, 5.7)
+		put("prop_sumur_v2", 57, 38 - 11, 0, 7)
+		put("kandang_besar", -44, -21)
+		put("kambing", -38, -14, 60)
+		put("kambing", -49, -9, -130)
+		put("ayam_betina", -34, -6, 40)
+		put("ayam_jago", -42, -4, -70)
+		put("kompos", -10, -34)
+		put("pisang2", 60, -40, i * 40, 11)
+		put("pisang2", 20, -40, i * 70, 9)
+		put("pisang2", -18, -14, i * 55, 10)
+		put("semak_a", 60, -3, i * 30)
+		put("semak_b", 18, -4, i * 90)
 	end
 
 	-- A backup of LogicAnchors in ServerStorage keeps its tags, and the game then builds plots and finds prompts at the
@@ -1696,7 +1727,7 @@ function Builder.new(plan)
 				end
 			end
 			for _, p in plan.plots do
-				if inBox(x, z, p.x, p.z, p.yaw, YARD * 2, YARD * 2, 4 + r) then
+				if inBox(x, z, p.x, p.z, p.yaw, YARD * 2, DEEP * 2, 4 + r) then
 					return true
 				end
 			end
@@ -1886,7 +1917,7 @@ function Builder.new(plan)
 			end
 		end
 		-- an older plan has none: loose patches all over
-		local lawn = plan.plot and 470 or 310
+		local lawn = plan.plot and 600 or 310
 		while not plan.grass and tufts < 640 * lawn / 310 and tries < 14000 do
 			tries += 1
 			local x, z = rng:NextNumber(-lawn, lawn), rng:NextNumber(-300, 310)
@@ -2084,7 +2115,7 @@ function Builder.new(plan)
 			local target = i and i.Parent.Position
 			local low, high, failed = math.huge, 0, 0
 			for _, p in plan.plots do
-				local from = (yawFrame(p.x, p.z, p.yaw) * CFrame.new(plan.plot and plan.plot.gate or 0, 3, YARD - 3)).Position
+				local from = (yawFrame(p.x, p.z, p.yaw) * CFrame.new(plan.plot and plan.plot.gate or 0, 3, DEEP - 3)).Position
 				local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
 				-- a prompt sits on a counter: aim a little in front of it, towards the plot side
 				local away = (Vector3.new(from.X, 0, from.Z) - Vector3.new(target.X, 0, target.Z)).Unit

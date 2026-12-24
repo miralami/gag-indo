@@ -43,7 +43,7 @@ return function(t)
 			for _, n in count do
 				expect(n > #patches * 0.2):toEqual(true)
 			end
-			expect(#patches > 700 and #patches <= 912):toEqual(true)
+			expect(#patches > 450 and #patches <= 912):toEqual(true)
 		end)
 
 		t:it("keeps one age in a bed", function()

@@ -8,13 +8,12 @@ Game.startSeeds = { padi = 5 }
 Game.startTiles = 6
 Game.maxTiles = 12 -- without the Extra Plot pass
 Game.maxTilesWithPass = 16 -- Extra Plot pass (4 more)
-Game.tileColumns = 4
-Game.tilesBuilt = 16 -- every plot model is built for the max, pass or not
+Game.tilesBuilt = 28 -- the 16 of the garden plus the land for sale (Config/Lahan); shared/PetakLayout says where they lie
 
 Game.plotCount = 10
 -- Studs from the village centre (MAP_SPEC §4). Doubled with the world scale: the hubs, roads and
 -- playable square all doubled (MapSpec.S = 2), so the plot ring has to stand off them by the same
--- factor, and the plot footprint itself (4 x 4 tiles of 6 + 1.5 gap) stays as PlotService builds it.
+-- factor. Only the greybox uses this ring; the garden on it is shared/PetakLayout.
 Game.plotRadius = 192
 
 -- Plot ring (MAP_SPEC §4): plots sit 36 degrees apart, clockwise from the north, so index +-1 are
@@ -25,19 +24,19 @@ function Game.plotCenter(index: number): (number, number)
 	return math.cos(angle) * Game.plotRadius, math.sin(angle) * Game.plotRadius
 end
 
--- Plots next to each other on the option D map (tools/studio/village_plan_d.luau, `neighbors`): west P1-P4 and P10,
--- east P5-P9. Used for gotong royong and sabotage; it must stay the same in both directions.
+-- Plots next to each other on the map with the big plots (tools/studio/village_plan_d.luau, `neighbors`): west P1-P4 and
+-- P10, east P5-P9. Used for gotong royong and sabotage; it must stay the same in both directions.
 Game.plotNeighbors = {
-	{ 2 },
-	{ 1, 3, 4 },
-	{ 2, 10 },
-	{ 2 },
+	{ 2, 3, 4 },
+	{ 1, 3, 10 },
+	{ 1, 2 },
+	{ 1, 10 },
 	{ 6, 7 },
 	{ 5, 7, 8 },
-	{ 5, 6 },
-	{ 6, 9 },
+	{ 5, 6, 8 },
+	{ 6, 7, 9 },
 	{ 8 },
-	{ 3 },
+	{ 2, 4 },
 }
 
 Game.interactDistance = 16 -- server-side distance check for tiles/NPCs

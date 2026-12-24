@@ -50,13 +50,25 @@ return function(t, Env)
 			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
 				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
 				PlayerData.migrate(old)
-				expect(old.version):toBe(4)
+				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
 				expect(old.jemuran):toEqual({ stacks = {}, sun = 0 })
 				expect(old.cash):toBe(321)
 				expect(old.produce["padi|biasa|"].count):toBe(2)
 				old.jemuran.sun = 12
 				PlayerData.migrate(old)
 				expect(old.jemuran.sun):toBe(12)
+			end)
+
+			t:it("gives a v4 save no bought land and changes nothing else", function()
+				local old = { version = 4, cash = 321, tilesOwned = 9, tiles = { t9 = { crop = "padi" } } }
+				PlayerData.migrate(old)
+				expect(old.version):toBe(5)
+				expect(old.landOwned):toBe(0)
+				expect(old.tilesOwned):toBe(9)
+				expect(old.tiles.t9.crop):toBe("padi")
+				old.landOwned = 2
+				PlayerData.migrate(old)
+				expect(old.landOwned):toBe(2)
 			end)
 
 			t:it("leaves an up-to-date save on the same version", function()

@@ -8,6 +8,7 @@
 --       generic items[itemId] = count, plus tools/gudang/debt/quests/almanak/story and
 --       reserved housing/prestige fields so v2.1-v2.3 need no migration.
 --   v4  the drying floor: jemuran = { stacks, sun }.
+--   v5  land bought behind the yard: landOwned = number of pieces (Config/Lahan).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -19,7 +20,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 4
+local CURRENT_VERSION = 5
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -50,6 +51,7 @@ local TEMPLATE = {
 	cash = GameConfig.startCash,
 	lifetimeEarned = 0,
 	tilesOwned = GameConfig.startTiles,
+	landOwned = 0,
 	-- STRING keys only: ["t1"] = { crop, plantedAt, growSeconds, quality, hot }. Empty tile = key absent.
 	tiles = {},
 	-- Produce stacks, see shared/Produce.luau: ["padi|biasa|"] = { crop, tier, traits, count, qualitySum }
@@ -255,6 +257,13 @@ local function migrate(data)
 			data.jemuran = { stacks = {}, sun = 0 }
 		end
 		data.version = 4
+	end
+	if data.version < 5 then
+		-- v5 adds the land behind the yard; nobody could buy any before.
+		if type(data.landOwned) ~= "number" then
+			data.landOwned = 0
+		end
+		data.version = 5
 	end
 end
 

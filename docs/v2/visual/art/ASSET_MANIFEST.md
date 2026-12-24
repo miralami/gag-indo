@@ -1032,4 +1032,6 @@ icon_v2.tools,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icon
 icon_v2.warning,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/warning.png,original work,,127067149935488,miralami,UNVERIFIED
 icon_v2.settings,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/settings.png,original work,,73532064293349,miralami,UNVERIFIED
 icon_v2.clock,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/clock.png,original work,,77327399428578,miralami,UNVERIFIED
+model.kebun,model,assets/kebun/build_kebun.py,assets/kebun/kebun.glb,original work,,96391161881430,miralami,UNVERIFIED
+model.kebun_unused,model,earlier uploads of the same file: do not use,assets/kebun/kebun.glb,original work,,131977546358268 and 106470466420672,miralami,UNVERIFIED
 ```

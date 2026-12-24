@@ -16,7 +16,7 @@ local QuestService = require(script.Parent.QuestService)
 
 local NeighborService = {}
 
-local WATER_DISTANCE = 40
+local WATER_DISTANCE = 62 -- from the middle of the garden: its far corner is 53 studs off
 
 local function onWater(player: Player, targetUserId: any)
 	if not RateLimit.allow(player, "Water_Neighbor", 1) then

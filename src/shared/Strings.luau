@@ -206,6 +206,17 @@ local S: { [string]: { id: string, en: string } } = {
 	n_jemuran_dry = { id = "Jemuran kering! Angkat sebelum hujan.", en = "It is dry! Pick it up before it rains." },
 	n_jemuran_dry_taken = { id = "%s hasil kering masuk karung.", en = "%s dry items in your sack." },
 	n_jemuran_wet_taken = { id = "%s hasil diangkat, belum kering.", en = "%s items picked up, not dry yet." },
+	prompt_lahan = { id = "Tanah dijual", en = "Land for sale" },
+	prompt_lahan_buy = { id = "Beli tanah (Rp %s)", en = "Buy land (Rp %s)" },
+	sign_lahan = { id = "TANAH DIJUAL", en = "LAND FOR SALE" },
+	n_lahan_bought = {
+		id = "Tanah jadi milikmu! %s petak baru di belakang, siap ditanami.",
+		en = "The land is yours! %s new beds at the back, ready to plant.",
+	},
+	n_lahan_other = {
+		id = "Ini tanah orang. Sertifikatnya juga entah punya siapa.",
+		en = "Not your land. Nobody knows who holds the deed either.",
+	},
 	n_jemuran_other = { id = "Ini jemuran orang.", en = "This is someone else's drying floor." },
 	n_becak_sit = { id = "Duduk manis! Lompat buat turun.", en = "Sit tight! Jump to get off." },
 	n_becak_ride = { id = "Kring kring! Lompat buat turun.", en = "Ring ring! Jump to get off." },

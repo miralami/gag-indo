@@ -33,6 +33,7 @@ local npc: any = nil
 local visiting: Player? = nil -- whose yard he stands in
 local coffeeUntil = 0
 local last: Player? = nil
+local called: Player? = nil -- a playtest wants him now (Testing/Harness)
 
 local function range(): number
 	return if DayCycle.isNight(SeasonService.dayElapsed()) then Patroli.nightRange else Patroli.range
@@ -193,16 +194,24 @@ local function visit(player: Player)
 	npc:walkTo(gate.Position, Patroli.speed)
 end
 
+function PatroliService.call(player: Player)
+	called = player
+end
+
 local function round()
 	while true do
-		task.wait(Patroli.restSeconds)
+		local rested = 0
+		while rested < Patroli.restSeconds and not called do
+			rested += task.wait(0.5)
+		end
 		if onBreak() then
 			npc:walkTo(npc.homeCFrame.Position, Patroli.speed)
 			while onBreak() do
 				task.wait(1)
 			end
 		end
-		local target = PatroliService.choose(math.random())
+		local target = called or PatroliService.choose(math.random())
+		called = nil
 		if target then
 			local ok, problem = pcall(visit, target)
 			if not ok then

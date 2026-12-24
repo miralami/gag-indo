@@ -121,6 +121,16 @@ The `status` numbers are the evidence that the action really happened.
    press Play again, `status` → cash/seeds/tiles match what you saved. That is the
    persistence check (still Studio DataStore, not a published place).
 
+### A later hour of the tycoon (D33)
+
+On a fresh store, after `enable`:
+
+- `{ action = "farm", value = { rank = "tuanTanah", slots = 60, cash = 500000, mesin = { tanam = "traktor", panen = "mesin_panen" } } }`
+  jumps to that farm. Lines and tiers are in `Config/Mesin`.
+- `{ action = "mesin" }` runs one pass of the machines and says what each did.
+- `{ action = "fate", value = { tile = 1, tier = "sultan" } }` decides what a planted tile will be; it shows from a third of the growing time.
+- `{ action = "hansip" }` sends the guard to your yard now.
+
 ## 5. The prompt problem, and what this works around
 
 `ProximityPrompt.Triggered` is a client-side input event. On 2026-11-13 the bridge could not

@@ -20,6 +20,7 @@ local Lahan = require(Shared.Config.Lahan)
 local Remotes = require(Shared.Remotes)
 local Inventory = require(Shared.Inventory)
 local Produce = require(Shared.Produce)
+local Tiers = require(Shared.Config.Tiers)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local RateLimit = require(script.Parent.Parent.Net.RateLimit)
@@ -301,7 +302,60 @@ local function save(player: Player): (any?, string?)
 	return snapshot(player)
 end
 
+-- Jump to a later hour of the tycoon (D33): { rank, slots, cash, mesin = { line = tierId } }, everything optional. It
+-- writes the save, so use it on a fresh store (`FreshSaveStore`, STATUS.md).
+local function farm(player: Player, value: any): (any?, string?)
+	local data = PlayerData.get(player)
+	if not data or type(value) ~= "table" then
+		return nil, "farm needs a table and a loaded save"
+	end
+	local Mesin = require(Shared.Config.Mesin)
+	if GameConfig.rankIndex[value.rank] then
+		data.rank = value.rank
+		data.lifetimeEarned = math.max(data.lifetimeEarned, (GameConfig.rankRequirements[value.rank] or data).lifetimeEarned)
+		data.tutorial.step = 99 -- the guided first minutes are over
+		data.stats.harvests = math.max(tonumber(data.stats.harvests) or 0, 9)
+	end
+	if type(value.slots) == "number" then
+		data.tilesOwned = math.clamp(math.floor(value.slots), GameConfig.startTiles, GameConfig.maxTiles)
+	end
+	if type(value.cash) == "number" then
+		data.cash = math.clamp(math.floor(value.cash), 0, EconomyService.MAX_CASH)
+	end
+	for lineId, tierId in if type(value.mesin) == "table" then value.mesin else {} do
+		if Mesin.level(lineId, tierId) > 0 then
+			data.mesin.owned[lineId] = tierId
+		end
+	end
+	EconomyService.refreshRank(player)
+	FarmService.refresh(player)
+	require(script.Parent.Parent.Farm.MesinService).publish(player, data)
+	return snapshot(player)
+end
+
+-- What a growing plant will turn out to be: { tile, tier }.
+local function fate(player: Player, value: any): (any?, string?)
+	local entry = type(value) == "table" and type(value.tile) == "number" and FarmService.getTileEntry(player, value.tile)
+	if not entry or not Tiers.exists(value.tier) then
+		return nil, "fate needs { tile, tier } of a planted tile"
+	end
+	entry.fate = value.tier
+	FarmService.refresh(player)
+	return { tile = value.tile, tier = value.tier }
+end
+
 local handlers = {
+	farm = farm,
+	fate = fate,
+	-- One pass of the machines now; answers what each did.
+	mesin = function(player)
+		return require(script.Parent.Parent.Farm.MesinService).step(player)
+	end,
+	-- The guard comes to this player's yard next, without his rest.
+	hansip = function(player)
+		require(script.Parent.Parent.Law.PatroliService).call(player)
+		return { called = true }
+	end,
 	status = function(player)
 		return snapshot(player)
 	end,

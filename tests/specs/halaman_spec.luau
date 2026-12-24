@@ -86,14 +86,23 @@ return function(t)
 			end
 		end)
 
-		t:it("knows only models that a file holds, and keeps coops and washing at houses", function()
+		t:it("has no loose fences along the roads", function()
+			for _, q in things do
+				expect(q.model ~= "pagar_bambu"):toEqual(true)
+			end
+			for _, q in plan.props do
+				expect(q.kind ~= "pagar_bambu"):toEqual(true)
+			end
+		end)
+
+		t:it("knows only models that a file holds, and keeps coops, washing and vegetables at houses", function()
 			local files = ""
-			for _, f in { "village_set", "village_set2", "village_set3", "pohon_variasi", "halaman" } do
+			for _, f in { "village_set", "village_set2", "village_set3", "pohon_variasi", "alam_desa", "halaman" } do
 				files ..= fs.readFile("assets/" .. f .. "/" .. f .. ".glb"):sub(1, 60000)
 			end
 			for _, q in things do
 				expect(files:find('"' .. q.model .. '"', 1, true) ~= nil):toEqual(true)
-				if q.model == "kandang" or q.model == "jemuran_baju" then
+				if table.find({ "kandang", "jemuran_baju", "kebun_kecil", "pot_kaleng" }, q.model) then
 					expect(q.house ~= nil):toEqual(true)
 				end
 			end

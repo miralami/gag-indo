@@ -5,6 +5,7 @@
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).rapikan()  piled imports -> templates in ServerStorage.VillageSet
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).bangun()   rebuilds land, rice, water, yards and trees
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).halaman()  the yard packs alone
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).jalan()    roadsides, yards and wild trees after a new plan
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).tanaman()  swaps every plant for its new model in place
 -- One file changed: import that one again, then rapikan() and the step it belongs to; the others stay as installed.
 
@@ -305,6 +306,11 @@ end
 -- After a new halaman.glb: only the yard packs are set down again.
 function Alam.halaman(sure)
 	Alam.bangun(sure, { "halaman" })
+end
+
+-- After a change of what stands along the roads and in the yards: roadside things, packs and wild trees anew.
+function Alam.jalan(sure)
+	Alam.bangun(sure, { "houses", "street", "halaman", "trees" })
 end
 
 -- After new trees or shrubs: every plant on the map is swapped for its new template where it stands, same turn and

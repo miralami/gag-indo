@@ -148,6 +148,8 @@ def main():
     plan["trees"] = [t for t in plan["trees"] if clear(t["x"], t["z"], C.TREE_R[t["kind"]])]
     plan["props"] = [t for t in plan["props"]
                      if t["kind"] == "halte" or clear(t["x"], t["z"], C.PROP_R[t["kind"]])]
+    # the drawing's loose pieces of bamboo fence stood along the roads and fenced nothing in; house yards have their own
+    plan["props"] = [t for t in plan["props"] if t["kind"] != "pagar_bambu"]
     plan["lamps"] = [t for t in plan["lamps"] if clear(t[0], t[1], 0.5)]
     plan["signs"] = [t for t in plan["signs"] if clear(t["x"], t["z"], 1)]
     print("small things removed", before - sum(len(plan[k]) for k in ("trees", "props", "lamps", "signs")))

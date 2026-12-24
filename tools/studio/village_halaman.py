@@ -1,6 +1,6 @@
 """Yards and roadsides (issue #30, PR 4): what stands in an empty yard, and where along the main roads something is missing.
 
-Used by village_plan_d.py, which writes the result into village_plan_d.luau as `packs`, `yards` and `road_gaps`.
+Used by village_plan_d.py, which writes the result into village_plan_d.luau as `packs` and `yards`.
     python tools/studio/village_halaman.py [out.jpg]   draws the map of packs from that file (needs lune and Pillow)
 """
 import json
@@ -28,12 +28,23 @@ PACKS = {
         {"model": "kandang", "x": -2.4, "z": -0.8, "yaw": 0}, {"model": "ayam_betina", "x": 3.2, "z": 0.6, "yaw": 60},
         {"model": "anak_ayam", "x": 4.6, "z": 2, "yaw": 30}]},
     "pot": {"size": (9, 5), "items": [
-        {"model": "pagar_bambu", "x": 0, "z": -1.8, "yaw": 0}, {"model": "pot_kaleng", "x": 0, "z": 0.8, "yaw": 0, "fallback": "pot_bunga"}]},
+        {"model": "pot_kaleng", "x": 0, "z": 0.8, "yaw": 0, "fallback": "pot_bunga"}, {"model": "semak_b", "x": 0.4, "z": -1.6, "yaw": 30}]},
     "kebun": {"size": (12, 7), "items": [{"model": "kebun_kecil", "x": 0, "z": 0, "yaw": 0, "fallback": "pagar_hidup"}]},
     "liar": {"size": (6, 3), "items": [{"model": "rumput_liar", "x": 0, "z": 0, "yaw": 0, "fallback": "rumpun_semak"}]},
+    # by the road: only what would grow there by itself, and now and then a bench in the shade
+    "semak": {"size": (10, 5), "items": [
+        {"model": "rumpun_semak", "x": -1.2, "z": 0, "yaw": 8}, {"model": "rumput_liar", "x": 4, "z": 0.6, "yaw": 50}]},
+    "bunga": {"size": (10, 5), "items": [
+        {"model": "semak_b", "x": -2.2, "z": -0.2, "yaw": 20}, {"model": "semak_a", "x": 2.4, "z": -0.6, "yaw": 140},
+        {"model": "rumput_liar", "x": 0.6, "z": 1.7, "yaw": 0}]},
+    "rumpun": {"size": (12, 7), "items": [
+        {"model": "pisang_c", "x": -1.6, "z": -0.6, "yaw": 40, "fallback": "pisang2", "h": 8.5}, {"model": "semak_a", "x": 3.6, "z": 0.6, "yaw": 70}]},
+    "teduh": {"size": (12, 7), "items": [
+        {"model": "pohon_kamboja_b", "x": -2.6, "z": -1, "yaw": 25, "fallback": "pohon_kamboja", "h": 8}, {"model": "bangku", "x": 2.6, "z": 1.4, "yaw": 0},
+        {"model": "rumput_liar", "x": 4.4, "z": -1.6, "yaw": 90}]},
 }
 YARD_TURN = ("jemuran", "pot", "kebun", "ayam", "pisang")  # yards, one after another
-ROAD_TURN = ("liar", "kebun", "liar", "pot", "pisang")  # roadsides without a house: no washing and no coop out there
+ROAD_TURN = ("liar", "semak", "liar", "rumpun", "bunga", "liar", "semak", "teduh")  # nothing planted or owned away from a house (2026-12-24)
 # where the yard kit of the drawing stands: -1 left, 1 right of the path, 0 both sides
 KIT_SIDE = {"jemuran": -1, "sumur": 1, "kebun": 0, "peti": -1, "gerobak": 1}
 
@@ -141,7 +152,7 @@ def place(plan, plot_size):
             if key in stuck:
                 continue
             best = None
-            for name in dict.fromkeys((ROAD_TURN[turn % 5], "pot", "liar")):
+            for name in dict.fromkeys((ROAD_TURN[turn % len(ROAD_TURN)], "semak", "liar")):
                 w, d = PACKS[name]["size"]
                 far = min(int((EMPTY - 1 + w / 2) / 2), len(g["points"]) - 1)
                 if len(g["points"]) * 2 < EMPTY * 2:
@@ -150,7 +161,8 @@ def place(plan, plot_size):
                     x, z, nx, nz = g["points"][k]
                     off = g["width"] / 2 + 2.5 + d / 2
                     y = {"pack": name, "x": round(x + nx * off, 1), "z": round(z + nz * off, 1), "yaw": round(math.degrees(math.atan2(-nx, -nz)), 1)}
-                    if free(y):
+                    lonely = name != "teduh" or all(o["pack"] != "teduh" or math.dist((o["x"], o["z"]), (y["x"], y["z"])) > 70 for o in yards)
+                    if lonely and free(y):
                         best = y
                         break
                 if best:
@@ -184,19 +196,20 @@ def draw(plan, path):
         d.ellipse([*at((x - r, z - r)), *at((x + r, z + r))], fill="#8fb070")
     for g in road_gaps(plan, plan["plot"]["size"], []):
         d.line([at((x + nx * (g["width"] / 2 + 2), z + nz * (g["width"] / 2 + 2))) for x, z, nx, nz in g["points"]], fill="#e04030", width=3)
-    color = {"jemuran": "#3a78c8", "pisang": "#2f8a3a", "ayam": "#d08a20", "pot": "#b04a9a", "kebun": "#7a4a20", "liar": "#6aa030"}
+    color = {"jemuran": "#3a78c8", "pisang": "#2f8a3a", "ayam": "#d08a20", "pot": "#b04a9a", "kebun": "#7a4a20", "liar": "#6aa030",
+             "semak": "#1f6b4a", "bunga": "#d06090", "rumpun": "#2fa08a", "teduh": "#5a5ad0"}
     font = ImageFont.truetype("arialbd.ttf", 18)
     for i, y in enumerate(plan["yards"], 1):
         poly(outline(y, 3), color[y["pack"]], "black")
         px, pz = at((y["x"], y["z"]))
         d.text((px, pz), str(i), font=font, fill="white", anchor="mm", stroke_width=2, stroke_fill="black")
-    d.rectangle([10, 10, 330, 240], fill="white", outline="black")
+    d.rectangle([10, 10, 330, 360], fill="white", outline="black")
     for i, (k, c) in enumerate(color.items()):
         n = sum(y["pack"] == k for y in plan["yards"])
         d.rectangle([22, 22 + i * 30, 44, 42 + i * 30], fill=c)
         d.text((54, 32 + i * 30), f"{k}: {n}", font=font, fill="black", anchor="lm")
-    d.line([22, 218, 44, 218], fill="#e04030", width=4)
-    d.text((54, 218), "tepi jalan kosong > 20 stud", font=font, fill="black", anchor="lm")
+    d.line([22, 338, 44, 338], fill="#e04030", width=4)
+    d.text((54, 338), "tepi jalan kosong > 20 stud", font=font, fill="black", anchor="lm")
     im.save(path, quality=85)
 
 

@@ -222,16 +222,18 @@ def blade(name, base, mid, tip, width, material):
     return mesh(name, verts, faces, material)
 
 # ---------------------------------------------------------------- materials
-skin = mat("kulit", (232, 170, 126), 0.54)
+skin = mat("kulit", (232, 178, 142), 0.42)
 _b = next(n for n in skin.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-_b.inputs["Subsurface Weight"].default_value = 0.6
+_b.inputs["Subsurface Weight"].default_value = 0.4
 _b.inputs["Subsurface Scale"].default_value = 0.55
-_b.inputs["Specular IOR Level"].default_value = 0.28
+_b.inputs["Subsurface Radius"].default_value = (1.0, 0.6, 0.45)
+_b.inputs["Specular IOR Level"].default_value = 0.42
 skin_dark = mat("kulit_bayang", (196, 128, 90), 0.5)
 hair = mat("rambut", (34, 26, 24), 0.5)
-felt = mat("peci", (10, 9, 9), 0.8)
+felt = mat("peci", (3, 3, 3), 0.85)
 _b = next(n for n in felt.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-_b.inputs["Sheen Weight"].default_value = 0.85
+_b.inputs["Sheen Weight"].default_value = 0.5
+_b.inputs["Specular IOR Level"].default_value = 0.18
 _b.inputs["Sheen Roughness"].default_value = 0.35
 _b.inputs["Sheen Tint"].default_value = (*lin((150, 120, 100)), 1)
 ink = mat("tinta", (24, 17, 15), 0.4)
@@ -266,8 +268,8 @@ next(n for n in sarung.node_tree.nodes if n.type == "MAPPING").inputs["Rotation"
 def cuff_tex():
     n = 512
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    a = np.zeros((n, n, 3), np.float32) + (222, 150, 46)
-    gold_ = (150, 42, 22)
+    a = np.zeros((n, n, 3), np.float32) + (204, 118, 36)
+    gold_ = (112, 30, 16)
     for i in range(4):
         for j in range(4):
             dx = (xx - i * 128 - (j % 2) * 64 + n / 2) % n - n / 2
@@ -277,7 +279,7 @@ def cuff_tex():
             a[np.abs(d - edge) < 4] = gold_
             a[np.abs(d - edge * 0.55) < 3] = gold_
             a[d < 9] = gold_
-    a[(np.abs((xx + yy) % 48 - 24) < 2) & (a[..., 0] > 180)] = (250, 204, 96)
+    a[(np.abs((xx + yy) % 48 - 24) < 2) & (a[..., 0] > 140)] = (212, 142, 50)
     return image_from("manset_bordir", a)
 
 # ---------------------------------------------------------------- character
@@ -309,7 +311,7 @@ for side, (sh, el, wr) in ARM.items():
     tube("lengan_" + side, path, 1.0, shirt, [1.46, 1.32, 1.22, 1.14, 1.08, 1.06])
     ball("bahu_" + side, sh, (1.34, 1.34, 1.34), shirt)
     brocade = mat("manset", image=cuff_tex(), scale=0.42, rough=0.65)
-    tube("manset_" + side, [wr.lerp(el, 0.6), wr.lerp(el, 0.16)], 1.27, brocade, smooth=False)
+    tube("manset_" + side, [wr.lerp(el, 0.58), wr.lerp(el, 0.2)], 1.23, brocade, smooth=False)
 
 
 trousers = mat("celana", (52, 40, 36), 0.85)
@@ -328,7 +330,7 @@ def NE_at(py):
     return float(np.interp(py, [505, 850, 1000, 1140], [3.6, 3.4, 2.7, 2.3]))
 def bulge(px, py):
     g = lambda cx, cy, rx, ry: math.exp(-(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2))
-    return 0.84 * (g(752, 895, 130, 120) + g(1180, 895, 130, 120)) + 0.46 * g(966, 1094, 190, 38) - 0.12 * g(966, 1048, 190, 22) + 0.1 * g(966, 800, 45, 60)
+    return 1.6 * (g(758, 892, 102, 94) + g(1174, 892, 102, 94)) + 0.66 * g(966, 1094, 185, 36) - 0.17 * g(966, 1046, 190, 22) + 0.1 * g(966, 800, 45, 60)
 
 def half_depth(py):
     return HALF * float(np.interp(py, [505, 560, 990, 1085, 1140], [0.86, 1, 1, 0.8, 0.45]))
@@ -360,6 +362,34 @@ def make_head():
     faces += [tuple(range(n)), tuple(range(rows * n, rows * n + n))[::-1]]
     mesh("kepala", verts, faces, skin)
 make_head()
+def paint_head():
+    o = bpy.data.objects["kepala"]
+    hm = skin.copy()
+    hm.name = "kulit_kepala"
+    mats["kulit_kepala"] = hm
+    o.data.materials[0] = hm
+    nt = hm.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    at, mul = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeVectorMath")
+    at.attribute_name, mul.operation = "warna", "MULTIPLY"
+    mul.inputs[0].default_value = b.inputs["Base Color"].default_value[:3]
+    nt.links.new(at.outputs["Color"], mul.inputs[1])
+    nt.links.new(mul.outputs[0], b.inputs["Base Color"])
+    attr = o.data.color_attributes.new("warna", "FLOAT_COLOR", "POINT")
+    g = lambda px, py, cx, cy, rx, ry: math.exp(-(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2))
+    for v, c in zip(o.data.vertices, attr.data):
+        k = D / (D + v.co.y)
+        px, py = 966 + v.co.x * 100 * k, HORIZON_PY - (v.co.z - HZ) * 100 * k
+        front = 1.0 if v.co.y < 0.8 else 0.0
+        under = front * (g(px, py, 752, 992, 118, 40) + g(px, py, 1180, 992, 118, 40))
+        chin = front * g(px, py, 966, 1052, 170, 17)
+        blush = front * (g(px, py, 745, 905, 90, 75) + g(px, py, 1187, 905, 90, 75))
+        shine = front * (g(px, py, 728, 862, 40, 32) + g(px, py, 1152, 858, 40, 32))
+        red = (1 - 0.03 * under - 0.08 * chin) * (1 + 0.14 * shine)
+        green = (1 - 0.08 * under - 0.14 * chin - 0.08 * blush) * (1 + 0.17 * shine)
+        blue = (1 - 0.1 * under - 0.16 * chin - 0.08 * blush) * (1 + 0.19 * shine)
+        c.color = (red, green, blue, 1)
+paint_head()
 
 for side, pts in (("kiri", [(592, 540), (690, 500), (672, 640), (632, 702), (630, 802), (608, 798), (590, 650)]),
                   ("kanan", [(1240, 500), (1340, 545), (1338, 680), (1322, 802), (1300, 800), (1296, 690), (1256, 610)])):
@@ -370,8 +400,8 @@ def peci():
     ring = lambda py, hw, yf, cx: [P(cx - hw, py + 8, -0.7), P(cx - hw * 0.55, py, yf), P(cx, py - 6, yf - 0.55),
                                    P(cx + hw * 0.55, py, yf), P(cx + hw, py + 8, -0.7),
                                    P(cx + hw * 0.6, py - 10, 3.0), P(cx - hw * 0.6, py - 10, 3.0)]
-    rings_ = [ring(545, 382, -1.45, 966), ring(350, 372, -1.4, 965), ring(228, 360, -1.35, 964),
-              ring(166, 340, -1.28, 964), ring(130, 312, -1.18, 964), ring(108, 268, -1.02, 964), ring(96, 196, -0.8, 964)]
+    rings_ = [ring(545, 382, -1.45, 966), ring(370, 372, -1.4, 965), ring(264, 356, -1.35, 964),
+              ring(204, 332, -1.28, 964), ring(166, 296, -1.18, 964), ring(142, 240, -1.0, 964), ring(132, 156, -0.8, 964)]
     lo = rings_[0]
     lo[0], lo[4] = P(588, 578, -0.7), P(1346, 578, -0.7)
     lo[1], lo[3] = P(690, 520, -1.45), P(1245, 524, -1.45)
@@ -394,17 +424,28 @@ for n, cx in (("kiri", 862), ("kanan", 1074)):
     slab("mata_" + n, [(cx + 43 * math.cos(a), 714 + 50 * math.sin(a)) for a in np.linspace(0, math.pi, 16)],
          min(surf(cx + dx, py) for dx in (-40, 0, 40) for py in (714, 740, 764)) - 0.22, 0.16, eye, 0.03)
     stroke("kelopak_" + n, [(cx - 66, 714), (cx, 708), (cx + 62, 712)], F, 20, ink, [0.3, 1, 0.8])
-    stroke("kantung_" + n, [(cx - 38, 792), (cx, 800), (cx + 38, 791)], F, 6, skin_dark, [0.2, 1, 0.2])
 stroke("mulut", [(835, 936), (900, 956), (1000, 954), (1075, 922), (1128, 868)], F, 17, ink, [0.3, 1, 1, 0.9, 0.7])
 stroke("sudut_mulut", [(1106, 854), (1136, 872), (1146, 900)], F, 10, ink, [0.5, 1, 0.3])
 stroke("dagu_lipat", [(850, 1078), (966, 1096), (1085, 1074)], F, 9, skin_dark, [0.1, 1, 0.1])
 stroke("kerut", [(975, 590), (985, 625), (1002, 642)], F, 9, skin_dark, [0.3, 1, 0.4])
-stroke("kumis_kiri", [(950, 878), (893, 881), (838, 910)], F, 30, hair, [0.45, 1.15, 0.12])
-stroke("kumis_kanan", [(984, 873), (1042, 866), (1096, 879)], F, 28, hair, [0.45, 1.15, 0.12])
+for side, a, b, c in (("kiri", (952, 878), (893, 878), (836, 911)), ("kanan", (982, 873), (1042, 864), (1098, 880))):
+    stroke("kumis_%s" % side, [a, b, c], F, 13, hair, [0.4, 1.0, 0.1])
+    for i in range(130):
+        t = random.random()
+        cx_ = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * b[0] + t * t * c[0]
+        cy_ = (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * b[1] + t * t * c[1]
+        wide = 17 * math.sin(math.pi * min(0.95, 0.2 + 0.8 * t))
+        x0, y0 = cx_ + random.uniform(-4, 4), cy_ + random.uniform(-wide, wide * 0.5)
+        out = -1 if side == "kiri" else 1
+        stroke("kumis_%s_%d" % (side, i), [(x0, y0), (x0 + out * random.uniform(8, 17), y0 + random.uniform(6, 17))], F, 4.2,
+               hair, [1, 0.25])
 
 slab("plaket", [(942, 1400), (1008, 1400), (1028, 2000), (955, 2000)], -0.32, 0.3, shirt, 0.08)
-for py in (1416, 1520):
-    ball("kancing_%d" % py, P(982, py, -0.5), (0.34, 0.2, 0.34), mat("kancing_tua", (70, 32, 16), 0.18))
+for py in (1428,):
+    ball("kancing_%d" % py, P(968, py, -0.95), (0.26, 0.17, 0.26), mat("kancing_tua", (118, 62, 28), 0.2))
+for side, x in (("kiri", 930), ("kanan", 1006)):
+    stroke("lipit_plaket_" + side, [(968 + (x - 968) * 0.5, 1372), (x, 1450), (x + 4, 1600)], -0.6, 12,
+           mat("lis_plaket", (206, 132, 48), 0.55), [0.4, 1, 1])
 for n, pix in (("kiri", [(736, 1150), (756, 1262), (840, 1352), (968, 1372)]),
                ("kanan", [(968, 1372), (1076, 1392), (1160, 1290), (1215, 1148)])):
     stroke("kerah_lis_" + n, pix, -0.5, 9, mat("lis_kerah", (190, 128, 54), 0.6))
@@ -415,6 +456,10 @@ for i, (pix, y, w) in enumerate((
         ([(1530, 1780), (1330, 1930), (1060, 2070), (760, 2200), (560, 2300)], -0.75, 130),
         ([(1540, 1920), (1360, 2070), (1100, 2190), (840, 2300)], -0.6, 110))):
     stroke("sarung_gelung_%d" % i, pix, y + (0.34 if i % 2 else -0.12), w * 1.26, sarung, [0.6] + [1] * (len(pix) - 2) + [0.55])
+
+for i, (pix, w) in enumerate((([(800, 2140), (640, 2085), (520, 1985), (478, 1875)], 92),
+                               ([(860, 2230), (660, 2185), (520, 2095), (450, 1985)], 74))):
+    stroke("sarung_pinggang_%d" % i, pix, -0.7, w, sarung, [0.7, 1, 0.9, 0.5])
 
 group("Tangan")
 def loft(verts, faces, path, half_a, half_b, axis, expo, cap=0.9, n=28):
@@ -497,8 +542,8 @@ def diamond():
     f += [((i + 1) % n, i, 3 * n) for i in range(n)]
     o = mesh("berlian", v, f, gem, smooth=False)
     facets = [mat("facet_%d" % k, rgb, 0.02, met, emit=e) for k, (rgb, met, e) in enumerate(
-        [((255, 255, 255), 1.0, 0.22), ((206, 150, 84), 1.0, 0.0), ((104, 112, 132), 1.0, 0.05),
-         ((168, 190, 218), 1.0, 0.0)])]
+        [((255, 255, 255), 1.0, 1.3), ((246, 246, 250), 1.0, 0.25), ((96, 98, 108), 1.0, 0.0),
+         ((232, 238, 248), 1.0, 0.7)])]
     for m in facets:
         o.data.materials.append(m)
     for poly_ in o.data.polygons:
@@ -512,11 +557,11 @@ bpy.context.view_layer.update()
 _f, _t, _point = grip_frame((850, 1565), 24)
 _c = _point(6, 0.44)
 _n = Vector((_f.x * math.sin(math.radians(20)), -math.cos(math.radians(20)), _f.z * math.sin(math.radians(20)))).normalized()
-tube("cincin", [_c + _t * math.copysign(abs(math.cos(x)) ** 0.75, math.cos(x)) * 0.48
-                + _n * math.copysign(abs(math.sin(x)) ** 0.75, math.sin(x)) * 0.47
-                for x in np.linspace(0, 2 * math.pi, 33)], 0.1, gold, smooth=False)
-_new = _c + _n * 0.62
-_m = Matrix.Translation(_new) @ Matrix.Scale(0.82, 4) @ Matrix.Translation(-P(834, 1614, -3.9))
+tube("cincin", [_c + _t * math.copysign(abs(math.cos(x)) ** 0.75, math.cos(x)) * 0.55
+                + _n * math.copysign(abs(math.sin(x)) ** 0.75, math.sin(x)) * 0.58
+                for x in np.linspace(0, 2 * math.pi, 33)], 0.17, gold, smooth=False)
+_new = _c + _n * 0.8
+_m = Matrix.Translation(_new) @ Matrix.Scale(0.74, 4) @ Matrix.Translation(-P(834, 1614, -3.9))
 for _o in list(col.objects):
     if _o.name.startswith(("berlian", "bezel", "cakar", "kilat")):
         _o.matrix_world = _m @ _o.matrix_world
@@ -609,7 +654,8 @@ dirt = mat("pematang", image=noise_tex("tanah_t", (142, 104, 62), (104, 74, 44))
 group("Kerbau")
 hide = mat("kerbau", (96, 88, 86), 0.5)
 cloth_bump(hide, 0.55)
-hide_l = mat("kerbau_moncong", (78, 62, 62), 0.2)
+hide_l = mat("kerbau_moncong", (78, 62, 62), 0.11)
+next(n for n in hide_l.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Coat Weight"].default_value = 0.6
 horn = mat("tanduk", (112, 100, 88), 0.5)
 inner = mat("kuping_dalam", (132, 98, 96), 0.7)
 white = mat("sklera", (246, 240, 224), 0.35, emit=0.22)
@@ -794,7 +840,7 @@ low = [rice_proto("padi_rendah_%d" % i, 18, 0.042, 0.42, 3 if i < 2 else 0) for 
 # ---- paddy parcels with dikes, planted all round
 DIKE_X, DIKE_Y = (-17.0, -7.5, 12.5, 24.0), (3.3, 11.5, 24.0, 47.0, 68.0, 95.0)
 TERRACE = (-10.5, 58.0, 8.5, 9.0)
-TOP_Z = 0.75
+TOP_Z = 0.55
 
 def in_terrace(x, y, grow=1.0):
     cx, cy, rx, ry = TERRACE
@@ -957,7 +1003,7 @@ def palm_to(tag, x, y, crown_z, rot):
         Vector((x - 1.5 * k * math.cos(rot), y - 1.5 * k * math.sin(rot), ground_z(x, y))), k, rot)
 
 # the palms that show in the icon
-for i, (u, v, d) in enumerate(((140, 290, 72), (385, 400, 84), (575, 540, 92), (60, 470, 105), (1440, 390, 60),
+for i, (u, v, d) in enumerate(((140, 290, 72), (60, 470, 105), (1440, 390, 60),
                                (1660, 200, 56), (1905, 300, 50), (1300, 560, 98))):
     p = wm(u, v, d)
     palm_to(str(i), p.x, p.y, p.z, rnd(0, 6.283))
@@ -972,7 +1018,7 @@ placed = 0
 while placed < 110:
     a, rad = rnd(0, 6.283), rnd(30, 170)
     x, y = rad * math.cos(a), 20 + rad * math.sin(a)
-    if in_view(x, y) or in_terrace(x, y, 1.3):
+    if in_view(x, y) or in_terrace(x, y, 1.3) or (y > 0 and -0.14 < x / (y + 4) < 0.11):
         continue
     palm_to("acak_%d" % placed, x, y, ground_z(x, y) + rnd(6, 13), rnd(0, 6.283))
     if placed % 3 == 0:
@@ -1064,13 +1110,28 @@ def house(tag, pos, yaw, k):
     bx("kusen", (-1.0, -D - 0.12, F + 2.0), (2.1, 0.12, 4.1), wood)
     for n_, (x, y, turn) in enumerate(((2.0, -D - 0.16, 0), (-2.0, D + 0.16, 0), (2.0, D + 0.16, 0), (W + 0.16, -1.8, 1),
                                        (W + 0.16, 2.4, 1), (-W - 0.16, 0.4, 1))):
-        size = (0.14, 1.7, 1.8) if turn else (1.7, 0.14, 1.8)
+        size = (0.14, 1.45, 1.5) if turn else (1.45, 0.14, 1.5)
         bx("jendela_%d" % n_, (x, y, F + 2.5), size, wood_d)
-        frame = (0.1, 2.05, 2.15) if turn else (2.05, 0.1, 2.15)
+        frame = (0.1, 1.85, 1.9) if turn else (1.85, 0.1, 1.9)
         bx("bingkai_%d" % n_, (x - (0.05 * np.sign(x) if turn else 0), y - (0 if turn else 0.05 * np.sign(y)), F + 2.5), frame,
            wood)
         if turn and x > 0:
             bx("daun_jendela_%d" % n_, (x + 0.55, y, F + 2.9), (0.12, 1.75, 1.8), wood, (0, -0.7, 0))
+        out_x, out_y = (np.sign(x) * 0.1, 0) if turn else (0, np.sign(y) * 0.1)
+        for k_ in (-0.45, 0, 0.45):
+            a_ = (x + out_x + (0 if turn else k_), y + out_y + (k_ if turn else 0))
+            pole("jeruji_jendela_%d_%d" % (n_, int(k_ * 10)), (*a_, F + 1.75), (*a_, F + 3.25), 0.055, wood)
+        e_ = (0, 0.95) if turn else (0.95, 0)
+        for dz in (1.5, 3.5):
+            pole("ambang_%d_%d" % (n_, int(dz)), (x + out_x - e_[0], y + out_y - e_[1], F + dz),
+                 (x + out_x + e_[0], y + out_y + e_[1], F + dz), 0.11, wood_d)
+    for s_ in (-1, 1):
+        for i_, y in enumerate((-3.4, -0.2, 1.1, 3.9)):
+            pole("bilah_sisi_%d_%d" % (s_, i_), (s_ * (W + 0.17), y, F), (s_ * (W + 0.17), y, T), 0.075, wood)
+        for z in (F + 1.35, F + 3.75):
+            pole("palang_sisi_%d_%d" % (s_, int(z)), (s_ * (W + 0.16), -D, z), (s_ * (W + 0.16), D, z), 0.07, wood)
+        for y in (-D - 0.17, D + 0.17):
+            pole("bilah_muka_%d_%d" % (s_, int(y)), (s_ * 3.3, y, F), (s_ * 3.3, y, T), 0.075, wood)
     for y in (-D, D):
         verts = [Vector((-W, y - 0.1, T)), Vector((W, y - 0.1, T)), Vector((0, y - 0.1, R - 0.35))]
         verts += [v + Vector((0, 0.2, 0)) for v in verts]
@@ -1118,7 +1179,7 @@ def house(tag, pos, yaw, k):
 house("Rumah", Vector((6.1, 36.0, ground_z(6.1, 36.0))), math.radians(-32), 0.46)
 house("RumahKiri", Vector((-27.0, 20.0, ground_z(-27.0, 20.0))), math.radians(70), 0.42)
 house("RumahKanan", Vector((29.0, 13.0, ground_z(29.0, 13.0))), math.radians(-105), 0.42)
-house("Gubuk", Vector((-10.2, 57.0, TOP_Z)), math.radians(18), 0.26)
+house("Gubuk", Vector((-10.2, 57.0, TOP_Z)), math.radians(18), 0.19)
 
 group("Latar_Desa")
 def fence(name, pts):
@@ -1241,6 +1302,7 @@ _rig.scale, _rig.location = (K, K, K), (0, 0, 18.0 * K)
 # shader distances are in world units, so they shrink with the models
 _b_ = next(n for n in mats["kulit"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 _b_.inputs["Subsurface Scale"].default_value *= K
+next(n for n in mats["kulit_kepala"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Subsurface Scale"].default_value *= K
 for _n, _k in (("batik", K), ("sarung", K), ("kerbau", BUFFALO)):
     for _node in mats[_n].node_tree.nodes:
         if _node.type == "BUMP":
@@ -1264,22 +1326,38 @@ def add_ao(name, distance, floor):
     nt.links.new(ao.outputs["AO"], mr.inputs["Value"])
     nt.links.new(mr.outputs["Result"], scale_.inputs["Scale"])
     nt.links.new(scale_.outputs[0], sock)
-for _name, _d, _f in (("kulit", 1.1, 0.68), ("batik", 1.0, 0.68), ("sarung", 1.0, 0.62), ("gabah", 1.0, 0.55),
+for _name, _d, _f in (("kulit_kepala", 0.8, 0.88), ("kulit", 1.1, 0.68), ("batik", 1.0, 0.68), ("sarung", 1.0, 0.62), ("gabah", 1.0, 0.55),
                       ("gabah_tua", 1.0, 0.5), ("gabah_muda", 1.0, 0.6), ("jerami", 0.7, 0.55), ("daun_kering", 0.8, 0.4),
                       ("tali", 0.6, 0.35), ("kerbau", 1.4, 0.6)):
     add_ao(_name, _d, _f)
 
 def add_mist(m, near, far_, amount):
+    """Distance haze in the shader, so it holds from any angle: blue-grey, warm and thicker towards the sun."""
     nt = m.node_tree
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    cd, mr, em, mix = (nt.nodes.new(t) for t in ("ShaderNodeCameraData", "ShaderNodeMapRange", "ShaderNodeEmission",
-                                                 "ShaderNodeMixShader"))
+    cd, mr, em, mix, geo, dot_, pw_, col_, boost, fac = (nt.nodes.new(t) for t in (
+        "ShaderNodeCameraData", "ShaderNodeMapRange", "ShaderNodeEmission", "ShaderNodeMixShader", "ShaderNodeNewGeometry",
+        "ShaderNodeVectorMath", "ShaderNodeMath", "ShaderNodeMix", "ShaderNodeMath", "ShaderNodeMath"))
     mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = near, far_
     mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 0.0, amount
-    em.inputs["Color"].default_value = (*lin((176, 208, 224)), 1)
+    dot_.operation, pw_.operation, boost.operation, fac.operation = "DOT_PRODUCT", "POWER", "MULTIPLY_ADD", "MULTIPLY"
+    dot_.inputs[1].default_value = -Vector((-12.0, 60.0, 6.8)).normalized()
+    pw_.inputs[1].default_value, pw_.use_clamp = 24, True
+    boost.inputs[1].default_value, boost.inputs[2].default_value = 0.55, 1.0
+    fac.use_clamp = True
+    col_.data_type = "RGBA"
+    col_.inputs[6].default_value = (*lin((180, 208, 218)), 1)
+    col_.inputs[7].default_value = (*lin((246, 226, 178)), 1)
+    nt.links.new(geo.outputs["Incoming"], dot_.inputs[0])
+    nt.links.new(dot_.outputs["Value"], pw_.inputs[0])
+    nt.links.new(pw_.outputs[0], col_.inputs[0])
+    nt.links.new(col_.outputs[2], em.inputs["Color"])
+    nt.links.new(pw_.outputs[0], boost.inputs[0])
     nt.links.new(cd.outputs["View Distance"], mr.inputs["Value"])
-    nt.links.new(mr.outputs["Result"], mix.inputs["Fac"])
+    nt.links.new(mr.outputs["Result"], fac.inputs[0])
+    nt.links.new(boost.outputs[0], fac.inputs[1])
+    nt.links.new(fac.outputs[0], mix.inputs["Fac"])
     nt.links.new(b.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
@@ -1287,7 +1365,7 @@ for _name in ("tanah_sawah", "sawah_daun", "sawah_daun2", "sawah_daun3", "sawah_
               "teras_kuning", "teras_tebing", "batang_kelapa", "ruas", "daun", "daun_muda", "kelapa", "daun_pisang",
               "rimbun", "rimbun_muda", "bukit", "anyaman", "kayu", "kayu_tua", "genteng", "genteng_tua", "pagar_bambu",
               "halaman", "batu", "pematang"):
-    add_mist(mats[_name], 45.0, 300.0, 0.7)
+    add_mist(mats[_name], 28.0, 250.0, 0.55)
 
 # ---------------------------------------------------------------- camera, sky, light
 group("Kamera_Lampu")
@@ -1299,10 +1377,18 @@ cam.shift_y = -(966 - 470) / 1932
 cam.clip_end = 2000
 cam.dof.use_dof = True
 cam.dof.focus_distance = CAM_D - 0.15
-cam.dof.aperture_fstop = 11.0
+cam.dof.aperture_fstop = 24.0
 co = obj("kamera_icon", cam)
 co.location, co.rotation_euler = (0, -CAM_D, CAM_H), (math.radians(90), 0, 0)
 scene.camera = co
+only_head = bpy.data.collections.new("hanya_kepala")
+only_head.objects.link(bpy.data.objects["kepala"])
+_l = bpy.data.lights.new("kilau_pipi", "AREA")
+_l.energy, _l.size, _l.color = 7.0, 0.3, (1.0, 0.94, 0.86)
+_o = obj("kilau_pipi", _l)
+_o.location = Vector((-0.85, -1.25, 1.95))
+_o.rotation_euler = (_o.location - Vector((-0.08, -0.1, 1.27))).to_track_quat("Z", "Y").to_euler()
+_o.light_linking.receiver_collection = only_head
 
 world = bpy.data.worlds.new("langit")
 scene.world = world
@@ -1315,10 +1401,10 @@ ramp = nt.nodes.new("ShaderNodeValToRGB")
 nt.links.new(tc.outputs["Generated"], sep.inputs[0])
 nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
 els = ramp.color_ramp.elements
-els[0].position, els[0].color = 0.0, (*lin((170, 212, 244)), 1)
+els[0].position, els[0].color = 0.0, (*lin((158, 204, 242)), 1)
 els[1].position, els[1].color = 0.045, (*lin((108, 176, 238)), 1)
 e = els.new(0.11)
-e.color = (*lin((62, 134, 224)), 1)
+e.color = (*lin((92, 152, 228)), 1)
 tc2, mp_, noise_, cr, mx = (nt.nodes.new(t) for t in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise",
                                                     "ShaderNodeValToRGB", "ShaderNodeMix"))
 mx.data_type = "RGBA"
@@ -1326,7 +1412,7 @@ mp_.inputs["Scale"].default_value = (5, 5, 16)
 noise_.inputs["Scale"].default_value = 1.0
 noise_.inputs["Detail"].default_value = 9
 noise_.inputs["Roughness"].default_value = 0.68
-cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.5, 0.74
+cr.color_ramp.elements[0].position, cr.color_ramp.elements[1].position = 0.56, 0.92
 nt.links.new(tc2.outputs["Generated"], mp_.inputs["Vector"])
 nt.links.new(mp_.outputs["Vector"], noise_.inputs["Vector"])
 nt.links.new(noise_.outputs["Fac"], cr.inputs["Fac"])
@@ -1338,11 +1424,11 @@ dot_, pw_, pw2_, sc_, add_ = (nt.nodes.new(t) for t in ("ShaderNodeVectorMath", 
                                                   "ShaderNodeVectorMath", "ShaderNodeVectorMath"))
 dot_.operation, pw_.operation, pw2_.operation, sc_.operation, add_.operation = "DOT_PRODUCT", "POWER", "POWER", "SCALE", "ADD"
 dot_.inputs[1].default_value = dirn
-pw_.inputs[1].default_value = 22
+pw_.inputs[1].default_value = 40
 pw_.use_clamp = True
 nt.links.new(tc2.outputs["Generated"], dot_.inputs[0])
 nt.links.new(dot_.outputs["Value"], pw_.inputs[0])
-sc_.inputs[0].default_value = (1.0, 0.82, 0.52)
+sc_.inputs[0].default_value = (1.25, 0.95, 0.52)
 nt.links.new(pw_.outputs[0], sc_.inputs["Scale"])
 nt.links.new(mx.outputs[2], add_.inputs[0])
 nt.links.new(sc_.outputs[0], add_.inputs[1])
@@ -1355,7 +1441,7 @@ def sun(name, direction, energy, colour, angle=8):
     o = obj(name, l)
     o.rotation_euler = Vector(direction).to_track_quat("Z", "Y").to_euler()
 sun("matahari", (-0.7, -0.5, 0.5), 3.1, (1.0, 0.8, 0.56), 12)
-sun("isi", (0.5, -0.82, 0.2), 1.4, (0.86, 0.9, 1.0), 40)
+sun("isi", (0.5, -0.82, 0.2), 1.15, (0.86, 0.9, 1.0), 40)
 sun("tepi", (-0.6, 0.55, 0.55), 4.0, (1.0, 0.72, 0.36), 4)
 sun("tepi_kerbau", (-0.85, 0.45, 0.3), 13.0, (1.0, 0.66, 0.28), 3)
 bpy.data.objects["tepi_kerbau"].light_linking.receiver_collection = bpy.data.collections["Kerbau"]
@@ -1409,7 +1495,7 @@ def bloom(path):
     dx_, dy_ = xx_ + 0.02 * w, yy_ - 1.04 * h
     ang = np.arctan2(dy_, dx_)
     rays = np.clip(np.sin(ang * 29) * 0.6 + np.sin(ang * 17 + 1.3) * 0.6, 0, 1)
-    rays = rays * np.exp(-np.hypot(dx_, dy_) / (0.42 * w)) * 0.2
+    rays = rays * np.exp(-np.hypot(dx_, dy_) / (0.45 * w)) * 0.2
     a[..., :3] = 1 - (1 - a[..., :3]) * (1 - rays[..., None] * np.array((1.0, 0.86, 0.56), np.float32))
     img.pixels.foreach_set(a.ravel())
     img.filepath_raw, img.file_format = path, "PNG"

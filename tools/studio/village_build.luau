@@ -724,7 +724,11 @@ function Builder.new(plan)
 		g.Name = "Lapak_" .. id
 		for _, d in hubModel("pasar"):GetDescendants() do
 			if d:IsA("MeshPart") and d.Name:find("Stall_" .. id .. "_", 1, true) then
-				d:Clone().Parent = g
+				local c = d:Clone()
+				if c:GetAttribute("Tersimpan") then -- put away in the market itself, see marketInside
+					c.Transparency, c.CanCollide = 0, true
+				end
+				c.Parent = g
 			end
 		end
 		local lo, hi = bounds(g)
@@ -803,6 +807,337 @@ function Builder.new(plan)
 		signText(parent, text, hubFrame(key) * CFrame.new(m:GetAttribute("Sign_" .. name)), size.X, size.Y, nil, ink)
 	end
 
+	local function shopsReady()
+		local set = ServerStorage:FindFirstChild("VillageSet")
+		for _, s in plan.shops or {} do
+			for _, name in { "ruko_" .. s.name, "isi_" .. s.name, s.door ~= "" and s.door or nil } do
+				if not (set and set:FindFirstChild(name)) then
+					return false
+				end
+			end
+		end
+		return plan.shops ~= nil and set:FindFirstChild("atap_los") ~= nil and set:FindFirstChild("atap_terang") ~= nil
+	end
+
+	-- Under the roof: one slab of smooth cement, the tarp stalls, food carts and tables. The first stalls and loose things of the
+	-- market only turn invisible, because stall() still copies them for the warung and the alleys.
+	-- Its loose baskets, jars and crates and its own grey back wall go too: assets/pasar_muka has a plastered wall behind it.
+	local PUT_AWAY = { "^Stall_", "^Env_", "^Ground_Path", "^Props_", "^Wall_" }
+
+	local function putAway(name)
+		for _, start in PUT_AWAY do
+			if name:find(start) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function marketInside(k, pf)
+		for _, s in plan.market_stalls or {} do
+			if not ServerStorage.VillageSet:FindFirstChild(s.name) then
+				return "stalls not installed: " .. s.name
+			end
+		end
+		local ground
+		for _, d in hubModel("pasar"):GetDescendants() do
+			if d:IsA("BasePart") then
+				if d.Name:find("^Ground_Dirt") then
+					ground = d
+				elseif putAway(d.Name) then
+					d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = 1, false, false, false, false
+					d:SetAttribute("Tersimpan", true)
+				end
+			end
+		end
+		-- the market stands on a slab of its own, about a stud over the village's ground
+		local top = 1.07
+		if ground then
+			local cf, half = ground.CFrame, ground.Size / 2
+			top = cf.Y
+				+ math.abs(cf.RightVector.Y) * half.X
+				+ math.abs(cf.UpVector.Y) * half.Y
+				+ math.abs(cf.LookVector.Y) * half.Z
+				- pf.Y
+		end
+		top += 0.08
+		part(
+			k,
+			"LantaiSemen",
+			Vector3.new(95.6, 1, 80),
+			pf * CFrame.new(0, top - 0.5, -0.4),
+			M.Concrete,
+			Color3.fromRGB(186, 184, 176)
+		)
+		for _, s in plan.market_stalls do
+			local cf = pf * CFrame.new(s.x, top + (s.y or 0), s.z) * CFrame.Angles(0, math.rad(s.yaw), 0)
+			local m = tpl(s.name):Clone()
+			anchorAll(m)
+			m:PivotTo(cf)
+			m:SetAttribute("Lapis", "dalam") -- client/World/MarketLod leaves it out from afar
+			m.Parent = k
+			if s.sign ~= "" then -- the blank board of assets/pasar_dalam
+				signText(k, s.sign, cf * CFrame.new(0, 8.95, 5.9), 4.9, 1, nil, Color3.fromRGB(45, 35, 28))
+			end
+		end
+		return "cement floor, stalls " .. #plan.market_stalls
+	end
+
+	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
+	-- already; the other three wait behind a rolling door for their feature.
+	-- The front of the market: four closed shops of assets/pasar_muka, in place of the open passages of the first model.
+	-- Text, then x, y, z of its cloth in the market's frame, w, h; true: a light cloth, so dark letters.
+	local FRONT_MODELS = { "pasar_muka_1", "pasar_muka_2", "pasar_muka_3", "pasar_belakang", "pasar_isi_depan" }
+	local FRONT_SIGNS = {
+		{ "FOTOKOPI", -45.4, 14.95, 51.7, 6, 1.7, true },
+		{ "JAJANAN PASAR", -28.6, 14.95, 51.7, 6, 1.7 },
+		{ "PULSA & TOKEN", 28.6, 14.95, 51.7, 6, 1.7, true },
+		{ "TUKANG CUKUR", 45.4, 14.95, 51.7, 6, 1.7 },
+	}
+
+	local function frontReady()
+		local set = ServerStorage:FindFirstChild("VillageSet")
+		return set ~= nil and set:FindFirstChild("pasar_isi_depan") ~= nil
+	end
+
+	local function marketFront(k, pf)
+		for _, name in FRONT_MODELS do
+			local m = tpl(name):Clone()
+			anchorAll(m)
+			m:PivotTo(pf)
+			m.Parent = k
+		end
+		for _, b in FRONT_SIGNS do
+			local ink = b[7] and Color3.fromRGB(58, 34, 24) or nil
+			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)
+		end
+		for _, x in { -41.3, -24.4, 24.4, 41.3 } do -- one lamp in each shop, for the evening
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.7, 0.7, 0.7),
+				pf * CFrame.new(x, 12.3, 46.5),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+		end
+	end
+
+	-- The yard behind the market (assets/halaman_pasar): loading dock with its truck, motorbike parking, rubbish bin.
+	local function marketYard(k)
+		local yard, set = plan.market_yard, ServerStorage.VillageSet
+		for _, m in yard and yard.models or {} do
+			if not set:FindFirstChild(m.name) then
+				return "yard not installed: " .. m.name
+			end
+		end
+		if not yard then
+			return "no yard in this plan"
+		end
+		local top = GROUND + 0.4 -- the paving stones of the terrain come up through a lower slab
+		-- plants of an earlier plan that would stand on the cement or lean over it (a bamboo clump is 4 wide); the step "trees" follows the new plan by itself
+		local plants = map.Desa:FindFirstChild("Pohon")
+		for _, d in plants and plants:GetChildren() or {} do
+			local at3 = d:IsA("PVInstance") and d:GetPivot().Position
+			for _, s in yard.slabs do
+				if at3 and at3.X > s[1] - 4 and at3.X < s[2] + 4 and at3.Z > s[3] and at3.Z < s[4] + 4 then
+					d:Destroy()
+					break
+				end
+			end
+		end
+		for _, s in yard.slabs do
+			part(
+				k,
+				"SemenHalaman",
+				Vector3.new(s[2] - s[1], 1, s[4] - s[3]),
+				CFrame.new((s[1] + s[2]) / 2, top - 0.5, (s[3] + s[4]) / 2),
+				M.Concrete,
+				Color3.fromRGB(176, 174, 166)
+			)
+		end
+		for _, m in yard.models do
+			place(tpl(m.name), k, m.x, m.z, m.yaw, nil, top)
+			if m.sign ~= "" then
+				local c = m.sign_at
+				local cf = yawFrame(m.x, m.z, m.yaw, top) * CFrame.new(c[1], c[2], c[3])
+				-- one that leans is the sticker on the truck's dark windshield: white letters
+				local ink = c[6] ~= 0 and Color3.new(1, 1, 1) or Color3.fromRGB(45, 35, 28)
+				signText(k, m.sign, cf * CFrame.Angles(-math.rad(c[6]), 0, 0), c[4], c[5], 0.05, ink)
+			end
+		end
+		for _, q in yard.motors do
+			place(tpl("motor_bebek"), k, q.x, q.z, q.yaw, 5.7, top)
+		end
+		for _, l in yard.lamps do
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.7, 0.7, 0.7),
+				CFrame.new(l[1], top + l[2] - 0.2, l[3]),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+		end
+		return "yard " .. #yard.models .. ", motorbikes " .. #yard.motors
+	end
+
+	-- Every .glb brings its own copy of the two atlases of the market (the same picture, byte for byte). All meshes wear the
+	-- first copy, so a phone holds each picture once.
+	local ATLASES = {
+		{ "^pasar_muka_", "^pasar_belakang", "^ruko_", "^atap_", "^pintu_" },
+		{
+			"^isi_",
+			"^pasar_isi_depan",
+			"^lapak_",
+			"^lampu_gantung",
+			"^bongkar_muat",
+			"^truk_sayur",
+			"^parkir_pasar",
+			"^bak_sampah",
+			"^gerobak_dorong",
+		},
+	}
+
+	local function shareAtlases(k)
+		local changed = 0
+		for _, names in ATLASES do
+			local first, look
+			for _, m in k:GetChildren() do
+				local ours = false
+				for _, start in names do
+					ours = ours or m.Name:find(start) ~= nil
+				end
+				for _, d in ours and m:GetDescendants() or {} do
+					local own = d:IsA("MeshPart") and d:FindFirstChildWhichIsA("SurfaceAppearance")
+					if d:IsA("MeshPart") and not first then
+						if own or d.TextureID ~= "" then
+							first, look = d, own
+						end
+					elseif d:IsA("MeshPart") then
+						if own then
+							own:Destroy()
+						end
+						d.TextureID = first.TextureID
+						if look then
+							look:Clone().Parent = d
+						end
+						changed += 1
+					end
+				end
+			end
+		end
+		return changed
+	end
+
+	-- The whole market as one light mesh (assets/pasar_jauh), unseen until client/World/MarketLod shows it from afar.
+	local function marketFar(k, pf)
+		local set = ServerStorage.VillageSet
+		if not (frontReady() and set:FindFirstChild("truk_sayur") and set:FindFirstChild("pasar_jauh")) then
+			return "far version not installed"
+		end
+		local m = tpl("pasar_jauh"):Clone()
+		anchorAll(m)
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = 1, false, false, false, false
+			end
+		end
+		m:PivotTo(pf)
+		m:SetAttribute("Lapis", "jauh")
+		m.Parent = k
+		return "far version ready"
+	end
+
+	function steps.pasar()
+		if not shopsReady() then
+			return "ruko_samping not installed, the old sides stay"
+		end
+		local k = desa("RukoPasar")
+		local pf = hubFrame("pasar")
+		k:SetAttribute("Bingkai", pf) -- the market's frame, for client/World/MarketLod
+		local old = map.Desa:FindFirstChild("Hub")
+		for _, d in old and old:GetChildren() or {} do
+			local at3 = d:IsA("BasePart") and pf:PointToObjectSpace(d.Position)
+			-- the plaster, the wooden rail and the name boards that belonged to the flat sides
+			if d.Name == "pasar_samping" or at3 and math.abs(math.abs(at3.X) - 49) < 3 and math.abs(at3.Z) < 41 then
+				d:Destroy()
+			end
+		end
+		if frontReady() then
+			for _, d in old and old:GetChildren() or {} do -- the first front, and the four names over its shops
+				local at3 = d:IsA("BasePart") and pf:PointToObjectSpace(d.Position)
+				local sign = at3 and math.abs(at3.X) > 22 and math.abs(at3.Z - 51.7) < 1 and math.abs(at3.Y - 14.95) < 2
+				if d.Name == "PasarMuka" or sign then
+					d:Destroy()
+				end
+			end
+			marketFront(k, pf)
+		end
+		for _, s in plan.shops do
+			local cf = pf * CFrame.new(s.x, 0, s.z) * CFrame.Angles(0, math.rad(s.yaw), 0)
+			local function set(name, at2)
+				local m = tpl(name):Clone()
+				anchorAll(m)
+				m:PivotTo(at2)
+				m.Parent = k
+			end
+			set("ruko_" .. s.name, cf)
+			set("isi_" .. s.name, cf)
+			local dark = Color3.fromRGB(58, 34, 24)
+			local c = s.sign_at
+			-- white letters on the green cloth, dark ones on yellow and white
+			local ink = (s.name ~= "warteg" and s.name ~= "pakaian") and dark or nil
+			signText(k, s.sign, cf * CFrame.new(c[1], c[2], c[3]), 11, 1.7, nil, ink)
+			if s.door ~= "" then
+				local door = cf * CFrame.new(0, 0.5, s.face - 0.05)
+				set(s.door, door)
+				local side = s.door == "pintu_kanan" and -6.2 or 6.2
+				signText(k, "JURAGAN SEDANG MUDIK", door * CFrame.new(side, 5.3, 0.2), 4.8, 1.9, nil, dark)
+			end
+		end
+		-- one roof over the whole market; its clear sheets let the sun through
+		local over = plan.market_roof
+		for _, name in { "atap_los", "atap_terang" } do
+			local roof = tpl(name):Clone()
+			anchorAll(roof)
+			roof:PivotTo(pf * CFrame.new(over.x, 0, over.z))
+			for _, d in name == "atap_terang" and roof:GetDescendants() or {} do
+				if d:IsA("MeshPart") then
+					d.Transparency, d.CastShadow = 0.5, false
+				end
+			end
+			roof.Parent = k
+		end
+		-- client/World/Lamps lights every part of this name when it gets dark, and with "Selalu" by day too
+		for _, l in over.lamps do
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.9, 0.9, 0.9),
+				pf * CFrame.new(l[1], l[2] - 0.2, l[3]),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+			bulb:SetAttribute("Selalu", true)
+		end
+		return "shops "
+			.. #plan.shops
+			.. ", one roof, lamps "
+			.. #over.lamps
+			.. ", "
+			.. marketInside(k, pf)
+			.. ", "
+			.. marketYard(k)
+			.. ", "
+			.. marketFar(k, pf)
+			.. ", shared pictures "
+			.. shareAtlases(k)
+	end
+
 	function steps.hubs()
 		remember()
 		local k = desa("Hub")
@@ -841,28 +1176,35 @@ function Builder.new(plan)
 		-- Pasar: the front hall and the dressed back wall, both made for the market at scale 1. Their sign
 		-- boards are blank; the back one is the first thing you read from the bridge.
 		local pf = hubFrame("pasar")
-		local muka = tpl("PasarMuka"):Clone()
-		muka:PivotTo(pf)
-		muka.Parent = k
+		local front = frontReady() -- then step `pasar` stands it, with its own four names
+		if not front then
+			local muka = tpl("PasarMuka"):Clone()
+			muka:PivotTo(pf)
+			muka.Parent = k
+		end
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 20.5, 53.75), 22, 3.7)
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 8.9, -44.5), 33, 4.8)
-		-- the cloth banners of the front, at the places in assets/pasar_muka/boxes.json
+		-- the cloth banners of the gate, and of the first front, at the places in assets/pasar_muka/boxes.json
 		for _, b in
 			{
+				{ "BUKA", -13.9, 9.9, 52.95, 3.2, 1.6, true },
+				{ "TIDAK TERIMA UTANG", 13.9, 9.9, 52.95, 3.4, 1.8, true },
 				{ "BERAS & TELUR", -28.6, 14.95, 51.7, 6, 1.7 },
 				{ "PAKAIAN MURAH", -45.4, 14.95, 51.7, 6, 1.7, true },
 				{ "BUAH LOKAL", 28.6, 14.95, 51.7, 6, 1.7, true },
 				{ "SERVIS HP", 45.4, 14.95, 51.7, 6, 1.7 },
-				{ "BUKA", -13.9, 9.9, 52.95, 3.2, 1.6, true },
-				{ "TIDAK TERIMA UTANG", 13.9, 9.9, 52.95, 3.4, 1.8, true },
 			}
 		do
+			if front and math.abs(b[2]) > 20 then
+				continue
+			end
 			-- true: a light cloth, so dark letters
 			local ink = b[7] and Color3.fromRGB(58, 34, 24) or nil
 			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)
 		end
 
-		for _, side in { 1, -1 } do
+		-- the flat painted sides, only until the six shops of assets/ruko_samping are installed
+		for _, side in shopsReady() and {} or { 1, -1 } do
 			local wall = tpl("pasar_samping"):Clone()
 			anchorAll(wall)
 			wall:PivotTo(pf * CFrame.new(side * 50.4, 0, -0.5) * CFrame.Angles(0, side == 1 and 0 or math.pi, 0))

@@ -122,6 +122,10 @@ return function(t, Env)
 			end
 		end)
 
+		t:it("keeps the lamps of the roofed market on by day", function()
+			expect(LampPlan.threshold("hall", 36, 13)):toBe(0)
+		end)
+
 		t:it("gives real light to the nearest lit lamps only", function()
 			local chosen = LampPlan.nearest({ 50, 10, 30, 5 }, { true, true, true, false }, 2)
 			expect(chosen[2]):toBe(true)

@@ -15,7 +15,11 @@ local DayClock = require(script.Parent.DayClock)
 local Lamps = {}
 
 local TICK = 0.5
-local GLOW = { street = Color3.fromRGB(255, 214, 150), window = Color3.fromRGB(214, 150, 72) }
+local GLOW = {
+	street = Color3.fromRGB(255, 214, 150),
+	window = Color3.fromRGB(214, 150, 72),
+	hall = Color3.fromRGB(255, 214, 150),
+}
 local LIGHT = Color3.fromRGB(255, 196, 124)
 
 -- Under the market's front roof and in its hall, then one by each service (docs/v2: hubs of the option D map).
@@ -79,7 +83,7 @@ local function collect()
 		if item:IsA("Fire") and item.Parent and item.Parent:IsA("BasePart") then
 			add("torch", item.Parent.Position, item.Parent, nil, item)
 		elseif item:IsA("BasePart") and item.Name == "Bohlam" then
-			add("street", item.Position, item, item)
+			add(if item:GetAttribute("Selalu") then "hall" else "street", item.Position, item, item)
 		elseif item:IsA("BasePart") and string.match(item.Name, "^RumahWarga%a_Kaca$") then
 			add("window", item.Position, item, item)
 		end

@@ -13,7 +13,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-FILES = {"alam_desa": "ImportAlam", "pohon_variasi": "ImportPohon", "sawah": "ImportSawah", "halaman": "ImportHalaman"}
+FILES = {"alam_desa": "ImportAlam", "pohon_variasi": "ImportPohon", "sawah": "ImportSawah", "halaman": "ImportHalaman",
+         "ruko_samping": "ImportRuko", "pasar_dalam": "ImportPasarDalam", "pasar_muka": "ImportPasarMuka",
+         "halaman_pasar": "ImportHalamanPasar", "pasar_jauh": "ImportPasarJauh"}
 MODULES = {"VillagePlanTool": "village_plan_d", "VillageBuildTool": "village_build", "VillageHorizonTool": "village_horizon",
            "VillageSawahTool": "village_sawah", "VillageInstallTool": "village_install", "VillageAlamTool": "village_alam"}
 
@@ -38,6 +40,8 @@ def data_module():
         folder = os.path.join(ROOT, "assets", name)
         found = list(meshes(os.path.join(folder, name + ".glb")))
         boxes = json.load(open(os.path.join(folder, "boxes.json"), encoding="utf-8"))["colliders"]
+        if isinstance(boxes, list):  # the market front: one list for all its meshes
+            boxes = {found[0][0]: boxes}
         out += [f'\t{name} = {{', f'\t\timport = "{slot}",', "\t\tcentres = {"]
         out += [f"\t\t\t{k} = {row([(a + b) / 2 for a, b in zip(lo, hi)])}," for k, lo, hi in found]
         out += ["\t\t},", "\t\tsizes = {"]

@@ -6,6 +6,7 @@
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).bangun()   rebuilds land, rice, water, yards and trees
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).halaman()  the yard packs alone
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).jalan()    roadsides, yards and wild trees after a new plan
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).pasar()    the six shops on the sides of the market
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).tanaman()  swaps every plant for its new model in place
 -- One file changed: import that one again, then rapikan() and the step it belongs to; the others stay as installed.
 
@@ -13,6 +14,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Alam = {}
 Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
+-- files the map can do without: the old look stays until they are imported
+Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true, halaman_pasar = true, pasar_jauh = true }
 local QUARTERS = { 0, 90, 180, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
@@ -148,6 +151,8 @@ local function report(piles, twice, data, near)
 					.. name
 					.. ".glb yang baru tidak ditemukan di Workspace"
 			)
+		elseif Alam.EXTRA[name] and not near[name] then
+			print("  " .. name .. ": belum pernah diimpor; bagian ini dilewati, yang lain tetap jalan")
 		else
 			ok = false
 			warn("  " .. name .. ": belum ketemu di Workspace")
@@ -268,6 +273,21 @@ function Alam.rapikan()
 		pohon_variasi = Install.trees,
 		sawah = Install.sawah,
 		halaman = Install.yards,
+		ruko_samping = function(...)
+			return Install.more("ImportRuko", ...)
+		end,
+		pasar_dalam = function(...)
+			return Install.more("ImportPasarDalam", ...)
+		end,
+		pasar_muka = function(...)
+			return Install.more("ImportPasarMuka", ...)
+		end,
+		halaman_pasar = function(...)
+			return Install.more("ImportHalamanPasar", ...)
+		end,
+		pasar_jauh = function(...)
+			return Install.more("ImportPasarJauh", ...)
+		end,
 	}
 	local n = 0
 	for name in piles do
@@ -285,8 +305,8 @@ function Alam.bangun(sure, only)
 		"ada orang lain di place ini: " .. table.concat(people, ", ") .. ". Tidak ada yang diubah."
 	)
 	local _, Builder, plan, data = tools()
-	for _, file in data do
-		for key in file.centres do
+	for name, file in data do
+		for key in Alam.EXTRA[name] and {} or file.centres do
 			assert(
 				ServerStorage.VillageSet:FindFirstChild(key)
 					or ServerStorage.VillageSet:FindFirstChild((key:gsub("2$", ""))),
@@ -311,6 +331,23 @@ end
 -- After a change of what stands along the roads and in the yards: roadside things, packs and wild trees anew.
 function Alam.jalan(sure)
 	Alam.bangun(sure, { "houses", "street", "halaman", "trees" })
+end
+
+-- The six shops on the sides of the market and one roof with lamps, a cement floor and the stalls under it.
+function Alam.pasar(sure)
+	stopped()
+	for _, name in { "ruko_samping", "pasar_dalam", "pasar_muka" } do
+		assert(
+			installed(require(script.Parent.AlamData)[name]),
+			"impor dulu assets/" .. name .. "/" .. name .. ".glb lewat File > Import 3D, lalu jalankan rapikan()"
+		)
+	end
+	-- the footpath beside the market moved over for the verandas, and the yard behind it is paved: only that ground is
+	-- drawn again
+	local _, Builder, plan = tools()
+	assert(#others() == 0 or sure == true, "ada orang lain di place ini: " .. table.concat(others(), ", "))
+	print("[alam desa] tanah di samping pasar: " .. Builder.new(plan).terrain(-64, 128))
+	Alam.bangun(sure, { "pasar", "street" })
 end
 
 -- After new trees or shrubs: every plant on the map is swapped for its new template where it stands, same turn and

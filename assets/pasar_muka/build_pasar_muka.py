@@ -548,43 +548,6 @@ def lamp(x, y, z):
     D.prism((x, y, z - 1.75), 0.2, 0.26, 0.4, PUTIH, 6)
 
 
-def crate(x, y, tile, z=0.0, w=2.6, d=1.8):
-    D.box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, z, z + 1.1, PAPAN, 5, skip="du" if z else "d")
-    D.box(x - w / 2 + 0.15, x + w / 2 - 0.15, y - d / 2 + 0.15, y + d / 2 - 0.15, z + 0.7, z + 1.35, tile, 3,
-          skip="d", top=0.82)
-
-
-def krat(x, y, tiles, fill=None):
-    """Stack of plastic crates with hand slots; the top one may hold produce."""
-    for k, tile in enumerate(tiles):
-        z, j = k * 0.95, 0.12 * (k % 2)
-        D.box(x - 0.95 + j, x + 0.95 + j, y - 0.7, y + 0.7, z, z + 0.88, tile, 4, skip="d")
-        for q in (-0.55, 0.0, 0.55):
-            D.poly([(x + q + j - 0.17, y - 0.71, z + 0.2), (x + q + j + 0.17, y - 0.71, z + 0.2),
-                    (x + q + j + 0.17, y - 0.71, z + 0.66), (x + q + j - 0.17, y - 0.71, z + 0.66)], IRON, fit=True)
-    if fill:
-        z, j = len(tiles) * 0.95 - 0.07, 0.12 * ((len(tiles) - 1) % 2)
-        D.box(x - 0.82 + j, x + 0.82 + j, y - 0.58, y + 0.58, z, z + 0.4, fill, 3, skip="d", top=0.75)
-
-
-def karung(x, y, r=1.0):
-    """Full rice sack: squarish, slumped, mouth folded shut."""
-    D.box(x - r * 0.95, x + r * 0.95, y - r * 0.7, y + r * 0.7, 0, 0.9, BURLAP, 4, skip="du", top=1.06)
-    D.box(x - r * 1.0, x + r * 1.0, y - r * 0.74, y + r * 0.74, 0.9, 1.9, BURLAP, 4, skip="d", top=0.82)
-    D.box(x - r * 0.6, x + r * 0.6, y - 0.16, y + 0.16, 1.85, 2.3, BURLAP, 4, skip="d", top=1.15)
-
-
-def galon(x, y):
-    D.prism((x, y, 0), 0.6, 0.6, 1.4, AIR, 8, cap=False)
-    D.prism((x, y, 1.4), 0.6, 0.22, 0.4, AIR, 8, cap=False)
-    D.prism((x, y, 1.8), 0.24, 0.24, 0.28, BIRU, 6)
-
-
-def basket(x, y, r, tile, z=0.0):
-    D.prism((x, y, z), r * 0.75, r, r * 1.1, RATAN, 8, cap=False)
-    D.prism((x, y, z + r * 0.95), r * 0.95, r * 0.35, r * 0.55, tile, 8)
-
-
 def meter(x, y, z=6.2):
     D.box(x - 0.45, x + 0.45, y - 0.4, y, z, z + 1.4, P_WHITE, 6, skip="b")
     D.box(x - 0.25, x + 0.25, y - 0.45, y - 0.4, z + 0.75, z + 1.15, IRON, 6, skip="b")
@@ -608,8 +571,8 @@ def bunting(p0, p1, sag, n):
 
 
 def wing(s):
-    """Four painted shop bays in the manner of pasar_samping. Bays 1 and 3 are passages into the market,
-    bays 2 and 4 are kiosks with their counter in the back row."""
+    """Two shops of two painted bays each. Every shop is a closed room; the only way into the market is the gate.
+    The outer shop has the shutter of its last bay down, the others are half up. The goods are in isi_depan()."""
 
     def span(a, b):
         return sorted((s * a, s * b))
@@ -632,14 +595,16 @@ def wing(s):
         x0, x1 = span(WING_X[i], EX if i == 3 else WING_X[i + 1])
         a, b = span(WING_X[i] + (0.95 if i else 0.75), WING_X[i + 1] - (0.85 if i == 3 else 0.95))
         cx = s * (WING_X[i] + WING_X[i + 1]) / 2
-        kiosk = i in (1, 3)
+        signed = i in (1, 3)
         S.box(x0, x1, FY, FY + 1.0, 9.6, top, wall, 10, skip="u")
         S.box(x0, x1, YB - 0.5, YB + 0.5, 14.2, top, P_WHITE, 10, skip="u")
         S.box(a - 0.1, b + 0.1, FY - 0.35, FY, 9.6, 10.4, IRON, 8, skip="b")  # shutter housing
         for x in (a + 0.12, b - 0.12):
             S.box(x - 0.14, x + 0.14, FY - 0.16, FY + 0.1, 0.35, 9.6, P_WHITE, 8, skip="bdu")
-        if kiosk:  # rolling door half up; a player walks under it
-            zd = 7.7 if i == 1 else 8.3
+        if signed:  # rolling door: half up over the inner shop, down in the last bay
+            zd = 7.7 if i == 1 else 0.6
+            if i == 3:
+                collide("door", a, b, FY + 0.2, FY + 0.6, 0, 9.6)
             S.box(a, b, FY + 0.3, FY + 0.45, zd, 9.6, DOOR_A if i == 1 else DOOR_B, skip="lrdu", fit="fb")
             S.box(a, b, FY + 0.22, FY + 0.53, zd - 0.25, zd, IRON, 8, skip="lr")
         roof = (SENG, GENTENG, SENG2, GENTENG)[i]
@@ -647,10 +612,10 @@ def wing(s):
         corner = (1 if s > 0 else 0) if i == 3 else None
         ax0, ax1 = x0 + (0 if corner == 0 else 0.05), x1 - (0 if corner == 1 else 0.05)
         awning((ax0, FY), (ax1, FY), (0, -1), 12.9 + dz, 10.7 + dz, 3.2, roof, corner)
-        # upper wall: spanduk over the kiosks, vent blocks elsewhere
+        # upper wall: spanduk over every second bay, vent blocks elsewhere
         for dx in (-2.1, 2.1):
             vent(cx + dx, FY, 17.1)
-        if kiosk:
+        if signed:
             cloth_sign("spanduk_%s_%d" % ("kiri" if s < 0 else "kanan", i // 2 + 1), cx, FY, 13.75, 6.6, 2.4,
                        CLOTHS[s][i // 2])
         else:
@@ -691,41 +656,28 @@ def wing(s):
     S.poly([(x0, YB, 14.2), (x1, YB, 14.2), (x1, FY + 1, 14.2), (x0, FY + 1, 14.2)], P_WHITE, 12)
     quad(R, [(x0, FY + 1, 20.7), (x1, FY + 1, 20.7), (x1, YB, 19.6), (x0, YB, 19.6)], SENG2, (0, 0, 1), (9, 11))
 
-    # kiosk counters and produce
-    for i in (1, 3):
-        x0, x1 = span(WING_X[i] + 1.0, WING_X[i + 1] - 1.0)
-        k0, k1 = x0 + 0.1, x1 - 0.1
-        D.box(k0, k1, -42.6, -40.9, 0.35, 3.0, KERAMIK, 2.65, skip="d")
-        D.box(k0 - 0.15, k1 + 0.15, -43.0, -40.7, 3.0, 3.4, P_WHITE, 6)
-        collide("kiosk", k0 - 0.15, k1 + 0.15, -43.0, -40.7, 0, 3.4)
-        for k, t in enumerate((CHILI, JERUK, SAYUR)):
-            crate(k0 + 1.1 + k * (k1 - k0 - 2.2) / 2, -42.0, t if i == 1 else (SAYUR, CHILI, JERUK)[k], 3.4, 2.0, 1.4)
-        for k, t in ((0, JERUK), (1, SAYUR)):  # bunches of produce hung over the counter
-            x = x0 + 1.2 + k * (x1 - x0 - 2.4)
-            D.box(x - 0.06, x + 0.06, -44.06, -43.94, 11.2, 14.2, IRON)
-            for n, (dx, dz) in enumerate(((0, 0), (-0.45, -0.55), (0.45, -0.55), (-0.2, -1.15), (0.3, -1.2))):
-                D.prism((x + dx, -44 + 0.2 * (n % 2), 10.6 + dz), 0.3, 0.36, 0.65, t, 5)
+    # the rooms: back wall, the wall between the two shops, one towards the gate and one at the corner
+    x0, x1 = span(16, EX)
+    S.box(x0, x1, YB - 0.35, YB + 0.35, 0, 14.2, P_WHITE, 12, skip="du")
+    S.box(x0, x1, YB + 0.35, YB + 0.5, 0, 2.6, KERAMIK, 2.6, skip="df")
+    collide("wall", x0, x1, YB - 0.4, YB + 0.5, 0, 14.2)
+    for a, b, tile in ((32.5, 33.1, P_WHITE), (15.75, 16.25, P_CREAM), (EX - 0.6, EX, walls[3])):
+        x0, x1 = span(a, b)
+        S.box(x0, x1, FY + 0.9, YB - 0.35, 0, 14.2 if a < 40 else 9.6, tile, 10, skip="du")
+        collide("wall", x0, x1, FY + 0.9, YB, 0, 14.2)
+    for a, b in ((15.6, 15.75), (EX, EX + 0.15)):  # tiled foot on the two sides that people pass
+        x0, x1 = span(a, b)
+        S.box(x0, x1, FY + 0.9, YB + 0.35, 0, 2.6, KERAMIK, 2.6, skip="d")
+    # seen from inside the market: shuttered windows and vent blocks, like the backs of the side shops
+    for i in range(4):
+        cx = s * (WING_X[i] + WING_X[i + 1]) / 2
+        if i % 2:
+            shutters(S, cx, YB + 0.35, 5.6, 8.8, 5.6, face=1)
+        quad(S, [(cx - 1.5, YB + 0.38, 10.8), (cx + 1.5, YB + 0.38, 10.8), (cx + 1.5, YB + 0.38, 13.4), (cx - 1.5, YB + 0.38, 13.4)],
+             ROSTER, (0, 1, 0), fit=True)
     for i in range(4):
         lamp(s * (WING_X[i] + WING_X[i + 1]) / 2, -46.5, 14.2)
 
-    # goods on the pavement, kept at the columns and in front of the kiosks so bays 1 and 3 stay clear
-    y = FY - 1.2
-    if s > 0:
-        krat(25.4, y, (BIRU, CHILI, HIJAU), JERUK)
-        krat(27.6, y, (KUNING,), SAYUR)
-        karung(31.6, y)
-        galon(42.4, y)
-        galon(43.7, y - 0.1)
-        krat(46.4, y, (HIJAU, BIRU))
-        basket(48.6, y, 0.95, CHILI)
-    else:
-        karung(-25.6, y)
-        karung(-27.4, y - 0.1, 0.8)
-        krat(-31.4, y, (CHILI, KUNING), SAYUR)
-        krat(-42.5, y, (BIRU, HIJAU, BIRU))
-        basket(-44.8, y, 1.0, JERUK)
-        galon(-47.0, y)
-        galon(-48.3, y - 0.1)
     meter(s * 24.4 + 0.02, FY - 0.24)
     meter(s * 41.2 + 0.02, FY - 0.24)
     for z in (20.3, 19.9):
@@ -773,14 +725,10 @@ def central():
     D.cloth([(0.2, -45.9, 43.4), (4.6, -45.9, 43.4), (4.6, -45.9, 44.9), (0.2, -45.9, 44.9)], CHILI)
     D.cloth([(0.2, -45.9, 41.9), (4.6, -45.9, 41.9), (4.6, -45.9, 43.4), (0.2, -45.9, 43.4)], PUTIH)
 
-    # cloth signs on the gate piers, red and white bunting, goods at the feet
+    # cloth signs on the gate piers, red and white bunting
     cloth_sign("spanduk_gerbang_kiri", -13.9, CF, 8.6, 3.8, 2.6, SP_YELLOW)
     cloth_sign("spanduk_gerbang_kanan", 13.9, CF, 8.6, 3.8, 2.6, SP_WHITE)
     bunting((-11.4, CF - 0.45, 15.0), (11.4, CF - 0.45, 15.0), 0.7, 14)
-    krat(13.0, CF - 1.1, (CHILI, BIRU), JERUK)
-    karung(15.4, CF - 1.2)
-    basket(-13.0, CF - 1.4, 1.1, SAYUR)
-    krat(-15.2, CF - 1.1, (KUNING, HIJAU))
 
 
 def back():
@@ -843,19 +791,152 @@ def back():
         B.box(x - 0.5, x + 0.5, 42.6, 43.6, 32.8, 34.6, WUWUNG, 4, top=0.15)
     B.box(-17.6, 17.6, y, 44.1, 6.0, 11.8, KAYU, 8, skip="f")
     B.box(-17.0, 17.0, 44.1, 44.35, 6.4, 11.4, SIGN, skip="f", fit="b")
-    for x in (-43.75, -31.25, 31.25, 43.75):
+    for x in (-43.75, 31.25, 43.75):
         shutters(B, x, y, 6.2, 9.6, 8.0, face=1)
-    for i, x in enumerate((-37.5, -25.0, 25.0, 37.5)):
-        t = BANNER_R if i in (1, 2) else BANNER_Y
-        B.cloth([(x + 1.2, 44.9, 4.4), (x - 1.2, 44.9, 4.4), (x - 1.2, 44.9, 12.4), (x + 1.2, 44.9, 12.4)], t)
-        B.box(x - 1.5, x + 1.5, 44.4, 45.1, 12.3, 12.7, KAYU)
-    # goods stacked along the wall
-    for x, t in ((-33.5, CHILI), (-30.6, JERUK), (30.8, SAYUR), (45.5, JERUK)):
-        B.box(x - 1.3, x + 1.3, 44.3, 46.1, 0, 1.1, PAPAN, 5, skip="d")
-        B.box(x - 1.15, x + 1.15, 44.45, 45.95, 0.8, 1.4, t, 3, skip="d", top=0.82)
-    for x in (-46.5, -22.0, 22.0, 34.0):
-        B.prism((x, 45.3, 0), 0.9, 1.05, 1.4, RATAN, 7, cap=False)
-        B.prism((x, 45.3, 1.4), 1.05, 0.35, 0.8, RATAN, 7)
+    # rolling door of the loading dock (assets/halaman_pasar), whose platform is 2 studs high
+    B.box(-36.0, -26.5, y, y + 0.25, 1.9, 9.6, DOOR_B, skip="lrduf", fit="b")
+    B.box(-36.3, -26.2, y, y + 0.5, 9.4, 10.4, IRON, 8, skip="f")
+
+
+# ---------------------------------------------------------------------------------------------
+# Goods of the four front shops: scenery, in the atlas and with the pieces of the other market models.
+# Each is drawn in its own frame: x -7.7 .. 7.7, back wall y = 0, door line y = -9.4, floor z = 0.5.
+# ---------------------------------------------------------------------------------------------
+def glass_case(m, K, x0, x1, y0, y1, base):
+    """Counter with a glass top half (only its frame and shelf are drawn)."""
+    m.box(x0, x1, y0, y1, 0.5, 2.6, base, skip="d", cell=5)
+    m.box(x0, x1, y0, y1, 2.6, 2.7, K["WHITE"], skip="d", cell=5)
+    for x in (x0 + 0.08, x1 - 0.08):
+        for y in (y0 + 0.08, y1 - 0.08):
+            m.box(x - 0.08, x + 0.08, y - 0.08, y + 0.08, 2.7, 4.1, K["STEEL"], skip="du")
+    m.box(x0 - 0.1, x1 + 0.1, y0 - 0.1, y1 + 0.1, 4.1, 4.25, K["WHITE"], cell=5)
+
+
+def jajanan(m, K, rng):
+    """Market snacks: round trays of kue on a long table, jars and crackers behind."""
+    m.box(-7.2, 5.4, -7.4, -4.8, 2.9, 3.15, K["WOOD"], cell=5)
+    m.box(-7.0, 5.2, -7.2, -5.0, 0.5, 2.9, K["BATIK"], skip="du", cell=4)
+    kinds = (K["GREEN"], K["TURMERIC"], K["PINK"], K["WHITE"], K["ORANGE"])
+    for i in range(5):
+        x, tile = -6.0 + i * 2.55, kinds[i]
+        m.lathe((x, -6.1, 3.15), [(0, 1.0), (0.22, 1.18)], K["WICKER"], 10, cap=False)
+        m.lathe((x, -6.1, 3.25), [(0, 1.05), (0.03, 0.05)], K["GREENS"], 10, cap=False)
+        for ring, n in ((0.72, 7), (0.0, 1)):
+            for k in range(n):
+                a = k * math.tau / n
+                at = (x + ring * math.cos(a), -6.1 + ring * math.sin(a), 3.45)
+                if i in (0, 1, 4):  # klepon, onde-onde, bakwan
+                    m.blob(at, 0.27, tile, (1, 1, 0.85), 0.05, rng, 0)
+                else:  # layer cake and rice cake, cut square
+                    m.box(at[0] - 0.24, at[0] + 0.24, at[1] - 0.24, at[1] + 0.24, 3.28, 3.5, K["GREEN"], skip="du")
+                    m.box(at[0] - 0.24, at[0] + 0.24, at[1] - 0.24, at[1] + 0.24, 3.5, 3.72, tile, skip="d")
+        K["price"](m, x + 0.9, -7.2, 3.15)
+    K["shelf"](m, -7.3, 7.0, -1.8, -0.7, (3.4, 5.4, 7.4), 1.3)
+    for i in range(5):  # tins of crackers on the shop's inner table
+        m.lathe((-6.2 + i * 2.4, -3.0, 0.5), [(0, 0.75), (1.7, 0.75), (1.9, 0.5)], (K["BLUE"], K["RED"], K["YELLOW"])[i % 3], 8)
+    for i in range(6):  # bags of krupuk on a line
+        x = -6.0 + i * 2.2
+        m.beam((x, -7.6, 9.3), (x, -7.6, 8.7), 0.05, K["STEEL"], skip="du")
+        m.blob((x, -7.6, 8.1), 0.62, K["CREAM"] if i % 2 else K["ORANGE"], (0.85, 0.6, 1.1), 0.08, rng, 1)
+    m.beam((-7.4, -7.6, 9.3), (7.2, -7.6, 9.3), 0.08, K["STEEL"])
+    return [(-7.2, 5.4, -7.4, -4.8, 3.2), (-7.3, 7.0, -1.8, 0, 8)]
+
+
+def pulsa(m, K, rng):
+    """Phone credit and electricity tokens: a glass case of phones, walls full of cards."""
+    glass_case(m, K, -7.2, 3.6, -7.2, -5.2, K["BLUE"])
+    for i in range(9):  # phones, face up
+        x = -6.6 + i * 1.18
+        m.box(x - 0.3, x + 0.3, -6.9, -5.9, 2.7, 2.82, K["BLACK"], skip="d")
+        m.box(x - 0.24, x + 0.24, -6.8, -6.0, 2.82, 2.84, (K["TEAL"], K["BLUE"], K["PINK"])[i % 3], skip="d")
+    m.box(1.4, 3.0, -6.7, -5.6, 4.25, 4.4, K["GREY"], skip="d")  # laptop, seen from its back
+    m.box(1.4, 3.0, -6.75, -6.65, 4.4, 5.5, K["GREY"])
+    m.box(-7.4, 7.4, -0.8, -0.65, 2.4, 9.8, K["WHITE"], skip="b", cell=6)
+    colours = (K["RED"], K["YELLOW"], K["BLUE"], K["MAGENTA"], K["GREEN"], K["ORANGE"])
+    for r in range(4):  # cards on hooks
+        for i in range(9):
+            x, z = -6.6 + i * 1.65, 3.0 + r * 1.35
+            m.box(x - 0.55, x + 0.55, -0.92, -0.8, z, z + 1.0, colours[(i + r * 2) % 6], skip="b")
+            m.box(x - 0.36, x + 0.36, -0.95, -0.92, z + 0.3, z + 0.6, K["WHITE"], skip="b")
+    for i, t in enumerate((K["RED"], K["YELLOW"], K["BLUE"])):  # blank banners of the networks
+        m.box(-6.4 + i * 4.4, -2.6 + i * 4.4, -0.98, -0.85, 8.5, 9.7, t, skip="b")
+    for x in (5.0, 6.6):  # electricity meters on a board, waiting for a token
+        m.box(x - 0.55, x + 0.55, -1.5, -0.95, 5.2, 6.9, K["CREAM"], skip="b")
+        m.box(x - 0.35, x + 0.35, -1.55, -1.5, 6.2, 6.6, K["GREEN"], skip="b")
+    K["stool"](m, -3.0, -3.6, K["RED"])
+    K["stool"](m, 5.8, -6.4, K["BLUE"])
+    return [(-7.2, 3.6, -7.2, -5.2, 4.3)]
+
+
+def fotokopi(m, K, rng):
+    """Copy shop: two big machines, reams of paper, a wall of binders."""
+    for x in (1.2, 5.2):
+        m.box(x - 1.5, x + 1.5, -5.6, -3.4, 0.5, 3.6, K["CREAM"], skip="d")
+        for z in (1.0, 1.75, 2.5):  # paper drawers
+            m.box(x - 1.3, x + 1.3, -5.68, -5.6, z, z + 0.6, K["GREY"], skip="b")
+        m.box(x - 1.6, x + 1.6, -5.7, -3.3, 3.6, 4.1, K["GREY"])
+        m.box(x - 1.3, x + 0.7, -5.4, -3.6, 4.1, 4.4, K["BLACK"], skip="d")
+        m.box(x + 0.9, x + 1.5, -5.5, -4.7, 4.1, 4.35, K["TEAL"], skip="d")
+        m.box(x + 1.5, x + 2.4, -5.2, -3.9, 2.9, 3.0, K["GREY"])
+        m.box(x + 1.55, x + 2.3, -5.1, -4.0, 3.0, 3.25, K["WHITE"], skip="d")
+    K["shelf"](m, -7.3, 7.3, -1.6, -0.7, (2.6, 4.4, 6.2, 8.0), 1.25)
+    m.box(-7.2, -2.6, -8.4, -6.6, 2.9, 3.15, K["WOOD"], cell=5)
+    m.box(-7.0, -2.8, -8.2, -6.8, 0.5, 2.9, K["GDARK"], skip="du", cell=5)
+    for i in range(3):  # reams
+        for k in range(2 + i % 2 * 2):
+            m.rbox((-6.2 + i * 1.4, -7.5, 3.35 + k * 0.4), (1.1, 1.4, 0.36), K["WHITE"] if k % 2 else K["BLUE"], rng.uniform(-0.08, 0.08), skip="d")
+    for k in range(5):
+        m.rbox((-5.0, -3.6, 0.75 + k * 0.5), (1.7, 2.1, 0.46), K["TAN"] if k % 2 else K["WHITE"], rng.uniform(-0.1, 0.1), skip="d")
+    return [(-0.5, 7.6, -5.7, -3.3, 4.3), (-7.2, -2.6, -8.4, -6.6, 3.2)]
+
+
+def cukur(m, K, rng):
+    """Barber: two chairs before mirrors, bottles, a bench to wait on."""
+    m.box(-7.0, 7.0, -2.2, -0.7, 2.9, 3.15, K["WOOD"], cell=5)
+    m.box(-7.0, 7.0, -1.9, -0.7, 0.5, 2.9, K["GDARK"], skip="du", cell=5)
+    for x in (-4.4, 0.0, 4.4):
+        m.box(x - 1.65, x + 1.65, -0.85, -0.65, 3.9, 8.6, K["WOOD"], skip="b", cell=5)
+        m.box(x - 1.4, x + 1.4, -0.92, -0.85, 4.15, 8.35, K["HEAP"], skip="b", cell=8)
+        for k in range(4):
+            m.lathe((x - 1.0 + k * 0.65, -1.6, 3.15), [(0, 0.2), (0.7, 0.2), (0.95, 0.08)], (K["GREEN"], K["BLUE"], K["ORANGE"], K["WHITE"])[k], 6)
+    for x in (-4.4, 0.0, 4.4):
+        m.lathe((x, -5.0, 0.5), [(0, 1.0), (0.2, 0.95), (0.3, 0.3), (1.5, 0.3)], K["STEEL"], 9)
+        m.box(x - 1.0, x + 1.0, -6.0, -4.2, 2.0, 2.5, K["RED"])
+        m.hexa([(x - 0.95, -6.3, 2.4), (x + 0.95, -6.3, 2.4), (x + 0.95, -5.9, 2.4), (x - 0.95, -5.9, 2.4),
+                (x - 0.85, -6.8, 5.0), (x + 0.85, -6.8, 5.0), (x + 0.85, -6.4, 5.0), (x - 0.85, -6.4, 5.0)], K["RED"])
+        m.box(x - 0.5, x + 0.5, -6.95, -6.55, 5.0, 5.8, K["BLACK"])
+        for d in (-1.15, 1.15):
+            m.box(x + d - 0.15, x + d + 0.15, -6.0, -4.4, 3.3, 3.5, K["BLACK"])
+            m.box(x + d - 0.1, x + d + 0.1, -5.9, -5.7, 2.2, 3.3, K["STEEL"], skip="du")
+        m.box(x - 0.8, x + 0.8, -3.8, -3.3, 0.9, 1.05, K["STEEL"])
+        m.beam((x, -4.4, 2.1), (x, -3.6, 1.0), 0.2, K["STEEL"])
+    for s in (-1, 1):  # striped poles inside the opening
+        for k in range(6):
+            m.lathe((s * 7.0, -8.5, 4.2 + k * 0.5), [(0, 0.32), (0.5, 0.32)], (K["RED"], K["WHITE"], K["BLUE"])[k % 3], 8, cap=k == 5)
+        m.lathe((s * 7.0, -8.5, 0.5), [(0, 0.55), (0.2, 0.5), (0.3, 0.12), (3.7, 0.12)], K["STEEL"], 8)
+    return [(x - 1.2, x + 1.2, -6.9, -3.4, 5) for x in (-4.4, 0.0, 4.4)] + [(-7.0, 7.0, -2.2, 0, 3.2)]
+
+
+# middle of each shop; left and right as seen from the street
+FRONT = {"fotokopi": (fotokopi, -41.3), "jajanan": (jajanan, -24.4), "pulsa": (pulsa, 24.4), "cukur": (cukur, 41.3)}
+
+
+def isi_depan():
+    """All goods of the front as one mesh, in the market's frame."""
+    import random
+
+    path = os.path.join(HERE, "..", "ruko_samping", "build_ruko_samping.py")
+    code = open(path, encoding="utf-8").read().rstrip()
+    K = {"__file__": os.path.abspath(path), "__name__": "ruko_samping"}
+    exec(compile(code[: -len("main()")], path, "exec"), K)
+    whole = K["I"]["Mesh"]()
+    for i, (name, (draw, at)) in enumerate(FRONT.items()):
+        m = K["I"]["Mesh"]()
+        for x0, x1, y0, y1, h in draw(m, K, random.Random(60 + i)):
+            collide("goods", at + x0, at + x1, YB - 0.4 + y0, YB - 0.4 + y1, 0, h)
+        print("  %s tris=%d reach=%.2f" % (name, m.tris(), -min(p[1] for p in m.v)))
+        whole.append(m, lambda q, at=at: q + V(at, YB - 0.4, -0.15))
+    return K, whole
 
 
 def make_object(name, mesh, mat):
@@ -878,7 +959,10 @@ def main():
         wing(s)
     central()
     back()
-    total = 0
+    K, goods = isi_depan()
+    total = goods.tris()
+    K["I"]["make_object"]("pasar_isi_depan", goods, [K["atlas"]("pasar_dalam", "pasar_dalam")], bpy.context.scene.collection)
+    print(f"ITEM pasar_isi_depan tris={goods.tris()}")
     for name, m in (("pasar_muka_1", S), ("pasar_muka_2", R), ("pasar_muka_3", D), ("pasar_belakang", B)):
         make_object(name, m, mat)
         lo = [min(p[i] for p in m.v) for i in range(3)]

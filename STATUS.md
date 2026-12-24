@@ -62,6 +62,10 @@ This is the only record of project state: replace lines, do not append history. 
 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
+**For Ragun and their agent: the owner wants your take on the core loop (D33, 2026-12-25).** Decided: the core is a real tycoon,
+with upgrading and managing the land, automation, and tech that opens new mechanics. Open, and yours to interpret: which mechanic is layered on top, and the
+details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. Nothing is built. It touches Willy's progression issue (#25).
+
 0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`: free concepts
    first (K1 to K8), then details for the one the owner picks. A first plan to scale, to redraw after that choice: `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
    minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.

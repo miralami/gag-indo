@@ -2,7 +2,10 @@
 
 **Untuk Ragun, Willy, dan agen mereka.** Arah dari owner, 2026-12-25 (D33). **Tycoon adalah intinya dan sudah diputuskan.** Yang terbuka: mau
 digabung dengan apa, dan detail mekaniknya. Untuk itu owner terutama ingin tafsiran Ragun, karena Ragun paham gameplay. Semua di luar "Yang
-pasti" adalah usulan agen: boleh diubah, dibuang, atau diganti ide lain. Belum ada kode.
+pasti" adalah usulan agen: boleh diubah, dibuang, atau diganti ide lain.
+
+**Versi pertama sudah jalan di kode (2026-12-25, `LUNE-ONLY`, belum dilihat di Play).** Isinya di bawah, "Yang sudah dibangun". Itu bahan untuk
+dinilai, bukan keputusan: tiap bagian punya saklar `enabled` sendiri dan boleh dirombak.
 
 ## Yang pasti (dari owner)
 
@@ -11,7 +14,7 @@ pasti" adalah usulan agen: boleh diubah, dibuang, atau diganti ide lain. Belum a
 3. Tycoon ini digabung dengan mekanik lain sebagai lapisan di atasnya, bukan pengganti intinya. Pasangannya **belum diputuskan**.
 4. Ambil contoh dari game yang sudah terbukti, di dalam atau di luar Roblox. Jangan mengarang mekanik inti dari nol.
 
-## Kenapa sekarang belum terasa tycoon
+## Kenapa sebelumnya belum terasa tycoon
 
 Dibaca dari kode `main` (`35955c0`), tidak dites di Studio.
 
@@ -56,6 +59,24 @@ Tiga patokan:
 **Saran agen: lapisan A dulu, B sebagai bumbu.** Schedule I sudah menggabungkan automasi dengan polisi, dan bahan kita sudah ada:
 oplosan, Sus, razia, Tengkulak Gelap, buruh. B sejalan dengan usulan Ragun di `docs/improvements/KEBUN_PROPOSAL.md`, Tahap 2. C dan D bisa
 menyusul. Kebun plus automasi saja sudah ada di Roblox (Build A Farm Factory), jadi pasangannya yang membuat game kita beda.
+
+## Yang sudah dibangun
+
+| Bagian | Isi | Atur di |
+|---|---|---|
+| Mesin | delapan jalur, 21 tingkat, dari Bajak Kerbau sampai Truk Sayur | `Config/Mesin` |
+| Buruh | panen, tanam, angkut; disewa per 5 menit | `Config/Worker` |
+| Dapur | 3 hasil jadi 1 olahan, harganya naik seperempat | `Config/Mesin`, `Config/Traits` |
+| Pesanan (D) | tiga pesanan di HP > Tugas, dibayar 1,6 kali harga dasar | `Config/Pesanan` |
+| Langka terlihat (B) | diundi saat tanam, terlihat sejak sepertiga tumbuh; babat yang bagus bisa menaikkannya | `Config/Game` |
+| Hansip (A) | keliling dari lahan ke lahan, hanya tahu yang ia lihat, bisa diajak ngopi | `Config/Patroli` |
+| Pangkat | Tuan Tanah dan Sultan Desa | `Config/Game` |
+
+Harga diatur dengan `lune run tools/economy/sim_tycoon.luau`. Mesin menunggu tiga menit sebelum memanen yang Langka atau Sultan: kalau
+disisakan selamanya, tanaman langka memenuhi lahan dan kebun berhenti. Bentuk mesin masih dari part (`shared/MesinModel`); model Ragun
+tinggal ditaruh di `ServerStorage.MesinModels` dengan nama tingkatnya, misalnya `traktor`.
+
+**Belum ada:** maling malam (C), pagar dan anjing, mesin yang bergerak di lahan, menaruh mesin sendiri, tujuan setelah sekitar lima jam.
 
 ## Pertanyaan untuk Ragun
 

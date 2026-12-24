@@ -11,6 +11,7 @@ tidak bertambah rumit: terbuka lewat pangkat, bukan di menit pertama.
 |---|---|---|
 | Motor dan becak | `Config/Motor` | dari Ragun |
 | Jemuran di halaman | `Config/Jemuran.enabled` | Petani ke atas; 8 hasil, 60 detik matahari, harga x1,25 |
+| Kebun tycoon (D33): mesin, pesanan, hansip | `Config/Mesin`, `Config/Pesanan`, `Config/Patroli` | lihat `CORE_LOOP.md`; belum dilihat di Play |
 | Siang dan malam | `DayCycle.ENABLED` | tampilan dan suara saja; yang memakai jam untuk aturan baru jemuran |
 
 ## Asumsi

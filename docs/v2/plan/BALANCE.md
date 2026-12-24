@@ -1,6 +1,7 @@
 # Economy & Balance Simulation Report — Juragan Desa v2
 
 Tanggal: 2026-11-19  
+**Sudah lama:** kurva sekarang ada di `Config/Game`, `Config/Mesin` dan `tools/economy/sim_tycoon.luau` (2026-12-25).  
 Status: **LUNE-ONLY** — snapshot regenerate dari `src/shared/Config/*.luau` pada tanggal ini,
 divalidasi oleh `lune run tests/run.luau` (1930 passed). Bukan hasil playtest; angka di bawah
 adalah nilai konfigurasi aktual, bukan rekomendasi. Source of truth tetap file `Config/*.luau`,

@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 2,334 passing · selene 0/0/0
+**Updated:** 2026-12-25 · suite 2,514 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -9,7 +9,17 @@ This is the only record of project state: replace lines, do not append history. 
 
 - **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
-  v4, F2 admin panel. Covered by specs.
+  v7, F2 admin panel. Covered by specs.
+- **The farm as a tycoon (D33, 2026-12-25, beyond MVP), all `LUNE-ONLY`, nothing of it seen in Play yet.** Each part has its own switch:
+  - Machines (`Config/Mesin`, `Farm/MesinService`): eight lines, 21 tiers, bought in HP > Toko > Mesin from Petani on. Bed-wide swings, a tractor and a harvester that work by
+    themselves for fuel, water works against flood and drought, seed supply, cart to truck, kitchen (3 goods become 1), barn, and a drum that doses a whole bed with oplosan.
+    They stand in the yard as part models (`shared/MesinModel`; a model named after the tier in `ServerStorage.MesinModels` replaces one).
+  - Farm hands per job: harvest, plant, carry (`Config/Worker`). Order board in HP > Tugas (`Config/Pesanan`).
+  - Rarity is rolled at planting and shows from a third of the growing time; a good cut by hand can lift it one tier. Helpers leave Langka and Sultan
+    to the player for three minutes.
+  - The guard on his round (`Config/Patroli`, `Law/PatroliService`): line of sight instead of dice, a suspicion sign, coffee sends him off.
+  - Ranks Tuan Tanah and Sultan Desa; the HUD goal names the next machine. Prices come from `lune run tools/economy/sim_tycoon.luau` (a flow model, not a playtest):
+    Juragan at minute 19, Tuan Tanah at 83, Sultan at 245, the last purchase near minute 296.
 - **Designer map:** Play runs on `JuraganMap`; `Greybox` is only the fallback for a place without a tagged map.
   The map exists only in the cloud dev place (132087524375529); the local `.rbxl` is an old one without it.
   Prompts, NPCs, plots and raid cameras `SEEN-IN-STUDIO` 2026-12-10.
@@ -64,8 +74,10 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 
 **For Ragun and their agent: the owner wants your take on the core loop (D33, 2026-12-25).** Decided: the core is a real tycoon,
 with upgrading and managing the land, automation, and tech that opens new mechanics. Open, and yours to interpret: which mechanic is layered on top, and the
-details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. Nothing is built. It touches Willy's progression issue (#25).
+details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
+0. **Play the tycoon once (D33):** buy a machine of every line, watch one pass of each, the guard's visit, an order and a rare plant growing; look for errors in Output,
+   where the guard walks, whether the machines stand free, the Mesin page at phone size, and fps with 144 slots. Studio was in use by the lobby session.
 0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`: free concepts
    first (K1 to K8), then details for the one the owner picks. A first plan to scale, to redraw after that choice: `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
    minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.
@@ -103,6 +115,8 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. Nothin
 
 ## Waiting on the designer
 
+- **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed
+  places. The land behind the yard costs Rp 200,000 and 1,500,000 now (was 40,000 and 150,000). The guard is called Hansip Bejo; the truck says "DOA IBU".
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a
   version. Say what to change, including the joke lettering ("ANGKOT DESA GRATIS*", "SUPRI-X"). The motorbike's base file has no known
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.

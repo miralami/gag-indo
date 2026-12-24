@@ -2,7 +2,7 @@
 -- How a yard chicken spends its time: stand, peck, turn, walk a few steps near its home. Plain numbers and no Roblox
 -- API, so it runs in Lune; World/Chickens (client) draws it. Yaw 0 looks along +Z, like the village-set models.
 
-export type Mode = "stand" | "peck" | "walk"
+export type Mode = "stand" | "peck" | "walk" | "crow"
 export type Kind = { radius: number, speed: number, waddle: number, stride: number }
 export type Bird = {
 	kind: Kind,
@@ -12,11 +12,11 @@ export type Bird = {
 	z: number,
 	yaw: number,
 	mode: Mode,
-	left: number, -- seconds left of standing or pecking
+	left: number, -- seconds left of standing, pecking or crowing
 	targetX: number,
 	targetZ: number,
 	stride: number, -- studs walked, drives the waddle
-	pecked: number, -- seconds into this peck
+	pecked: number, -- seconds into this peck or crow
 	gait: number, -- 0 standing to 1 walking, so the legs come to rest instead of snapping
 }
 -- swing: how far the right leg is ahead, in radians, the left as far behind; step: which leg is coming forward
@@ -43,6 +43,8 @@ local SWING = 0.6 -- how far a leg swings, in radians
 local SETTLE = 6 -- share of the gait gained or lost per second
 local PECK_TIME = 0.55 -- one dip of the head
 local PECK_PITCH = 0.6
+local CROW_PITCH = -0.35
+local CROW_EASE = 0.3 -- seconds to throw the head back, and to lower it
 
 local function between(random: () -> number, low: number, high: number): number
 	return low + (high - low) * random()
@@ -133,6 +135,33 @@ function ChickenWalk.step(bird: Bird, dt: number, random: () -> number, clear: (
 	end
 end
 
+-- Stop and crow. Not in the middle of a walk: false means ask again later.
+function ChickenWalk.crow(bird: Bird, seconds: number): boolean
+	if bird.mode == "walk" then
+		return false
+	end
+	bird.mode, bird.left, bird.pecked = "crow", seconds, 0
+	return true
+end
+
+-- When the rooster nearest to the player crows. There is one voice for them all, so two never crow over each other.
+export type Voice = { left: number, near: boolean }
+type Waits = { firstWait: { number }, wait: { number } }
+
+-- True when a crow is due; it stays due until ChickenWalk.crowed.
+function ChickenWalk.crowDue(voice: Voice, dt: number, near: boolean, waits: Waits, random: () -> number): boolean
+	if near and not voice.near then
+		voice.left = math.max(voice.left, between(random, waits.firstWait[1], waits.firstWait[2]))
+	end
+	voice.near = near
+	voice.left = math.max(0, voice.left - dt)
+	return near and voice.left == 0
+end
+
+function ChickenWalk.crowed(voice: Voice, waits: Waits, random: () -> number)
+	voice.left = between(random, waits.wait[1], waits.wait[2])
+end
+
 -- The body on top of the position. Positive pitch puts the beak down. `lift` is for a chicken in one piece, which can only
 -- hop; one with legs of its own (client World/ChickenBody) uses swing and step.
 function ChickenWalk.pose(bird: Bird): Pose
@@ -143,6 +172,8 @@ function ChickenWalk.pose(bird: Bird): Pose
 		local dip = math.sin(bird.pecked % PECK_TIME / PECK_TIME * math.pi)
 		-- the pair of chicks is pitched less, for the same reason it does not roll
 		pitch = dip * (if bird.kind.waddle > 0 then PECK_PITCH else 0.2)
+	elseif bird.mode == "crow" then
+		pitch = CROW_PITCH * math.clamp(math.min(bird.pecked, bird.left) / CROW_EASE, 0, 1)
 	end
 	return {
 		lift = math.abs(swing) * 0.08,

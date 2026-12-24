@@ -99,6 +99,50 @@ return function(t, Env)
 			expect(low < -0.5 and high > 0.5):toBe(true)
 		end)
 
+		t:it("crows with the head back, but never in the middle of a walk", function()
+			local bird = Walk.new(Walk.KINDS.ayam_jago, 0, 0, 0, random)
+			expect(Walk.crow(bird, 3)):toBe(true)
+			local back = 0
+			for _ = 1, 60 * 2 do
+				Walk.step(bird, 1 / 60, random, yes)
+				expect(bird.x):toBe(0)
+				back = math.min(back, Walk.pose(bird).pitch)
+			end
+			expect(bird.mode):toBe("crow")
+			expect(back < -0.3):toBe(true)
+			while bird.mode ~= "walk" do
+				Walk.step(bird, 1 / 60, random, yes)
+			end
+			expect(Walk.crow(bird, 3)):toBe(false)
+			expect(bird.mode):toBe("walk")
+		end)
+
+		t:it("crows soon after the player comes near, then waits, and never while they are away", function()
+			local rooster = Env.new():require("shared/Config/Audio").rooster
+			local voice = { left = 0, near = false }
+			local function run(seconds, near)
+				local times = {}
+				for i = 1, seconds * 60 do
+					if Walk.crowDue(voice, 1 / 60, near, rooster, random) then
+						table.insert(times, i / 60)
+						Walk.crowed(voice, rooster, random)
+					end
+				end
+				return times
+			end
+			expect(#run(60, false)):toBe(0)
+			local times = run(120, true)
+			expect(times[1] >= rooster.firstWait[1] and times[1] <= rooster.firstWait[2] + 0.1):toBe(true)
+			for i = 2, #times do
+				local gap = times[i] - times[i - 1]
+				expect(gap >= rooster.wait[1] - 0.1 and gap <= rooster.wait[2] + 0.1):toBe(true)
+			end
+			expect(#times >= 5):toBe(true)
+			for _, region in rooster.crows do
+				expect(region[1] < region[2] and region[2] - region[1] < rooster.wait[1]):toBe(true)
+			end
+		end)
+
 		t:it("places the body and legs where the Blender build says", function()
 			local built = serde.decode("json", fs.readFile("assets/ayam_jalan/parts.json"))
 			expect(Env.new():require("shared/ChickenParts")):toEqual(built)

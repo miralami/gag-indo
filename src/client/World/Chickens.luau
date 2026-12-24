@@ -1,11 +1,13 @@
 --!strict
--- Chickens: the chickens standing in the map walk about and peck. Scenery on this client only. The models are placed by
+-- Chickens: the chickens standing in the map walk about and peck, and a rooster near the player crows. Scenery on this client only. The models are placed by
 -- tools/studio/village_build.luau; this finds them by name, so the map needs no rebuild. Off: ChickenWalk.ENABLED.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local AudioConfig = require(Shared.Config.Audio)
 local ChickenWalk = require(Shared.ChickenWalk)
 local ChickenBody = require(script.Parent.ChickenBody)
 
@@ -97,6 +99,62 @@ local function draw(chicken: Chicken)
 	end
 end
 
+local rooster = AudioConfig.rooster
+local voice: ChickenWalk.Voice = { left = 0, near = false }
+local crowSound: Sound? = nil
+
+local function makeCrow(): Sound?
+	local def = AudioConfig.sounds[rooster.sound]
+	if not rooster.enabled or not def or def.id <= 0 then
+		return nil
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "Kokok"
+	sound.SoundId = "rbxassetid://" .. def.id
+	sound.Volume = rooster.volume
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = rooster.fullWithin
+	sound.RollOffMaxDistance = rooster.silentAt
+	sound.PlaybackRegionsEnabled = true
+	sound.SoundGroup = SoundService:FindFirstChild("JD_" .. def.group) :: SoundGroup?
+	return sound
+end
+
+-- The rooster nearest to the player's character, when it is near enough to crow at them.
+local function nearRooster(chickens: { Chicken }): Chicken?
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return nil
+	end
+	local best, nearest = rooster.within, nil
+	for _, chicken in chickens do
+		if chicken.model.Name == "ayam_jago" then
+			local away = (Vector3.new(chicken.bird.x, chicken.floor, chicken.bird.z) - root.Position).Magnitude
+			if away < best then
+				best, nearest = away, chicken
+			end
+		end
+	end
+	return nearest
+end
+
+local function crow(chickens: { Chicken }, sound: Sound, dt: number)
+	local near = nearRooster(chickens)
+	if not ChickenWalk.crowDue(voice, dt, near ~= nil, rooster, roll) or not near then
+		return
+	end
+	local part = if near.body then near.body.torso else near.model:FindFirstChildWhichIsA("BasePart", true)
+	local region = rooster.crows[random:NextInteger(1, #rooster.crows)]
+	if not part or not sound.IsLoaded or not ChickenWalk.crow(near.bird, region[2] - region[1]) then
+		return
+	end
+	sound.Parent = part
+	sound.PlaybackRegion = NumberRange.new(region[1], region[2])
+	sound:Play()
+	ChickenWalk.crowed(voice, rooster, roll)
+end
+
 local function ignored(map: Instance, models: { Instance }): { Instance }
 	local list = table.clone(models)
 	local anchors = map:FindFirstChild("LogicAnchors") -- invisible markers
@@ -143,6 +201,10 @@ local function run(map: Instance)
 			end
 		end
 	end
+	crowSound = makeCrow()
+	if crowSound then
+		crowSound.Parent = SoundService -- so it loads before the first crow
+	end
 	local sinceFilter = 0
 	RunService.Heartbeat:Connect(function(dt)
 		dt = math.min(dt, MAX_DT)
@@ -150,6 +212,9 @@ local function run(map: Instance)
 		if sinceFilter > 5 then -- characters come and go
 			sinceFilter = 0
 			params.FilterDescendantsInstances = ignored(map, models)
+		end
+		if crowSound then
+			crow(chickens, crowSound, dt)
 		end
 		local camera = Workspace.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.zero

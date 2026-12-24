@@ -199,9 +199,15 @@ local function unitValue(stack): number
 		* Traits.multiplier(stack.traits)
 end
 
--- The pickup (Config/Mesin): sells up to `limit` clean, common goods out of the gudang at the Pasar's price of the
--- moment; the driver keeps `cut`. Rare goods stay for the player to sell. Returns how many were sold and for how much.
-function EconomyService.sellFromStore(player: Player, limit: number, cut: number): (number, number)
+-- The pickup (Config/Mesin): sells up to `limit` clean goods out of the gudang at the Pasar's price of the moment, the
+-- plainest first; the driver keeps `cut`. Tiers in `keep` stay for the player to sell. Returns how many were sold and
+-- for how much.
+function EconomyService.sellFromStore(
+	player: Player,
+	limit: number,
+	cut: number,
+	keep: { [string]: boolean }?
+): (number, number)
 	local data = PlayerData.get(player)
 	local stacks = data and data.gudang and data.gudang.stacks
 	if type(stacks) ~= "table" then
@@ -214,12 +220,15 @@ function EconomyService.sellFromStore(player: Player, limit: number, cut: number
 			and finiteCount(stack.count)
 			and Crops.list[stack.crop]
 			and not Produce.isHot(stack)
-			and not Tiers.isRare(stack.tier)
+			and not (keep and keep[stack.tier])
 		then
 			table.insert(keys, key)
 		end
 	end
-	table.sort(keys)
+	table.sort(keys, function(a, b)
+		local left, right = Tiers.multiplier(stacks[a].tier), Tiers.multiplier(stacks[b].tier)
+		return if left ~= right then left < right else a < b
+	end)
 	local sold, value = 0, 0
 	for _, key in keys do
 		local stack = stacks[key]

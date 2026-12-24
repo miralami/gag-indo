@@ -66,6 +66,7 @@ local specs = {
 	require("./specs/mesin_model_spec"),
 	require("./specs/pesanan_spec"),
 	require("./specs/patroli_spec"),
+	require("./specs/tycoon_flow_spec"),
 	require("./specs/seedfloor_spec"),
 	require("./specs/npcfactory_spec"),
 	require("./specs/decor_spec"),

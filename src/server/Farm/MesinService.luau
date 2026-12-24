@@ -217,7 +217,10 @@ function MesinService.step(player: Player): { [string]: number }
 	end
 	report.cooked = cook(data)
 	if cart and cart.sell then
-		report.sold = EconomyService.sellFromStore(player, cart.sell, cart.sellCut or 0)
+		-- the best goods wait for the player, until they take up the room the harvest needs
+		local crowded = StorageService.used(data) >= StorageService.capacity(player, data) * Mesin.crowded
+		report.sold =
+			EconomyService.sellFromStore(player, cart.sell, cart.sellCut or 0, if crowded then nil else Mesin.leaveTiers)
 	end
 	buySeeds(player, data)
 	local tractor = running(data, "tanam", "plantAuto")

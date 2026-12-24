@@ -2,8 +2,9 @@
 -- Mesin: the machines of the farm (D33, docs/v2/plan/CORE_LOOP.md). BEYOND MVP: switch everything off with
 -- `enabled = false`; what a player bought stays in the save and comes back with the feature.
 --
--- Every tier takes one job out of the player's hands or opens a new one; none is only "+10%". A machine never touches a
--- rare plant or a hot one (`leaveRare`): those are for the hand, so an automated farm still has something to do.
+-- Every tier takes one job out of the player's hands or opens a new one; none is only "+10%". A machine leaves the best
+-- plants to the hand for a while (`leaveTiers`, `leaveSeconds`) and never touches a hot one, so an automated farm still
+-- has something to do. Not for ever: rare plants that nobody picks would fill the beds and stop the whole farm.
 --
 -- `data.mesin = { owned = { [lineId] = tierId }, off = { [lineId] = true } }`. All numbers are placeholders, set against
 -- tools/economy/sim_tycoon.luau.
@@ -23,7 +24,9 @@ local Mesin = {}
 
 Mesin.enabled = true
 Mesin.passSeconds = 10 -- one pass of every machine
-Mesin.leaveRare = true
+Mesin.leaveTiers = { langka = true, sultan = true } :: { [string]: boolean }
+Mesin.leaveSeconds = 180 -- ripe this long, a machine or a farm hand takes it after all
+Mesin.crowded = 0.75 -- a gudang this full sends the best goods off with the pickup too
 Mesin.batch = 3 -- raw goods in one processed one (Config/Traits, "olahan", holds the price)
 
 export type Tier = { id: string, cost: number, rank: string, run: number?, [string]: any }
@@ -56,7 +59,14 @@ Mesin.list = {
 		tiers = {
 			{ id = "sabit_besar", cost = 2000, rank = "petani", harvestBed = true },
 			{ id = "mesin_panen", cost = 90000, rank = "juragan", harvestBed = true, harvestAuto = 6, run = 3 },
-			{ id = "mesin_panen_besar", cost = 800000, rank = "tuanTanah", harvestBed = true, harvestAuto = 24, run = 3 },
+			{
+				id = "mesin_panen_besar",
+				cost = 800000,
+				rank = "tuanTanah",
+				harvestBed = true,
+				harvestAuto = 24,
+				run = 3,
+			},
 		},
 	},
 	air = {

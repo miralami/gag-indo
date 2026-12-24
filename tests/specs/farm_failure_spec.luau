@@ -300,10 +300,12 @@ return function(t, Env, Fakes)
 			fx.data.stats.harvests = 9
 			for index, fate in { "langka", "biasa" } do
 				fx.data.tiles["t" .. index] =
-					{ crop = "padi", plantedAt = 0, growSeconds = 1, quality = 1, fate = fate }
+					{ crop = "padi", plantedAt = fx.env.wallTime - 60, growSeconds = 50, quality = 1, fate = fate }
 			end
 			expect(#fx.FarmService.readyTiles(fx.player)):toBe(2)
 			expect(fx.FarmService.readyForHelp(fx.player)):toEqual({ 2 })
+			fx.env:advance(200)
+			expect(#fx.FarmService.readyForHelp(fx.player)):toBe(2) -- nobody came: the farm must not fill up
 			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, fx.GameConfig.autoQuality)
 			for _, rec in fx.harvested do
 				if rec.cropId then

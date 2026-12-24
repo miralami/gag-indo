@@ -352,15 +352,17 @@ return function(t, Env, Fakes)
 				Produce.add(store, "durian", 1, { tier = "langka" })
 				Produce.add(store, "jagung", 1, { traits = { "oplosan" } })
 				local cash = data.cash
-				local sold, value = Economy.sellFromStore(player, 4, 0.1)
+				local keep = { langka = true, sultan = true }
+				local sold, value = Economy.sellFromStore(player, 4, 0.1, keep)
 				expect(sold):toBe(4)
 				expect(value):toBe(math.floor(4 * Crops.list.padi.sellPrice * 0.9))
 				expect(data.cash - cash):toBe(value)
 				expect(store["padi|biasa|"].count):toBe(6)
 				expect(store["padi|biasa|"].qualitySum):toBeNear(6, 1e-9)
-				expect((Economy.sellFromStore(player, 99, 0.1))):toBe(6)
-				expect((Economy.sellFromStore(player, 99, 0.1))):toBe(0)
+				expect((Economy.sellFromStore(player, 99, 0.1, keep))):toBe(6)
+				expect((Economy.sellFromStore(player, 99, 0.1, keep))):toBe(0)
 				expect(store["durian|langka|"].count):toBe(1)
+				expect((Economy.sellFromStore(player, 99, 0.1))):toBe(1) -- a full barn sends it off after all
 			end)
 
 			t:it("survives a damaged gudang", function()

@@ -931,13 +931,16 @@ function FarmService.readyTiles(player: Player): { number }
 	return ready
 end
 
--- What a farm hand or a machine may take: a rare plant is left standing for the player's own hand.
+-- What a farm hand or a machine may take: the best plants are left standing for the player's own hand for a while.
 function FarmService.readyForHelp(player: Player): { number }
 	local data = PlayerData.get(player)
 	local out = {}
 	for _, index in FarmService.readyTiles(player) do
 		local entry = data.tiles[tileKey(index)]
-		if not (Mesin.enabled and Mesin.leaveRare and shownTier(player, data, entry)) then
+		local left = Mesin.enabled
+			and Mesin.leaveTiers[shownTier(player, data, entry) or ""]
+			and os.time() < tileReadyAt(entry) + Mesin.leaveSeconds
+		if not left then
 			table.insert(out, index)
 		end
 	end

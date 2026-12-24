@@ -722,8 +722,8 @@ local S: { [string]: { id: string, en: string } } = {
 	mesin_info_traktor_besar = { id = "Menanam sendiri, 4x lebih cepat", en = "Plants by itself, 4x faster" },
 	mesin_info_sabit_besar = { id = "Sekali babat, satu petak terpanen", en = "One cut harvests a whole bed" },
 	mesin_info_mesin_panen = {
-		id = "Memanen sendiri; yang langka disisakan buatmu",
-		en = "Harvests by itself; leaves the rare ones to you",
+		id = "Memanen sendiri; yang Langka ditunggu buatmu",
+		en = "Harvests by itself; saves the rare ones for you",
 	},
 	mesin_info_mesin_panen_besar = { id = "Memanen sendiri, 4x lebih cepat", en = "Harvests by itself, 4x faster" },
 	mesin_info_pintu_air = {
@@ -790,8 +790,8 @@ local S: { [string]: { id: string, en: string } } = {
 	n_pesanan_late = { id = "%s keburu pergi, cuma bayar Rp %s.", en = "%s left early and only paid Rp %s." },
 	kit_sub_mesin = { id = "Mesin", en = "Machines" },
 	kit_mesin_hint = {
-		id = "Mesin menggantikan kerja tangan. Yang langka tetap disisakan untuk kamu panen.",
-		en = "Machines take over the hand work. Rare plants are always left for you.",
+		id = "Mesin menggantikan kerja tangan. Yang Langka ditunggu 3 menit buat kamu panen sendiri.",
+		en = "Machines take over the hand work. Rare plants wait 3 minutes for your own hand.",
 	},
 	kit_mesin_start = { id = "Nyalakan", en = "Start" },
 	kit_mesin_stop = { id = "Matikan", en = "Stop" },

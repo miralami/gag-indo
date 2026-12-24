@@ -5,23 +5,19 @@ body:
     id: konteks
     attributes:
       label: Konteks
-      description: Fitur tambahan boleh, asal MVP tetap sampai. Beri label "fitur tambahan" dan saklar hidup/mati.
+      description: Bebas, termasuk fitur baru. Tulis singkat saja.
     validations:
       required: true
   - type: textarea
     id: kerjakan
     attributes:
-      label: Yang dikerjakan
+      label: Ide pengerjaan
       value: "- [ ] "
-    validations:
-      required: true
   - type: textarea
     id: selesai
     attributes:
-      label: Selesai kalau
+      label: Hasil yang diharapkan
       value: "- "
-    validations:
-      required: true
   - type: textarea
     id: file
     attributes:

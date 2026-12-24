@@ -41,7 +41,10 @@ type Traveller = {
 	waiting: number,
 	stopped: boolean,
 	track: AnimationTrack?,
+	wheels: { Wheel },
 }
+
+type Wheel = { part: BasePart, at: CFrame, lies: CFrame, radius: number }
 
 local function lowest(model: Model): number
 	local low = math.huge
@@ -95,12 +98,36 @@ local function animate(model: Model, id: string, speed: number): AnimationTrack?
 	return play(id, 1, speed)
 end
 
+-- A vehicle's own wheel meshes: the parts called "Roda" directly in the model.
+local function wheelsOf(model: Model): { Wheel }
+	local wheels, base = {}, model:GetPivot()
+	for _, part in model:GetChildren() do
+		if part.Name == "Roda" and part:IsA("BasePart") then
+			local at = base:ToObjectSpace(part.CFrame)
+			table.insert(wheels, {
+				part = part,
+				at = CFrame.new(at.Position),
+				lies = at.Rotation,
+				radius = part.Size.Y / 2,
+			})
+		end
+	end
+	return wheels
+end
+
 local function place(traveller: Traveller)
 	local x, z, dx, dz = PathLine.at(traveller.line, traveller.travelled)
 	local yaw = if traveller.speed <= 0 then math.rad(traveller.yaw) else math.atan2(dx, dz)
 	-- rigs look along -Z, the vehicle's front is +Z
 	local turn = if traveller.kind == "drive" then yaw else yaw + math.pi
 	traveller.model:PivotTo(CFrame.new(x, traveller.floor + traveller.height, z) * CFrame.Angles(0, turn, 0))
+	local base = traveller.model:GetPivot()
+	for _, wheel in traveller.wheels do
+		wheel.part.CFrame = base
+			* wheel.at
+			* CFrame.Angles(traveller.travelled / wheel.radius % (2 * math.pi), 0, 0)
+			* wheel.lies
+	end
 end
 
 local function build(route: Instance, templates: Instance, parent: Instance): Traveller?
@@ -150,6 +177,7 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 		waiting = 0,
 		stopped = false,
 		track = track,
+		wheels = if kind == "drive" then wheelsOf(model) else {},
 	}
 	place(traveller)
 	return traveller

@@ -9,6 +9,9 @@ The cycle sits on top of the existing season × weather presets in `Config/Seaso
 still tint the sky, fog and rain. Every value below is a starting point, to be tuned with
 screenshots in the look-dev corner.
 
+**Live since 2026-12-24.** Numbers: `src/shared/World/DayCycle.luau` (the table below is the intent). Code: `client/World/DayClock`, `Sky`, `Lamps`,
+`Rain`; lamp order in `shared/World/LampPlan`. Not built: adzan with its setting, kentongan and bedug beds, lamp shadows.
+
 ## Timing (designer, 2026-11-19)
 
 - One in-game hour = 1 real minute, so a full day takes 24 real minutes (Q1).

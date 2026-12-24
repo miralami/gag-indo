@@ -1,0 +1,77 @@
+{
+ "frame": "x right, y up, z toward the front; studs from each model origin",
+ "colliders": {
+  "pohon_kamboja": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     2.5,
+     0
+    ],
+    "size": [
+     1.8,
+     5,
+     1.8
+    ]
+   }
+  ],
+  "pohon_kamboja_b": [
+   {
+    "name": "trunk",
+    "centre": [
+     0,
+     2.5,
+     0
+    ],
+    "size": [
+     1.8,
+     5,
+     1.8
+    ]
+   }
+  ]
+ },
+ "stats": {
+  "pohon_kamboja": {
+   "tris": 2040,
+   "size_xyz": [
+    12.0,
+    12.0,
+    12.0
+   ]
+  },
+  "pohon_kamboja_b": {
+   "tris": 2040,
+   "size_xyz": [
+    11.0,
+    11.0,
+    10.0
+   ]
+  },
+  "rumpun_semak": {
+   "tris": 820,
+   "size_xyz": [
+    7.0,
+    4.0,
+    2.6
+   ]
+  },
+  "semak_a": {
+   "tris": 310,
+   "size_xyz": [
+    5.0,
+    4.4,
+    3.4
+   ]
+  },
+  "semak_b": {
+   "tris": 584,
+   "size_xyz": [
+    5.0,
+    4.0,
+    3.1
+   ]
+  }
+ }
+}

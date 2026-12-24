@@ -11,5 +11,6 @@ Status: `SEEN-IN-STUDIO`, cloud dev place, Play at iPhone 14 size. Design: `plan
 - Blind visual test, one Sonnet judge per round: 3.0, 3.1, then 3.4 of 5 with village set 3 (gate 4.3, market 4.1, empty square 2.5, crops 3.0).
 - A second judge after those changes: 3.3 (gate 3.9, pos ronda 3.7, square 3.2; crops 2.4, vegetation 2.6). Then fewer, slimmer banners and a readable BALAI DESA board.
 - Added after 3.4: the square got a paved round, benches, banners, volleyball and a snack corner; lit torches, bigger seedlings, lighter grass. `alun.jpg`, `crops.jpg`.
-- The lock-up holds a jailed player and lets them out; its countdown no longer covers the HUD. The camera at the cell front is `UNVERIFIED`. `cell.jpg`, `gate.jpg`.
+- The lock-up holds a jailed player and lets them out; its countdown no longer covers the HUD. `cell.jpg`, `gate.jpg`.
 - 60 fps on this PC at phone size, 492,000 triangles and 387 draw calls from the garden. Not measured on a real phone.
+- 2026-12-24: Ragun's market front built in, 60 fps. Motorbike top speed 42, lean 33 degrees; becak 40 studs in 3 s; a raid takes the rider off.

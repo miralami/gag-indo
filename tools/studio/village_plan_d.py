@@ -1,0 +1,218 @@
+"""Turn the approved drawing (denah_final.json, option D) into the builder's plan for stage 1.
+
+Usage: python tools/studio/village_plan_d.py   (needs Pillow and lune)
+Writes tools/studio/village_plan_d.luau and exits 1 on any overlap.
+
+Stage 1 is channels, rice, roads, the ten 76 x 76 plots and a bus shelter near every gate. The extra houses and the
+named places of later stages are only written as `keep`: ground where the builder plants no wild tree.
+"""
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import village_denah as D  # noqa: E402
+import village_halaman as Y  # noqa: E402
+
+C = D.C
+OUT = os.path.join(C.ROOT, "tools", "studio", "village_plan_d.luau")
+HOUSES = 17  # the houses that stand today; the rest of the drawing's houses are stage 2
+GATE = 3  # the gate and the path are this far to the right of a plot's middle (denah_isi_lahan.jpg)
+SHELTER = (17, 9)
+# x0, z0, x1, z1 in a plot's own frame, gate at +z
+ZONES = {"kandang": (-36, -36, -2, -10), "kompos": (-36, -8, -20, 0), "sumur": (-18, -8, -2, 0), "kebun": (-36, 2, -2, 36),
+         "rumah": (8, -36, 36, -14), "dapur": (8, -12, 36, 0), "jemuran": (8, 2, 36, 11), "lumbung": (8, 13, 24, 26),
+         "parkir": (26, 13, 36, 36), "meja": (8, 28, 24, 36), "jalan": (-1, -38, 7, 38)}
+# who lives nearest in this plan. A proposal: the game still uses Game.plotNeighbors, made for map v2.
+NEIGHBOURS = [[2], [1, 3, 4], [2, 10], [2], [6, 7], [5, 7, 8], [5, 6], [6, 9], [8], [3]]
+
+
+def local(p, x, z):
+    a = math.radians(p["yaw"])
+    return (p["x"] + x * math.cos(a) + z * math.sin(a), p["z"] - x * math.sin(a) + z * math.cos(a))
+
+
+def gap(point, poly):
+    if C.inside(point, poly):
+        return 0.0
+    return min(C.segd(point, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def shelter(plan, stop, solid, drives):
+    """The free roadside spot nearest the gates it serves, facing the road and clear of every driveway."""
+    gates = [local(plan["plots"][i - 1], GATE, D.PLOT / 2) for i in stop["plots"]]
+    best = None
+    for r in plan["roads"]:
+        if r["name"] not in ("jalan_kebun_barat", "jalan_kebun_timur"):
+            continue
+        for a, b in zip(C.line_of(r), C.line_of(r)[1:]):
+            n = math.dist(a, b)
+            if n == 0 or math.dist(a, (stop["x"], stop["z"])) > 70:
+                continue
+            for side in (-1, 1):
+                nx, nz = -(b[1] - a[1]) / n * side, (b[0] - a[0]) / n * side
+                off = r["width"] / 2 + SHELTER[1] / 2 + 1.5
+                x, z = a[0] + nx * off, a[1] + nz * off
+                yaw = math.degrees(math.atan2(-nx, -nz))
+                poly = C.rect(x, z, *SHELTER, yaw)
+                if any(C.poly_poly(poly, q) < 2 for q in solid):
+                    continue
+                if any(C.line_poly(C.line_of(o), poly) < o["width"] / 2 + 0.5 for o in plan["roads"]):
+                    continue
+                if any(C.line_poly(d, poly) < 6 for d in drives):
+                    continue
+                cost = max(math.dist(g, (x, z)) for g in gates)
+                if best is None or cost < best[0]:
+                    best = (cost, x, z, yaw, poly)
+    return best
+
+
+def lua(v, depth=0):
+    pad = "\t" * (depth + 1)
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return f"{round(v, 2):g}" if abs(v) < 1e5 else str(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, list):
+        if all(isinstance(x, (int, float)) for x in v):
+            return "{ " + ", ".join(lua(x) for x in v) + " }" if v else "{}"
+        return "{\n" + "".join(f"{pad}{lua(x, depth + 1)},\n" for x in v) + "\t" * depth + "}"
+    flat = all(not isinstance(x, (list, dict)) for x in v.values())
+    items = [f"{k} = {lua(x, depth + 1)}" for k, x in v.items() if x is not None]
+    if flat and depth:
+        return "{ " + ", ".join(items) + " }"
+    return "{\n" + "".join(f"{pad}{i},\n" for i in items) + "\t" * depth + "}"
+
+
+def water_things(plan):
+    """Sluice gates, a second footbridge, and the hut and scarecrows in the rice (issue #30, PR 3)."""
+    water = plan["water"]
+    water["waterfall"]["height"] = 28  # 22 in the drawing: it has to show over the trees along its footpath
+    water["waterfall"]["yaw"] = 50  # and to face the people who walk up that path
+
+    def on(channel, z):
+        """The point of a channel nearest to this z, and the way it runs there."""
+        pts = next(c for c in water["channels"] if c["name"] == channel)["points"]
+        i = min(range(1, len(pts) - 1), key=lambda k: abs(pts[k][1] - z))
+        return pts[i][0], pts[i][1], math.degrees(math.atan2(pts[i + 1][0] - pts[i - 1][0], pts[i + 1][1] - pts[i - 1][1]))
+
+    water["gates"] = []
+    for channel, z in (("irigasi_barat", -118), ("irigasi_barat", 121), ("irigasi_utara", -232), ("irigasi_timur", 20)):
+        x, z, yaw = on(channel, z)
+        water["gates"].append({"x": x, "z": z, "yaw": round(yaw, 1)})
+    x, z, yaw = on("irigasi_timur", 60)
+    bridges = plan["small_bridges"] + [{"x": x, "z": z, "yaw": round(yaw - 90, 1)}]
+    # `clear`: studs around it without rice
+    props = [{"kind": "saung", "x": -517, "z": 146, "yaw": 90, "clear": 7},
+             {"kind": "orang_orangan", "x": -550, "z": 60, "yaw": 90, "clear": 1},
+             {"kind": "orang_orangan", "x": -545, "z": -90, "yaw": 70, "clear": 1},
+             {"kind": "orang_orangan", "x": 520, "z": 70, "yaw": -90, "clear": 1}]
+    return water, bridges, props
+
+
+def main():
+    D.patch_checker()
+    with open(os.path.join(D.DIR, "denah_final.json"), encoding="utf-8") as f:
+        plan = json.load(f)
+    bad, _, fp = C.check(plan)
+    solid = [p for _, _, p in fp]
+
+    drives = []
+    for i, p in enumerate(plan["plots"], 1):
+        inner, gate = local(p, GATE, D.PLOT / 2 - 4), local(p, GATE, D.PLOT / 2)
+        drives.append([inner, D.nearest(plan, gate, D.DRIVE)[1]])
+        for n, kind, q in fp:
+            if n != f"P{i}" and C.line_poly(drives[-1], q) < 5:
+                bad.append(f"driveway {i} - {n}")
+
+    shelters = []
+    for stop in plan["stops"]:
+        if not stop["plots"]:
+            continue
+        best = shelter(plan, stop, solid + shelters, drives)
+        if not best:
+            bad.append(f"no shelter spot for plots {stop['plots']}")
+            continue
+        shelters.append(best[4])
+        plan["props"].append({"kind": "halte", "x": best[1], "z": best[2], "yaw": best[3]})
+        print(f"shelter for {stop['plots']}: {best[0]:.0f} studs from the farthest gate ({best[0] / C.SPEED:.1f} s)")
+
+    # small things that would stand in a driveway or a shelter
+    def clear(x, z, r):
+        return all(C.line_point(d, (x, z)) >= 5 + r for d in drives) and all(gap((x, z), q) >= r for q in shelters)
+
+    before = sum(len(plan[k]) for k in ("trees", "props", "lamps", "signs"))
+    plan["trees"] = [t for t in plan["trees"] if clear(t["x"], t["z"], C.TREE_R[t["kind"]])]
+    plan["props"] = [t for t in plan["props"]
+                     if t["kind"] == "halte" or clear(t["x"], t["z"], C.PROP_R[t["kind"]])]
+    # the drawing's loose pieces of bamboo fence stood along the roads and fenced nothing in; house yards have their own
+    plan["props"] = [t for t in plan["props"] if t["kind"] != "pagar_bambu"]
+    # a water jar belongs to somebody: only within 40 studs of a standing house or a village building
+    homes = [(h["x"], h["z"]) for h in plan["houses"][:HOUSES] + list(plan["hubs"].values())]
+    plan["props"] = [t for t in plan["props"] if t["kind"] != "gentong" or min(math.dist((t["x"], t["z"]), h) for h in homes) <= 40]
+    plan["lamps"] = [t for t in plan["lamps"] if clear(t[0], t[1], 0.5)]
+    plan["signs"] = [t for t in plan["signs"] if clear(t["x"], t["z"], 1)]
+    print("small things removed", before - sum(len(plan[k]) for k in ("trees", "props", "lamps", "signs")))
+
+    keep = [{"x": h["x"], "z": h["z"], "w": 42, "d": 44, "yaw": h["yaw"]} for h in plan["houses"][HOUSES:]]
+    keep += [{"x": q["x"], "z": q["z"], "w": q["w"], "d": q["d"], "yaw": q["yaw"]} for q in plan["places"]]
+    plan["houses"] = plan["houses"][:HOUSES]
+    for i, d in enumerate(drives, 1):
+        plan["roads"].append({"name": f"masuk_lahan_{i}", "width": 10, "kind": "jalur", "closed": False,
+                              "points": [list(d[0]), list(d[1])]})
+    for w in plan["walkers"]:
+        if w.get("road") == "gang_barat":  # that footpath is the market street now
+            w["road"] = "jalan_kebun_barat"
+            w["lane"] = 5
+
+    # villagers whose rest hut is gone, or who would stand in a plot, a building or a drive
+    bales = [(t["x"], t["z"]) for t in plan["props"] if t["kind"] == "bale"]
+    benches = [(t["x"], t["z"]) for t in plan["props"] if t["kind"] in ("bangku", "meja_warung")]
+
+    def lives(m):
+        at = (m["x"], m["z"])
+        if any(C.inside(at, q) for n, kind, q in fp if kind == "plot") or not clear(*at, 1):
+            return False
+        return not m.get("sit") or any(math.dist(at, b) < 6 for b in bales + benches)
+
+    gone = [m for m in plan["people"] if not lives(m)]
+    plan["people"] = [m for m in plan["people"] if lives(m)]
+    print("villagers removed", [(m["model"], m["x"], m["z"]) for m in gone])
+
+    names = ("extent", "roads", "water", "areas", "sawah", "hubs", "houses", "lamps", "trees", "props", "signs", "people",
+             "walkers", "drivers", "bridge", "small_bridges", "gapura", "spawn")
+    out = {k: plan[k] for k in names}
+    out["water"], out["small_bridges"], out["field_props"] = water_things(plan)
+    out["plots"] = plan["plots"]
+    out["plot"] = {"size": D.PLOT, "gate": GATE, "zones": {k: list(v) for k, v in ZONES.items()}}
+    out["neighbors"] = NEIGHBOURS
+    out["rice"] = plan["sawah_petak"]
+    out["stops"] = plan["stops"]
+    out["keep"] = keep
+    out["packs"] = {k: v["items"] for k, v in Y.PACKS.items()}
+    out["yards"] = Y.place(plan, D.PLOT)
+    for g in Y.road_gaps(plan, D.PLOT, out["yards"]):
+        if g["road"] != "masuk":  # both sides of the village gate stay open
+            bad.append(f"empty roadside: {g['road']} {g['length']:.0f} studs")
+    out["grass"] = Y.grass(plan, D.PLOT, out["yards"])
+    print("wild tufts", len(out["grass"]))
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("-- Village plan \"option D\", stage 1: generated by tools/studio/village_plan_d.py from the approved drawing\n"
+                "-- (docs/v2/visual/mockups/denah_final.json). Change the drawing or the script, not this file.\n"
+                "-- Studs: x east, z south. A yaw is the direction a front (for a plot, its gate) faces: 0 south, 90 east.\n")
+        f.write("return " + lua(out) + "\n")
+
+    loket = C.side_of(plan["hubs"]["pasar"], 49, 9)
+    at = C.dijkstra(plan, C.grid(plan, [t for t in fp if t[1] in ("hub", "plot", "house")]), loket)
+    print("walk gate to counter, s: " + " ".join(f"{at(local(p, GATE, D.PLOT / 2 + 6)) / C.SPEED:.0f}" for p in plan["plots"]))
+    print(f"PROBLEMS {len(bad)}")
+    for b in bad:
+        print("  ", b)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

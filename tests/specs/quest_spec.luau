@@ -113,7 +113,13 @@ return function(t, Env, Fakes)
 
 			QuestService.progress(player, "harvest", 5, "padi")
 			expect(data.quests.tasks["harvest_any"].progress):toBe(10)
-			expect(notify.keys(player)):toContain("n_task_completed")
+			-- told once, not again on every harvest until it is claimed (BUG-053)
+			QuestService.progress(player, "harvest", 1, "padi")
+			local told = 0
+			for _, key in notify.keys(player) do
+				told += if key == "n_task_completed" then 1 else 0
+			end
+			expect(told):toBe(1)
 
 			-- Finish claim
 			local ok = QuestService.claimTask(player, "harvest_any")

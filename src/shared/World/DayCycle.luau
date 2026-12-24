@@ -4,11 +4,13 @@
 -- a time-of-day grade over the season x weather sky preset from Config/Seasons.luau; season and
 -- weather keep fog, atmosphere, cloud cover and their other fields.
 --
--- Nothing here touches Roblox services, so the whole cycle runs under Lune. The live wiring
--- (heartbeat, Lighting tween, lamps, sound beds) is a thin caller of presetFor/phaseInfo.
+-- Nothing here touches Roblox services, so the whole cycle runs under Lune. The live wiring is client/World/DayClock
+-- (what time is it), Sky (Lighting), Lamps (street lamps, torches, windows) and Audio (night and morning ambience).
 
 local DayCycle = {}
 
+DayCycle.ENABLED = true -- false: it is always 16:00, the look the game had before the cycle
+DayCycle.START_ATTRIBUTE = "DayStart" -- on ReplicatedStorage: server time at which this server's clock read 16:00
 DayCycle.DAY_SECONDS = 1440
 DayCycle.SECONDS_PER_GAME_HOUR = 60
 DayCycle.START_CLOCK = 16
@@ -26,7 +28,11 @@ type Phase = {
 	colorShiftTop: Color3,
 	colorShiftBottom: Color3,
 	tint: Color3,
+	air: Color3, -- Atmosphere colour, and the fog
+	airDecay: Color3,
+	seasonShare: number, -- 0 to 1: how much of the season's own colours shows through
 	saturationDelta: number,
+	exposureDelta: number, -- on top of the daytime exposure: night is dark blue, but the ground stays readable
 	sunRaysDelta: number,
 	lampLevel: number,
 	soundBed: string,
@@ -45,14 +51,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_dini_hari",
 		start = 1.0,
 		finish = 3.5,
-		brightnessMultiplier = 0.45,
+		brightnessMultiplier = 0.6,
 		fogEndMultiplier = 0.55,
-		ambient = rgb(48, 58, 92),
-		outdoorAmbient = rgb(64, 74, 110),
-		colorShiftTop = rgb(30, 40, 82),
+		ambient = rgb(84, 96, 140),
+		outdoorAmbient = rgb(116, 130, 178),
+		colorShiftTop = rgb(120, 146, 214),
 		colorShiftBottom = rgb(58, 62, 86),
-		tint = rgb(205, 214, 242),
+		tint = rgb(205, 216, 244),
+		air = rgb(38, 50, 92),
+		airDecay = rgb(22, 30, 62),
+		seasonShare = 0.1,
 		saturationDelta = -0.1,
+		exposureDelta = 0.4,
 		sunRaysDelta = -0.02,
 		lampLevel = 0.6,
 		soundBed = "bed_dini_hari",
@@ -63,16 +73,20 @@ local PHASES: { Phase } = {
 		labelKey = "phase_subuh",
 		start = 4.0,
 		finish = 5.5,
-		brightnessMultiplier = 0.55,
+		brightnessMultiplier = 0.75,
 		fogEndMultiplier = 0.6,
-		ambient = rgb(66, 70, 108),
-		outdoorAmbient = rgb(88, 88, 122),
-		colorShiftTop = rgb(76, 66, 112),
+		ambient = rgb(94, 98, 132),
+		outdoorAmbient = rgb(148, 142, 176),
+		colorShiftTop = rgb(170, 150, 190),
 		colorShiftBottom = rgb(92, 80, 96),
-		tint = rgb(220, 216, 240),
+		tint = rgb(228, 222, 240),
+		air = rgb(150, 132, 160),
+		airDecay = rgb(214, 140, 110),
+		seasonShare = 0.15,
 		saturationDelta = -0.05,
+		exposureDelta = 0.5,
 		sunRaysDelta = 0,
-		lampLevel = 0.25,
+		lampLevel = 0.4,
 		soundBed = "bed_subuh",
 		transitionSeconds = 30,
 	},
@@ -81,14 +95,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_pagi",
 		start = 6.0,
 		finish = 9.5,
-		brightnessMultiplier = 0.9,
+		brightnessMultiplier = 0.92,
 		fogEndMultiplier = 0.85,
-		ambient = rgb(104, 96, 96),
-		outdoorAmbient = rgb(142, 128, 122),
-		colorShiftTop = rgb(235, 198, 152),
-		colorShiftBottom = rgb(112, 96, 88),
-		tint = rgb(248, 240, 224),
+		ambient = rgb(92, 90, 92),
+		outdoorAmbient = rgb(128, 124, 122),
+		colorShiftTop = rgb(255, 226, 186),
+		colorShiftBottom = rgb(112, 104, 96),
+		tint = rgb(252, 243, 228),
+		air = rgb(214, 216, 224),
+		airDecay = rgb(180, 170, 170),
+		seasonShare = 0.4,
 		saturationDelta = 0.02,
+		exposureDelta = 0.05,
 		sunRaysDelta = 0.02,
 		lampLevel = 0,
 		soundBed = "bed_pagi",
@@ -99,14 +117,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_dhuha",
 		start = 10.0,
 		finish = 11.5,
-		brightnessMultiplier = 1.1,
+		brightnessMultiplier = 1.0,
 		fogEndMultiplier = 1.0,
-		ambient = rgb(116, 110, 106),
-		outdoorAmbient = rgb(156, 146, 138),
-		colorShiftTop = rgb(250, 244, 224),
-		colorShiftBottom = rgb(126, 116, 106),
-		tint = rgb(255, 252, 244),
+		ambient = rgb(94, 92, 92),
+		outdoorAmbient = rgb(132, 130, 130),
+		colorShiftTop = rgb(255, 246, 226),
+		colorShiftBottom = rgb(122, 116, 108),
+		tint = rgb(255, 250, 240),
+		air = rgb(196, 218, 244),
+		airDecay = rgb(106, 156, 224),
+		seasonShare = 0.5,
 		saturationDelta = 0,
+		exposureDelta = 0,
 		sunRaysDelta = 0.02,
 		lampLevel = 0,
 		soundBed = "bed_dhuha",
@@ -117,14 +139,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_siang_bolong",
 		start = 12.0,
 		finish = 14.5,
-		brightnessMultiplier = 1.2,
+		brightnessMultiplier = 1.05,
 		fogEndMultiplier = 1.05,
-		ambient = rgb(122, 116, 110),
-		outdoorAmbient = rgb(164, 154, 144),
+		ambient = rgb(98, 96, 94),
+		outdoorAmbient = rgb(138, 136, 134),
 		colorShiftTop = rgb(255, 250, 238),
-		colorShiftBottom = rgb(132, 122, 112),
-		tint = rgb(244, 242, 236),
+		colorShiftBottom = rgb(128, 122, 114),
+		tint = rgb(253, 250, 242),
+		air = rgb(200, 220, 244),
+		airDecay = rgb(116, 162, 224),
+		seasonShare = 0.4,
 		saturationDelta = -0.08,
+		exposureDelta = 0,
 		sunRaysDelta = -0.02,
 		lampLevel = 0,
 		soundBed = "bed_siang",
@@ -137,13 +163,17 @@ local PHASES: { Phase } = {
 		finish = 17.5,
 		brightnessMultiplier = 1.0,
 		fogEndMultiplier = 0.95,
-		ambient = rgb(112, 94, 92),
-		outdoorAmbient = rgb(152, 130, 116),
-		colorShiftTop = rgb(255, 206, 132),
-		colorShiftBottom = rgb(124, 94, 82),
-		tint = rgb(255, 232, 196),
-		saturationDelta = 0.06,
-		sunRaysDelta = 0.12,
+		ambient = rgb(96, 86, 82),
+		outdoorAmbient = rgb(132, 120, 112),
+		colorShiftTop = rgb(255, 220, 164),
+		colorShiftBottom = rgb(120, 106, 94),
+		tint = rgb(255, 238, 212),
+		air = rgb(214, 206, 206),
+		airDecay = rgb(150, 140, 160),
+		seasonShare = 0.7,
+		saturationDelta = 0.02,
+		exposureDelta = 0,
+		sunRaysDelta = 0.04,
 		lampLevel = 0,
 		soundBed = "bed_sore",
 		transitionSeconds = 30,
@@ -153,14 +183,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_maghrib",
 		start = 17.75,
 		finish = 18.5,
-		brightnessMultiplier = 0.65,
+		brightnessMultiplier = 0.7,
 		fogEndMultiplier = 0.7,
-		ambient = rgb(86, 70, 104),
-		outdoorAmbient = rgb(118, 94, 122),
-		colorShiftTop = rgb(178, 84, 116),
-		colorShiftBottom = rgb(112, 74, 98),
-		tint = rgb(248, 208, 194),
+		ambient = rgb(100, 86, 114),
+		outdoorAmbient = rgb(138, 116, 140),
+		colorShiftTop = rgb(255, 132, 96),
+		colorShiftBottom = rgb(112, 78, 98),
+		tint = rgb(250, 214, 204),
+		air = rgb(196, 128, 136),
+		airDecay = rgb(220, 104, 72),
+		seasonShare = 0.1,
 		saturationDelta = 0.04,
+		exposureDelta = 0.25,
 		sunRaysDelta = 0.02,
 		lampLevel = 0.5,
 		soundBed = "bed_maghrib",
@@ -171,14 +205,18 @@ local PHASES: { Phase } = {
 		labelKey = "phase_malam",
 		start = 19.0,
 		finish = 23.5,
-		brightnessMultiplier = 0.5,
+		brightnessMultiplier = 0.68,
 		fogEndMultiplier = 0.6,
-		ambient = rgb(58, 68, 104),
-		outdoorAmbient = rgb(78, 90, 126),
-		colorShiftTop = rgb(28, 40, 80),
+		ambient = rgb(92, 104, 148),
+		outdoorAmbient = rgb(128, 142, 190),
+		colorShiftTop = rgb(126, 152, 220),
 		colorShiftBottom = rgb(64, 68, 94),
-		tint = rgb(210, 220, 248),
+		tint = rgb(210, 220, 246),
+		air = rgb(72, 92, 146),
+		airDecay = rgb(44, 58, 104),
+		seasonShare = 0.1,
 		saturationDelta = -0.06,
+		exposureDelta = 0.45,
 		sunRaysDelta = -0.02,
 		lampLevel = 1,
 		soundBed = "bed_malam",
@@ -220,7 +258,16 @@ local DEFAULT_BASE = {
 	sunRays = 0.05,
 }
 
-local COLOR_FIELDS = { "ambient", "outdoorAmbient", "colorShiftTop", "colorShiftBottom", "tint" }
+-- phase field -> preset field(s) it grades
+local COLOR_FIELDS = {
+	ambient = { "ambient" },
+	outdoorAmbient = { "outdoorAmbient" },
+	colorShiftTop = { "colorShiftTop" },
+	colorShiftBottom = { "colorShiftBottom" },
+	tint = { "tint" },
+	air = { "atmosphereColor", "fogColor" },
+	airDecay = { "atmosphereDecay" },
+}
 
 local function finite(value: any): boolean
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
@@ -323,10 +370,25 @@ function DayCycle.presetFor(elapsedSeconds: any, seasonPreset: any, tier: any): 
 	out.saturation =
 		math.clamp(numberOr(base.saturation, 0) + lerp(from.saturationDelta, to.saturationDelta, alpha), -1, 1)
 	out.sunRays = math.clamp(numberOr(base.sunRays, 0) + lerp(from.sunRaysDelta, to.sunRaysDelta, alpha), 0, 1)
-	for _, field in ipairs(COLOR_FIELDS) do
-		out[field] = lerpColor(from[field], to[field], alpha)
+	local share = lerp(from.seasonShare, to.seasonShare, alpha)
+	for field, targets in COLOR_FIELDS do
+		local graded = lerpColor((from :: any)[field], (to :: any)[field], alpha)
+		for _, target in targets do
+			local own = base[target]
+			out[target] = if own then lerpColor(graded, own, share) else graded
+		end
 	end
 
+	local mist = math.clamp(numberOr(base.mist, 0), 0, 1)
+	if mist > 0 then
+		for _, field in { "atmosphereColor", "fogColor", "atmosphereDecay" } do
+			local c = out[field]
+			local grey = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
+			out[field] = lerpColor(c, Color3.new(grey, grey, grey), mist)
+		end
+	end
+
+	out.exposureDelta = lerp(from.exposureDelta, to.exposureDelta, alpha)
 	out.lampLevel = math.clamp(lerp(from.lampLevel, to.lampLevel, alpha), 0, 1)
 	out.soundBed = nearest.soundBed
 	out.phaseId = nearest.id

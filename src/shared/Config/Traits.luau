@@ -18,11 +18,12 @@ export type Trait = {
 	labelKey: string,
 	condition: string?,
 	chance: number?,
+	price: number?, -- multiplies the sale price; most traits are only for the Almanak
 }
 
 local Traits = {}
 
-Traits.order = { "oplosan", "basah", "kering", "organik", "bersertifikat" }
+Traits.order = { "oplosan", "basah", "kering", "organik", "bersertifikat", "jemuran" }
 
 Traits.list = {
 	oplosan = { hot = true, labelKey = "trait_oplosan" },
@@ -30,12 +31,24 @@ Traits.list = {
 	kering = { condition = "elNino", chance = 0.35, labelKey = "trait_kering" },
 	organik = { condition = "unfertilised", chance = 0.30, labelKey = "trait_organik" },
 	bersertifikat = { condition = "certified", chance = 1, labelKey = "trait_bersertifikat" },
+	jemuran = { price = 1.25, labelKey = "trait_jemuran" }, -- never rolled: given by the drying floor (Config/Jemuran)
 } :: { [string]: Trait }
 
 Traits.hotTrait = "oplosan"
 
 function Traits.exists(traitId: any): boolean
 	return type(traitId) == "string" and Traits.list[traitId] ~= nil
+end
+
+function Traits.multiplier(traits: any): number
+	local product = 1
+	if type(traits) == "table" then
+		for _, traitId in traits do
+			local trait = if type(traitId) == "string" then Traits.list[traitId] else nil
+			product *= if trait and trait.price then trait.price else 1
+		end
+	end
+	return product
 end
 
 function Traits.isHot(traitId: any): boolean

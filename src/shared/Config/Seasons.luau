@@ -123,7 +123,15 @@ Seasons.sky = {
 -- cloudCover/atmosphereDensity/atmosphereHaze/saturation are additive and clamped in skyFor.
 Seasons.cuacaSky = {
 	cerah = { brightness = 1.0, cloudCover = 0.15 },
-	hujan = { brightness = 0.9, fogEnd = 0.7, cloudCover = 0.2, saturation = -0.04, sunRays = 0.3 },
+	hujan = {
+		brightness = 0.8,
+		fogEnd = 0.7,
+		cloudCover = 0.4,
+		atmosphereDensity = 0.06,
+		saturation = -0.08,
+		sunRays = 0.1,
+		mist = 0.45,
+	},
 	badai = {
 		brightness = 0.55,
 		fogEnd = 0.45,
@@ -131,6 +139,7 @@ Seasons.cuacaSky = {
 		atmosphereDensity = 0.2,
 		saturation = -0.12,
 		sunRays = 0,
+		mist = 0.6,
 	},
 	kabut = {
 		brightness = 0.85,
@@ -139,8 +148,11 @@ Seasons.cuacaSky = {
 		atmosphereHaze = 2,
 		saturation = -0.08,
 		sunRays = 0.5,
+		mist = 0.85,
 	},
 }
+
+Seasons.weatherSeconds = 360 -- how long one spell of weather lasts: about four in a game day
 
 -- Weighted weather table per season. `roll` is a number in [0, 1) — pass math.random()
 -- in game, or a fixed value in tests.
@@ -217,6 +229,7 @@ function Seasons.skyFor(musim: string?, cuaca: string?): any
 	out.atmosphereHaze = math.clamp((base.atmosphereHaze or 0) + (overlay.atmosphereHaze or 0), 0, 10)
 	out.saturation = math.clamp((base.saturation or 0) + (overlay.saturation or 0), -1, 1)
 	out.sunRays = math.clamp((base.sunRays or 0) * (overlay.sunRays or 1), 0, 1)
+	out.mist = overlay.mist or 0 -- 0 to 1: how grey the air is (DayCycle), whatever colour the hour gives it
 	return out
 end
 

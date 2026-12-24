@@ -804,6 +804,7 @@ there is no third-party source or licence. `id` stays `0` until someone uploads 
 ```
 slot,class,source,source_ref,licence,attribution,id,approved_by,status
 model.kit.rumah_desa,model,own-blender,assets/rumah_desa/build_rumah_desa.py,own work,,0,,UNVERIFIED
+model.kit.rumah_warga,model,own-blender,assets/rumah_warga/build_rumah_warga.py,own work,,76238953970050,,SEEN-IN-STUDIO
 ```
 
 `rumah_desa`: village house, 3,972 tris in 10 meshes (one texture each), 25.8 x 21.4 x 26.3 studs.
@@ -904,11 +905,21 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | What | Source | Model ID | Texture ID | Licence | Status |
 |---|---|---|---|---|---|
 | 12 crops, ripe and growing, and one seedling | `assets/crops/` | 101304437642602 | 107320541149278 | original work | SEEN-IN-STUDIO |
-| Asphalt road meshes, made from the village plan | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
+| Asphalt road meshes, made from the village plan (map v2, replaced 2026-12-24) | `assets/village_roads/` | 120685212822413 | 104606621903220 | original work | SEEN-IN-STUDIO |
+| Asphalt road meshes of plan "option D", with the market street | `assets/village_roads/` | 128106131560197 | 104606621903220 | original work | SEEN-IN-STUDIO |
 | Village set: plants, vehicles, landmarks, bridge, lamp, rice patch | `assets/village_set/` | 81554944186485 | 135034822359558 (plants), 88883395248724 (built) | original work | SEEN-IN-STUDIO |
-| Market front hall and back wall | `assets/pasar_muka/` | 124609013913016 | 75394807261790 | original work | SEEN-IN-STUDIO |
+| Market front as painted shop bays, and back wall (Ragun) | `assets/pasar_muka/` | 117867325759578 | 105497100884541 | original work | SEEN-IN-STUDIO |
+| Ridden motorbike and becak, without baked stand and pedals (Ragun) | `assets/motor_jalan/`, `assets/becak_kayuh/` | 85405112028271, 94419825176472 | those of the parked models | original work | SEEN-IN-STUDIO |
 | Village set 2: Bang Jago's den, rest huts, signposts, garden soil, market side walls, food cart, chickens, plants | `assets/village_set2/` | 97824381898284 | 118338135222318 (built), 138627666175591 (nature) | original work | SEEN-IN-STUDIO |
+| Walking chickens: body and one leg per kind (jago, betina, anak) | `assets/ayam_jalan/` | not uploaded yet | that of village set 2 (nature) | original work | UNVERIFIED |
 | Village set 3: watch post with a cell, gate, market side shops, garden soil, cassava, torch, becak and yard props | `assets/village_set3/` | 73838422962833 | 98954536977249 | original work | SEEN-IN-STUDIO |
+| Angkot after an old Carry, body and wheel | `assets/kendaraan/` | 107482036040430 | 100230810467628 | original work | SEEN-IN-STUDIO |
+| Motor bebek, body and two wheels | `assets/kendaraan/` | 87521611599981 | 120663861809693 | shapes from the owner's file `ImageToStl.com_supra+x+125.fbx`, **licence unknown, owner to confirm before release**; paint and added parts original | SEEN-IN-STUDIO |
+| Redesigned hubs: balai desa, Pak RT, warung, musala, polsek (owner's Gemini references, `docs/v2/visual/art/refs/2026-12-24-hubs/`) | `assets/desa_hubs/` | 118416975121155 | 90370523567372 | original work | SEEN-IN-STUDIO |
+| Frangipani (two) and roadside shrubs, replacing those of sets 1 and 3 (Ragun) | `assets/alam_desa/` | not uploaded | not uploaded | original work | UNVERIFIED |
+| Young and green rice, sluice gate, river stones, scarecrow, waterfall (Ragun) | `assets/sawah/` | not uploaded | shares those of village set | original work | UNVERIFIED |
+| Washing line, plants in paint tins, vegetable bed, weeds (Ragun) | `assets/halaman/` | not uploaded | shares those of village set | original work | UNVERIFIED |
+| Second shapes and light far versions of the village trees (Ragun) | `assets/pohon_variasi/` | not uploaded | shares those of village set and village set 2 | original work | UNVERIFIED |
 
 ## Blocked assets (never load, bake or insert)
 

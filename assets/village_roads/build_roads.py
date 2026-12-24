@@ -1,6 +1,6 @@
-"""Asphalt ribbons for map v2, made from tools/studio/village_plan.luau (own work).
+"""Asphalt ribbons for map v2, made from a village plan (own work); since 2026-12-24 that is village_plan_d.luau.
 
-    lune run tools/studio/plan_json.luau > <tmp>/plan.json
+    lune run tools/studio/plan_json.luau tools/studio/village_plan_d.luau > <tmp>/plan.json
     blender --background --factory-startup --python assets/village_roads/build_roads.py -- <tmp>/plan.json
 
 1 unit = 1 stud. Roblox (x, y, z) is written as Blender (x, -z, y). The origin of every chunk is the world origin.

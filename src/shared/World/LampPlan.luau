@@ -1,0 +1,53 @@
+--!strict
+-- LampPlan: which of the village's lights are on. Pure numbers; client/World/Lamps finds the lamps and switches them.
+-- `level` is DayCycle's lampLevel: 0 by day, 0.5 at maghrib, 1 in the evening, 0.6 after midnight.
+
+local LampPlan = {}
+
+export type Kind = "street" | "torch" | "hub" | "window"
+
+-- Lit from this level up: the first number is the earliest lamp of its kind, the second the last one. Windows come on
+-- after the street and go dark after midnight, when people sleep.
+local RANGE: { [Kind]: { number } } = {
+	hub = { 0.05, 0.2 },
+	torch = { 0.05, 0.4 },
+	street = { 0.1, 0.45 },
+	window = { 0.55, 0.95 },
+}
+
+LampPlan.LIGHT = {
+	hub = { range = 30, brightness = 0.7 },
+	torch = { range = 24, brightness = 1.4 },
+	street = { range = 34, brightness = 1.5 },
+	window = { range = 20, brightness = 1 },
+} :: { [Kind]: { range: number, brightness: number } }
+
+-- 0 to 1, fixed for a spot, so every player sees the same lamp come on first.
+local function chance(x: number, z: number): number
+	return (math.floor(x) * 73 + math.floor(z) * 151) % 101 / 100
+end
+
+function LampPlan.threshold(kind: Kind, x: number, z: number): number
+	local range = RANGE[kind]
+	return range[1] + (range[2] - range[1]) * chance(x, z)
+end
+
+-- Indexes of the `count` nearest lit lamps: only these cast real light, the others just glow.
+function LampPlan.nearest(distances: { number }, lit: { boolean }, count: number): { [number]: boolean }
+	local order = {}
+	for index in distances do
+		if lit[index] then
+			table.insert(order, index)
+		end
+	end
+	table.sort(order, function(a, b)
+		return distances[a] < distances[b]
+	end)
+	local chosen = {}
+	for rank = 1, math.min(count, #order) do
+		chosen[order[rank]] = true
+	end
+	return chosen
+end
+
+return LampPlan

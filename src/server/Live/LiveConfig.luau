@@ -153,9 +153,10 @@ function LiveConfig.resolve(config, now: number?): any
 	if Seasons.isCuaca(config.cuacaOverride) then
 		cuaca = config.cuacaOverride
 	else
-		-- Stable per day until the real weather hook (M2): one pick, not a new one per poll.
-		local day = math.floor(timestamp / 86400)
-		local roll = (day * 0.61803398875) % 1
+		-- One pick per spell of weather, the same on every server, not a new one per poll. It was one per real day:
+		-- in the rainy season most days then never saw the sun at all.
+		local spell = math.floor(timestamp / Seasons.weatherSeconds)
+		local roll = (spell * 0.61803398875) % 1
 		cuaca = Seasons.rollWeather(musim, roll)
 	end
 
@@ -303,6 +304,14 @@ function LiveConfig.update(patch, byUserId: number?): any
 	return config
 end
 
+-- The stored document may not have changed (or not exist) while the weather has.
+function LiveConfig.refreshWeather()
+	local nextRuntime = LiveConfig.resolve(current)
+	if nextRuntime.cuaca ~= runtime.cuaca or nextRuntime.musim ~= runtime.musim then
+		apply(current, nextRuntime)
+	end
+end
+
 function LiveConfig.refresh()
 	task.spawn(load)
 end
@@ -315,6 +324,7 @@ function LiveConfig.start()
 		while true do
 			task.wait(POLL_SECONDS)
 			load()
+			LiveConfig.refreshWeather()
 		end
 	end)
 end

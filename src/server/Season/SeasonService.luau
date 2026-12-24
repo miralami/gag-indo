@@ -7,9 +7,12 @@
 --
 -- Start order: after LiveConfig, before FarmService's first plant.
 
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local Seasons = require(Shared.Config.Seasons)
+local DayCycle = require(Shared.World.DayCycle)
 
 local LiveConfig = require(script.Parent.Parent.Live.LiveConfig)
 
@@ -31,6 +34,15 @@ function SeasonService.anomali(): string
 	return SeasonService.runtime().anomali
 end
 
+-- Seconds since this server's clock read 16:00 (D19); 0 while the day cycle is off.
+function SeasonService.dayElapsed(): number
+	local start = ReplicatedStorage:GetAttribute(DayCycle.START_ATTRIBUTE)
+	if not DayCycle.ENABLED or type(start) ~= "number" then
+		return 0
+	end
+	return math.max(0, Workspace:GetServerTimeNow() - start)
+end
+
 -- Growth multiplier for one family today (season + anomaly).
 function SeasonService.growth(family: string?): number
 	local runtime = SeasonService.runtime()
@@ -44,17 +56,15 @@ function SeasonService.growSeconds(baseSeconds: number, family: string?): number
 end
 
 local function publish(runtime)
-	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	for _, familyId in Crops.familyOrder do
-		ReplicatedStorage:SetAttribute(
-			"Growth_" .. familyId,
-			Seasons.growth(runtime.musim, familyId, runtime.anomali)
-		)
+		ReplicatedStorage:SetAttribute("Growth_" .. familyId, Seasons.growth(runtime.musim, familyId, runtime.anomali))
 	end
 end
 
 function SeasonService.start()
 	publish(LiveConfig.getRuntime())
+	-- The day of this server starts now, at 16:00 (D19); every client reads the same clock from it.
+	ReplicatedStorage:SetAttribute(DayCycle.START_ATTRIBUTE, Workspace:GetServerTimeNow())
 	LiveConfig.onChanged(function(_, runtime)
 		publish(runtime)
 	end)

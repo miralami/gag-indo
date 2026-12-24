@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Cara kerja tim
     url: https://github.com/miralami/gag-indo/blob/main/CONTRIBUTING.md
-    about: Aturan branch, PR, place, dan aset. Baca sebelum mengambil tugas.
+    about: Alur branch, PR, place, dan aset.

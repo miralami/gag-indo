@@ -126,7 +126,11 @@ function Tiles.mount(_lang: string)
 		WarungPrompt = { objectKey = "prompt_warung", actionKey = "prompt_warung_chat" },
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
 		BecakPrompt = { objectKey = "prompt_becak", actionKey = "prompt_motor_ride" },
+		JemuranPrompt = { objectKey = "prompt_jemuran", actionKey = "prompt_jemuran_empty" },
 		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },
+		KursiPrompt = { objectKey = "prompt_kursi", actionKey = "prompt_becak_sit" },
+		LesehanPrompt = { objectKey = "prompt_lesehan", actionKey = "prompt_becak_sit" },
+		KentonganPrompt = { objectKey = "prompt_kentongan", actionKey = "prompt_kentongan_hit" },
 	}
 
 	local function localizePrompt(prompt: Instance)
@@ -138,6 +142,12 @@ function Tiles.mount(_lang: string)
 				prompt.ObjectText = t(keys.objectKey)
 				if tag == "PakRTPrompt" then
 					prompt.ActionText = t(keys.actionKey, player:GetAttribute("BribePrice") or 100)
+				elseif tag == "JemuranPrompt" then
+					local state = prompt:GetAttribute("State")
+					prompt.ActionText = if state == "drying"
+						then t("prompt_jemuran_drying", prompt:GetAttribute("Percent") or 0)
+						elseif state == "dry" then t("prompt_jemuran_dry")
+						else t(keys.actionKey)
 				else
 					prompt.ActionText = t(keys.actionKey)
 				end
@@ -152,6 +162,15 @@ function Tiles.mount(_lang: string)
 		end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(localizePrompt)
 	end
+	local function followJemuran(prompt: Instance)
+		prompt.AttributeChanged:Connect(function()
+			localizePrompt(prompt)
+		end)
+	end
+	for _, prompt in CollectionService:GetTagged("JemuranPrompt") do
+		followJemuran(prompt)
+	end
+	CollectionService:GetInstanceAddedSignal("JemuranPrompt"):Connect(followJemuran)
 	player:GetAttributeChangedSignal("BribePrice"):Connect(function()
 		for _, prompt in CollectionService:GetTagged("PakRTPrompt") do
 			localizePrompt(prompt)

@@ -16,7 +16,7 @@ other section of this plan is in service of this, and when anything conflicts wi
 ### The MVP
 
 The MVP is the smallest version of Juragan Desa that is a complete, fun game on its own. It must
-exist and be solid before anything else is added.
+be solid at launch; extra ideas may grow alongside it (D27).
 
 | In the MVP | Must be true |
 |---|---|
@@ -69,8 +69,8 @@ releases. This replaces D3.
 
 1. **Seen running, or not done.** A change is done when it has been observed in a Studio playtest
    and the evidence is saved (`AGENTS.md`, "Proof"). Lune tests are required and are not enough.
-2. **The MVP gets there first (D26).** Bugs and open Gate 1 work outrank everything. An extra feature may be built
-   alongside when it has its own on/off flag, a spec, and does not touch the first session or slow Gate 1 down.
+2. **The MVP is the shared goal, not a fence (D27).** It is the default order of work. Anyone may build extra features and
+   try ideas alongside it, as long as they fit the game's direction. An on/off flag is recommended.
 3. **The satire is the product.** If a screen, sound or line could belong to any farming game,
    it is not finished. Indonesian specifics, per `visual/ART.md` pillar 4 and D7 (fictional names, real stereotypes).
 4. **Phone first.** Judge every change on the mobile emulator at phone size before desktop.
@@ -140,14 +140,14 @@ Many people touch these:
 ### Assets and outside tools
 
 - **Order of preference:** the D15 ladder in `plan/DECISIONS.md`.
-- **Every asset has a manifest row:** slot, source, licence, who approved it. No row, no merge.
+- **Every asset gets a manifest row:** slot, source, licence, who approved it. Add the row when the asset goes in; a missing one is easy to fix in the PR.
 - **Outside tools:** agents may research and propose tools (image, 3D, audio generation) in `plan/TOOLS.md` with their commercial-use terms. Creating accounts, accepting terms, paying, or connecting a new MCP server is the designer's step, not the agent's.
 - **Uploads:** icons, textures and audio go up through the Open Cloud key (D-G1), meshes through the Studio Importer; the ID then goes into the manifest and config. IDs stay `0` until then and the UI must degrade cleanly.
 - **Never:** commercial music, ripped game assets, real people's faces or names (D7), real brand logos.
 
 ## 6. After Gate 1
 
-Each phase has a gate. Parts of a later phase may be built early as an extra (D26); the phase itself does not count
+Each phase has a gate. Parts of a later phase may be built early as an extra (D27); the phase itself does not count
 as started before the previous gate passes.
 
 ### Phase 2 — Depth: hours 1 to 20
@@ -211,7 +211,6 @@ designer" in `STATUS.md` with options and a recommendation, and continue with un
 The limits in `AGENTS.md` apply, plus:
 
 - Do not create products, or spend Robux or money.
-- Do not start a system from Phase 2 or later before its gate, even if it looks easy.
 - Nothing sold blocks a raid, clears a VIRAL case, or is random.
 
 ## 9. Open decisions for the designer

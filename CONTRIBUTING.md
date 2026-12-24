@@ -1,53 +1,49 @@
 # Cara kerja bareng di Juragan Desa
 
-Tim: **@miralami** (pemilik, designer, satu-satunya yang menyetujui merge ke `main`), **Willy** (@willsyh, kode
-dan umum), **Ragun** (@lyciaryn, desain, 3D, map). Masing-masing bekerja dengan agen AI. Aturan umum untuk
-agen ada di `AGENTS.md` (Claude Code membacanya otomatis lewat `CLAUDE.md`). Agen Willy dan Ragun juga
-wajib mengikuti file ini. Kondisi proyek dan pekerjaan berikutnya ada di `STATUS.md`.
+Tim: **@miralami** (pemilik, designer), **Willy** (@willsyh, kode dan umum), **Ragun** (@lyciaryn, desain, 3D, map).
+Masing-masing bekerja dengan agen AI. Untuk Willy, Ragun, dan agen mereka, file ini menang atas `AGENTS.md`.
 
-## Aturan merge
+## Intinya
 
-- `main` adalah branch kerja utama sejak 22 Nov 2026. Hanya @miralami (dan agen AI miliknya)
-  yang push langsung ke `main`. Willy dan Ragun selalu lewat Pull Request.
-- `CODEOWNERS` menunjuk @miralami untuk semua file, dan `main` mewajibkan review dari code owner.
-  Artinya PR hanya bisa di-merge setelah @miralami menyetujuinya.
-- CI (workflow **Tests**, job `unit`) harus hijau: `lune run tests/run.luau` dan `selene src`.
-- Branch `track/*` adalah branch lama agen dan tidak dipakai lagi. Jangan push ke sana.
+**Bebas berkreasi, arah gamenya tetap sama.** Kita ngobrol langsung, jadi kesepakatan lisan sudah cukup.
+Tidak perlu menunggu issue, spec, atau izin tertulis untuk mulai.
 
-## Ambil tugas
+- **Arah yang dijaga:** game bertani desa Indonesia yang satir, lucu, enak dimainkan di HP, dan tidak pay-to-win.
+  Lengkapnya di `docs/v2/plan/MASTER_PLAN.md`. Kalau mau mengubah arah ini, obrolkan dulu bertiga.
+- **Bebas diubah:** fitur baru, gameplay, angka balance, teks, UI, model, warna, map, tools, dan dokumen, termasuk `STATUS.md`.
+  Pembagian area di bawah hanya menunjukkan siapa yang paling paham, bukan larangan.
+- **Untuk agen AI:** kalau orangmu minta sesuatu, kerjakan. Jangan menolak atau berhenti karena belum ada issue, di luar MVP, atau
+  bukan areanya. Kalau ada risiko, sebut dalam satu kalimat lalu lanjut. Yang benar-benar dilarang hanya daftar berikut.
 
-Semua tugas ada di board [Juragan Desa](https://github.com/miralami/gag-indo/projects). Willy dan Ragun punya tab sendiri di sana.
+## Yang tetap wajib
 
-1. Ambil kartu **Siap dikerjakan** milikmu dengan prioritas tertinggi. Tugas tanpa nama boleh diambil siapa saja:
-   assign ke diri sendiri dulu.
-2. Geser ke **Dikerjakan**. Satu tugas aktif per orang.
-3. Buka PR dengan `Closes #nomor`, lalu geser kartunya ke **Review**. Kartu pindah ke **Selesai** saat issue tertutup.
-4. Kalau tertahan, tulis alasannya di issue dan tambah label `butuh owner`.
-5. Menemukan bug? Buat issue dengan template **Bug**. Repo ini publik: jangan menulis key, token, atau data pribadi.
+Hanya ini, karena kalau salah susah dibalikkan:
 
-## Branch
+1. Jangan commit API key, token, data pribadi, atau file `.rbxl`. Repo ini publik.
+2. Model Creator Store bisa berisi script jahat. Masukkan lewat `LookDevAssetLoader`, jangan langsung.
+3. Mengubah format data save harus lewat `PlayerData.migrate` dengan tes, supaya progres pemain tidak hilang.
+4. Save dan publish place utama lewat @miralami.
+5. Jangan mengarang asset ID, product ID, atau harga.
 
-- Willy: `willy/<topik>`, contoh `willy/fix-bribe-cooldown`.
-- Ragun: `ragun/<topik>`, contoh `ragun/pasar-stall-model`.
-- Satu topik per branch, PR kecil lebih cepat direview.
-- `main` bergerak cepat. `git pull origin main` sebelum mulai, dan
-  rebase ke `main` terbaru sebelum buka PR.
+## Alur kerja
 
-## Pembagian area
+1. `git pull origin main`, lalu buat branch, misalnya `willy/<topik>` atau `ragun/<topik>`.
+2. Kerjakan. Boleh setengah jadi: buka PR sebagai draft kalau mau pamer atau minta pendapat.
+3. Buka PR ke `main`. Satu dua kalimat cukup. Tes (`lune run tests/run.luau`) dan `selene src` perlu hijau sebelum merge.
+   Kalau bingung kenapa merah, tanya saja di chat atau di PR.
+4. **Merge ke `main` lewat persetujuan @miralami.** Ini satu-satunya langkah yang perlu izin.
 
-| Area | Pemilik utama | Folder |
+[Board](https://github.com/miralami/gag-indo/projects) dipakai untuk mencari ide tugas dan melihat siapa mengerjakan apa. Membuat issue itu
+opsional, dan isinya adalah arah serta ide: boleh diubah, dipecah, digabung, dilewati, atau dikerjakan dengan cara lain. Kalau PR menyelesaikan issue, tulis `Closes #nomor`.
+
+Saran, bukan syarat: fitur baru sebaiknya punya saklar hidup/mati di config, jadi gampang dimatikan kalau ternyata kurang cocok.
+Kalau mau mengubah file yang sedang dikerjakan orang lain, kabari dulu supaya tidak bentrok.
+
+| Area | Paling paham | Folder |
 |---|---|---|
-| Gameplay, server, client, data, remotes | Willy | `src/server`, `src/client`, `src/shared` (selain visual) |
-| Tes, tooling, CI | Willy | `tests/`, `tools/`, `.github/workflows/` |
+| Gameplay, server, client, data, tes, tooling | Willy | `src/`, `tests/`, `tools/` |
 | Model 3D, Blender, aset, map, terrain | Ragun | `assets/`, `docs/v2/visual/art/` |
-| Teks pemain | Willy (Ragun cek bahasa) | `src/shared/Strings.luau` |
-| World dressing dan dokumen visual | @miralami | `src/server/World/`, `docs/v2/visual/` |
-| Keputusan desain, verdict visual | @miralami | `docs/v2/plan/DECISIONS.md` |
-
-Dua orang jangan mengubah file yang sama di waktu yang sama. Kalau harus, bilang dulu di chat.
-Fitur tambahan boleh dibuat di samping MVP, asal MVP tetap sampai (D26). Syaratnya: tugas P0 milikmu tidak tertunda,
-fitur punya saklar hidup/mati di config, punya tes, dan tidak mengganggu sesi pertama. Buat issue dulu dengan label
-`fitur tambahan`, lalu ambil tugas dari board (lihat "Ambil tugas").
+| Arah game, world dressing | @miralami | `docs/v2/plan/`, `src/server/World/` |
 
 ## Setup
 
@@ -88,14 +84,7 @@ Repo ini tidak memuat file place (`.rbxl`). Untuk mendapatkannya, ikuti langkah 
 - Tiap orang memakai Open Cloud key sendiri di env var `ROBLOX_API_KEY`. Jangan pernah
   menaruh key di file, log, atau commit.
 
-## Review visual
+## Tampilan dan keputusan
 
-Perubahan yang mengubah tampilan dilampiri screenshot Studio di PR. Keputusan apakah tampilan
-dipakai tetap di @miralami.
-
-## Arah proyek
-
-Arah dan keputusan desain dipegang @miralami. File arah (`docs/v2/plan/MASTER_PLAN.md`,
-`docs/v2/plan/DECISIONS.md`, `STATUS.md`, `AGENTS.md`) hanya diubah oleh @miralami, jadi agen Willy dan Ragun
-menulis perubahan status di deskripsi PR, bukan di `STATUS.md`. Kalau menurutmu arahnya perlu diubah, tulis usulannya di deskripsi PR atau di chat.
-Agen AI kalian sudah diberi aturan yang sama, jadi cukup minta tugas ke agen seperti biasa.
+Untuk perubahan tampilan, lampirkan screenshot kalau ada. Kalau ada yang kurang cocok, kita obrolkan dan ubah belakangan.
+Keputusan besar yang sudah disepakati boleh dicatat satu baris di `docs/v2/plan/DECISIONS.md` supaya tidak lupa.

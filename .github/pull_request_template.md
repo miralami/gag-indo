@@ -2,23 +2,16 @@
 
 <!-- Satu atau dua kalimat. -->
 
-Closes #
+<!-- Kalau ada issue: Closes #nomor -->
 
-## Area
+## Pengingat (bukan syarat, centang yang relevan)
 
-- [ ] Kode / gameplay / tooling (Willy)
-- [ ] Desain / 3D / map / aset (Ragun)
-- [ ] Lainnya:
+- [ ] Tes dan `selene src` hijau
+- [ ] Teks pemain ada di `Strings.luau` (`id` dan `en`)
+- [ ] Asset ID baru tercatat di `ASSET_MANIFEST.md`
 
-## Cek sebelum minta review
+**Wajib:** tidak ada API key, token, atau file `.rbxl` di dalam PR.
 
-- [ ] `lune run tests/run.luau` lolos
-- [ ] `selene src` bersih
-- [ ] `stylua` dijalankan pada file yang diubah
-- [ ] Teks untuk pemain ada di `src/shared/Strings.luau` dengan varian `id` dan `en`
-- [ ] Asset ID baru tercatat di `docs/v2/visual/art/ASSET_MANIFEST.md`
-- [ ] Tidak ada API key, token, atau file `.rbxl` yang ikut ter-commit
+## Screenshot atau catatan (opsional)
 
-## Bukti
-
-<!-- Screenshot Studio untuk perubahan visual, atau output tes untuk perubahan kode. -->
+<!-- Bebas. -->

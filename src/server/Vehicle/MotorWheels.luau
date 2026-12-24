@@ -1,6 +1,6 @@
--- MotorWheels: the turning wheels of a motorbike or becak. The village model is one mesh with its wheels baked in, so
--- each baked wheel gets a slightly larger one made of parts around it. The axle's weld "Putar" is what
--- client/Vehicle/MotorEffects turns; everything else hangs on the axle.
+-- MotorWheels: the turning wheels of a motorbike or becak. The motorbike brings its own wheel meshes (`part` in
+-- Config/Motor). The becak is one mesh with its wheels baked in, so each baked wheel gets a slightly larger one made of
+-- parts around it. The weld "Putar" is what client/Vehicle/MotorEffects turns; everything else hangs on the axle.
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Motor)
@@ -64,9 +64,39 @@ local function build(model: Model, root: BasePart, kind: Config.Kind, wheel: Con
 	axle.Parent = model
 end
 
+-- The model's own mesh for this wheel, or nil when it has none.
+function MotorWheels.find(model: Model, wheel: Config.Wheel): BasePart?
+	local found = wheel.part and model:FindFirstChild(wheel.part)
+	return if found and found:IsA("BasePart") then found else nil
+end
+
+-- Hang the model's own wheel mesh on its axle. C0 has no turn of its own, so the client can spin it about X; how the
+-- mesh lies in its part goes into C1.
+local function hang(root: BasePart, part: BasePart)
+	local offset = CFrame.new(root.CFrame:PointToObjectSpace(part.Position))
+	local weld = Instance.new("Weld")
+	weld.Name = "Putar"
+	weld.Part0 = root
+	weld.Part1 = part
+	weld.C0 = offset
+	weld.C1 = part.CFrame:ToObjectSpace(root.CFrame * offset)
+	weld.Parent = part
+	part.Name = "Roda"
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.Anchored = false
+end
+
 function MotorWheels.attach(model: Model, root: BasePart, kind: Config.Kind, scale: number)
 	for _, wheel in kind.wheels do
-		build(model, root, kind, wheel, scale)
+		local own = MotorWheels.find(model, wheel)
+		if own then
+			hang(root, own)
+		else
+			build(model, root, kind, wheel, scale)
+		end
 	end
 end
 

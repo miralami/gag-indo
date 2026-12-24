@@ -135,6 +135,7 @@ return function(t, Env, Fakes)
 			economy = economy,
 			sus = sus,
 			cutscene = cutscene,
+			village = village,
 			starts = starts,
 			ends = ends,
 			RaidService = RaidService,
@@ -362,6 +363,33 @@ return function(t, Env, Fakes)
 			fx.RaidService.start(fx.player, false)
 			fx.env:advance(fx.RaidService.INCOMING_SECONDS - 0.5)
 			expect(fx.RaidService.getState(fx.player)):toBe("incoming")
+			fx.env:advance(1)
+			expect(fx.RaidService.getState(fx.player)):toBe("choosing")
+		end)
+
+		t:it("the choice opens when the officers are near the plot, never before the cutscene is over", function()
+			local fx = makeRaid()
+			local Raid = fx.RaidService
+			local start = fx.env:require("shared/Config/RaidCutscene").endOf("zoom3")
+			expect(Raid.choiceDelay(0)):toBe(Raid.INCOMING_SECONDS)
+			local far = 480
+			local delay = Raid.choiceDelay(far)
+			expect(far - (delay - start) * fx.Law.policeSpeed):toBeNear(fx.Law.policeNear, 1e-6)
+			expect(Raid.choiceDelay(far + 50)):toBeGreaterThan(delay)
+		end)
+
+		t:it("waits for officers who are still far away, but not for ever", function()
+			local fx = makeRaid()
+			local officer = { X = 5000, Z = 0 }
+			fx.village.police[1] = {
+				getPosition = function()
+					return officer
+				end,
+			}
+			fx.RaidService.start(fx.player, false)
+			fx.env:advance(fx.RaidService.INCOMING_SECONDS + 5)
+			expect(fx.RaidService.getState(fx.player)):toBe("incoming")
+			officer.X = 0
 			fx.env:advance(1)
 			expect(fx.RaidService.getState(fx.player)):toBe("choosing")
 		end)

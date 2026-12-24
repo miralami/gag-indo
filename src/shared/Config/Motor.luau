@@ -1,7 +1,7 @@
 --!strict
--- Rideable village vehicles: the motorbike and the becak. OFF until the owner decides (no new gameplay before
--- Gate 1, MASTER_PLAN §4). To try them in Studio without touching this file: set the boolean attribute
--- `NaikMotor` on ServerStorage before Play. The attribute is ignored in a published server.
+-- Rideable village vehicles: the motorbike and the becak, an extra next to the MVP (D26). On since the owner tried them
+-- 2026-12-24; `enabled = false` turns them back into scenery. While it is off, the boolean attribute `NaikMotor` on
+-- ServerStorage still switches them on for a Studio Play.
 --
 -- `kinds` is keyed by the name of the model in the map. Lengths in studs, angles in degrees, for a model at
 -- scale 1; MotorService multiplies them by the model's own scale. A model's pivot is the middle of its base and
@@ -9,11 +9,12 @@
 
 local MotorRide = require(script.Parent.Parent.MotorRide)
 
-export type Wheel = { x: number, z: number, radius: number, width: number }
+-- `part` names a mesh in the model that turns as this wheel; without it (or in an older map) one is made of parts.
+export type Wheel = { x: number, z: number, radius: number, width: number, part: string? }
 export type Kind = {
 	prompt: { tag: string, object: string },
 	notice: string,
-	mesh: string, -- the imported mesh a ridden one wears, anywhere in ServerStorage or Workspace
+	mesh: string?, -- the imported mesh a ridden one wears, anywhere in ServerStorage or Workspace; nil: its own
 	drive: MotorRide.Drive,
 	balance: MotorRide.Balance,
 	body: {
@@ -44,7 +45,7 @@ export type Kind = {
 
 local Motor = {}
 
-Motor.enabled = false
+Motor.enabled = true
 Motor.previewAttribute = "NaikMotor"
 
 local kinds: { [string]: Kind } = {}
@@ -53,7 +54,6 @@ Motor.kinds = kinds
 kinds.motor_bebek = {
 	prompt = { tag = "MotorPrompt", object = "Motor" },
 	notice = "n_motor_ride",
-	mesh = "motor_jalan",
 	drive = {
 		maxSpeed = 42, -- walking is 16
 		reverseSpeed = 9,
@@ -79,22 +79,21 @@ kinds.motor_bebek = {
 	body = {
 		size = Vector3.new(1.6, 2.6, 6.8), -- the collider; it floats above the ground so kerbs do not stop it
 		centreHeight = 2.3,
-		seatHeight = 3,
-		seatBack = 0.55, -- behind the middle
+		seatHeight = 3.05,
+		seatBack = 0.85, -- behind the middle
 		seatTilt = 12, -- degrees the rider bends forward to the bars
-		grip = Vector3.new(1.3, 4.35, 1.4), -- where a hand holds the bar, from the middle of the base
-		wheel = 2.35, -- how far ahead and behind the ground is felt
+		grip = Vector3.new(1.1, 4.02, 1.1), -- where a hand holds the bar, from the middle of the base
+		wheel = 2.5, -- how far ahead and behind the ground is felt
 	},
-	-- Turning wheels, drawn over the ones baked into the mesh: just larger than those (1.19 by 0.55), and narrow
-	-- enough to stay inside the fork.
+	-- the wheel meshes and their places come from assets/kendaraan/parts.json
 	wheels = {
-		{ x = 0, z = 2.43, radius = 1.21, width = 0.57 },
-		{ x = 0, z = -2.28, radius = 1.21, width = 0.57 },
+		{ x = 0, z = 2.69, radius = 1.11, width = 0.5, part = "RodaDepan" },
+		{ x = 0, z = -2.33, radius = 1.15, width = 0.5, part = "RodaBelakang" },
 	},
-	-- the side stand, on the rider's left; hinge and foot as printed by assets/motor_jalan/build_motor_jalan.py
+	-- the side stand, on the rider's left
 	stand = {
-		hinge = Vector3.new(0.345, 0.782, -0.492),
-		foot = Vector3.new(0.887, 0.043, -0.886),
+		hinge = Vector3.new(0.36, 0.86, -0.2),
+		foot = Vector3.new(0.95, 0.05, -0.6),
 		folded = Vector3.new(0.17, -0.02, -1), -- which way it points while riding: back, under the swing arm
 		width = 0.13,
 		seconds = 0.35,

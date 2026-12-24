@@ -211,6 +211,24 @@ return function(t, Env, Fakes)
 			expect(fx.Produce.count(fx.data.produce)):toBe(fx.GameConfig.sackBaseCapacity)
 		end)
 
+		t:it("works the whole ridge in one go, as far as slots and seeds reach", function()
+			local fx = makeFarmEnv()
+			fx.data.items.seed_padi = 2
+			expect(
+				fx.FarmService.commitAttempt(fx.player, { tile = 2, action = "plant", cropId = "padi", row = true }, 1)
+			):toBe(true)
+			expect(fx.data.tiles.t2 ~= nil and fx.data.tiles.t1 ~= nil):toBe(true)
+			expect(fx.data.tiles.t3):toBe(nil) -- no third seed
+			expect(fx.data.tiles.t4):toBe(nil) -- another ridge
+			expect(fx.data.items.seed_padi):toBe(0)
+			fx.data.stats.harvests = 9 -- past the promised first harvests
+			for _, key in { "t1", "t2" } do
+				fx.data.tiles[key].plantedAt = fx.env.wallTime - fx.data.tiles[key].growSeconds
+			end
+			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest", row = true }, 1)):toBe(true)
+			expect(next(fx.data.tiles) == nil):toBe(true)
+		end)
+
 		t:it("harvestToStorage refuses when missing/invalid/not ready/full", function()
 			local fx = makeFarmEnv()
 			expect(fx.FarmService.harvestToStorage(fx.player, "1")):toBe(false)

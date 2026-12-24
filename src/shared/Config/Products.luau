@@ -22,7 +22,7 @@ type Product = {
 -- autoPanen makes the buruh free and permanent (WorkerService reads the attribute).
 Products.passes = {
 	ordal = { id = 0, attribute = "Pass_Ordal" },
-	extraPlot = { id = 0, attribute = "Pass_ExtraPlot", extraTiles = 4 },
+	extraPlot = { id = 0, attribute = "Pass_ExtraPlot", extraTiles = 48 },
 	vipWarung = { id = 0, attribute = "Pass_VIPWarung" },
 	gudangBesar = { id = 0, attribute = "Pass_GudangBesar" },
 	autoPanen = { id = 0, attribute = "Pass_AutoPanen" },

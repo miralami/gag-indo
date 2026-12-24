@@ -11,17 +11,13 @@ return function(t, Env)
 			TileSoil = env:require("server/Farm/TileSoil")
 		end)
 
-		t:it("is wild until the tile is owned, tilled afterwards", function()
-			for _, state in { "noowner", "locked", "buy" } do
-				expect(TileSoil.meshFor(state)):toBe("liar")
-			end
-			for _, state in { "empty", "growing", "ready" } do
-				expect(TileSoil.meshFor(state)):toBe("petak")
-			end
+		t:it("is wild until a slot in the bed is owned, tilled afterwards", function()
+			expect(TileSoil.meshFor(false)):toBe("liar")
+			expect(TileSoil.meshFor(true)):toBe("petak")
 		end)
 
 		t:it("reports false without meshes, so the slab stays visible", function()
-			expect(TileSoil.dress({ GetAttribute = function() end }, "empty")):toBe(false)
+			expect(TileSoil.dress({ GetAttribute = function() end }, 1, true)):toBe(false)
 		end)
 	end)
 

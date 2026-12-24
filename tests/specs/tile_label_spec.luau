@@ -32,8 +32,20 @@ return function(t, Env)
 			expect(TileLabel.kind({ state = "growing", near = true, mine = true })):toBe("none")
 		end)
 
+		t:it("lets each bed speak once: a ripe plant first, else the soonest", function()
+			local said = TileLabel.speakers({
+				a = { group = "1:1", state = "growing", readyAt = 50, order = 1 },
+				b = { group = "1:1", state = "ready", order = 3 },
+				c = { group = "1:1", state = "ready", order = 2 },
+				d = { group = "1:2", state = "growing", readyAt = 90, order = 13 },
+				e = { group = "1:2", state = "growing", readyAt = 40, order = 14 },
+				f = { group = "1:3", state = "empty", order = 25 },
+			})
+			expect(said):toEqual({ c = 2, e = 0 })
+		end)
+
 		t:it("picks one tile within reach, or none", function()
-			expect(TileLabel.nearest({ a = 7, b = 3, c = 5 })):toBe("b")
+			expect(TileLabel.nearest({ a = 5, b = 3, c = 4 })):toBe("b")
 			expect(TileLabel.nearest({ a = 40 })):toBeNil()
 			expect(TileLabel.nearest({})):toBeNil()
 		end)

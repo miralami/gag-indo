@@ -9,6 +9,7 @@
 --       reserved housing/prestige fields so v2.1-v2.3 need no migration.
 --   v4  the drying floor: jemuran = { stacks, sun }.
 --   v5  land bought behind the yard: landOwned = number of pieces (Config/Lahan).
+--   v6  a tile became one plant: tilesOwned counts slots (D31).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -20,7 +21,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 5
+local CURRENT_VERSION = 6
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -264,6 +265,21 @@ local function migrate(data)
 			data.landOwned = 0
 		end
 		data.version = 5
+	end
+	if data.version < 6 then
+		-- v6: one bed of 6 x 6 studs became one plant. Who bought beds keeps their worth: six slots for each, on top of
+		-- the new start. Crops keep their number; those on ground that is no longer theirs go.
+		local old = finiteNumber(data.tilesOwned)
+		data.tilesOwned = GameConfig.startTiles + math.clamp(math.floor(old) - 6, 0, 10) * 6
+		if type(data.tiles) == "table" then
+			for key in data.tiles do
+				local index = tonumber(string.match(tostring(key), "^t(%d+)$"))
+				if index and index > data.tilesOwned then
+					data.tiles[key] = nil
+				end
+			end
+		end
+		data.version = 6
 	end
 end
 

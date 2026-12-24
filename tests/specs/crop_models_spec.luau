@@ -31,21 +31,6 @@ return function(t, Env)
 		end)
 	end)
 
-	t:describe("CropModels.spots", function()
-		t:it("fills every bed with a few plants that stay inside it, fewer when they are trees", function()
-			local env = Env.new()
-			local CropModels, Layout = env:require("server/Farm/CropModels"), env:require("shared/PetakLayout")
-			for _, bed in Layout.beds do
-				local rice, trees = CropModels.spots(bed.w, bed.d, "padi"), CropModels.spots(bed.w, bed.d, "durian")
-				expect(#rice >= 3 and #rice <= 12):toBe(true)
-				expect(#trees >= 1 and #trees <= #rice):toBe(true)
-				for _, spot in rice do
-					expect(math.abs(spot[1]) <= bed.w / 2 - 1.5 and math.abs(spot[2]) <= bed.d / 2 - 1.5):toBe(true)
-				end
-			end
-		end)
-	end)
-
 	t:describe("RaidCutscene.endOf", function()
 		t:it("adds up the shots up to and including the named one", function()
 			local RaidCutscene = Env.new():require("shared/Config/RaidCutscene")

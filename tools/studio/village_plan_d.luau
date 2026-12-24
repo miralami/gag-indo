@@ -1507,10 +1507,10 @@ return {
 	gapura = { x = 0, yaw = 0, z = 284 },
 	spawn = { x = 0, yaw = 0, z = -62 },
 	field_props = {
-		{ kind = "saung", x = -517, z = 146, yaw = 90, clear = 7 },
-		{ kind = "orang_orangan", x = -550, z = 60, yaw = 90, clear = 1 },
-		{ kind = "orang_orangan", x = -545, z = -90, yaw = 70, clear = 1 },
-		{ kind = "orang_orangan", x = 520, z = 70, yaw = -90, clear = 1 },
+		{ kind = "saung", x = -632.9, z = 146, yaw = 90, clear = 7 },
+		{ kind = "orang_orangan", x = -651.4, z = 60, yaw = 90, clear = 1 },
+		{ kind = "orang_orangan", x = -648.6, z = -90, yaw = 70, clear = 1 },
+		{ kind = "orang_orangan", x = 626.7, z = 70, yaw = -90, clear = 1 },
 	},
 	plots = {
 		{ x = -252, z = 6, yaw = -91 },
@@ -1542,6 +1542,14 @@ return {
 			jalan = { 4, -46, 14, 90 },
 			perluasan_1 = { -64, -88, 2, -48 },
 			perluasan_2 = { 4, -88, 64, -48 },
+		},
+		water = {
+			{ -60.8, 7.2, -1.2, 29.35, 0.95 },
+			{ -60.8, 29.35, -1.2, 48.9, 0.6 },
+			{ -60.8, 48.9, -1.2, 68.45, 0.25 },
+			{ -60.8, 68.45, -1.2, 84, -0.1 },
+			{ -60.8, -84.8, -1.2, -51.2, -0.1 },
+			{ 7.2, -84.8, 60.8, -51.2, -0.1 },
 		},
 	},
 	neighbors = {

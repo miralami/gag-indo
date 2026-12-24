@@ -42,7 +42,7 @@ return function(t, Env)
 			expect(goal.kind):toBe("rank_tiles")
 			expect(goal.key):toBe("goal_rank_tiles")
 			expect(goal.params[1]):toBe(8)
-			expect(goal.params[2]):toBe(12)
+			expect(goal.params[2]):toBe(36)
 			expect(goal.params[3]):toBe("@rank_juragan")
 		end)
 

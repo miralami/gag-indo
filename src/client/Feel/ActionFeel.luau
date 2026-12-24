@@ -224,13 +224,7 @@ function ActionFeel.onPlant(tilePart: BasePart?)
 	pcall(function()
 		local crop = tilePart:FindFirstChild("Crop")
 		if crop and crop:IsA("BasePart") then
-			-- a bed holds several plants: the copies hang under the first
-			local plants: { [BasePart]: Vector3 } = { [crop] = crop.Size }
-			for _, copy in crop:GetChildren() do
-				if copy.Name == "Rumpun" and copy:IsA("BasePart") then
-					plants[copy] = copy.Size
-				end
-			end
+			local baseSize = crop.Size
 			local duration = 0.35
 			local startTime = os.clock()
 			task.spawn(function()
@@ -238,15 +232,11 @@ function ActionFeel.onPlant(tilePart: BasePart?)
 					local elapsed = os.clock() - startTime
 					local progress = elapsed / duration
 					if progress >= 1 then
-						for plant, size in plants do
-							plant.Size = size
-						end
+						crop.Size = baseSize
 						break
 					end
 					local scale = ActionFeel.popScale(progress)
-					for plant, size in plants do
-						plant.Size = size * scale
-					end
+					crop.Size = baseSize * scale
 					task.wait(0.025)
 				end
 			end)

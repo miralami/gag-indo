@@ -114,7 +114,7 @@ return function(t, Env)
 			for number, parcel in Lahan.parcels do
 				local z = zones["perluasan_" .. number]
 				for index = parcel.first, parcel.last do
-					local b = Layout.beds[index]
+					local b = Layout.beds[(Layout.bedOf(index))]
 					expect(mx + b.x - b.w / 2 >= z[1] and mx + b.x + b.w / 2 <= z[3]):toBe(true)
 					expect(mz + b.z - b.d / 2 >= z[2] and mz + b.z + b.d / 2 <= z[4]):toBe(true)
 				end

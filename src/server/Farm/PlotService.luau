@@ -16,14 +16,18 @@ local PetakLayout = require(Shared.PetakLayout)
 
 local GROUND = 0.5 -- the top of the village's ground
 local SLAB = 0.5 -- thickness of what a player stands on in a bed
-local PROMPT_DISTANCE = 12 -- a bed is up to 18 studs long; client/UI/Tiles uses the same
+local SLOT = Vector3.new(3.4, 0.4, 3.4) -- one plant
+local PROMPT_DISTANCE = 8 -- slots are four studs apart; client/UI/Tiles uses the same
 local GARDEN_BEDS = 16 -- without the land for sale
+local WILD_COLOR = Color3.fromRGB(120, 140, 84)
+local TILLED_COLOR = Color3.fromRGB(116, 78, 52)
 
 export type Plot = {
 	index: number,
 	model: Model,
 	owner: Player?,
-	tiles: { [number]: BasePart },
+	tiles: { [number]: BasePart }, -- slots, made when they can be used
+	beds: { [number]: BasePart },
 	frame: CFrame, -- the garden's own frame: x towards the yard's path, z towards the gate
 	spawnCFrame: CFrame,
 	sign: TextLabel,
@@ -44,6 +48,77 @@ end
 local plots: { Plot } = {}
 local plotOf: { [Player]: Plot } = {}
 local tilePromptHandler: ((Player, number, number) -> ())? = nil
+
+-- Tilled ridges or weeds on one bed.
+function PlotService.dressBed(plot: Plot, index: number, tilled: boolean)
+	local slab = plot.beds[index]
+	if slab then
+		slab.Color = if tilled then TILLED_COLOR else WILD_COLOR
+		slab.Transparency = if TileSoil.dress(slab, index, tilled) then 1 else 0
+	end
+end
+
+-- The part of one slot, made the first time it is asked for. nil: this plot has no ground for it.
+function PlotService.slot(plot: Plot, index: number): BasePart?
+	if plot.tiles[index] then
+		return plot.tiles[index]
+	end
+	local bedIndex, place = PetakLayout.bedOf(index)
+	if index < 1 or index > GameConfig.tilesBuilt or not plot.beds[bedIndex] then
+		return nil
+	end
+	local bed = PetakLayout.beds[bedIndex]
+	local at = bed.slots[place]
+	local tile = Props.part({
+		Name = "Tile_" .. index,
+		Size = SLOT,
+		CFrame = plot.frame * CFrame.new(at[1], GROUND + bed.top - SLOT.Y / 2 + 0.05, at[2]),
+		Color = TILLED_COLOR,
+		Material = Enum.Material.Ground,
+		Transparency = 1,
+		CanCollide = false,
+	})
+	tile:SetAttribute("PlotIndex", plot.index)
+	tile:SetAttribute("TileIndex", index)
+	tile:SetAttribute("BedIndex", bedIndex)
+	tile:SetAttribute("State", "noowner") -- noowner | buy | empty | growing | ready
+	tile:SetAttribute("Hot", false)
+	local prompt = Props.prompt(tile, "Slot tanam", "Tanam / Panen")
+	prompt.Name = "Prompt"
+	prompt.MaxActivationDistance = PROMPT_DISTANCE
+	CollectionService:AddTag(tile, "Tile") -- client finds tiles by tag (works with streaming)
+	prompt.Enabled = false
+	prompt.Triggered:Connect(function(player)
+		if tilePromptHandler then
+			tilePromptHandler(player, plot.index, index)
+		end
+	end)
+	Props.billboard(tile, 4, Vector2.new(140, 40), { name = "Status", maxDistance = 70 })
+	tile.Parent = plot.model
+	plot.tiles[index] = tile
+	return tile
+end
+
+function PlotService.dropSlot(plot: Plot, index: number)
+	local tile = plot.tiles[index]
+	if tile then
+		plot.tiles[index] = nil
+		tile:Destroy()
+	end
+end
+
+-- An empty plot: weeds everywhere, and only the slots a newcomer starts with (and the one they can buy).
+local function resetSlots(plot: Plot)
+	for index in table.clone(plot.tiles) do
+		PlotService.dropSlot(plot, index)
+	end
+	for index = 1, GameConfig.startTiles + 1 do
+		PlotService.slot(plot, index)
+	end
+	for index in plot.beds do
+		PlotService.dressBed(plot, index, false)
+	end
+end
 
 local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?): Plot
 	local cf
@@ -70,42 +145,26 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 		CFrame = frame * CFrame.new(0, GROUND + 0.05, 0),
 		Color = Color3.fromRGB(172, 128, 86),
 		Material = Enum.Material.Ground,
+		-- the designer's map has its own ground here, with water in it
+		Transparency = if anchorCFrame then 1 else 0,
+		CanCollide = anchorCFrame == nil,
 	})
 	base.Parent = model
 	model.PrimaryPart = base
 
-	local tiles = {}
 	-- The land for sale lies behind the yard: only the designer's map keeps ground for it.
-	for i = 1, if anchorCFrame then GameConfig.tilesBuilt else GARDEN_BEDS do
+	local beds = {}
+	for i = 1, if anchorCFrame then #PetakLayout.beds else GARDEN_BEDS do
 		local bed = PetakLayout.beds[i]
-		local tile = Props.part({
-			Name = "Tile_" .. i,
+		local slab = Props.part({
+			Name = "Bed_" .. i,
 			Size = Vector3.new(bed.w, SLAB, bed.d),
 			CFrame = frame * CFrame.new(bed.x, GROUND + bed.top - SLAB / 2, bed.z),
-			Color = Color3.fromRGB(100, 100, 100),
+			Color = WILD_COLOR,
 			Material = Enum.Material.Ground,
-			Transparency = 0.6,
 		})
-		tile:SetAttribute("PlotIndex", index)
-		tile:SetAttribute("TileIndex", i)
-		tile:SetAttribute("State", "noowner") -- noowner | locked | buy | empty | growing | ready
-		tile:SetAttribute("Hot", false)
-		local prompt = Props.prompt(tile, "Petak", "Tanam / Panen")
-		prompt.Name = "Prompt"
-		prompt.MaxActivationDistance = PROMPT_DISTANCE
-		CollectionService:AddTag(tile, "Tile") -- client finds tiles by tag (works with streaming)
-		prompt.Enabled = false
-		prompt.Triggered:Connect(function(player)
-			if tilePromptHandler then
-				tilePromptHandler(player, index, i)
-			end
-		end)
-		Props.billboard(tile, 4, Vector2.new(140, 40), { name = "Status", maxDistance = 70 })
-		tile.Parent = model
-		if TileSoil.dress(tile, "noowner") then
-			tile.Transparency = 1
-		end
-		tiles[i] = tile
+		slab.Parent = model
+		beds[i] = slab
 	end
 
 	-- Name over the fence beside the gate (D23): nearer the bed it covered the front tiles' labels.
@@ -127,16 +186,19 @@ local function buildPlot(world: Instance, index: number, anchorCFrame: CFrame?):
 
 	model.Parent = world
 
-	return {
+	local plot = {
 		index = index,
 		model = model,
 		owner = nil,
-		tiles = tiles,
+		tiles = {},
+		beds = beds,
 		frame = frame,
 		-- on the yard's path, looking at the garden
 		spawnCFrame = frame * CFrame.new(40, 4, 24) * CFrame.Angles(0, math.rad(90), 0),
 		sign = sign,
 	}
+	resetSlots(plot)
+	return plot
 end
 
 function PlotService.build()
@@ -209,24 +271,7 @@ function PlotService.release(player: Player)
 	plot.owner = nil
 	plot.model:SetAttribute("OwnerUserId", 0)
 	plot.sign.Text = ""
-	for _, tile in plot.tiles do
-		local crop = tile:FindFirstChild("Crop")
-		if crop then
-			crop:Destroy()
-		end
-		tile:SetAttribute("State", "noowner")
-		tile:SetAttribute("Crop", nil)
-		tile:SetAttribute("ReadyAt", nil)
-		tile:SetAttribute("Price", nil)
-		tile:SetAttribute("Hot", false)
-		tile.Color = Color3.fromRGB(100, 100, 100)
-		tile.Transparency = if TileSoil.dress(tile, "noowner") then 1 else 0.6
-		TileSoil.flood(tile, false)
-		local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
-		if prompt then
-			prompt.Enabled = false
-		end
-	end
+	resetSlots(plot)
 end
 
 function PlotService.getPlot(index: number): Plot?

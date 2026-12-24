@@ -13,7 +13,7 @@ local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
 local player = Players.LocalPlayer
-local PROMPT_DISTANCE = 12 -- matches PlotService
+local PROMPT_DISTANCE = 8 -- matches PlotService
 
 local Tiles = {}
 
@@ -229,6 +229,18 @@ function Tiles.mount(_lang: string)
 				end
 			end
 			local nearest = TileLabel.nearest(distances)
+			local slots: { [any]: TileLabel.Slot } = {}
+			for tile in tracked do
+				local state, readyAt = tile:GetAttribute("State"), tile:GetAttribute("ReadyAt")
+				slots[tile] = {
+					group = tostring(tile:GetAttribute("PlotIndex")) .. ":" .. tostring(tile:GetAttribute("BedIndex")),
+					state = if type(state) == "string" then state else nil,
+					readyAt = if type(readyAt) == "number" then readyAt else nil,
+					order = tile:GetAttribute("TileIndex") or 0,
+				}
+			end
+			local speakers = TileLabel.speakers(slots)
+			local nearGroup = nearest and slots[nearest].group
 			for tile in tracked do
 				local status = tile:FindFirstChild("Status")
 				local textLabel = if status then status:FindFirstChild("Label") :: TextLabel? else nil
@@ -237,12 +249,16 @@ function Tiles.mount(_lang: string)
 					local crop = tile:GetAttribute("Crop")
 					local hot = tile:GetAttribute("Hot") == true
 					local near = tile == nearest
-					local kind = TileLabel.kind({
-						state = if type(state) == "string" then state else nil,
-						crop = if type(crop) == "string" then crop else nil,
-						near = near,
-						mine = isMine(tile),
-					})
+					-- beside a plant, only that plant speaks; from further off, one per bed
+					local speaks = near or (speakers[tile] ~= nil and slots[tile].group ~= nearGroup)
+					local kind = if not speaks
+						then "none"
+						else TileLabel.kind({
+							state = if type(state) == "string" then state else nil,
+							crop = if type(crop) == "string" then crop else nil,
+							near = near,
+							mine = isMine(tile),
+						})
 					textLabel.TextSize = if near then 20 else 16
 					-- above the plant, whatever its height: a durian is twice as tall as rice
 					local plant = tile:FindFirstChild("Crop")
@@ -258,7 +274,11 @@ function Tiles.mount(_lang: string)
 						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.padi else Theme.paper
 					elseif kind == "ready" or kind == "readyShort" then
-						local text = t(if near then "tile_ready" else "tile_ready_short")
+						local count = speakers[tile] or 0
+						local text = if near
+							then t("tile_ready")
+							elseif count > 1 then t("tile_ready_many", count)
+							else t("tile_ready_short")
 						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.senja else Theme.padi
 					elseif kind == "price" then

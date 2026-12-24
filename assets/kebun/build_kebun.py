@@ -30,6 +30,7 @@ BOXES = {}
 rnd = random.Random(20261224)
 
 
+
 class Model:
     def __init__(self, name):
         self.name, self.parts = name, MODELS.setdefault(name, {})
@@ -219,7 +220,7 @@ def stones(m, line, half, y, wide=1.05, long=2.3, skip=()):
     for k in (-1, 1):
         bank = [(p[0] + s[0] * half * k, p[1] + s[1] * half * k, p[2]) for p, s in zip(line, sides)]
         inner = [(p[0] + s[0] * (half - wide / 2 + .12) * k, p[1] + s[1] * (half - wide / 2 + .12) * k, p[2]) for p, s in zip(line, sides)]
-        v = [q for p in inner for q in ((p[0], p[2] - .5, p[1]), (p[0], p[2] + y - .2, p[1]))]
+        v = [q for p in inner for q in ((p[0], p[2] - 1.3, p[1]), (p[0], p[2] + y - .2, p[1]))]
         f = [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(inner) - 1)]
         m.mesh("bumi", v, f if k < 0 else [tuple(reversed(q)) for q in f])
         walk = [0.0]
@@ -275,8 +276,8 @@ def garden():
         loop = [(n + i, n + (i + 1) % n, (i + 1) % n, i) for i in range(n)]
         crest = ring(lip, L.GRASS + .16, .07)
         m.mesh("rumput", ring(outer, L.GRASS) + crest + ring(inner, L.GRASS - .12), loop + [tuple(i + n for i in f) for f in loop])
-        m.mesh("bumi", ring(inner, L.GRASS - .12) + ring(L.outline(p, L.INSET + .3), L.SOIL - .3), loop)
-        m.mesh("bumi", [(q[0], -.4, q[1]) for q in outer] + ring(outer, L.GRASS), loop)
+        m.mesh("bumi", ring(inner, L.GRASS - .12) + ring(L.outline(p, L.INSET + .3), -1.3), loop)
+        m.mesh("bumi", [(q[0], -1.2, q[1]) for q in outer] + ring(outer, L.GRASS), loop)
         fringe(m, inner, base + L.GRASS - .08, .1, .42, rng)
         if b["section"] == "utama":  # over the terrace step in front of this row
             k = L.SIDE * 2
@@ -288,37 +289,37 @@ def garden():
         p, base = b["p"], b["base"]
         rng = random.Random(i)
         at = lambda s, t, inset=L.INSET: L.point(p, s, t, inset)
-        # tilled: round, crumbling ridges
-        m, ridges, segs, v = Model(f"petak_{i:02d}"), 6, 10, []
-        shape = (0, .36, .52, .34)
-        rows = ridges * 4 + 1
+        # tilled: four crumbling ridges that stand in the real water of the map, with a small mound for every plant
+        m, segs, v = Model(f"petak_{i:02d}"), 12, []
+        shape = (-.95, .5, .75, .5)  # from the terrace; the water stands at L.WATER
+        rows = L.ROWS * 4 + 1
         for r in range(rows):
             for q in range(segs + 1):
                 edge = min(q, segs - q, r, rows - 1 - r) == 0
-                x, z = at(q / segs, r / (rows - 1) + (0 if edge else .008 * math.sin(q * 1.3 + (r // 4) * 2)), L.INSET - .25)
+                x, z = at(q / segs, r / (rows - 1) + (0 if edge else .007 * math.sin(q * 1.3 + (r // 4) * 2)), L.INSET - .25)
                 high = shape[r % 4]
-                v.append((x, base + L.SOIL + (0 if edge else high * min(1, .45 + .55 * min(q, segs - q) / 1.5) + rng.uniform(-.07, .09) * (high > 0)), z))
+                if edge:
+                    high = -.95
+                elif high > 0:
+                    ends = min(1, .5 + .5 * min(q, segs - q) / 1.5)
+                    mound = max(0, math.cos((q / segs * L.PER_ROW - .5) * math.tau)) ** 2 * (.22 if r % 4 == 2 else .08)
+                    high = high * ends + mound + rng.uniform(-.05, .07)
+                v.append((x, base + high, z))
         w = segs + 1
         cells = [(r, q) for r in range(rows - 1) for q in range(segs)]
         long = b["size"][0] / segs / SCALE["galur"]
         m.mesh("galur", v, [(r * w + q, (r + 1) * w + q, (r + 1) * w + q + 1, r * w + q + 1) for r, q in cells],
                [[(q * long + r // 4 * .37, 1 - r % 4 / 4), (q * long + r // 4 * .37, .75 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, .75 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, 1 - r % 4 / 4)] for r, q in cells])
-        for _ in range(7):  # clods
-            x, z = at(rng.uniform(.1, .9), rng.uniform(.1, .9))
-            m.box("tanah", (rng.uniform(.4, .8), .4, rng.uniform(.4, .7)), (x, base + L.SOIL + .34, z), yaw=rng.uniform(0, 90), taper=.6, rough=.08, bottom=False)
-        flat = [(x, base + L.SOIL + .24, z) for x, z in L.outline(p, L.INSET - .1)]
-        c = (sum(q[0] for q in flat) / len(flat), flat[0][1], sum(q[2] for q in flat) / len(flat))
-        Model(f"basah_{i:02d}").mesh("basah", flat + [c], [((k + 1) % len(flat), k, len(flat)) for k in range(len(flat))])
         # wild: a bumpy lawn with weeds
         m, g, v = Model(f"liar_{i:02d}"), 6, []
         for r in range(g + 1):
             for q in range(g + 1):
                 x, z = at(q / g, r / g, L.INSET - .25)
-                v.append((x, base + L.SOIL + (0 if min(q, r, g - q, g - r) == 0 else rng.uniform(.05, .5)), z))
+                v.append((x, base + (.45 if min(q, r, g - q, g - r) == 0 else rng.uniform(.55, .95)), z))
         m.mesh("liar", v, [(r * (g + 1) + q, (r + 1) * (g + 1) + q, (r + 1) * (g + 1) + q + 1, r * (g + 1) + q + 1) for r in range(g) for q in range(g)])
         for k in range(12):
             x, z = at(rng.uniform(.1, .9), rng.uniform(.1, .9))
-            tuft(m, "daun", rng, x, base + L.SOIL + .1, z, 7 if k < 5 else 4, (1.4, 2.8) if k < 5 else (.7, 1.4), .2)
+            tuft(m, "daun", rng, x, base + .6, z, 7 if k < 5 else 4, (1.4, 2.8) if k < 5 else (.7, 1.4), .2)
 
     m = Model("kebun_utama")
     high = L.STEP * 3
@@ -326,10 +327,12 @@ def garden():
     gate = (head, L.CANAL_V + L.HALF, 2.7)
     feeder = [(-L.W / 2 + 1 + i * (head + 2.6 + L.W / 2) / 10, L.CANAL_V, high) for i in range(11)]
     stones(m, feeder, L.HALF - .35, L.GRASS, skip=[gate])
-    water(m, feeder, L.HALF - .7, L.GRASS - .35)
     for i in range(3):
         m.box("batu", (1.1, 2.0, 1.5), (head + 3.9, high + .4, L.CANAL_V - 1.6 + i * 1.6), taper=.9, rough=.08)
     m.box("bumi", (L.W, high + .5, .8), (0, high / 2 - .1, -L.D / 2 + .4))
+    # a grass strip closes the back on the side of the path, where no feeder runs
+    side = head + 4.6
+    m.box("rumput", (L.W / 2 - side, 2.6, L.TOP + L.D / 2 + .3), ((side + L.W / 2) / 2, high + L.GRASS - 1.3, (L.TOP - L.D / 2) / 2 + .15))
     # where it comes in under the fence
     for z in (-2.7, 2.7):
         m.box("batu", (1.7, 2.6, 1.5), (-L.W / 2 + .8, high + 1.0, L.CANAL_V + z), taper=.92, rough=.08)
@@ -347,23 +350,34 @@ def garden():
             part.append((nxt[0][0], nxt[0][1], part[-1][2]))
         mid = part[len(part) // 2]
         stones(m, part, L.HALF - .3, L.GRASS, skip=[(mid[0] + s * (L.HALF - .3), mid[1], 1.5) for s in (-1, 1)])
-        water(m, part, L.HALF - .65, L.SOIL)
-        if nxt:
+        if nxt:  # a low weir where the water steps down
             x, z, y = part[-1]
-            n, top, low = 6, y + L.SOIL + .02, y + L.SOIL - L.STEP
-            v = [(x - 1.8 + 3.6 * j / n, h, z + dz + .12 * math.sin(j * 2.1)) for h, dz in ((top, -.1), (top - .12, .22), (low, .5)) for j in range(n + 1)]
-            m.mesh("air", v, [(r * 7 + j, (r + 1) * 7 + j, (r + 1) * 7 + j + 1, r * 7 + j + 1) for r in range(2) for j in range(n)],
-                   [[(r * .3, j * .09), (r * .3 + .3, j * .09), (r * .3 + .3, j * .09 + .09), (r * .3, j * .09 + .09)] for r in range(2) for j in range(n)])
-            for j in range(5):
-                m.heap("bulu", (.8, .22, .6), (x - 1.4 + j * .7, low - .02, z + .75 + .15 * math.sin(j * 3)), j, 6, 2)
-        for side in (-1, 1):  # a stone spout to either bed, with its board
-            x, y, z = mid[0] + side * (L.HALF + .75), mid[2], mid[1]
+            m.box("kayu", (3.9, .9, .4), (x, y - .1, z), rough=.04)
+            for s in (-1, 1):
+                m.box("kayu", (.45, 2.0, .5), (x + s * 1.75, y + .5, z), rough=.03)
+        for side in (-1, 1):  # the little gate of the bed on either side
+            x, y, z = mid[0] + side * (L.HALF - .35), mid[2], mid[1]
             for dz in (-1.05, 1.05):
-                m.box("batu", (3.2, 1.1, .65), (x, y + .72, z + dz), taper=.92, rough=.06)
-                m.box("kayu", (.42, 2.3, .42), (mid[0] + side * (L.HALF - .35), y + 1.35, z + dz * .98))
-            water(m, [(mid[0] + side * (L.HALF - .7), z, y), (x + side * 1.75, z, y)] if side > 0 else [(x + side * 1.75, z, y), (mid[0] + side * (L.HALF - .7), z, y)], .8, L.GRASS - .18)
-            m.box("papan", (.25, 1.1, 1.8), (mid[0] + side * (L.HALF - .35), y + 1.72, z))
-            m.box("kayu", (.5, .3, 2.7), (mid[0] + side * (L.HALF - .35), y + 2.5, z))
+                m.box("kayu", (.42, 2.6, .42), (x, y + 1.0, z + dz))
+            m.box("papan", (.25, 1.3, 1.8), (x, y + 1.25, z))
+            m.box("kayu", (.5, .3, 2.7), (x, y + 2.2, z))
+    # the end of the channel: a slab with a grating, before the real water stops
+    x = L.channel_u(L.D / 2 - 3.2)
+    m.box("batu", (4.4, 1.2, 1.0), (x, .55, L.D / 2 - 3.2), rough=.06)
+    m.box("batu", (4.6, .8, 2.6), (L.channel_u(L.D / 2 - 1.4), .6, L.D / 2 - 1.4), rough=.06)
+    # what a player walks on: both banks in strips along the winding channel, and its floor under water
+    n = 20
+    for i in range(n):
+        v0, v1 = -L.D / 2 + L.D * i / n, -L.D / 2 + L.D * (i + 1) / n
+        v, deep = (v0 + v1) / 2, v1 - v0
+        u, y = L.channel_u(max(v, L.TOP - 2)), terrace_at(v)
+        top = y + L.SOIL
+        if v < L.CANAL_V + 2.2:  # the feeder runs across here
+            m.solid((L.W, 1, deep, 0, y - 1.4, v))
+            continue
+        for a, b in ((-L.W / 2, u - L.HALF + .5), (u + L.HALF - .5, L.W / 2)):
+            m.solid((b - a, 2.4, deep, (a + b) / 2, top - 1.2, v))
+        m.solid((L.HALF * 2, 1, deep, u, y - 1.4, v))
     # the sluice gate
     gz, gy = gate[1], high
     for s in (-1, 1):
@@ -380,7 +394,8 @@ def garden():
         m, wide = Model("kebun_" + name), L.SECTIONS[name]["size"][0]
         line = [(-wide / 2 + i * wide / 16, 1.8 * math.sin((-wide / 2 + i * wide / 16) / 11), 0) for i in range(17)]
         stones(m, line, 1.45, L.GRASS - .1, wide=.8, long=2.6)
-        water(m, line, 1.2, L.SOIL - .1)
+        deep = L.SECTIONS[name]["size"][1]
+        m.solid((wide, 2.4, deep, 0, L.SOIL - 1.2, 0))
 
 
 # ---- the yard ---------------------------------------------------------------------------------
@@ -872,17 +887,24 @@ def main():
         f()
     centres, tris = make()
     write_data(centres)
-    L.write({k.split("__")[0]: c for k, c in centres.items() if k.startswith(("petak", "basah")) or k.endswith("__liar")})
+    L.write({k.split("__")[0]: c for k, c in centres.items() if k.startswith("petak") or k.endswith("__liar")})
     print("TRIS", {k: v for k, v in tris.items() if not k.startswith(("petak", "liar", "basah"))},
-          "beds", {k: tris[k] for k in ("petak_01", "liar_01", "basah_01")})
+          "beds", {k: tris[k] for k in ("petak_01", "liar_01")})
     bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "kebun.glb"), export_format="GLB", export_cameras=False, export_lights=False)
     if "render" in sys.argv:
         stage()
         P = lambda n: os.path.join(HERE, "preview", n)
-        wild, wet = (2, 9, 12, 15), (3, 6, 8, 13)
-        names = {"kebun_utama"} | {f"{'liar' if i in wild else 'petak'}_{i:02d}" for i in range(1, 17)} | {f"basah_{i:02d}" for i in wet}
+        wild = tuple(range(3, 17))
+        names = {"kebun_utama"} | {f"{'liar' if i in wild else 'petak'}_{i:02d}" for i in range(1, 17)} | {"_air"}
+        for k in range(4):  # stands in for the map's own water
+            a = L.water_areas()[k]
+            sheet = bpy.data.meshes.new("_air")
+            sheet.from_pydata([(a[1], -a[2], a[5]), (a[3], -a[2], a[5]), (a[3], -a[4], a[5]), (a[1], -a[4], a[5])], [], [(3, 2, 1, 0)])
+            sheet.uv_layers.new(name="UVMap")
+            sheet.materials.append(bpy.data.materials["air"])
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new("_air", sheet))
         shot(P("kebun.jpg"), (56, 58, 74), (1, 0, 3), names)
-        shot(P("kebun_dekat.jpg"), (22, 10, 44), (2, 1, 10), names)
+        shot(P("kebun_dekat.jpg"), (34, 14, 50), (16, 0, 26), names)
         spots = {"dapur": (-36, 0), "lumbung": (-4, 0), "atap_parkir": (24, 0), "meja_kemas": (46, 4), "kompos": (-38, 34), "rumah_pompa": (-10, 32),
                  "kandang_besar": (42, 44), "kambing": (40, 48), "pagar_lahan": (-56, 40), "pintu_lahan": (-58, 20), "lantai_jemur": (-26, 58)}
         for o in bpy.context.scene.objects:

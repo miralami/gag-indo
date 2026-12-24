@@ -59,16 +59,35 @@ return function(t, Env)
 				expect(old.jemuran.sun):toBe(12)
 			end)
 
-			t:it("gives a v4 save no bought land and changes nothing else", function()
-				local old = { version = 4, cash = 321, tilesOwned = 9, tiles = { t9 = { crop = "padi" } } }
+			t:it("gives a v4 save no bought land", function()
+				local old = { version = 4, cash = 321, tilesOwned = 6, tiles = {} }
 				PlayerData.migrate(old)
-				expect(old.version):toBe(5)
 				expect(old.landOwned):toBe(0)
-				expect(old.tilesOwned):toBe(9)
-				expect(old.tiles.t9.crop):toBe("padi")
+				expect(old.cash):toBe(321)
 				old.landOwned = 2
 				PlayerData.migrate(old)
 				expect(old.landOwned):toBe(2)
+			end)
+
+			t:it("turns the beds of a v5 save into slots of the same worth, once", function()
+				local Game = Env.new():require("shared/Config/Game")
+				local function slotsFor(beds)
+					local old =
+						{ version = 5, tilesOwned = beds, tiles = { t3 = { crop = "padi" }, t9 = { crop = "jagung" } } }
+					PlayerData.migrate(old)
+					expect(old.version):toBe(PlayerData.CURRENT_VERSION)
+					return old
+				end
+				expect(slotsFor(6).tilesOwned):toBe(Game.startTiles)
+				expect(slotsFor(6).tiles.t3.crop):toBe("padi")
+				expect(slotsFor(6).tiles.t9):toBeNil() -- a crop on ground that is not theirs would be stuck
+				local twelve = slotsFor(12)
+				expect(twelve.tilesOwned >= Game.rankRequirements.juragan.tilesOwned):toBe(true)
+				expect(twelve.tiles.t9.crop):toBe("jagung")
+				PlayerData.migrate(twelve)
+				expect(twelve.tilesOwned):toBe(slotsFor(12).tilesOwned)
+				expect(slotsFor(0 / 0).tilesOwned):toBe(Game.startTiles)
+				expect(slotsFor(16).tilesOwned <= Game.maxTiles):toBe(true)
 			end)
 
 			t:it("leaves an up-to-date save on the same version", function()

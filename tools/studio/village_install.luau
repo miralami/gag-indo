@@ -16,7 +16,7 @@ Install.assets = {
 	ImportSet2 = 97824381898284,
 	ImportSet3 = 73838422962833,
 	ImportHubs = 118416975121155,
-	ImportKebun = 96391161881430,
+	ImportKebun = 84502319447505,
 }
 
 local function take(importName, folderName)

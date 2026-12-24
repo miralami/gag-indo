@@ -4,11 +4,12 @@
 local Game = {}
 
 Game.startCash = 50
-Game.startSeeds = { padi = 5 }
-Game.startTiles = 6
-Game.maxTiles = 12 -- without the Extra Plot pass
-Game.maxTilesWithPass = 16 -- Extra Plot pass (4 more)
-Game.tilesBuilt = 28 -- the 16 of the garden plus the land for sale (Config/Lahan); shared/PetakLayout says where they lie
+Game.startSeeds = { padi = 8 }
+-- A "tile" is one slot: one plant (D31, owner 2026-12-24). A bed holds 12 of them (shared/PetakLayout).
+Game.startTiles = 8
+Game.maxTiles = 144 -- 12 beds, without the Extra Plot pass
+Game.maxTilesWithPass = 192 -- all 16 beds of the garden
+Game.tilesBuilt = 336 -- the garden plus the land for sale (Config/Lahan); a slot exists in the world once it can be used
 
 Game.plotCount = 10
 -- Studs from the village centre (MAP_SPEC §4). Doubled with the world scale: the hubs, roads and
@@ -53,9 +54,12 @@ function Game.minigameSendDelay(elapsed: number): number
 end
 Game.autoRatePerSecond = 2
 
--- Price of the NEXT tile when you already own `owned` tiles.
+-- Price of the NEXT slot when you already own `owned` slots: 6% more each time, so the first cost a few harvests and the
+-- last a small fortune. PLACEHOLDER numbers: tune them in playtests.
+Game.tilePriceFirst = 60
+Game.tilePriceGrowth = 1.06
 function Game.tilePrice(owned: number): number
-	return 100 * 2 ^ math.max(0, owned - Game.startTiles)
+	return math.floor(Game.tilePriceFirst * Game.tilePriceGrowth ^ math.max(0, owned - Game.startTiles) + 0.5)
 end
 
 -- Ranks, in order. Requirements are checked by RankService.
@@ -63,7 +67,7 @@ Game.rankOrder = { "gurem", "petani", "juragan" }
 Game.rankIndex = { gurem = 1, petani = 2, juragan = 3 }
 Game.rankRequirements = {
 	petani = { lifetimeEarned = 750, tilesOwned = 0 },
-	juragan = { lifetimeEarned = 10000, tilesOwned = 12 },
+	juragan = { lifetimeEarned = 10000, tilesOwned = 36 },
 }
 
 Game.maxSeedBuy = 50 -- max seeds per purchase click

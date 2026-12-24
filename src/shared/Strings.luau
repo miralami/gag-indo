@@ -156,11 +156,11 @@ local S: { [string]: { id: string, en: string } } = {
 	tutorial_card_title = { id = "Panduan Juragan", en = "Village Guide" },
 
 	-- prompts
-	prompt_tile = { id = "Petak", en = "Plot tile" },
+	prompt_tile = { id = "Slot tanam", en = "Planting spot" },
 	prompt_plant = { id = "Tanam %s", en = "Plant %s" },
 	prompt_harvest = { id = "Panen", en = "Harvest" },
 	prompt_growing = { id = "Sedang tumbuh…", en = "Growing…" },
-	prompt_buy_tile = { id = "Beli petak (Rp %s)", en = "Buy tile (Rp %s)" },
+	prompt_buy_tile = { id = "Beli slot (Rp %s)", en = "Buy spot (Rp %s)" },
 	prompt_pasar = { id = "Pasar", en = "Market" },
 	prompt_sell = { id = "Jual hasil panen", en = "Sell harvest" },
 	prompt_gelap = { id = "Tengkulak Gelap", en = "Black Market" },
@@ -210,8 +210,8 @@ local S: { [string]: { id: string, en: string } } = {
 	prompt_lahan_buy = { id = "Beli tanah (Rp %s)", en = "Buy land (Rp %s)" },
 	sign_lahan = { id = "TANAH DIJUAL", en = "LAND FOR SALE" },
 	n_lahan_bought = {
-		id = "Tanah jadi milikmu! %s petak baru di belakang, siap ditanami.",
-		en = "The land is yours! %s new beds at the back, ready to plant.",
+		id = "Tanah jadi milikmu! %s slot baru di belakang, siap ditanami.",
+		en = "The land is yours! %s new spots at the back, ready to plant.",
 	},
 	n_lahan_other = {
 		id = "Ini tanah orang. Sertifikatnya juga entah punya siapa.",
@@ -253,6 +253,7 @@ local S: { [string]: { id: string, en: string } } = {
 	-- tile labels
 	tile_ready = { id = "Siap panen!", en = "Ready!" },
 	tile_ready_short = { id = "Siap!", en = "Ready!" },
+	tile_ready_many = { id = "Siap! x%s", en = "Ready! x%s" },
 	tile_hot = { id = "Laris %s", en = "Hot %s" },
 
 	-- notifications
@@ -275,7 +276,7 @@ local S: { [string]: { id: string, en: string } } = {
 	n_shop_not_stocked = { id = "%s tidak dijual hari ini.", en = "%s isn't in the shop today." },
 	n_shop_stock = { id = "Stok %s tinggal %s.", en = "Only %s %s left in stock." },
 	n_shop_sold_out = { id = "Stok %s habis. Tunggu restock.", en = "%s is sold out. Wait for the restock." },
-	n_tile_bought = { id = "Petak baru dibeli!", en = "New tile bought!" },
+	n_tile_bought = { id = "Slot baru dibeli!", en = "New spot bought!" },
 	n_seed_floor = { id = "Tetangga kasih bibit padi.", en = "A neighbour gave you a padi seed." },
 	n_sack_full = {
 		id = "Karung penuh. Jual atau simpan ke gudang dulu.",
@@ -621,7 +622,7 @@ local S: { [string]: { id: string, en: string } } = {
 	-- Guide card: next goal after the tutorial (Shared/NextGoal)
 	goal_card_title = { id = "Tujuan Berikutnya", en = "Next Goal" },
 	goal_rank_money = { id = "Kumpulkan Rp %s / %s untuk naik ke %s", en = "Earn Rp %s / %s to reach %s" },
-	goal_rank_tiles = { id = "Punya %s / %s petak untuk naik ke %s", en = "Own %s / %s tiles to reach %s" },
+	goal_rank_tiles = { id = "Punya %s / %s slot untuk naik ke %s", en = "Own %s / %s spots to reach %s" },
 	goal_daily = { id = "Cek Tugas Harian di HP", en = "Check Daily Tasks on your phone" },
 
 	-- Cabai banner with time left (Hud), and the untimed variant for admin-forced events

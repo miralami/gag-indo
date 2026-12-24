@@ -469,6 +469,12 @@ function Builder.new(plan)
 								mat = M.Ground
 							end
 						end
+						-- the channel and the ditches between the ridges: real water, under the bunds of assets/kebun
+						for _, b in plan.plot and plan.plot.water or {} do
+							if q.X > b[1] and q.X < b[3] and q.Z > b[2] and q.Z < b[4] then
+								h, mat, water = GROUND + b[5] - 1.7, M.Mud, GROUND + b[5]
+							end
+						end
 					end
 				end
 				for _, q in near.rice do

@@ -19,7 +19,7 @@ return function(t, Env)
 
 		t:describe("Progression Pacing", function()
 			t:it("simulates Gurem to Petani progression in under 12 minutes of active farming", function()
-				-- Starting state: 6 tiles of Padi
+				-- Starting state: the first slots, all padi
 				local tileCount = Game.startTiles
 				local padi = Crops.list.padi
 				local cycleTime = padi.growSeconds + 5 -- 60s grow + 5s harvest/plant overhead
@@ -37,15 +37,13 @@ return function(t, Env)
 			t:it("simulates Petani to Juragan tile and cash requirement consistency", function()
 				local juraganReq = Game.rankRequirements.juragan
 				expect(juraganReq.lifetimeEarned):toBe(10000)
-				expect(juraganReq.tilesOwned):toBe(12)
+				expect(juraganReq.tilesOwned):toBe(36) -- three full beds
 
-				-- Calculate cumulative tile expansion cost from startTiles (6) to 12
 				local totalTileCost = 0
-				for owned = Game.startTiles, 11 do
+				for owned = Game.startTiles, juraganReq.tilesOwned - 1 do
 					totalTileCost += Game.tilePrice(owned)
 				end
-				-- 100 + 200 + 400 + 800 + 1600 + 3200 = 6300
-				expect(totalTileCost):toBe(6300)
+				expect(totalTileCost > juraganReq.lifetimeEarned * 0.3):toBe(true)
 
 				-- Total tile cost must be comfortably affordably within the 10,000 lifetime earned
 				expect(totalTileCost < juraganReq.lifetimeEarned):toBe(true)

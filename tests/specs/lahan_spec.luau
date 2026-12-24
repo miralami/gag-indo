@@ -20,14 +20,15 @@ return function(t, Env, Fakes)
 				nextBed = parcel.last + 1
 			end
 			expect(nextBed - 1):toBe(Game.tilesBuilt)
-			expect(#Layout.beds):toBe(Game.tilesBuilt)
+			expect(#Layout.beds * Layout.PER_BED):toBe(Game.tilesBuilt)
 		end)
 
 		t:it("opens only the beds of the pieces that were bought", function()
-			expect(Lahan.owns(0, 17)):toBe(false)
-			expect(Lahan.owns(1, 17) and Lahan.owns(1, 22)):toBe(true)
-			expect(Lahan.owns(1, 23) or Lahan.owns(2, 16)):toBe(false)
-			expect(Lahan.owns(2, 28)):toBe(true)
+			local one, two = Lahan.parcels[1], Lahan.parcels[2]
+			expect(Lahan.owns(0, one.first)):toBe(false)
+			expect(Lahan.owns(1, one.first) and Lahan.owns(1, one.last)):toBe(true)
+			expect(Lahan.owns(1, two.first) or Lahan.owns(2, one.first - 1)):toBe(false)
+			expect(Lahan.owns(2, two.last)):toBe(true)
 		end)
 
 		t:it("reads a damaged save as no land, and never more than there is", function()
@@ -37,6 +38,27 @@ return function(t, Env, Fakes)
 			expect(Lahan.count(nil)):toBe(0)
 			expect(Lahan.count(math.huge)):toBe(#Lahan.parcels)
 			expect(Lahan.nextParcel(99)):toBeNil()
+		end)
+
+		t:it("gives every plant its own place inside its bed", function()
+			for _, bed in Layout.beds do
+				expect(#bed.slots):toBe(Layout.PER_BED)
+				for i, a in bed.slots do
+					expect(math.abs(a[1] - bed.x) < bed.w / 2 and math.abs(a[2] - bed.z) < bed.d / 2):toBe(true)
+					for j = i + 1, #bed.slots do
+						local b = bed.slots[j]
+						expect((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 > 2.4 ^ 2):toBe(true)
+					end
+				end
+			end
+		end)
+
+		t:it("knows the bed and the ridge of a slot", function()
+			expect({ Layout.bedOf(1) }):toEqual({ 1, 1 })
+			expect({ Layout.bedOf(12) }):toEqual({ 1, 12 })
+			expect({ Layout.bedOf(13) }):toEqual({ 2, 1 })
+			expect(Layout.rowOf(5)):toEqual({ 4, 5, 6 })
+			expect(Layout.rowOf(12)):toEqual({ 10, 11, 12 })
 		end)
 
 		t:it("lays the beds out apart from each other", function()
@@ -86,7 +108,7 @@ return function(t, Env, Fakes)
 			})
 			Service = env:require("server/Farm/LahanService")
 			player = Fakes.player(env)
-			data = { cash = 100000, landOwned = 0 }
+			data = { cash = 1000000, landOwned = 0 }
 		end)
 
 		t:it("sells both pieces in order, then nothing more", function()
@@ -96,19 +118,22 @@ return function(t, Env, Fakes)
 			Service.buy(player, data)
 			expect(data.landOwned):toBe(2)
 			local left = data.cash
-			expect(left):toBe(100000 - Lahan.parcels[1].price - Lahan.parcels[2].price)
+			expect(left):toBe(1000000 - Lahan.parcels[1].price - Lahan.parcels[2].price)
 			expect(Service.buy(player, data)):toBeNil()
 			expect(data.cash):toBe(left)
-			expect(refreshed):toEqual({ { 17, 22 }, { 23, 28 } })
+			expect(refreshed):toEqual({
+				{ Lahan.parcels[1].first, Lahan.parcels[1].last },
+				{ Lahan.parcels[2].first, Lahan.parcels[2].last },
+			})
 		end)
 
 		t:it("sells nothing without the money or the rank", function()
 			data.cash = 10
 			expect(Service.buy(player, data)):toBeNil()
-			data.cash, rank = 100000, false
+			data.cash, rank = 1000000, false
 			expect(Service.buy(player, data)):toBeNil()
 			expect(data.landOwned):toBe(0)
-			expect(data.cash):toBe(100000)
+			expect(data.cash):toBe(1000000)
 		end)
 	end)
 end

@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,319 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,328 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -19,8 +19,11 @@ This is the only record of project state: replace lines, do not append history. 
   The drawing is `tools/studio/village_lahan.py`, the plan `village_plan_d.luau` from `python tools/studio/village_plan_d.py`, the builder
   `village_build.luau`. Hubs, ring road, pond and football field did not move. The old map: `ServerStorage.Backup_PetaLama_2026-12-24`.
   The map is in the Team Create place; the last saved version, 669, is still older. Do not rerun `map_layout_v1` or `village_tidy`.
-- **Land for sale (BEYOND MVP):** two pieces behind the yard with 6 beds each, from Petani, `SEEN-IN-STUDIO`. Prices and off switch: `Config/Lahan`.
-  Save schema v5.
+- **One plant, one slot (D31, 2026-12-24):** a bed is four ridges with three slots each, in real Terrain water. A player starts with 8 slots and buys
+  them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one swing works a whole ridge. `SEEN-IN-STUDIO`,
+  `docs/v2/evidence/2026-12-24-slot-sawah/`. A slot has a part in the world only once it can be used. Save schema v6 turns old beds into slots.
+- **Land for sale (BEYOND MVP):** two pieces behind the yard with 72 slots each, from Petani, `SEEN-IN-STUDIO`. Prices and off switch: `Config/Lahan`.
+- **Pasar (#13, Ragun):** the new market stands in the dev place (step `pasar`, by Ragun); not checked in Play.
 - **Nature of #30 installed (2026-12-24):** new horizon, trees, rice of three ages, waterfall, yard packs, uploaded and built into the dev place.
 - **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), reached at 5:02 by a fast bot; no smeared outlines left, one full tile
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
@@ -60,10 +63,11 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
    steps in Edit (all but `park` and `hubs`), read `steps.check()`, remove the copies.
+   **An `AlamDesaTool` from before 2026-12-24 evening holds the old plan:** its `bangun()` and `jalan()` put trees and shelters inside the big plots.
+   Pack a new one from `main` first (`python tools/studio/alam_desa_tool.py`).
    The diesel pump house (`rumah_pompa` in `VillageSet`) is a template only: an idea for an upgrade, its place in the yard is kept free.
    **Shops on the sides of the Pasar (#13, Ragun), `LUNE-ONLY`:** six shops 17 studs deep (`assets/ruko_samping/`) replace the flat painted sides, three open and
-   three behind a rolling door, and one tiled roof with 13 lamps, on day and night, covers the whole market; under it a cement floor and tarp stalls (`assets/pasar_dalam/`). The front is four closed shops now, the gate the only way in (`assets/pasar_muka/`). Scenery, no prompts yet. Behind it a cement yard (`assets/halaman_pasar/`): loading dock with a vegetable truck, motorbike parking, rubbish bin. From 170 studs one light mesh stands in for it all (`assets/pasar_jauh/`, `client/World/MarketLod`). Import `ruko_samping.glb`, `pasar_dalam.glb`, `pasar_muka.glb`, `halaman_pasar.glb` and `pasar_jauh.glb`, then `rapikan()` and `pasar()`; without it the old sides stay. Ragun installs these files. The plan moved a little for
-   them after the map was built, so rerun `terrain`, `street`, `halaman` and `trees` before `pasar`.
+   three behind a rolling door, and one tiled roof with 13 lamps, on day and night, covers the whole market; under it a cement floor and tarp stalls (`assets/pasar_dalam/`). The front is four closed shops now, the gate the only way in (`assets/pasar_muka/`). Scenery, no prompts yet. Behind it a cement yard (`assets/halaman_pasar/`): loading dock with a vegetable truck, motorbike parking, rubbish bin. From 170 studs one light mesh stands in for it all (`assets/pasar_jauh/`, `client/World/MarketLod`). Import `ruko_samping.glb`, `pasar_dalam.glb`, `pasar_muka.glb`, `halaman_pasar.glb` and `pasar_jauh.glb`, then `rapikan()` and `pasar()`; without it the old sides stay.
    Next: prompts for the three open shops, the daily order at the produce stalls. `docs/v2/evidence/2026-12-24-ruko-samping/`.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
@@ -96,7 +100,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
   bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
 - **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.
 - **Drying floor numbers:** 8 items, 60 s of sun, +25%. Guesses, to tune in playtests.
-- **Big plots:** land prices (Rp 5,000 and 15,000) are placeholders. What should the pump house upgrade do?
+- **Slots:** the price of a slot (from Rp 60, +6% each), 36 slots for Juragan and the land prices (Rp 40,000 and 150,000) are placeholders; they need a
+  playtest (Willy's progression issue). What should the pump house upgrade do?
 - **Option D:** by road the motorbike takes about as long as walking straight across the grass.
 - **Kampung and the five filler houses:** walk through them and say what to move or change.
 - **Map v2:** look at it and say what to move. Open: Proyek Mangkrak's function, and its board text "PROYEK DESA: SELESAI 2019".

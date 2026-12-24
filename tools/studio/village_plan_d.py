@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import village_denah as D  # noqa: E402
 import village_halaman as Y  # noqa: E402
 import village_lahan as L  # noqa: E402
+sys.path.insert(0, os.path.join(D.C.ROOT, "assets", "kebun"))
+import layout as K  # noqa: E402
 
 C = D.C
 OUT = os.path.join(C.ROOT, "tools", "studio", "village_plan_d.luau")
@@ -126,6 +128,8 @@ def water_things(plan):
              {"kind": "orang_orangan", "x": -550, "z": 60, "yaw": 90, "clear": 1},
              {"kind": "orang_orangan", "x": -545, "z": -90, "yaw": 70, "clear": 1},
              {"kind": "orang_orangan", "x": 520, "z": 70, "yaw": -90, "clear": 1}]
+    for t in props:  # placed on the narrower map of option D
+        t["x"] = round(L.warp(t["x"]), 1)
     return water, bridges, props
 
 
@@ -260,6 +264,13 @@ def main():
     out["water"], out["small_bridges"], out["field_props"] = water_things(plan)
     out["plots"] = plan["plots"]
     out["plot"] = {"width": SIZE[0], "depth": SIZE[1], "gate": GATE, "zones": {k: list(v) for k, v in L.ZONES.items()}}
+    # where a garden is dug out for real water, in the plot's frame: x0, z0, x1, z1, height over the ground
+    bed = L.ZONES["kebun"]
+    mx, mz = (bed[0] + bed[2]) / 2, (bed[1] + bed[3]) / 2
+    out["plot"]["water"] = []
+    for name, u0, v0, u1, v1, level in K.water_areas():
+        u, v = K.SECTIONS[name]["at"]
+        out["plot"]["water"].append([mx + u + u0, mz + v + v0, mx + u + u1, mz + v + v1, level])
     out["neighbors"] = L.NEIGHBOURS
     out["rice"] = plan["sawah_petak"]
     out["stops"] = plan["stops"]

@@ -12,6 +12,7 @@ local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
 local Lahan = require(Shared.Config.Lahan)
+local PetakLayout = require(Shared.PetakLayout)
 local Tiers = require(Shared.Config.Tiers)
 local Visuals = require(Shared.Config.Visuals)
 local Remotes = require(Shared.Remotes)
@@ -39,8 +40,6 @@ local SeasonsConfig = require(Shared.Config.Seasons)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
 
-local OWNED_COLOR = Color3.fromRGB(204, 142, 92)
-local LOCKED_COLOR = Color3.fromRGB(196, 186, 156)
 local HOT_COLOR = Color3.fromRGB(120, 200, 80)
 
 -- BUG-004 seed floor (decision D-G3, option A). A player who cannot pay for a padi seed, holds no
@@ -87,6 +86,7 @@ type Pending = {
 	action: string,
 	cropId: string?,
 	startedAt: number,
+	row: boolean?, -- the whole ridge, not just this slot
 }
 
 local selectedSeed: { [Player]: string } = {}
@@ -156,7 +156,6 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	local template = if visual then nil else CropModels.template(cropId, stageName, hot)
 	if template then
 		visual = CropModels.plant(tile, template)
-		CropModels.fill(tile, visual, cropId)
 		visual:SetAttribute("Look", signature)
 	end
 	if not visual then
@@ -278,14 +277,34 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 	end
 end
 
--- A bed is yours one by one (tilesOwned) or with the piece of land it lies on (Config/Lahan).
+-- A slot is yours one by one (tilesOwned) or with the piece of land it lies on (Config/Lahan).
 local function ownsTile(data, index: number): boolean
 	return index <= data.tilesOwned or Lahan.owns(data.landOwned, index)
 end
 
--- Push one tile's save data into the world (attributes, prompt, visuals).
+-- The part of a slot; PlotService makes it the first time.
+local function slotPart(plot, index: number): any?
+	return plot.tiles[index] or (plot.frame and PlotService.slot(plot, index)) or nil
+end
+
+-- Push one slot's save data into the world (attributes, prompt, visuals). A slot nobody can use has no part at all.
 local function refreshTile(player: Player, data, plot, index: number)
-	local tile = plot.tiles[index]
+	local owned = ownsTile(data, index)
+	local forSale = not owned and index == data.tilesOwned + 1 and index <= maxTilesFor(player)
+	local bed, place = PetakLayout.bedOf(index)
+	if place == 1 and plot.frame then
+		PlotService.dressBed(plot, bed, owned)
+	end
+	if not owned and not forSale then
+		if plot.frame then
+			PlotService.dropSlot(plot, index)
+		end
+		if growing[player] then
+			growing[player][index] = nil
+		end
+		return
+	end
+	local tile = slotPart(plot, index)
 	if not tile then
 		return
 	end
@@ -293,41 +312,23 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local entry = data.tiles[tileKey(index)]
 	local visualTier = entry and entry.tier
 	tile:SetAttribute("Price", nil)
+	TileSoil.stake(tile, forSale)
+	prompt.Enabled = true
 
-	if not ownsTile(data, index) then
-		TileSoil.flood(tile, false)
-		tile.Color = LOCKED_COLOR
-		tile.Transparency = 0.6
+	if forSale then
 		setCropVisual(tile, nil, false, false, nil)
 		tile:SetAttribute("Crop", nil)
 		tile:SetAttribute("ReadyAt", nil)
 		tile:SetAttribute("Hot", false)
-		if index == data.tilesOwned + 1 and index <= maxTilesFor(player) then
-			tile:SetAttribute("State", "buy")
-			tile:SetAttribute("Price", GameConfig.tilePrice(data.tilesOwned))
-			prompt.Enabled = true
-		else
-			tile:SetAttribute("State", "locked")
-			prompt.Enabled = false
-		end
-		if TileSoil.dress(tile, tile:GetAttribute("State")) then
-			tile.Transparency = 1
-		end
+		tile:SetAttribute("State", "buy")
+		tile:SetAttribute("Price", GameConfig.tilePrice(data.tilesOwned))
 		if growing[player] then
 			growing[player][index] = nil
 		end
 		return
 	end
 
-	tile.Color = OWNED_COLOR
-	tile.Transparency = 0
-	if TileSoil.dress(tile, "empty") then
-		tile.Transparency = 1
-	end
-	prompt.Enabled = true
-
 	if entry == nil then
-		TileSoil.flood(tile, false)
 		tile:SetAttribute("PlantedAt", nil)
 		tile:SetAttribute("GrowSeconds", nil)
 		tile:SetAttribute("State", "empty")
@@ -349,7 +350,6 @@ local function refreshTile(player: Player, data, plot, index: number)
 	tile:SetAttribute("Crop", entry.crop)
 	tile:SetAttribute("ReadyAt", readyAt)
 	tile:SetAttribute("Hot", entry.hot == true)
-	TileSoil.flood(tile, entry.crop == "padi" and not ready)
 	setCropVisual(tile, entry.crop, ready, entry.hot == true, visualTier)
 	if growing[player] then
 		growing[player][index] = if ready then nil else readyAt
@@ -392,7 +392,7 @@ local function sackFull(player: Player, data): boolean
 	return true
 end
 
-local function doPlant(player: Player, data, plot, index: number, cropId: string, quality: number)
+local function doPlant(player: Player, data, plot, index: number, cropId: string, quality: number, quiet: boolean?)
 	Inventory.takeSeed(data, cropId, 1)
 	data.tiles[tileKey(index)] = {
 		crop = cropId,
@@ -405,18 +405,21 @@ local function doPlant(player: Player, data, plot, index: number, cropId: string
 	}
 	EconomyService.sync(player)
 	refreshTile(player, data, plot, index)
-	Notify.send(player, "n_planted", "@crop_" .. cropId)
+	if not quiet then
+		Notify.send(player, "n_planted", "@crop_" .. cropId)
+	end
 	OnboardingService.advance(player, "plant")
 	QuestService.progress(player, "plant", 1, cropId)
 end
 
-local function revealHarvest(player: Player, cropId: string, tier: string, discovery: any?)
+-- `quiet`: one of several plants cut in one go; only what is special about it is said.
+local function revealHarvest(player: Player, cropId: string, tier: string, discovery: any?, quiet: boolean?)
 	if Tiers.isRare(tier) then
 		-- The "wow" harvest: the client tints this toast with the tier colour.
 		Notify.send(player, "n_rarity_reveal", "@crop_" .. cropId, "@tier_" .. tier, tier)
 	elseif discovery and (discovery.newTier or #discovery.newTraits > 0) then
 		Notify.send(player, "n_almanak_new", "@crop_" .. cropId, "@tier_" .. tier)
-	else
+	elseif not quiet then
 		Notify.send(player, "n_harvested", "@crop_" .. cropId)
 	end
 	if discovery and discovery.pageCompleted and discovery.reward and discovery.family then
@@ -424,7 +427,15 @@ local function revealHarvest(player: Player, cropId: string, tier: string, disco
 	end
 end
 
-local function doHarvest(player: Player, data, plot, index: number, harvestQuality: number, destination: string?)
+local function doHarvest(
+	player: Player,
+	data,
+	plot,
+	index: number,
+	harvestQuality: number,
+	destination: string?,
+	quiet: boolean?
+)
 	local entry = data.tiles[tileKey(index)]
 	if not entry then
 		return
@@ -514,7 +525,7 @@ local function doHarvest(player: Player, data, plot, index: number, harvestQuali
 
 	refreshTile(player, data, plot, index)
 	checkSeedFloor(player)
-	revealHarvest(player, entry.crop, tier, discovery)
+	revealHarvest(player, entry.crop, tier, discovery, quiet)
 	OnboardingService.advance(player, "harvest")
 	QuestService.progress(player, "harvest", 1, entry.crop)
 	if tier == "sultan" then
@@ -530,7 +541,7 @@ local function buyTile(player: Player, data, plot, index: number)
 		return
 	end
 	data.tilesOwned += 1
-	EconomyService.refreshRank(player) -- Juragan needs 12 tiles
+	EconomyService.refreshRank(player) -- Juragan needs a number of slots
 	refreshTile(player, data, plot, index)
 	refreshTile(player, data, plot, index + 1)
 	Notify.send(player, "n_tile_bought")
@@ -538,7 +549,7 @@ local function buyTile(player: Player, data, plot, index: number)
 end
 
 local function isOwnedAndNear(player: Player, _data, plot, index: number): boolean
-	local tile = plot.tiles[index]
+	local tile = plot.tiles[index] -- only slots that can be used have a part
 	if not tile or index < 1 or index > GameConfig.tilesBuilt then
 		return false
 	end
@@ -581,16 +592,56 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 		if not canPlant(player, data, cropId) then
 			return
 		end
-		pending[player] = { tile = index, action = "plant", cropId = cropId, startedAt = os.clock() }
+		pending[player] = { tile = index, action = "plant", cropId = cropId, startedAt = os.clock(), row = true }
 		Remotes.Minigame_Start:FireClient(player, "plant", index, cropId)
 	elseif os.time() >= tileReadyAt(entry) then
 		if sackFull(player, data) then
 			return
 		end
-		pending[player] = { tile = index, action = "harvest", startedAt = os.clock() }
+		pending[player] = { tile = index, action = "harvest", startedAt = os.clock(), row = true }
 		Remotes.Minigame_Start:FireClient(player, "harvest", index, entry.crop)
 	else
 		Notify.send(player, "n_still_growing")
+	end
+end
+
+-- One swing works the whole ridge: the other slots beside `index` that are ready for the same job.
+local function restOfRow(data, index: number, fits: (number) -> boolean): { number }
+	local out = {}
+	for _, other in PetakLayout.rowOf(index) do
+		if other ~= index and ownsTile(data, other) and fits(other) then
+			table.insert(out, other)
+		end
+	end
+	return out
+end
+
+local function plantRow(player: Player, data, plot, index: number, cropId: string, quality: number)
+	local rest = restOfRow(data, index, function(other)
+		return data.tiles[tileKey(other)] == nil
+	end)
+	for _, other in rest do
+		if Inventory.getSeed(data, cropId) < 1 then
+			return
+		end
+		doPlant(player, data, plot, other, cropId, quality, true)
+	end
+end
+
+local function harvestRow(player: Player, data, plot, index: number, quality: number)
+	local rest = restOfRow(data, index, function(other)
+		local entry = data.tiles[tileKey(other)]
+		return entry ~= nil and os.time() >= tileReadyAt(entry)
+	end)
+	for _, other in rest do
+		-- the promised first harvests come one at a time, each with its own moment
+		if
+			FirstSession.isProtectedHarvest(player, data)
+			or Produce.count(data.produce or {}) >= ToolService.sackCapacity(data)
+		then
+			return
+		end
+		doHarvest(player, data, plot, other, quality, nil, true)
 	end
 end
 
@@ -607,7 +658,7 @@ local function finish(player: Player, quality: number): boolean
 		return false
 	end
 	local index = attempt.tile
-	if not plot.tiles[index] then
+	if not slotPart(plot, index) then
 		pending[player] = nil
 		return false
 	end
@@ -623,6 +674,9 @@ local function finish(player: Player, quality: number): boolean
 		end
 		pending[player] = nil
 		doPlant(player, data, plot, index, cropId, quality)
+		if attempt.row then
+			plantRow(player, data, plot, index, cropId, quality)
+		end
 		return true
 	elseif attempt.action == "harvest" then
 		local entry = data.tiles[tileKey(index)]
@@ -635,6 +689,9 @@ local function finish(player: Player, quality: number): boolean
 			return false
 		end
 		doHarvest(player, data, plot, index, quality)
+		if attempt.row then
+			harvestRow(player, data, plot, index, quality)
+		end
 		return true
 	end
 	pending[player] = nil
@@ -660,6 +717,7 @@ function FarmService.commitAttempt(player: Player, attempt: any, quality: any): 
 		action = attempt.action,
 		cropId = attempt.cropId,
 		startedAt = os.clock(),
+		row = attempt.row == true,
 	}
 	return finish(player, math.clamp(quality, 0, 1))
 end

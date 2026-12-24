@@ -20,17 +20,20 @@ return function(t, Env)
 		end)
 
 		t:describe("Game.tilePrice", function()
-			t:it("costs 100 for the first tile beyond the starting plots", function()
-				expect(Game.tilePrice(Game.startTiles)):toBe(100)
+			t:it("starts at the first price", function()
+				expect(Game.tilePrice(Game.startTiles)):toBe(Game.tilePriceFirst)
 			end)
 
-			t:it("doubles with every tile owned", function()
-				expect(Game.tilePrice(Game.startTiles + 1)):toBe(200)
-				expect(Game.tilePrice(Game.startTiles + 2)):toBe(400)
+			t:it("rises with every slot, in whole rupiah, and never jumps", function()
+				for owned = Game.startTiles, Game.maxTilesWithPass - 1 do
+					local now, after = Game.tilePrice(owned), Game.tilePrice(owned + 1)
+					expect(now % 1):toBe(0)
+					expect(after > now and after <= now * 1.08):toBe(true)
+				end
 			end)
 
-			t:it("never goes below 100 even with fewer tiles than the start", function()
-				expect(Game.tilePrice(0)):toBe(100)
+			t:it("never goes below the first price even with fewer tiles than the start", function()
+				expect(Game.tilePrice(0)):toBe(Game.tilePriceFirst)
 			end)
 		end)
 

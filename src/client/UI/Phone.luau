@@ -1201,6 +1201,7 @@ local function buildDevice(ctx: any)
 		return player:GetAttribute("PlotIndex") or 0
 	end
 
+	local CHEAT_ROWS = 8
 	local function growingTiles(): { { tile: number, crop: string } }
 		local result = {}
 		local mine = ownPlot()
@@ -1215,6 +1216,10 @@ local function buildDevice(ctx: any)
 		table.sort(result, function(a, b)
 			return a.tile < b.tile
 		end)
+		-- the list on the phone, not the whole field
+		for index = #result, CHEAT_ROWS + 1, -1 do
+			result[index] = nil
+		end
 		return result
 	end
 
@@ -1227,7 +1232,7 @@ local function buildDevice(ctx: any)
 			return result
 		end
 		local wanted = {}
-		for _, index in { ((mine - 2) % GameConfig.plotCount) + 1, (mine % GameConfig.plotCount) + 1 } do
+		for _, index in GameConfig.plotNeighbors[mine] or {} do
 			wanted[index] = true
 		end
 		for _, other in Players:GetPlayers() do

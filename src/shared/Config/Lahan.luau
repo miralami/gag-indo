@@ -2,8 +2,8 @@
 -- Lahan: the two pieces of land behind a player's yard that can be bought (owner, 2026-12-24). BEYOND MVP; switch the
 -- selling off with `enabled = false`: land that was already bought stays in the save and stays usable.
 --
--- Each piece brings its own beds, ready to plant. They are numbered after the 16 of the garden (shared/PetakLayout), so
--- the price ladder of single beds, the Extra Plot pass and the 12 beds a Juragan needs are untouched.
+-- Each piece brings six beds with 72 slots, ready to plant. They are numbered after those of the garden
+-- (shared/PetakLayout), so the price ladder of single slots, the Extra Plot pass and what a Juragan needs are untouched.
 -- PLACEHOLDER prices: tune them in playtests.
 
 local Lahan = {}
@@ -14,8 +14,8 @@ Lahan.enabled = true
 Lahan.rank = "petani" -- the first session stays as simple as it was
 
 local parcels: { Parcel } = {
-	{ price = 5000, first = 17, last = 22 },
-	{ price = 15000, first = 23, last = 28 },
+	{ price = 40000, first = 193, last = 264 },
+	{ price = 150000, first = 265, last = 336 },
 }
 Lahan.parcels = parcels
 
@@ -27,7 +27,7 @@ function Lahan.count(landOwned: any): number
 	return math.clamp(math.floor(landOwned), 0, #parcels)
 end
 
--- Does somebody with `landOwned` pieces own bed `index` through them?
+-- Does somebody with `landOwned` pieces own slot `index` through them?
 function Lahan.owns(landOwned: any, index: number): boolean
 	for number = 1, Lahan.count(landOwned) do
 		if index >= parcels[number].first and index <= parcels[number].last then

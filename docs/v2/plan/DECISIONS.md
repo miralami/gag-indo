@@ -47,6 +47,7 @@ Status values: **open** · **decided** · **changed**
 | D28 | Raids on the far plots; work beyond the MVP | **The raid choice appears when the police are close**, not on a timer. Mechanics for the new yards may be built, and work may go past the MVP **as long as it is marked as such** (`plan/FUTURE.md`). Map stage 2 waits. | **decided** 2026-12-24 |
 | D29 | How the day, dusk and night look | **A warmer, yellower day with a little blue haze; the purple maghrib a touch darker; a darker night that a torch or ground lamp helps with but that stays comfortable.** Lamp pools are about a quarter narrower. Day shift: `DAY_LOOK` in `World/DayCycle`. | **decided** 2026-12-24 |
 | D30 | Size of a player's land | **Big**: the yard, the house, the kitchen and the pen too, and the map may move for it. Curved beds with irrigation instead of squares, after the owner's pictures; land beside the plot to expand into; no solar panels, a pump at most as a later upgrade (owner, 2026-12-24) | **decided** 2026-12-24 |
+| D31 | What one planting place is | **One plant is one slot**, small, like a real sawah; a bed holds many. About 8 slots to start with. Water is real Roblox water (owner, 2026-12-24). Prices, 36 slots for Juragan and one swing per ridge are the agent's defaults | **decided** 2026-12-24 |
 
 ## How to change one
 

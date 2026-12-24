@@ -15,7 +15,7 @@ R(-48, 37, 48, 41, fill="#c9b08a", outline="#7a6444", width=3); R(-48, -39.3, 48
 for i in range(1, 6): d.line((*P(-48+16*i, 37), *P(-48+16*i, -39.3)), fill="#d3cec0")
 for j in range(5): d.line((*P(-48, 30-16*j), *P(48, 30-16*j)), fill="#d3cec0")
 R(-53, -52, -8, -39.3, fill="#d9a48c", outline="#7a6444", width=2); R(8, -52, 53, -39.3, fill="#d9a48c", outline="#7a6444", width=2)
-T(-30, -45.6, "Toko depan: yang kecil, mis. Servis HP", 18); T(30, -45.6, "Toko depan: yang kecil, mis. jajanan", 18); T(0, -47, "GERBANG", 20, 1)
+T(-30, -45.6, "Fotokopi  |  Jajanan Pasar (hiasan)", 18); T(30, -45.6, "Pulsa & Token  |  Tukang Cukur (hiasan)", 18); T(0, -47, "GERBANG", 20, 1)
 RK = {"buka": ("#cfe6b0", "#4d7a1f"), "nanti": ("#f3d9cf", "#a8543a")}
 for hf, sisi, y0, pj, nama, _, k in L["ruko"]:
     x = -65 if sisi == "kiri" else 48

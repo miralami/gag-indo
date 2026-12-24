@@ -62,6 +62,35 @@ return function(t)
 			end
 		end)
 
+		t:it("closes the front of the market, with the goods of its four shops inside", function()
+			local front = serde.decode("json", fs.readFile("assets/pasar_muka/boxes.json"))
+			-- is this spot, at chest height, inside something solid?
+			local function solid(x, z)
+				for _, b in front.colliders do
+					local inside = math.abs(x - b.centre[1]) <= b.size[1] / 2
+						and math.abs(z - b.centre[3]) <= b.size[3] / 2
+					if inside and math.abs(4 - b.centre[2]) <= b.size[2] / 2 then
+						return true
+					end
+				end
+				return false
+			end
+			for x = 12, 50 do
+				expect(solid(x, 40.5) and solid(-x, 40.5)):toEqual(true)
+			end
+			for x = -11, 11 do -- the gate stays open
+				expect(solid(x, 40.5) or solid(x, 50.5)):toEqual(false)
+			end
+			local goods = 0
+			for _, b in front.colliders do
+				if b.name == "goods" then
+					goods += 1
+					expect(b.centre[3] + b.size[3] / 2 < 50.3 and b.centre[3] - b.size[3] / 2 > 40):toEqual(true)
+				end
+			end
+			expect(goods >= 4):toEqual(true)
+		end)
+
 		t:it("hangs the lamps over people's heads and under the roof", function()
 			expect(#plan.market_roof.lamps > 8):toEqual(true)
 			for _, l in plan.market_roof.lamps do

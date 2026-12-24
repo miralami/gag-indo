@@ -15,7 +15,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Alam = {}
 Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
 -- files the map can do without: the old look stays until they are imported
-Alam.EXTRA = { ruko_samping = true, pasar_dalam = true }
+Alam.EXTRA = { ruko_samping = true, pasar_dalam = true, pasar_muka = true }
 local QUARTERS = { 0, 90, 180, 270 }
 
 -- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
@@ -279,6 +279,9 @@ function Alam.rapikan()
 		pasar_dalam = function(...)
 			return Install.more("ImportPasarDalam", ...)
 		end,
+		pasar_muka = function(...)
+			return Install.more("ImportPasarMuka", ...)
+		end,
 	}
 	local n = 0
 	for name in piles do
@@ -327,7 +330,7 @@ end
 -- The six shops on the sides of the market and one roof with lamps, a cement floor and the stalls under it.
 function Alam.pasar(sure)
 	stopped()
-	for _, name in { "ruko_samping", "pasar_dalam" } do
+	for _, name in { "ruko_samping", "pasar_dalam", "pasar_muka" } do
 		assert(
 			installed(require(script.Parent.AlamData)[name]),
 			"impor dulu assets/" .. name .. "/" .. name .. ".glb lewat File > Import 3D, lalu jalankan rapikan()"

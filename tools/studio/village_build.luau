@@ -854,8 +854,45 @@ function Builder.new(plan)
 
 	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
 	-- already; the other three wait behind a rolling door for their feature.
-	local FRONT_SIGNS =
-		{ ["BERAS & TELUR"] = "PULSA & TOKEN", ["PAKAIAN MURAH"] = "FOTOKOPI", ["BUAH LOKAL"] = "JAJANAN PASAR" }
+	-- The front of the market: four closed shops of assets/pasar_muka, in place of the open passages of the first model.
+	-- Text, then x, y, z of its cloth in the market's frame, w, h; true: a light cloth, so dark letters.
+	local FRONT_MODELS = { "pasar_muka_1", "pasar_muka_2", "pasar_muka_3", "pasar_belakang", "pasar_isi_depan" }
+	local FRONT_SIGNS = {
+		{ "FOTOKOPI", -45.4, 14.95, 51.7, 6, 1.7, true },
+		{ "JAJANAN PASAR", -28.6, 14.95, 51.7, 6, 1.7 },
+		{ "PULSA & TOKEN", 28.6, 14.95, 51.7, 6, 1.7, true },
+		{ "TUKANG CUKUR", 45.4, 14.95, 51.7, 6, 1.7 },
+	}
+
+	local function frontReady()
+		local set = ServerStorage:FindFirstChild("VillageSet")
+		return set ~= nil and set:FindFirstChild("pasar_isi_depan") ~= nil
+	end
+
+	local function marketFront(k, pf)
+		for _, name in FRONT_MODELS do
+			local m = tpl(name):Clone()
+			anchorAll(m)
+			m:PivotTo(pf)
+			m.Parent = k
+		end
+		for _, b in FRONT_SIGNS do
+			local ink = b[7] and Color3.fromRGB(58, 34, 24) or nil
+			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)
+		end
+		for _, x in { -41.3, -24.4, 24.4, 41.3 } do -- one lamp in each shop, for the evening
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.7, 0.7, 0.7),
+				pf * CFrame.new(x, 12.3, 46.5),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+		end
+	end
+
 	function steps.pasar()
 		if not shopsReady() then
 			return "ruko_samping not installed, the old sides stay"
@@ -870,10 +907,15 @@ function Builder.new(plan)
 				d:Destroy()
 			end
 		end
-		for _, d in old and old:GetDescendants() or {} do -- no two shops with the same trade
-			if d:IsA("TextLabel") and FRONT_SIGNS[d.Text] then
-				d.Text = FRONT_SIGNS[d.Text]
+		if frontReady() then
+			for _, d in old and old:GetChildren() or {} do -- the first front, and the four names over its shops
+				local at3 = d:IsA("BasePart") and pf:PointToObjectSpace(d.Position)
+				local sign = at3 and math.abs(at3.X) > 22 and math.abs(at3.Z - 51.7) < 1 and math.abs(at3.Y - 14.95) < 2
+				if d.Name == "PasarMuka" or sign then
+					d:Destroy()
+				end
 			end
+			marketFront(k, pf)
 		end
 		for _, s in plan.shops do
 			local cf = pf * CFrame.new(s.x, 0, s.z) * CFrame.Angles(0, math.rad(s.yaw), 0)
@@ -964,22 +1006,28 @@ function Builder.new(plan)
 		-- Pasar: the front hall and the dressed back wall, both made for the market at scale 1. Their sign
 		-- boards are blank; the back one is the first thing you read from the bridge.
 		local pf = hubFrame("pasar")
-		local muka = tpl("PasarMuka"):Clone()
-		muka:PivotTo(pf)
-		muka.Parent = k
+		local front = frontReady() -- then step `pasar` stands it, with its own four names
+		if not front then
+			local muka = tpl("PasarMuka"):Clone()
+			muka:PivotTo(pf)
+			muka.Parent = k
+		end
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 20.5, 53.75), 22, 3.7)
 		signText(k, "PASAR DESA", pf * CFrame.new(0, 8.9, -44.5), 33, 4.8)
-		-- the cloth banners of the front, at the places in assets/pasar_muka/boxes.json
+		-- the cloth banners of the gate, and of the first front, at the places in assets/pasar_muka/boxes.json
 		for _, b in
 			{
+				{ "BUKA", -13.9, 9.9, 52.95, 3.2, 1.6, true },
+				{ "TIDAK TERIMA UTANG", 13.9, 9.9, 52.95, 3.4, 1.8, true },
 				{ "BERAS & TELUR", -28.6, 14.95, 51.7, 6, 1.7 },
 				{ "PAKAIAN MURAH", -45.4, 14.95, 51.7, 6, 1.7, true },
 				{ "BUAH LOKAL", 28.6, 14.95, 51.7, 6, 1.7, true },
 				{ "SERVIS HP", 45.4, 14.95, 51.7, 6, 1.7 },
-				{ "BUKA", -13.9, 9.9, 52.95, 3.2, 1.6, true },
-				{ "TIDAK TERIMA UTANG", 13.9, 9.9, 52.95, 3.4, 1.8, true },
 			}
 		do
+			if front and math.abs(b[2]) > 20 then
+				continue
+			end
 			-- true: a light cloth, so dark letters
 			local ink = b[7] and Color3.fromRGB(58, 34, 24) or nil
 			signText(k, b[1], pf * CFrame.new(b[2], b[3], b[4]), b[5], b[6], nil, ink)

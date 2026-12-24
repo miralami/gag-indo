@@ -76,8 +76,7 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 with upgrading and managing the land, automation, and tech that opens new mechanics. Open, and yours to interpret: which mechanic is layered on top, and the
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
-0. **Play the tycoon once (D33):** buy a machine of every line, watch one pass of each, the guard's visit, an order and a rare plant growing; look for errors in Output,
-   where the guard walks, whether the machines stand free, the Mesin page at phone size, and fps with 144 slots. Studio was in use by the lobby session.
+0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
 0. **The lobby (D32), waiting for the owner's pictures** in `assets/lobby/refs/` (not in git), made from `docs/v2/visual/mockups/PROMPT_LOBBY.md`: free concepts
    first (K1 to K8), then details for the one the owner picks. A first plan to scale, to redraw after that choice: `docs/v2/visual/mockups/denah_lobby.png`. Order: ground, coffee hall, pond and cinema as Blender models; then spawn and ojek; buying at the warkop; one
    minigame at a time. It replaces POJOK SANTAI, which the owner found not good enough. Nothing of it is built.

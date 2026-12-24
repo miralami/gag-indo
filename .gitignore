@@ -29,3 +29,5 @@ assets/kendaraan/refs/
 assets/lobby/refs/
 assets/kendaraan/motor.glb
 tools/studio/alam_desa.rbxm
+tools/studio/lobby_data.luau
+src/server/World/Lobby*Tool.luau

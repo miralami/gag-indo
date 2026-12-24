@@ -1,6 +1,6 @@
 # Cara kerja bareng di Juragan Desa
 
-Tim: **@miralami** (pemilik, designer), **Willy** (@willsyh, kode dan umum), **Ragun** (@lyciaryn, desain, 3D, map).
+Tim: **@miralami** (pemilik, designer), **Willy** (@willsyh, kode dan umum), **Ragun** (@lyciaryn, gameplay, desain, 3D, map).
 Masing-masing bekerja dengan agen AI. Untuk Willy, Ragun, dan agen mereka, file ini menang atas `AGENTS.md`.
 
 ## Intinya
@@ -41,7 +41,8 @@ Kalau mau mengubah file yang sedang dikerjakan orang lain, kabari dulu supaya ti
 
 | Area | Paling paham | Folder |
 |---|---|---|
-| Gameplay, server, client, data, tes, tooling | Willy | `src/`, `tests/`, `tools/` |
+| Gameplay: ide dan arah mekanik (D34) | Ragun | `docs/v2/plan/CORE_LOOP.md`, `src/shared/Config/` |
+| Kode server, client, data, tes, tooling | Willy | `src/`, `tests/`, `tools/` |
 | Model 3D, Blender, aset, map, terrain | Ragun | `assets/`, `docs/v2/visual/art/` |
 | Arah game, world dressing | @miralami | `docs/v2/plan/`, `src/server/World/` |
 

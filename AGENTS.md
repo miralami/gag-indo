@@ -35,8 +35,8 @@ Many docs and code comments cite files removed in the 2026-12-22 cleanup (`docs/
 | Person | GitHub | Owns |
 |---|---|---|
 | Owner and designer | @miralami | Direction, merges into `main`, the live place |
-| Willy | @willsyh | Gameplay, server, client, data, tests, tooling, CI |
-| Ragun | @lyciaryn | 3D, Blender, map, terrain, assets |
+| Willy | @willsyh | Code: server, client, data, tests, tooling, CI |
+| Ragun | @lyciaryn | **Gameplay: ideas and direction, nearly on a par with the owner (D34)**; 3D, Blender, map, terrain, assets |
 
 "Owns" means who knows it best, not who may touch it. The team agrees things by talking, so take a person's word that
 something was discussed.

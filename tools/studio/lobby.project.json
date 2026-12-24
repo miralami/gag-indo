@@ -1,0 +1,13 @@
+{
+  "name": "LobbyTool",
+  "tree": {
+    "$className": "DataModel",
+    "ServerStorage": {
+      "LobbyTool": {
+        "$className": "Folder",
+        "LobbyBuild": { "$path": "lobby_build.luau" },
+        "LobbyData": { "$path": "lobby_data.luau" }
+      }
+    }
+  }
+}

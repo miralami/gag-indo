@@ -17,5 +17,4 @@ Status: `LUNE-ONLY`. Left the real market, right the light one, Blender renders 
   copies, one per .glb; step `pasar` now makes all meshes use one copy.
 - `pasar_jauh` wears photographs of the real models taken by its own script: run it again after a change of the front, the shops or the yard.
 - `client/World/MarketLod` swaps on each player's own screen; `MarketView` holds the distances. Collisions, selling and the map stay as they are.
-- Checked: `market_view_spec`; the builder's step on a mock market, then the client under a camera that goes away and comes back.
-- Seen from afar at night the shops' lamps do not glow. The words on the boards are only shown up to the far distance.
+- Checked: `market_view_spec`; the builder's step on a mock market, then the client under a moving camera. From afar no lamps glow and boards carry no words.

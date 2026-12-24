@@ -1872,11 +1872,22 @@ function Builder.new(plan)
 				end
 			end
 		end
-		-- grass and wildflowers in loose patches, so a lawn is not one flat colour
+		-- grass and wildflowers: in groups where the plan puts them, at walls, trunks and verges, the open lawn bare
 		tries = 0
 		local tufts = 0
+		for _, q in plan.grass or {} do
+			local y = surface(q.x, q.z)
+			if y and y > 0 then
+				place(tpl(q.model), k, q.x, q.z, q.yaw, nil, y - 0.1):ScaleTo(q.scale)
+				tufts += 1
+				if tufts % 40 == 0 then
+					task.wait()
+				end
+			end
+		end
+		-- an older plan has none: loose patches all over
 		local lawn = plan.plot and 470 or 310
-		while tufts < 640 * lawn / 310 and tries < 14000 do
+		while not plan.grass and tufts < 640 * lawn / 310 and tries < 14000 do
 			tries += 1
 			local x, z = rng:NextNumber(-lawn, lawn), rng:NextNumber(-300, 310)
 			if math.noise(x / 26, z / 26, 8.8) > 0.02 and not blocked(x, z, -2) then

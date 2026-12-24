@@ -86,6 +86,22 @@ return function(t)
 			end
 		end)
 
+		t:it("keeps wild grass in groups and off the roads", function()
+			expect(#plan.grass > 300 and #plan.grass < 600):toEqual(true)
+			for i, q in plan.grass do
+				local friends = 0
+				for j, o in plan.grass do
+					if i ~= j and (q.x - o.x) ^ 2 + (q.z - o.z) ^ 2 < 9.5 ^ 2 then
+						friends += 1
+					end
+				end
+				expect(friends >= 2):toEqual(true)
+				for _, r in plan.roads do
+					expect(toLine(q.x, q.z, r.points, r.closed) > r.width / 2 + 1):toEqual(true)
+				end
+			end
+		end)
+
 		t:it("has no loose fences along the roads", function()
 			for _, q in things do
 				expect(q.model ~= "pagar_bambu"):toEqual(true)

@@ -6,6 +6,7 @@ Used by village_plan_d.py, which writes the result into village_plan_d.luau as `
 import json
 import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -77,7 +78,12 @@ def solids(plan, plot_size):
 def road_gaps(plan, plot_size, yards):
     """Stretches of a main road, one side at a time, with nothing within SEEN studs: { road, side, length, points }."""
     big, dots = solids(plan, plot_size)
-    packs = [outline(y) for y in yards]
+    boxed = [((min(x for x, _ in q), max(x for x, _ in q), min(z for _, z in q), max(z for _, z in q)), q)
+             for q in big + [outline(y) for y in yards]]
+
+    def near(a, b, box):  # their boxes overlap: the exact and slow test is needed
+        return (min(a[0], b[0]) <= box[1] and max(a[0], b[0]) >= box[0] and min(a[1], b[1]) <= box[3] and max(a[1], b[1]) >= box[2])
+
     # a green, a square or a forecourt is meant to be open
     open_ground = [a["points"] for a in plan["areas"] if a["kind"] in ("alun_rumput", "paving", "halaman")]
     out = []
@@ -98,7 +104,7 @@ def road_gaps(plan, plot_size, yards):
                 a, b = (x + nx * e, z + nz * e), (x + nx * f, z + nz * f)
                 mid = (x + nx * (e + 4), z + nz * (e + 4))
                 full = z > 300 or any(C.inside(mid, q) for q in open_ground)  # past the gate, or open on purpose
-                full = full or any(C.seg_poly(a, b, q) == 0 for q in big + packs) or any(C.segd((dx, dz), a, b) < dr for dx, dz, dr in dots)
+                full = full or any(near(a, b, box) and C.seg_poly(a, b, q) == 0 for box, q in boxed) or any(C.segd((dx, dz), a, b) < dr for dx, dz, dr in dots)
                 # another road or a drive joins here
                 full = full or any(o["name"] != r["name"] and C.line_point(C.line_of(o), mid) < o["width"] / 2 + 1 for o in plan["roads"])
                 if full:
@@ -178,6 +184,81 @@ def place(plan, plot_size):
     return yards
 
 
+def grass(plan, plot_size, yards, count=125, apart=17):
+    """Wild tufts { x, z, model, yaw, scale }: groups of three to five where nobody mows, the open lawn left bare.
+
+    A group stands at the foot of a wall (never the front), round a trunk or along a road; one kind of flower to a group.
+    """
+    rng = random.Random(20261224)
+    big, dots = solids(plan, plot_size)
+    big = big + [outline(y, 1) for y in yards]
+    big += [a["points"] for a in plan["areas"] if a["kind"] in ("paving", "halaman")]
+    if plan["water"].get("pond"):
+        big.append([tuple(p) for p in plan["water"]["pond"]["points"]])
+    dots = dots + [(m["x"], m["z"], 2.0) for m in plan["people"]] + [(plan["spawn"]["x"], plan["spawn"]["z"], 12.0)]
+    roads = [(C.line_of(r), r["width"] / 2 + 1.6) for r in plan["roads"]]
+    roads += [([tuple(p) for p in c["points"]], c["width"] / 2 + 2) for c in plan["water"]["channels"]]
+    boxes = [(min(x for x, _ in q) - 1, max(x for x, _ in q) + 1, min(z for _, z in q) - 1, max(z for _, z in q) + 1, q) for q in big]
+
+    def free(x, z):
+        return (not any(a < x < b and c < z < d and gap((x, z), q) < 0.9 for a, b, c, d, q in boxes)
+                and not any((x - dx) ** 2 + (z - dz) ** 2 < (dr + 0.5) ** 2 for dx, dz, dr in dots)
+                and not any(C.line_point(line, (x, z)) < r for line, r in roads))
+
+    walls, trunks, verges = [], [], []  # { x, z, way the edge runs }
+    for _, kind, q in C.footprints(plan):
+        if kind == "plot":
+            continue
+        mid = (sum(p[0] for p in q) / 4, sum(p[1] for p in q) / 4)
+        yaw = min(list(plan["hubs"].values()) + plan["houses"], key=lambda h: math.dist((h["x"], h["z"]), mid))["yaw"]
+        front = (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))
+        for a, b in zip(q, q[1:] + q[:1]):
+            n = math.dist(a, b)
+            tx, tz = (b[0] - a[0]) / n, (b[1] - a[1]) / n
+            nx, nz = -tz, tx
+            if (a[0] - mid[0]) * nx + (a[1] - mid[1]) * nz < 0:
+                nx, nz = -nx, -nz
+            if nx * front[0] + nz * front[1] > 0.7:
+                continue
+            for s in (0.04, rng.uniform(0.3, 0.7), 0.96):
+                walls.append((a[0] + tx * n * s + nx * 1.9, a[1] + tz * n * s + nz * 1.9, tx, tz))
+    for t in plan["trees"]:
+        a = rng.uniform(0, math.tau)
+        r = C.TREE_R[t["kind"]] + 1.6
+        trunks.append((t["x"] + math.cos(a) * r, t["z"] + math.sin(a) * r, -math.sin(a), math.cos(a)))
+    for r in plan["roads"]:
+        if r["name"].startswith("masuk_lahan"):
+            continue
+        for a, b in zip(C.line_of(r), C.line_of(r)[1:]):
+            n = math.dist(a, b)
+            if n and rng.random() < n / 24:
+                side, s = rng.choice((-1, 1)), rng.random()
+                tx, tz = (b[0] - a[0]) / n, (b[1] - a[1]) / n
+                off = r["width"] / 2 + rng.uniform(2.6, 4.2)
+                verges.append((a[0] + tx * n * s - tz * side * off, a[1] + tz * n * s + tx * side * off, tx, tz))
+    out, middles = [], []
+    for spots, most in ((walls, 0.45), (trunks, 0.8), (verges, 1)):
+        rng.shuffle(spots)
+        for x, z, tx, tz in spots:
+            if len(middles) >= count * most:
+                break
+            if not free(x, z) or any(math.dist((x, z), m) < apart for m in middles):
+                continue
+            model, group = rng.choice(("rumput_a", "rumput_b")), [(x, z, rng.uniform(1.2, 1.45))]
+            want, tries = rng.randint(3, 5), 0
+            while len(group) < want and tries < 40:
+                tries += 1
+                along, across = rng.uniform(1.3, 4.2) * rng.choice((-1, 1)), rng.uniform(-0.9, 0.9)
+                gx, gz = x + tx * along - tz * across, z + tz * along + tx * across
+                if free(gx, gz) and all(math.dist((gx, gz), g[:2]) > 1.2 for g in group):
+                    group.append((gx, gz, rng.uniform(0.65, 1.05)))
+            if len(group) < 3:
+                continue
+            middles.append((x, z))
+            out += [{"model": model, "x": round(gx, 1), "z": round(gz, 1), "yaw": rng.randrange(360), "scale": round(s, 2)} for gx, gz, s in group]
+    return out
+
+
 def draw(plan, path):
     from PIL import Image, ImageDraw, ImageFont
     X0, X1, Z0, Z1, K = -470, 470, -345, 345, 2
@@ -198,6 +279,8 @@ def draw(plan, path):
         d.line([at((x + nx * (g["width"] / 2 + 2), z + nz * (g["width"] / 2 + 2))) for x, z, nx, nz in g["points"]], fill="#e04030", width=3)
     color = {"jemuran": "#3a78c8", "pisang": "#2f8a3a", "ayam": "#d08a20", "pot": "#b04a9a", "kebun": "#7a4a20", "liar": "#6aa030",
              "semak": "#1f6b4a", "bunga": "#d06090", "rumpun": "#2fa08a", "teduh": "#5a5ad0"}
+    for t in plan["grass"]:
+        d.ellipse([*at((t["x"] - 1.1, t["z"] - 1.1)), *at((t["x"] + 1.1, t["z"] + 1.1))], fill="#d010a0")
     font = ImageFont.truetype("arialbd.ttf", 18)
     for i, y in enumerate(plan["yards"], 1):
         poly(outline(y, 3), color[y["pack"]], "black")

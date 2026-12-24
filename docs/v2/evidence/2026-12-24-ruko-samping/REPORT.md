@@ -13,8 +13,8 @@ Status: `LUNE-ONLY`. Ragun saw the first shops in Studio; this wider version, th
 - Layout: `assets/pasar_dalam/denah/denah.png`, data in `tata_letak.json`.
 - The market grows from about 100 to 130 studs wide; its middle does not move. Five loose props beside the old walls left the plan.
   `gang_selatan` moves up to 4 studs outward and is 6 wide instead of 8, so it runs along the left veranda and stays 6 from the warung.
-- Under the roof: one slab of smooth cement, seven stalls with sagging tarps (`lorong.jpg`), six carts, six tables. The old stalls only turn
-  invisible, because the warung and the alleys copy them. The weighing table is not placed: selling stays in the pendopo.
+- Under the roof: one slab of smooth cement, seven stalls with sagging tarps (`lorong.jpg`), six carts, six tables. The old stalls, loose
+  baskets, jars and the grey back wall only turn invisible, because the warung and the alleys copy them. The weighing table is not placed: selling stays in the pendopo.
 - Checked: `ruko_spec` (also: no goods on a veranda), full Lune run, a simulated import, the step `pasar` run on a mock market.
   `village_plan_check.py` still uses the old market width (100).
 - Step `pasar` places it all; without the models the old look stays. The uploaded front (117867325759578) is still the open one. Not done: Play in Studio, name boards seen in place, phone fps, prompts.

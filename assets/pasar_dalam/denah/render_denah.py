@@ -62,7 +62,7 @@ def cahaya(x, y, z, e, c=(1,.72,.38)):
 
 I = Matrix()
 box((900,900,.2), I, (0,0,-.4), RUMPUT)
-box((95.6,78.8,.2), I, (0,.5,0), mat("semen", (186,184,176)))
+box((95.6,80,.2), I, (0,.4,0), mat("semen", (186,184,176)))
 for n, (x, y, yaw) in RK["places_blender_xy_yaw"].items():
     put("ruko_"+n, x, y, yaw); put("isi_"+n, x, y, yaw)
     if n in RK["closed"]: put(RK["closed"][n], x + (RK["faces"][n]+.05)*(1 if x < 0 else -1), y, yaw, .5)

@@ -803,6 +803,18 @@ function Builder.new(plan)
 
 	-- Under the roof: one slab of smooth cement, the tarp stalls, food carts and tables. The first stalls and loose things of the
 	-- market only turn invisible, because stall() still copies them for the warung and the alleys.
+	-- Its loose baskets, jars and crates and its own grey back wall go too: assets/pasar_muka has a plastered wall behind it.
+	local PUT_AWAY = { "^Stall_", "^Env_", "^Ground_Path", "^Props_", "^Wall_" }
+
+	local function putAway(name)
+		for _, start in PUT_AWAY do
+			if name:find(start) then
+				return true
+			end
+		end
+		return false
+	end
+
 	local function marketInside(k, pf)
 		for _, s in plan.market_stalls or {} do
 			if not ServerStorage.VillageSet:FindFirstChild(s.name) then
@@ -814,7 +826,7 @@ function Builder.new(plan)
 			if d:IsA("BasePart") then
 				if d.Name:find("^Ground_Dirt") then
 					ground = d
-				elseif d.Name:find("^Stall_") or d.Name:find("^Env_") or d.Name:find("^Ground_Path") then
+				elseif putAway(d.Name) then
 					d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = 1, false, false, false, false
 					d:SetAttribute("Tersimpan", true)
 				end
@@ -834,8 +846,8 @@ function Builder.new(plan)
 		part(
 			k,
 			"LantaiSemen",
-			Vector3.new(95.6, 1, 78.8),
-			pf * CFrame.new(0, top - 0.5, -0.5),
+			Vector3.new(95.6, 1, 80),
+			pf * CFrame.new(0, top - 0.5, -0.4),
 			M.Concrete,
 			Color3.fromRGB(186, 184, 176)
 		)

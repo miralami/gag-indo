@@ -34,12 +34,34 @@ return function(t, Env)
 			end
 		end)
 
+		-- D29 (owner, 2026-12-24): a warmer day, and a darker night that a torch helps with.
+		t:it("warms the day and leaves the night out of it", function()
+			local base = Seasons.skyFor("hujan", "cerah")
+			local day = DayCycle.presetFor(at(16), base, "Sedang")
+			expect(day.colorShiftTop.B):toBeLessThan(base.colorShiftTop.B)
+			expect(day.contrast):toBeNear(base.contrast + 0.02, 1e-9)
+			expect(day.saturation):toBeLessThan(base.saturation)
+			local night = DayCycle.presetFor(at(21), base, "Sedang")
+			expect(night.contrast):toBeNear(base.contrast, 1e-9)
+			expect(night.exposureDelta):toBeNear(0.32, 1e-9)
+		end)
+
+		t:it("darkens the clouds at night and greys them in rain", function()
+			local fair = Seasons.skyFor("hujan", "cerah")
+			local noon = DayCycle.presetFor(at(13), fair, "Sedang").cloudColor
+			local night = DayCycle.presetFor(at(21), fair, "Sedang").cloudColor
+			local rainy = DayCycle.presetFor(at(21), Seasons.skyFor("hujan", "hujan"), "Sedang").cloudColor
+			expect(luminance(night)):toBeLessThan(luminance(noon) * 0.5)
+			expect(luminance(rainy)):toBeLessThan(luminance(night))
+			expect(rainy.B - rainy.R):toBeLessThan(night.B - night.R)
+		end)
+
 		t:it("keeps the ground readable all night: more fill light and exposure than by day", function()
 			local day = DayCycle.presetFor(at(13), Seasons.skyFor("hujan", "cerah"), "Sedang")
 			for _, clock in { 19, 21, 23.5, 0.5, 2, 3.5 } do
 				local night = DayCycle.presetFor(at(clock), Seasons.skyFor("hujan", "cerah"), "Sedang")
-				expect(night.exposureDelta):toBeAtLeast(0.4)
-				expect(luminance(night.outdoorAmbient)):toBeAtLeast(luminance(day.outdoorAmbient) * 0.85)
+				expect(night.exposureDelta):toBeAtLeast(0.3)
+				expect(luminance(night.outdoorAmbient)):toBeAtLeast(luminance(day.outdoorAmbient) * 0.8)
 				expect(night.brightness):toBeLessThan(day.brightness)
 			end
 		end)

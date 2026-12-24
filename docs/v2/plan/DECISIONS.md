@@ -45,6 +45,7 @@ Status values: **open** · **decided** · **changed**
 | D26 | Extra features before Gate 1 | **Allowed, as long as the MVP still gets there.** Bugs and open MVP work go first; an extra has its own on/off flag, a spec, and leaves the first session alone. First ones in: rideable motorbike and becak (Ragun), and the garden proposal `docs/improvements/KEBUN_PROPOSAL.md` as a backlog. Replaces "no new gameplay system before Gate 1". | replaced by D27 |
 | D27 | How strict the repo is for the team | **Creative freedom inside the same game direction.** Willy and Ragun may add features and change anything without an issue, spec or flag first; talking about it is enough. Issues are ideas, not contracts. Still fixed: the owner approves merges into `main`, and the hard limits in `AGENTS.md`. | **decided** 2026-12-24 |
 | D28 | Raids on the far plots; work beyond the MVP | **The raid choice appears when the police are close**, not on a timer. Mechanics for the new yards may be built, and work may go past the MVP **as long as it is marked as such** (`plan/FUTURE.md`). Map stage 2 waits. | **decided** 2026-12-24 |
+| D29 | How the day, dusk and night look | **A warmer, yellower day with a little blue haze; the purple maghrib a touch darker; a darker night that a torch or ground lamp helps with but that stays comfortable.** Lamp pools are about a quarter narrower. Day shift: `DAY_LOOK` in `World/DayCycle`. | **decided** 2026-12-24 |
 
 ## How to change one
 

@@ -30,9 +30,9 @@ for n, x, y, yaw, _ in L["barang"]:
         w, h = SZ[n]; w, h = (h, w) if abs(yaw) == 90 else (w, h); R(x-w, y-h, x+w, y+h, fill="#fffaf0", outline="#7a6444", width=2, r=4)
 for y, t in ((-28.5, "Sayur"), (-17, "Bumbu"), (-5.5, "Ikan")): T(-11.4, y-2.6, t, 18)
 for y, t in ((-28.5, "Kelontong"), (-17, "Bibit"), (-5.5, "Bibit")): T(13.4, y-2.6, t, 18)
-# atap los di atas lorong, lapak dan meja timbang: garis putus = tepi atap, kotak = tiang
+# satu atap di atas seluruh pasar: garis putus = tepi atap, kotak = tiang
 RB = json.load(open(os.path.join(H, "..", "..", "ruko_samping", "boxes.json"), encoding="utf8")); rx, ry = RB["roof_blender_xy"]
-AT = "#2f6ea8"; x0, x1, y0, y1 = rx-24.6, rx+24.6, ry-22.9, ry+22.9
+AT = "#2f6ea8"; hx, hy = RB["roof_half"]; x0, x1, y0, y1 = rx-hx, rx+hx, ry-hy, ry+hy
 def putus(a, b):
     n = round((abs(b[0]-a[0]) + abs(b[1]-a[1])) / 1.6)
     for i in range(0, n, 2): d.line((*P(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n), *P(a[0]+(b[0]-a[0])*(i+1)/n, a[1]+(b[1]-a[1])*(i+1)/n)), fill=AT, width=4)
@@ -63,5 +63,5 @@ y += 12
 for (a, b), t in ((W_["utama"], "Berfungsi, dibuat pertama"), (RK["nanti"], "Tutup dulu, menunggu fiturnya"), (W_["malam"], "Pasar malam, menyusul"), (W_["gelap"], "Sisi curang, menyusul"), (W_["hias"], "Hiasan, tanpa tombol")):
     d.rounded_rectangle((LX, y, LX+34, y+22), 5, fill=a, outline=b, width=3); d.text((LX+48, y), t, font=F(18), fill="#3a2d1e"); y += 28
 for i in range(3): d.line((LX+i*13, y+11, LX+8+i*13, y+11), fill=AT, width=4)
-d.text((LX+48, y), "Tepi atap los tengah, kotak = tiang", font=F(18), fill="#3a2d1e")
+d.text((LX+48, y), "Tepi atap pasar, kotak = tiang", font=F(18), fill="#3a2d1e")
 im.save(os.path.join(H, "denah.png"), optimize=True)

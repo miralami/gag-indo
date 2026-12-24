@@ -321,7 +321,7 @@ function Alam.jalan(sure)
 	Alam.bangun(sure, { "houses", "street", "halaman", "trees" })
 end
 
--- The six shops on the sides of the market and the roof over its middle.
+-- The six shops on the sides of the market and one roof with lamps over all of it.
 function Alam.pasar(sure)
 	assert(
 		installed(require(script.Parent.AlamData).ruko_samping),

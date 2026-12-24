@@ -794,7 +794,7 @@ function Builder.new(plan)
 				end
 			end
 		end
-		return plan.shops ~= nil and set:FindFirstChild("atap_los") ~= nil
+		return plan.shops ~= nil and set:FindFirstChild("atap_los") ~= nil and set:FindFirstChild("atap_terang") ~= nil
 	end
 
 	-- The six shops on the two sides of the market, in place of its flat painted walls. Three have goods the game sells
@@ -842,12 +842,32 @@ function Builder.new(plan)
 				signText(k, "JURAGAN SEDANG MUDIK", door * CFrame.new(side, 5.3, 0.2), 4.8, 1.9, nil, dark)
 			end
 		end
-		-- the roof over the middle: its posts stand clear of the stalls
-		local roof = tpl("atap_los"):Clone()
-		anchorAll(roof)
-		roof:PivotTo(pf * CFrame.new(plan.market_roof.x, 0, plan.market_roof.z))
-		roof.Parent = k
-		return "shops " .. #plan.shops .. ", roof over the middle"
+		-- one roof over the whole market; its clear sheets let the sun through
+		local over = plan.market_roof
+		for _, name in { "atap_los", "atap_terang" } do
+			local roof = tpl(name):Clone()
+			anchorAll(roof)
+			roof:PivotTo(pf * CFrame.new(over.x, 0, over.z))
+			for _, d in name == "atap_terang" and roof:GetDescendants() or {} do
+				if d:IsA("MeshPart") then
+					d.Transparency, d.CastShadow = 0.5, false
+				end
+			end
+			roof.Parent = k
+		end
+		-- client/World/Lamps lights every part of this name when it gets dark
+		for _, l in over.lamps do
+			local bulb = part(
+				k,
+				"Bohlam",
+				Vector3.new(0.9, 0.9, 0.9),
+				pf * CFrame.new(l[1], l[2] - 0.2, l[3]),
+				M.SmoothPlastic,
+				Color3.fromRGB(255, 240, 205)
+			)
+			bulb.CanCollide, bulb.CastShadow = false, false
+		end
+		return "shops " .. #plan.shops .. ", one roof, lamps " .. #over.lamps
 	end
 
 	function steps.hubs()

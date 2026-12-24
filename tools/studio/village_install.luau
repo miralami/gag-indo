@@ -155,7 +155,7 @@ end
 -- More models for VillageSet: `centres` and `boxes` come from tools/studio/glb_centres.py. A mesh with two materials
 -- arrives as <name> and <name>2 and is joined again. What a garden tile is made of goes to CropModels instead, where the game looks for it.
 local GARDEN = { petak = true, petak_liar = true, patok = true, singkong = true, singkong_tumbuh = true }
-local LIGHTWEIGHT = { rumput_a = true, rumput_b = true, petak = true, petak_liar = true }
+local LIGHTWEIGHT = { rumput_a = true, rumput_b = true, petak = true, petak_liar = true, atap_terang = true }
 function Install.more(importName, centres, boxes)
 	local set = ServerStorage:FindFirstChild("VillageSet")
 	local crops = ServerStorage:FindFirstChild("CropModels")

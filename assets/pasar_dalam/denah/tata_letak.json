@@ -5,10 +5,10 @@
   ["lapak_kelontong", 14, -28.5, -90, "KELONTONG"], ["lapak_bibit", 14, -17, -90, "BIBIT"], ["lapak_bibit", 14, -5.5, -90, "BIBIT"],
   ["meja_timbang", 1, 7, 0, "TIMBANG DI SINI"],
   ["lapak_sayur", 35, 7, 0, "BORONG"],
-  ["gerobak_bakso", 28, -33, 180, ""], ["gerobak_bakso", 40, -33, 180, ""], ["gerobak_bakso", 44, -20, -90, ""], ["gerobak_bakso", 44, -8, -90, ""],
-  ["meja_warung", 29, -21, 0, ""], ["meja_warung", 36, -14, 0, ""], ["meja_warung", 28, -9, 0, ""],
+  ["gerobak_bakso", 31, -33, 180, ""], ["gerobak_bakso", 40, -33, 180, ""], ["gerobak_bakso", 44, -20, -90, ""], ["gerobak_bakso", 44, -8, -90, ""],
+  ["meja_warung", 31, -22, 0, ""], ["meja_warung", 37, -15.5, 0, ""], ["meja_warung", 30, -9.5, 0, ""],
   ["gerobak_bakso", -44, -28, 90, ""], ["gerobak_bakso", -44, -16, 90, ""],
-  ["meja_warung", -34, -30, 0, ""], ["meja_warung", -26, -23, 0, ""], ["meja_warung", -35, -18, 0, ""],
+  ["meja_warung", -35, -31, 0, ""], ["meja_warung", -31, -23.5, 0, ""], ["meja_warung", -34, -15.5, 0, ""],
   ["tumpuk_karung", -42, 0, 0, ""], ["tumpuk_karung", -38, 1.5, 40, ""], ["tumpuk_karung", -41, 5, 90, ""],
   ["bangku", -27, 14, 0, ""], ["drum_biru", -34, 15, 0, ""], ["drum_biru", -36.5, 14, 0, ""], ["obor", -30, 21, 0, ""]
  ],

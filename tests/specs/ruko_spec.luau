@@ -30,7 +30,7 @@ return function(t)
 			expect(open):toEqual(3)
 		end)
 
-		t:it("holds the roof over the middle clear of every stall and of the price board", function()
+		t:it("stands the posts of the roof clear of every stall", function()
 			local layout = serde.decode("json", fs.readFile("assets/pasar_dalam/denah/tata_letak.json"))
 			local r = plan.market_roof
 			local posts = 0
@@ -43,10 +43,19 @@ return function(t)
 					local clear = math.abs(x - q[2]) > reach or math.abs(z + q[3]) > reach
 					expect(clear):toEqual(true)
 				end
-				-- and between the shops at the sides and the front hall
-				expect(math.abs(x) < 47 and z < 36):toEqual(true)
+				-- and of the pendopo
+				expect(math.abs(x - 2) > 22.2 or z > -14.7 or z < -36.8):toEqual(true)
 			end
-			expect(posts):toEqual(8)
+			expect(posts):toEqual(12)
+		end)
+
+		t:it("hangs the lamps over people's heads and under the roof", function()
+			expect(#plan.market_roof.lamps > 8):toEqual(true)
+			for _, l in plan.market_roof.lamps do
+				local x, y, z = l[1], l[2], l[3]
+				expect(y > 12.5 and y < 20):toEqual(true) -- the roof is lowest, 16.3, at the shops
+				expect(math.abs(x) <= 40 and math.abs(z) < 36):toEqual(true)
+			end
 		end)
 
 		t:it("lets nobody and nothing stand inside a shop", function()

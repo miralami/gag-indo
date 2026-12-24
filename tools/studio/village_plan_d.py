@@ -101,10 +101,11 @@ def shops():
 
 
 def market_roof():
-    """The high roof over the middle of the market (atap_los), in the market's own frame."""
+    """The one roof over the whole market (atap_los) and its hanging lamps, in the market's own frame."""
     with open(os.path.join(C.ROOT, "assets", "ruko_samping", "boxes.json"), encoding="utf-8") as f:
-        x, y = json.load(f)["roof_blender_xy"]
-    return {"x": x, "z": -y}
+        b = json.load(f)
+    x, y = b["roof_blender_xy"]
+    return {"x": x, "z": -y, "lamps": [[lx, lz, -ly] for lx, ly, lz in b["lamps_blender_xyz"]]}
 
 
 def water_things(plan):

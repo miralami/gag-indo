@@ -1,6 +1,6 @@
 """Render usulan isi pasar dari tata_letak.json, memakai model yang sudah ada.
 
-    blender --background assets/pasar_dalam/pasar_dalam.blend --python assets/pasar_dalam/denah/render_denah.py -- atas|lorong|atap|samping|malam|pasar_malam
+    blender --background assets/pasar_dalam/pasar_dalam.blend --python assets/pasar_dalam/denah/render_denah.py -- atas|luar|lorong|samping|belakang|malam|pasar_malam
 """
 import json, math, os, sys
 import bpy
@@ -27,7 +27,7 @@ for v in ("village_set", "village_set2", "village_set3"):
 RK = json.load(open(os.path.join(A, "ruko_samping", "boxes.json")))
 for o in muat(("ruko_samping", "ruko_samping.blend"), lambda n: True): src.setdefault(o.name, o)
 for o in src.values(): o.hide_render = True
-muat(("pasar", "pasar_diorama.blend"), lambda n: n.startswith(("Pendopo", "Env_Banyan")), Matrix.Translation((0, -1.55, 0)))
+muat(("pasar", "pasar_diorama.blend"), lambda n: n.startswith("Pendopo"), Matrix.Translation((0, -1.55, 0)))
 muat(("pasar_muka", "pasar_muka.blend"), lambda n: n.startswith("pasar_"))
 
 def mat(n, c, e=0):
@@ -73,9 +73,14 @@ for n, x, y, yaw, teks in L["barang"]:
     if n == "meja_timbang": tulis(teks, m, (0,.9,10.4), 1.1, TINTA, 8.4)
 for x, y, naik in L["lampu"]:  # lampu lorong dinaikkan supaya papan harga tidak tertutup
     put("lampu_gantung", x, y, z=naik)
-    for dx in (-7, 7) if x > 20 else (): box((.35,.35,12.4+naik), I, (x+dx, y, (12.4+naik)/2), KAYU)
-    if MALAM: cahaya(x, y, 9.5+naik, 2600)
-put("atap_los", *RK["roof_blender_xy"])
+    for dx in (-7, 7): atas = 16 + (47.9-abs(x+dx))*.38; box((.06,.06,atas-12.4-naik), I, (x+dx, y, (atas+12.4+naik)/2), KAYU)
+ATAP = []
+for n in ("atap_los", "atap_terang"): put(n, *RK["roof_blender_xy"]); ATAP.append(sc.objects[-1])
+bening = mat("bening", (235,232,205)); b = next(k for k in bening.node_tree.nodes if k.type == "BSDF_PRINCIPLED"); b.inputs["Alpha"].default_value = .35
+bening.surface_render_method = "BLENDED"; ATAP[1].data = ATAP[1].data.copy(); ATAP[1].data.materials.clear(); ATAP[1].data.materials.append(bening); ATAP[1].visible_shadow = False
+for x, y, z in RK["lamps_blender_xyz"]:
+    box((.9,.9,.8), I, (x, y, z-.2), BOHLAM)
+    if MALAM: cahaya(x, y, z-1.2, 2600)
 x, y, w, h = L["papan_harga"]; m = Matrix.Translation((x, y, 0))
 for dx in (-w/2, w/2): box((.5,.5,17), m, (dx,0,8.5), KAYU)
 box((w+.8,.3,h+.8), m, (0,.05,14.4), KAYU); box((w,.4,h), m, (0,0,14.4), PAPAN)
@@ -92,13 +97,14 @@ g.inputs[0].default_value = (.03,.05,.13,1) if MALAM else (.45,.62,.85,1); g.inp
 s = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); s.data.energy = .35 if MALAM else 3; s.data.color = (.6,.7,1) if MALAM else (1,.94,.84)
 s.rotation_euler = (math.radians(42),0,math.radians(-30)); sc.collection.objects.link(s)
 if MALAM:
-    for x, y, z, e in ((2,19,10,3500),(-30,21,8,700),(35,3,8,1800),(-38,-24,9,1800),(28,-33,8,900),(40,-33,8,900),(43,-20,8,900),(43,-8,8,900),(1,3,13,1500)): cahaya(x,y,z,e)
+    for x, y, z, e in ((2,19,10,2000),(-30,21,8,500)): cahaya(x,y,z,e)
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam
 try: sc.render.engine = "BLENDER_EEVEE"
 except TypeError: sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.eevee.taa_render_samples = 16; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 88; sc.view_settings.view_transform = "Standard"
-SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "atap": ((-6,-20,6.5),(3,12,12),70,1500,750), "samping": ((27,-30,7),(-6,6,9),66,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
+SUDUT = {"atas": ((0,-52,140),(0,-4,0),44,1500,1250), "lorong": ((1,-44,8),(1,2,7.5),58,1500,750), "atap": ((-6,-20,6.5),(3,12,12),70,1500,750), "samping": ((42,-26,7),(-10,2,10),66,1500,750), "luar": ((-85,95,75),(0,0,8),42,1500,900), "belakang": ((-40,30,8),(20,-10,10),68,1500,750), "malam": ((1,-44,8),(1,2,7.5),58,1500,750), "pasar_malam": ((21,6,10),(38,-24,3.5),62,1500,750)}
 for n in MODES:
+    for o in ATAP: o.hide_render = n == "atas"  # dari atas atapnya dibuka supaya isinya terlihat
     e, t, f, W, Hh = SUDUT[n]; cam.location = e; cam.rotation_euler = (Vector(t)-Vector(e)).to_track_quat("-Z","Y").to_euler()
     cam.data.sensor_fit = "VERTICAL"; cam.data.angle = math.radians(f); cam.data.clip_end = 2000
     sc.render.resolution_x, sc.render.resolution_y = W, Hh; sc.render.filepath = os.path.join(H, f"3d_{n}.jpg"); bpy.ops.render.render(write_still=True)

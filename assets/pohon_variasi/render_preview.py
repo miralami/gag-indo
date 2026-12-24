@@ -1,4 +1,4 @@
-"""Originals beside their new shapes, and the far versions seen from 150 studs, at phone size.
+"""The village trees beside their second shapes, and the far versions seen from 150 studs, at phone size.
 blender --background assets/pohon_variasi/pohon_variasi.blend --python assets/pohon_variasi/render_preview.py"""
 
 import math
@@ -10,25 +10,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 scene = bpy.context.scene
 NEW = [o for o in scene.objects]
-OLD = {"kelapa": 1, "bambu": 1, "mangga": 2, "randu": 2, "beringin_kecil": 2}
-
-
-def append(path, names):
-    with bpy.data.libraries.load(os.path.join(HERE, "..", path)) as (_, to):
-        to.objects = names
-    for o in to.objects:
-        scene.collection.objects.link(o)
-
-
-parts = {k: [k, k + "_2"][:n] for k, n in OLD.items()}
-for o in NEW:
-    o.name = "n_" + o.name
-append("village_set/village_set.blend", [p for v in parts.values() for p in v])
-append("village_set2/village_set2.blend", ["pisang2"])
-parts["pisang2"] = ["pisang2"]
-for o in NEW:
-    o.name = o.name[2:]
-    parts[o.name] = [o.name]
+parts = {o.name: [o.name] for o in NEW}
 
 
 def flat(c):

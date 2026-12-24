@@ -52,6 +52,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    `Install.sawah`). Steps to rerun: `terrain`, `sawah`, `air`, `street`, `trees`. Before the upload `air` skips the missing models.
    **Yards and roadsides (#30, PR 4), `LUNE-ONLY`:** 109 packs from `tools/studio/village_halaman.py`; no main roadside is empty for more than 20 studs
    but beside the gapura. Same upload block (`assets/halaman/`, `Install.yards`). New step `halaman`, before `trees`; rerun `houses` too.
+   **Round leaves (#30), `LUNE-ONLY`:** `assets/pohon_variasi/daun.py` gives every tree, shrub and yard plant broad round leaves with soft shading;
+   `pohon_variasi` now also replaces the first trees of the village set. Crops on the plots are unchanged. `tanaman()` swaps the plants in place.
    **Installing #30 by hand, without a Rojo sync:** `python tools/studio/alam_desa_tool.py` packs one `.rbxm`; its `cek()`, `rapikan()` and `bangun()`
    (`tools/studio/village_alam.luau`) turn the four piled imports into templates and rebuild. Finding the piles is `LUNE-ONLY`, the rest `UNVERIFIED` in Studio.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path

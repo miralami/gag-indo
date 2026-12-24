@@ -1,11 +1,11 @@
-"""Second shapes of the village trees, and light versions for the hills (issue #30, PR 2).
+"""All village trees with soft round leaves (daun.py), their second shapes, and light versions for the hills (issue #30).
 
     blender --background --factory-startup --python assets/pohon_variasi/build_pohon_variasi.py
 
 Writes pohon_variasi.blend, pohon_variasi.glb and boxes.json. No new texture: the trees use plants.png of
 village_set and the bananas alam.png of village_set2, so in Studio they share the textures already there.
-`*_b`, `*_c` stand next to the originals; `*_jauh` replace them outside the village, far from every player.
-The big banyan was judged good on 2026-12-23 and has no second shape.
+The plain names replace the first trees of village_set, 2 and 3; `*_b`, `*_c` stand next to them; `*_jauh` replace them outside the village, far from every player.
+The big banyan was judged good on 2026-12-23: same trunk and crown, only its leaves are new.
 1 Blender unit = 1 stud, ground z = 0, origin = centre of the base.
 """
 
@@ -13,10 +13,14 @@ import json
 import math
 import os
 import random
+import sys
 
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import daun
 
 
 def load(folder, script):
@@ -26,11 +30,14 @@ def load(folder, script):
     assert code.endswith("\nmain()")
     space = {"__file__": os.path.abspath(path), "__name__": folder}
     exec(compile(code[: -len("main()")], path, "exec"), space)
+    daun.apply(space.get("S2", space))
+    daun.apply(space)
     return type("Set", (), {k: staticmethod(v) if callable(v) else v for k, v in space.items() if not k.startswith("__")})
 
 
 A = load("village_set", "build_village_set.py")
 B = load("village_set2", "build_village_set2.py")
+C = load("village_set3", "build_village_set3.py")
 V, UP, TAU = A.V, A.UP, math.tau
 
 
@@ -80,6 +87,13 @@ def palm(m, rng, foot, bend, tall, fronds, leaflets, reach, nut, thick=1.0):
                 m.leaf(at(q), ld, UP, ln, far * 0.145, tile, fold=0.1, droop=0.16)
 
 
+def kelapa():
+    """The tall one of the village, with the bend of the first model."""
+    m, rng = A.Mesh(), random.Random(33)
+    palm(m, rng, V(0, 0, 0), lambda q: V(4.2 * q**1.8, 0, 0), 26.5, 11, 9, 11.0, A.COCO)
+    return [ground(m, 32)]
+
+
 def kelapa_b():
     """Leans far out and lifts its head again, the way palms do by the river."""
     m, rng = A.Mesh(), random.Random(71)
@@ -122,18 +136,71 @@ def pisang_c():
 
 
 # Bamboo, mango, kapok ---------------------------------------------------------------------------
+def one(parts):
+    """Trunk and crown of a first model as one mesh: they share a texture."""
+    m = parts[0]
+    for other in parts[1:]:
+        at, first = len(m.v), len(m.f)
+        m.v += other.v
+        m.f += [[i + at for i in f] for f in other.f]
+        m.uv += other.uv
+        m.smooth += other.smooth
+        m.__dict__.setdefault("nrm", {}).update({k + first: v for k, v in getattr(other, "nrm", {}).items()})
+    return [m]
+
+
+def beringin():
+    return one(A.banyan(True))
+
+
+def beringin_kecil():
+    return one(A.banyan(False))
+
+
+def mangga():
+    return one(A.mango())
+
+
+def randu():
+    return one(A.kapok())
+
+
+def pisang2():
+    return [B.pisang2()[0][1]]
+
+
+def pagar_hidup():
+    return [B.pagar_hidup()[0][1]]
+
+
+def pot_bunga():
+    return [B.pot_bunga()[0][1]]
+
+
+def lapak_bunga():
+    return [C.lapak_bunga()]
+
+
+def bambu():
+    return culms(random.Random(55), 12, V(0, 0, 0), 19.5, 6.5, (3.0, 5.2), 7, 20)
+
+
 def bambu_b():
     """A thinner clump bowing to one side."""
-    m, rng, n = A.Mesh(), random.Random(75), 9
+    return culms(random.Random(75), 9, V(0.8, 0.2, 0), 16.5, 5, (2.5, 5), 7, 16)
+
+
+def culms(rng, n, bow, tall, fall, leans, sprays, height):
+    m = A.Mesh()
     for i in range(n):
         a = i * 2.39996
         r0 = 0.4 + 1.6 * math.sqrt((i + 0.5) / n)
-        out = (V(math.cos(a), math.sin(a), 0) + V(0.8, 0.2, 0)).normalized()
-        base, h, lean = V(math.cos(a) * r0, math.sin(a) * r0, 0), 16.5 - 5 * i / n + rng.uniform(-1, 1), rng.uniform(2.5, 5)
+        out = (V(math.cos(a), math.sin(a), 0) + bow).normalized()
+        base, h, lean = V(math.cos(a) * r0, math.sin(a) * r0, 0), tall - fall * i / n + rng.uniform(-1, 1), rng.uniform(*leans)
         path = [base + out * lean * (j / 5) ** 2 + UP * h * (j / 5 - 0.07 * (j / 5) ** 3) for j in range(6)]
         r = rng.uniform(0.27, 0.38)
         m.tube(path, [r, r, r * 0.95, r * 0.85, r * 0.65, r * 0.25], A.CULM, 5, vlen=4.4, cap=False)
-        for c in range(7):
+        for c in range(sprays):
             q = 1.0 if c == 0 else rng.uniform(0.42, 1.0)
             j = min(4, int(q * 5))
             az = rng.uniform(0, TAU)
@@ -141,8 +208,8 @@ def bambu_b():
             for _ in range(6):
                 ld = (V(math.cos(az), math.sin(az), 0) * 0.5 + A.rvec(rng) * 0.9 - UP * 0.45).normalized()
                 tile = A.LDARK if q < 0.6 else A.LMID if rng.random() < 0.6 else A.LLIGHT
-                m.leaf(tip + A.rvec(rng) * 0.4, ld, UP + A.rvec(rng) * 0.6, rng.uniform(1.7, 2.4), 0.66, tile)
-    return [ground(m, 16)]
+                m.leaf(tip + A.rvec(rng) * 0.4, ld, UP + A.rvec(rng) * 0.6, rng.uniform(1.8, 2.5), 0.62, tile, droop=0.22)
+    return [ground(m, height)]
 
 
 def mangga_b():
@@ -186,13 +253,16 @@ def kelapa_jauh():
         s = V(-d.y, d.x, 0)
         far, rise = (8.6, 3.4) if high else (10.4, 0.8)
         spine = [top + UP * 0.8, top + d * far * 0.5 + UP * (rise + 1.4), top + d * far + UP * (rise - (1.6 if high else 4.6))]
-        wide = [0.3, 1.9, 0.15]
+        a0, a1, a2 = spine
+        # an arch through the same three points, with a round end
+        spine = [a0 * (1 - t) * (1 - 2 * t) + a1 * 4 * t * (1 - t) + a2 * t * (2 * t - 1) for t in (0, 0.36, 0.74, 1)]
+        wide = [0.35, 1.7, 1.55, 0.5]
         tile = A.FROND if i % 3 else A.LMID
         for side in (-1, 1):  # two halves hanging from the midrib
             edge = [p + s * side * w - UP * w * 0.55 for p, w in zip(spine, wide)]
-            for j in (0, 1):
+            for j in range(3):
                 q, u = [spine[j], edge[j], edge[j + 1], spine[j + 1]], 0.5 + 0.5 * side
-                uv = [(0.5, j / 2), (u, j / 2), (u, j / 2 + 0.5), (0.5, j / 2 + 0.5)]
+                uv = [(0.5, j / 3), (u, j / 3), (u, (j + 1) / 3), (0.5, (j + 1) / 3)]
                 if (q[1] - q[0]).cross(q[2] - q[0]).z < 0:
                     q, uv = q[::-1], uv[::-1]
                 m.face(q, uv, tile)
@@ -236,12 +306,18 @@ def bambu_jauh():
     return [ground(m, 20)]
 
 
-ITEMS = [(kelapa_b, 1300), (kelapa_c, 1200), (pisang_b, 900), (pisang_c, 1000), (bambu_b, 2100), (mangga_b, 2000), (randu_b, 1900),
-         (kelapa_jauh, 250), (beringin_kecil_jauh, 560), (mangga_jauh, 460), (bambu_jauh, 520)]
+ITEMS = [(kelapa, 2100), (kelapa_b, 1900), (kelapa_c, 1800), (pisang2, 1900), (pisang_b, 1100), (pisang_c, 1200), (bambu, 3900), (bambu_b, 2800),
+         (beringin, 10500), (beringin_kecil, 5100), (mangga, 6000), (mangga_b, 2700), (randu, 5800), (randu_b, 2500),
+         (pagar_hidup, 4000), (pot_bunga, 1200), (lapak_bunga, 1300),
+         (kelapa_jauh, 320), (beringin_kecil_jauh, 800), (mangga_jauh, 680), (bambu_jauh, 780)]
+ALAM = ("pisang2", "pisang_b", "pisang_c", "pagar_hidup", "pot_bunga")  # these wear alam.png
 # trunk: x, z (toward the front), width, height
 TRUNKS = {"kelapa_b": (-2.6, 0, 1.8, 6), "kelapa_c": (0, 0, 1.8, 11), "pisang_b": (0, 0, 1.6, 6), "pisang_c": (0, 0, 1.4, 4), "bambu_b": (0, 0, 3.6, 9),
           "mangga_b": (0, 0, 2.2, 6), "randu_b": (0, 0, 2.2, 18), "kelapa_jauh": (0.3, 0, 1.8, 10), "beringin_kecil_jauh": (0, 0, 3.6, 9),
-          "mangga_jauh": (0, 0, 2.2, 7), "bambu_jauh": (0, 0, 3.6, 9)}
+          "mangga_jauh": (0, 0, 2.2, 7), "bambu_jauh": (0, 0, 3.6, 9),
+          # the first trees keep the trunks they always had (COLLIDERS in village_install.luau)
+          "kelapa": (0, 0, 1.8, 14), "bambu": (0, 0, 4, 10), "beringin": (0, 0, 9, 14), "beringin_kecil": (0, 0, 4.5, 9),
+          "mangga": (0, 0, 2.4, 7), "randu": (0, 0, 2.8, 20)}
 
 
 def material(name, path):
@@ -261,6 +337,8 @@ def main():
     bpy.context.preferences.filepaths.save_version = 0
     plants = material("plants", os.path.join(HERE, "..", "village_set", "textures", "plants.png"))
     alam = material("alam", os.path.join(HERE, "..", "village_set2", "textures", "alam.png"))
+    bangunan = material("bangunan", os.path.join(HERE, "..", "village_set2", "textures", "bangunan.png"))
+    desa = material("desa3", os.path.join(HERE, "..", "village_set3", "textures", "desa3.png"))
     stats = {}
     for fn, limit in ITEMS:
         name, m = fn.__name__, fn()[0]
@@ -269,14 +347,22 @@ def main():
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", [c for f in m.uv for uv in f for c in uv])
         if hasattr(m, "smooth"):
             me.polygons.foreach_set("use_smooth", m.smooth)
-        me.materials.append(alam if name.startswith("pisang") else plants)
+        if name == "pot_bunga":  # pots and plants, in the order of the first model
+            used = sorted(set(m.mat))
+            for i in used:
+                me.materials.append((bangunan, alam)[B.rect(B.TALAS)[0] == i])
+            me.polygons.foreach_set("material_index", [used.index(i) for i in m.mat])
+        else:
+            me.materials.append(desa if name == "lapak_bunga" else alam if name in ALAM else plants)
         me.update()
+        daun.set_normals(me, getattr(m, "nrm", None))
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
         size = [round(max(p[i] for p in m.v) - min(p[i] for p in m.v), 1) for i in range(3)]
         tris = sum(len(f) - 2 for f in m.f)
         stats[name] = {"tris": tris, "size_xyz": size}
         print(f"ITEM {name} tris={tris} limit={limit} {'OVER' if tris > limit else 'ok'} size={size}")
     boxes = {k: [{"name": "trunk", "centre": [x, h / 2, z], "size": [w, h, w]}] for k, (x, z, w, h) in TRUNKS.items()}
+    boxes["lapak_bunga"] = [{"name": "bed", "centre": [0, 0.38, 0], "size": [8.2, 0.75, 2.2]}]
     with open(os.path.join(HERE, "boxes.json"), "w") as f:
         json.dump({"frame": "x right, y up, z toward the front; studs from each model origin", "colliders": boxes, "stats": stats}, f, indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "pohon_variasi.blend"), compress=True)

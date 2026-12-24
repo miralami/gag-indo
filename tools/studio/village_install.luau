@@ -245,19 +245,27 @@ local function copyLook(from, to)
 	end
 end
 
--- The other shapes and the light versions of the trees (assets/pohon_variasi, as "ImportPohon"): installed like the
--- rest, then given the texture of the originals, so the file's own copy of the same picture is never loaded.
+-- All trees and garden plants with round leaves (assets/pohon_variasi, as "ImportPohon"): the first trees are replaced,
+-- the other shapes and light versions stand next to them. Each wears the picture its predecessor in the village set
+-- wore, or that of a relative, so the file's own copy of the same picture is never loaded.
 function Install.trees(centres, boxes)
 	local set = ServerStorage.VillageSet
 	local function picture(name)
 		return set[name]:FindFirstChildWhichIsA("MeshPart")
 	end
-	local plants, bananas = picture("kelapa"), picture("pisang2")
+	local plants, bananas = picture("kelapa"):Clone(), picture("pisang2"):Clone()
+	local worn = {}
+	for name in centres do
+		local first = set:FindFirstChild((name:gsub("2$", ""))) or set:FindFirstChild(name)
+		local p = first and first:FindFirstChild(name)
+		worn[name] = p and p:Clone() -- the first tree itself is gone by the time its picture is needed
+	end
 	local n = Install.more("ImportPohon", centres, boxes)
 	for name in centres do
-		for _, p in set[name]:GetChildren() do
+		local m = set:FindFirstChild(name)
+		for _, p in m and m:GetChildren() or {} do
 			if p:IsA("MeshPart") then
-				copyLook(if name:find("^pisang") then bananas else plants, p)
+				copyLook(worn[p.Name] or (if name:find("^pisang") then bananas else plants), p)
 			end
 		end
 	end

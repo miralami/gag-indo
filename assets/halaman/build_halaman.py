@@ -177,7 +177,7 @@ def rumput_liar():
     return [(m, "plants")]
 
 
-ITEMS = [(jemuran_baju, 250), (pot_kaleng, 460), (kebun_kecil, 1600), (rumput_liar, 260)]
+ITEMS = [(jemuran_baju, 250), (pot_kaleng, 640), (kebun_kecil, 2200), (rumput_liar, 340)]
 COLLIDERS = {"jemuran_baju": [{"name": "stand", "centre": [s * 4.6, 3.2, 0], "size": [0.5, 6.4, 1.6]} for s in (-1, 1)]}
 
 
@@ -202,6 +202,11 @@ def main():
         me.polygons.foreach_set("use_smooth", smooth)
         me.polygons.foreach_set("material_index", index)
         me.update()
+        first, faces = 0, {}
+        for m, _ in parts:
+            faces.update({k + first: v for k, v in getattr(m, "nrm", {}).items()})
+            first += len(m.f)
+        P["daun"].set_normals(me, faces)
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
         size = [round(max(p[i] for p in vs) - min(p[i] for p in vs), 1) for i in range(3)]
         tris = sum(len(f) - 2 for f in fs)

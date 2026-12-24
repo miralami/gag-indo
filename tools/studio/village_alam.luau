@@ -5,6 +5,7 @@
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).rapikan()  piled imports -> templates in ServerStorage.VillageSet
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).bangun()   rebuilds land, rice, water, yards and trees
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).halaman()  the yard packs alone
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).tanaman()  swaps every plant for its new model in place
 -- One file changed: import that one again, then rapikan() and the step it belongs to; the others stay as installed.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -273,7 +274,8 @@ function Alam.bangun(sure, only)
 	for _, file in data do
 		for key in file.centres do
 			assert(
-				ServerStorage.VillageSet:FindFirstChild((key:gsub("2$", ""))),
+				ServerStorage.VillageSet:FindFirstChild(key)
+					or ServerStorage.VillageSet:FindFirstChild((key:gsub("2$", ""))),
 				"jalankan rapikan() dulu: " .. key .. " belum ada"
 			)
 		end
@@ -290,6 +292,54 @@ end
 -- After a new halaman.glb: only the yard packs are set down again.
 function Alam.halaman(sure)
 	Alam.bangun(sure, { "halaman" })
+end
+
+-- After new trees or shrubs: every plant on the map is swapped for its new template where it stands, same turn and
+-- same scale. Nothing else is touched.
+function Alam.tanaman(sure)
+	stopped()
+	local people = others()
+	assert(
+		#people == 0 or sure == true,
+		"ada orang lain di place ini: " .. table.concat(people, ", ") .. ". Tidak ada yang diubah."
+	)
+	local data, set, new = require(script.Parent.AlamData), ServerStorage.VillageSet, {}
+	for _, name in { "pohon_variasi", "alam_desa", "halaman" } do
+		assert(installed(data[name]), "jalankan rapikan() dulu: " .. name .. " belum terpasang")
+		for key in data[name].centres do
+			new[key] = set:FindFirstChild(key)
+		end
+	end
+	local count, total = {}, 0
+	for _, old in workspace.JuraganMap:GetDescendants() do
+		local template = old:IsA("Model") and old:GetAttribute("SetModel") and new[old.Name]
+		if template then
+			local m = template:Clone()
+			m:ScaleTo(old:GetScale())
+			m:PivotTo(old:GetPivot())
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Anchored = true
+				end
+			end
+			for key, value in old:GetAttributes() do
+				m:SetAttribute(key, value)
+			end
+			m.Parent = old.Parent
+			old:Destroy()
+			count[m.Name] = (count[m.Name] or 0) + 1
+			total += 1
+			if total % 50 == 0 then
+				task.wait()
+			end
+		end
+	end
+	local out = {}
+	for name, n in count do
+		table.insert(out, name .. " " .. n)
+	end
+	table.sort(out)
+	print("[alam desa] " .. total .. " tanaman ditukar di tempatnya: " .. table.concat(out, ", "))
 end
 
 return Alam

@@ -40,7 +40,7 @@
    ]
   },
   "pot_kaleng": {
-   "tris": 415,
+   "tris": 525,
    "size_xyz": [
     6.7,
     2.4,
@@ -48,7 +48,7 @@
    ]
   },
   "kebun_kecil": {
-   "tris": 1562,
+   "tris": 2048,
    "size_xyz": [
     10.6,
     6.6,
@@ -56,7 +56,7 @@
    ]
   },
   "rumput_liar": {
-   "tris": 230,
+   "tris": 306,
    "size_xyz": [
     5.5,
     2.3,

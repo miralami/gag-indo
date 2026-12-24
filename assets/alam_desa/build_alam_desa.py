@@ -11,12 +11,17 @@ import json
 import math
 import os
 import random
+import sys
 
 import bpy
 import numpy as np
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "pohon_variasi"))
+sys.dont_write_bytecode = True
+import daun
+
 _src = os.path.join(HERE, "..", "village_set2", "build_village_set2.py")
 _code = open(_src, encoding="utf-8").read().rstrip()
 assert _code.endswith("\nmain()")
@@ -98,13 +103,14 @@ def bloom(m, rng, c, r, petal, heart, petals=5, face=None):
     m.out(q, heart, tilt, uvs=[(0.2, 0.2), (0.8, 0.2), (0.8, 0.8), (0.2, 0.8)])
 
 
-def arc(m, base, direction, length, width, tile, bend=0.9, both=True):
-    """Long round-tipped leaf that arches over: up at the stalk, hanging at the tip. 4 triangles a side."""
+def arc(m, base, direction, length, width, tile, bend=0.9, both=True, around=None):
+    """Long round-tipped leaf that arches over: up at the stalk, hanging at the tip. 6 triangles a side.
+    `around`: middle of the tuft, whose roundness the light follows."""
     d = Vector(direction).normalized()
     side = d.cross(UP)
     side = side.normalized() if side.length > 1e-3 else V(1, 0, 0)
     base, pts, uv = Vector(base), [], []
-    for t, w in ((0, 0), (0.42, 0.86), (0.8, 1.0), (1.0, 0)):
+    for t, w in ((0, 0), (0.3, 0.76), (0.66, 1.0), (0.91, 0.66), (1.0, 0)):
         p = base + d * length * t - UP * bend * length * t * t * 0.62
         if w == 0:
             pts.append((p,))
@@ -113,15 +119,18 @@ def arc(m, base, direction, length, width, tile, bend=0.9, both=True):
             k = side * width * w / 2
             pts.append((p - k, p + k))
             uv.append(((0.5 - w / 2, t), (0.5 + w / 2, t)))
-    tris = [((0, 0), (1, 1), (1, 0)), ((1, 0), (1, 1), (2, 1)), ((1, 0), (2, 1), (2, 0)), ((2, 0), (2, 1), (3, 0))]
+    tris = [((0, 0), (1, 1), (1, 0)), ((1, 0), (1, 1), (2, 1)), ((1, 0), (2, 1), (2, 0)), ((2, 0), (2, 1), (3, 1)), ((2, 0), (3, 1), (3, 0)), ((3, 0), (3, 1), (4, 0))]
     top = side.cross(d)
     for tri in tris:
+        if (pts[tri[1][0]][tri[1][1]] - pts[tri[0][0]][tri[0][1]]).cross(pts[tri[2][0]][tri[2][1]] - pts[tri[0][0]][tri[0][1]]).dot(top) < 0:
+            tri = tri[::-1]
         q, w = [pts[i][k] for i, k in tri], [uv[i][k] for i, k in tri]
-        if (q[1] - q[0]).cross(q[2] - q[0]).dot(top) < 0:
-            q, w = q[::-1], w[::-1]
-        m.raw(q, w, tile)
+        rim = [side * (0 if len(pts[i]) == 1 else 0.5 if k else -0.5) for i, k in tri]
+        lit = [(p - around).normalized() * 0.8 + top * 0.35 for p in q] if around is not None else [top + r + d * 0.3 * i for r, (i, _) in zip(rim, tri)]
+        daun._face(m, q, w, tile, lit)
         if both:
-            m.raw([p - top * 0.02 for p in q[::-1]], w[::-1], tile)
+            back = lit if around is not None else [r - top + UP * 0.3 for r in rim]
+            daun._face(m, [p - top * 0.02 for p in q[::-1]], w[::-1], tile, back[::-1])
 
 
 def fit(m, sx, sy, sz):
@@ -160,7 +169,7 @@ def kamboja(seed, height, spread):
             a = spin + i * 2.39996
             up, bend, ln = (0.12, 0.95, 2.2) if i < 6 else (0.62, 0.85, 2.0) if i < 11 else (1.7, 0.45, 1.5)
             out = V(math.cos(a), math.sin(a), up + rng.uniform(-0.12, 0.12))
-            arc(m, p + V(0, 0, 0.15 + 0.03 * i), out, ln * rng.uniform(0.9, 1.1), rng.uniform(0.72, 0.86), KAMBOJA, bend)
+            arc(m, p + V(0, 0, 0.15 + 0.03 * i), out, ln * rng.uniform(0.9, 1.1), rng.uniform(0.72, 0.86), KAMBOJA, bend, around=p - UP * 0.6)
         for i in range(2):  # small flowers sitting in the leaves
             a = math.atan2(p.y, p.x) + (i - 0.5) * 1.3
             out = V(math.cos(a), math.sin(a), 0)
@@ -187,7 +196,7 @@ def mass(m, rng, c, rx, ry, h, tile, n, length, width, bend=0.25):
         n_ = V(math.cos(a) * s, math.sin(a) * s, nz)
         p = V(c[0] + rx * 0.72 * n_.x, c[1] + ry * 0.72 * n_.y, h * (0.5 + 0.42 * nz) + 0.1)
         d = V(math.cos(a), math.sin(a), -0.85 + 1.25 * max(0, nz) + rng.uniform(-0.15, 0.2))
-        arc(m, p, d, length * rng.uniform(0.85, 1.15), width * rng.uniform(0.9, 1.1), tile, bend, both=False)
+        arc(m, p, d, length * rng.uniform(0.85, 1.15), width * rng.uniform(0.9, 1.1), tile, bend, both=False, around=V(c[0], c[1], h * 0.2))
 
 
 def fern(m, rng, x, y, n, ln):
@@ -242,7 +251,7 @@ def semak_b():
     return m
 
 
-ITEMS = [(pohon_kamboja, 1600), (pohon_kamboja_b, 1600), (rumpun_semak, 700), (semak_a, 400), (semak_b, 500)]
+ITEMS = [(pohon_kamboja, 2100), (pohon_kamboja_b, 2100), (rumpun_semak, 900), (semak_a, 520), (semak_b, 620)]
 
 
 def main():
@@ -251,7 +260,7 @@ def main():
     mats, stats = [make_atlas("alam_desa", cells())], {}
     for fn, limit in ITEMS:
         name, mesh = fn.__name__, fn()
-        make_object(name, mesh, mats, bpy.context.scene.collection)
+        daun.set_normals(make_object(name, mesh, mats, bpy.context.scene.collection).data, getattr(mesh, "nrm", None))
         size = [round(max(p[i] for p in mesh.v) - min(p[i] for p in mesh.v), 2) for i in range(3)]
         stats[name] = {"tris": mesh.tris(), "size_xyz": size}
         print(f"ITEM {name} tris={mesh.tris()} limit={limit} {'OVER' if mesh.tris() > limit else 'ok'} size={size}")

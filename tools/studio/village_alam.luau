@@ -1,0 +1,236 @@
+--!nocheck
+-- Puts the four model files of issue #30 on the map from Studio (Edit only). Packed with everything it needs into one
+-- .rbxm by tools/studio/alam_desa_tool.py. In the Command Bar, one at a time:
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).cek()      looks and reports, changes nothing
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).rapikan()  piled imports -> templates in ServerStorage.VillageSet
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).bangun()   rebuilds land, rice, water, yards and trees
+
+local ServerStorage = game:GetService("ServerStorage")
+
+local Alam = {}
+Alam.STEPS = { "terrain", "houses", "sawah", "air", "street", "halaman", "trees" }
+local QUARTERS = { 0, 90, 180, 270 }
+
+-- Which mesh of the file a part is: by name, and between the halves of a two-material mesh by size. nil: not ours.
+function Alam.keyOf(part, file)
+	local best, off = nil, math.huge
+	for key, size in file.sizes do
+		local base = key:gsub("2$", "")
+		local parent = part.Parent and part.Parent.Name
+		if part.Name == key or part.Name:match("^" .. base .. "[_%.]?%d*$") or parent == base then
+			-- proportions, so a file read in another unit is still recognised
+			local want = Vector3.new(size[1], size[2], size[3])
+			local d = (part.Size / part.Size.Magnitude - want / want.Magnitude).Magnitude
+			if d < off then
+				best, off = key, d
+			end
+		end
+	end
+	return off < 0.08 and best or nil
+end
+
+-- { file name -> { root, parts = { key -> part }, scale, turn, off } } of the piles found under `where`.
+function Alam.find(where, data)
+	local out, twice = {}, {}
+	for _, root in where:GetChildren() do
+		if root.Name ~= "JuraganMap" and (root:IsA("Model") or root:IsA("Folder")) then
+			for name, file in data do
+				local parts, n, total = {}, 0, 0
+				for _ in file.sizes do
+					total += 1
+				end
+				for _, p in root:GetDescendants() do
+					local key = p:IsA("MeshPart") and Alam.keyOf(p, file)
+					if key and not parts[key] then
+						parts[key] = p
+						n += 1
+					end
+				end
+				if n == total then
+					if out[name] then
+						table.insert(twice, name)
+					else
+						out[name] = { root = root, parts = parts }
+					end
+				end
+			end
+		end
+	end
+	for name, pile in out do
+		local file, scale, count = data[name], 0, 0
+		for key, p in pile.parts do
+			local s = file.sizes[key]
+			scale += Vector3.new(s[1], s[2], s[3]).Magnitude / p.Size.Magnitude
+			count += 1
+		end
+		pile.scale = scale / count
+		-- the pile as a whole may stand turned: the way the middles lie from each other shows how far
+		local first = next(pile.parts)
+		local best = math.huge
+		for _, deg in QUARTERS do
+			local r, off = CFrame.Angles(0, math.rad(deg), 0), 0
+			for key, p in pile.parts do
+				local a, b = file.centres[key], file.centres[first]
+				local want = r * Vector3.new(a[1] - b[1], a[2] - b[2], a[3] - b[3])
+				off = math.max(
+					off,
+					((p.CFrame.Position - pile.parts[first].CFrame.Position) * pile.scale - want).Magnitude
+				)
+			end
+			if off < best - 0.05 then
+				best, pile.turn = off, deg
+			end
+		end
+		pile.off = best
+	end
+	return out, twice
+end
+
+local function others()
+	local names = {}
+	local me = game:GetService("StudioService"):GetUserId()
+	for _, p in game:GetService("Players"):GetPlayers() do
+		if p.UserId ~= me then
+			table.insert(names, p.Name)
+		end
+	end
+	return names
+end
+
+local function report(piles, twice, data)
+	local ok = true
+	for name in data do
+		local pile = piles[name]
+		if pile then
+			print(
+				string.format(
+					"  %s: ketemu, skala x%.3f, putaran %d, selisih %.2f",
+					name,
+					pile.scale,
+					pile.turn,
+					pile.off
+				)
+			)
+			if pile.off > 0.5 then
+				ok = false
+				warn("  " .. name .. ": letak modelnya sudah bergeser. Hapus, lalu impor ulang tanpa memindahkannya.")
+			end
+		else
+			ok = false
+			warn("  " .. name .. ": belum ketemu di Workspace")
+		end
+	end
+	for _, name in twice do
+		warn("  " .. name .. ": terimpor dua kali, yang kedua dibiarkan")
+	end
+	return ok
+end
+
+local function tools()
+	local home = script.Parent
+	return require(home.VillageInstallTool),
+		require(home.VillageBuildTool),
+		require(home.VillagePlanTool),
+		require(home.AlamData)
+end
+
+local function stopped()
+	assert(not game:GetService("RunService"):IsRunning(), "Hentikan Play dulu")
+end
+
+function Alam.cek()
+	local data = require(script.Parent.AlamData)
+	print("[alam desa] place " .. game.PlaceId .. ": " .. game.Name)
+	local ok = report(Alam.find(workspace, data))
+	for _, name in { "VillageSet", "WargaModels", "VillageRoads" } do
+		if not ServerStorage:FindFirstChild(name) then
+			ok = false
+			warn("  ServerStorage." .. name .. " tidak ada: ini bukan place yang memuat peta desa")
+		end
+	end
+	local map = workspace:FindFirstChild("JuraganMap")
+	if not (map and map:FindFirstChild("Desa")) then
+		ok = false
+		warn("  Workspace.JuraganMap.Desa tidak ada")
+	end
+	local parts, instances = 0, 0
+	for _, d in map and map:GetDescendants() or {} do
+		instances += 1
+		parts += d:IsA("BasePart") and 1 or 0
+	end
+	print("  peta sekarang: " .. instances .. " instance, " .. parts .. " part")
+	local people = others()
+	if #people > 0 then
+		warn("  sedang ada orang lain di place ini: " .. table.concat(people, ", "))
+	end
+	print(ok and "  siap: lanjut rapikan()" or "  belum siap, lihat peringatan di atas")
+	return ok
+end
+
+function Alam.rapikan()
+	stopped()
+	local Install, _, _, data = tools()
+	local piles, twice = Alam.find(workspace, data)
+	assert(report(piles, twice, data), "belum siap: tidak ada yang diubah")
+	local set = ServerStorage.VillageSet
+	local spare = Instance.new("Folder")
+	spare.Name = "CadanganAlam_" .. os.time()
+	for _, file in data do
+		for key in file.centres do
+			local old = set:FindFirstChild(key)
+			if old then
+				old:Clone().Parent = spare
+			end
+		end
+	end
+	spare.Parent = ServerStorage
+	for name, pile in piles do
+		local folder = Instance.new("Folder")
+		folder.Name = data[name].import
+		for key, p in pile.parts do
+			-- how the mesh itself sits once the pile's own turn is taken off
+			p:SetAttribute("Putar", CFrame.Angles(0, math.rad(-pile.turn), 0) * p.CFrame.Rotation)
+			local s = data[name].sizes[key]
+			p.Size = Vector3.new(s[1], s[2], s[3])
+			p.Name = key
+			p.Parent = folder
+		end
+		folder.Parent = ServerStorage
+		if not pile.root:FindFirstChildWhichIsA("BasePart", true) then
+			pile.root:Destroy()
+		end
+	end
+	local n = Install.more("ImportAlam", data.alam_desa.centres, data.alam_desa.boxes)
+	n += Install.trees(data.pohon_variasi.centres, data.pohon_variasi.boxes)
+	n += Install.sawah(data.sawah.centres, data.sawah.boxes)
+	n += Install.yards(data.halaman.centres, data.halaman.boxes)
+	print("[alam desa] " .. n .. " cetakan siap di ServerStorage.VillageSet. Yang lama ada di " .. spare.Name)
+end
+
+-- `sure` = true builds although somebody else is in the place too.
+function Alam.bangun(sure)
+	stopped()
+	local people = others()
+	assert(
+		#people == 0 or sure == true,
+		"ada orang lain di place ini: " .. table.concat(people, ", ") .. ". Tidak ada yang diubah."
+	)
+	local _, Builder, plan, data = tools()
+	for _, file in data do
+		for key in file.centres do
+			assert(
+				ServerStorage.VillageSet:FindFirstChild((key:gsub("2$", ""))),
+				"jalankan rapikan() dulu: " .. key .. " belum ada"
+			)
+		end
+	end
+	local steps = Builder.new(plan)
+	for _, name in Alam.STEPS do
+		local start = os.clock()
+		print(string.format("[alam desa] %s: %s (%.0f detik)", name, tostring(steps[name]()), os.clock() - start))
+		task.wait()
+	end
+	print("[alam desa] pemeriksaan:", steps.check())
+end
+
+return Alam

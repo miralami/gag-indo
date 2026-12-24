@@ -52,6 +52,8 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
    `Install.sawah`). Steps to rerun: `terrain`, `sawah`, `air`, `street`, `trees`. Before the upload `air` skips the missing models.
    **Yards and roadsides (#30, PR 4), `LUNE-ONLY`:** 109 packs from `tools/studio/village_halaman.py`; no main roadside is empty for more than 20 studs
    but beside the gapura. Same upload block (`assets/halaman/`, `Install.yards`). New step `halaman`, before `trees`; rerun `houses` too.
+   **Installing #30 by hand, without a Rojo sync:** `python tools/studio/alam_desa_tool.py` packs one `.rbxm`; its `cek()`, `rapikan()` and `bangun()`
+   (`tools/studio/village_alam.luau`) turn the four piled imports into templates and rebuild. Finding the piles is `LUNE-ONLY`, the rest `UNVERIFIED` in Studio.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

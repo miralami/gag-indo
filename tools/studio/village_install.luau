@@ -202,7 +202,9 @@ function Install.more(importName, centres, boxes)
 			continue
 		end
 		local c = centres[p.Name]
-		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		-- a file imported by hand says itself how its meshes sit (village_alam.luau)
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * (p:GetAttribute("Putar") or HALF)
+		p:SetAttribute("Putar", nil)
 		p.Parent = m
 	end
 	folder:Destroy()
@@ -226,19 +228,36 @@ function Install.more(importName, centres, boxes)
 	return n
 end
 
+-- Paint `to` with the picture of `from`, whichever way that one carries it.
+local function copyLook(from, to)
+	local look = from:FindFirstChildWhichIsA("SurfaceAppearance")
+	if not look and from.TextureID == "" then
+		return -- nothing to share: the file's own picture stays
+	end
+	for _, d in to:GetChildren() do
+		if d:IsA("SurfaceAppearance") then
+			d:Destroy()
+		end
+	end
+	to.TextureID = from.TextureID
+	if look then
+		look:Clone().Parent = to
+	end
+end
+
 -- The other shapes and the light versions of the trees (assets/pohon_variasi, as "ImportPohon"): installed like the
 -- rest, then given the texture of the originals, so the file's own copy of the same picture is never loaded.
 function Install.trees(centres, boxes)
 	local set = ServerStorage.VillageSet
 	local function picture(name)
-		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+		return set[name]:FindFirstChildWhichIsA("MeshPart")
 	end
 	local plants, bananas = picture("kelapa"), picture("pisang2")
 	local n = Install.more("ImportPohon", centres, boxes)
 	for name in centres do
 		for _, p in set[name]:GetChildren() do
 			if p:IsA("MeshPart") then
-				p.TextureID = if name:find("^pisang") then bananas else plants
+				copyLook(if name:find("^pisang") then bananas else plants, p)
 			end
 		end
 	end
@@ -250,7 +269,7 @@ end
 function Install.sawah(centres, boxes)
 	local set = ServerStorage.VillageSet
 	local function picture(name)
-		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+		return set[name]:FindFirstChildWhichIsA("MeshPart")
 	end
 	local plants, built = picture("padi_petak"), picture("bangku")
 	local n = Install.more("ImportSawah", centres, boxes)
@@ -258,7 +277,7 @@ function Install.sawah(centres, boxes)
 		local rice = name:find("^padi") ~= nil
 		for _, p in set[name]:GetChildren() do
 			if p:IsA("MeshPart") then
-				p.TextureID = if rice then plants else built
+				copyLook(if rice then plants else built, p)
 				p.CastShadow = not rice
 			end
 		end
@@ -271,7 +290,7 @@ end
 function Install.yards(centres, boxes)
 	local set = ServerStorage.VillageSet
 	local function picture(name)
-		return set[name]:FindFirstChildWhichIsA("MeshPart").TextureID
+		return set[name]:FindFirstChildWhichIsA("MeshPart")
 	end
 	local plants, built = picture("kelapa"), picture("bangku")
 	local n = Install.more("ImportHalaman", centres, boxes)
@@ -280,7 +299,7 @@ function Install.yards(centres, boxes)
 			if p:IsA("MeshPart") then
 				-- the tins are the first half of their file, the plants in them the second ("pot_kaleng2")
 				local wood = p.Name == "jemuran_baju" or p.Name == "pot_kaleng"
-				p.TextureID = if wood then built else plants
+				copyLook(if wood then built else plants, p)
 				p.CastShadow = p.Name == "jemuran_baju"
 			end
 		end

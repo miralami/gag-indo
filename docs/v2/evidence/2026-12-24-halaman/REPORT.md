@@ -10,7 +10,7 @@
 
 | Perkiraan hitungan, bukan ukuran Studio | Segitiga | Instance |
 |---|---|---|
-| PR 4 | +75.000 | +460 |
+| PR 4 | +82.000 | +460 |
 | PR 2 dan 3 | -911.000 | sekitar -820 |
 
 `UNVERIFIED`: tampilan di Studio, angka di emulator HP. `BLOCKED`: upload, butuh kunci akun @miralami.

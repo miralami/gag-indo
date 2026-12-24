@@ -4,6 +4,8 @@
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).cek()      looks and reports, changes nothing
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).rapikan()  piled imports -> templates in ServerStorage.VillageSet
 --   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).bangun()   rebuilds land, rice, water, yards and trees
+--   require(game.ServerStorage.AlamDesaTool.VillageAlamTool).halaman()  the yard packs alone
+-- One file changed: import that one again, then rapikan() and the step it belongs to; the others stay as installed.
 
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -106,6 +108,18 @@ local function others()
 	return names
 end
 
+-- Are the templates of this file in VillageSet already, from an earlier rapikan()?
+local function installed(file)
+	local set = ServerStorage:FindFirstChild("VillageSet")
+	for key in file.centres do
+		local m = set and (set:FindFirstChild(key) or set:FindFirstChild((key:gsub("2$", ""))))
+		if not (m and m:FindFirstChild(key)) then
+			return false
+		end
+	end
+	return true
+end
+
 local function report(piles, twice, data, near)
 	local ok = true
 	for name in data do
@@ -124,6 +138,8 @@ local function report(piles, twice, data, near)
 				ok = false
 				warn("  " .. name .. ": letak modelnya sudah bergeser. Hapus, lalu impor ulang tanpa memindahkannya.")
 			end
+		elseif installed(data[name]) and not near[name] then
+			print("  " .. name .. ": cetakannya sudah terpasang, tidak ada impor baru")
 		else
 			ok = false
 			warn("  " .. name .. ": belum ketemu di Workspace")
@@ -201,11 +217,12 @@ function Alam.rapikan()
 	local Install, _, _, data = tools()
 	local piles, twice, near = Alam.find(workspace, data)
 	assert(report(piles, twice, data, near), "belum siap: tidak ada yang diubah")
+	assert(next(piles), "tidak ada impor baru di Workspace: tidak ada yang diubah")
 	local set = ServerStorage.VillageSet
 	local spare = Instance.new("Folder")
 	spare.Name = "CadanganAlam_" .. os.time()
-	for _, file in data do
-		for key in file.centres do
+	for name in piles do
+		for key in data[name].centres do
 			local old = set:FindFirstChild(key)
 			if old then
 				old:Clone().Parent = spare
@@ -229,15 +246,23 @@ function Alam.rapikan()
 			pile.root:Destroy()
 		end
 	end
-	local n = Install.more("ImportAlam", data.alam_desa.centres, data.alam_desa.boxes)
-	n += Install.trees(data.pohon_variasi.centres, data.pohon_variasi.boxes)
-	n += Install.sawah(data.sawah.centres, data.sawah.boxes)
-	n += Install.yards(data.halaman.centres, data.halaman.boxes)
+	local how = {
+		alam_desa = function(...)
+			return Install.more("ImportAlam", ...)
+		end,
+		pohon_variasi = Install.trees,
+		sawah = Install.sawah,
+		halaman = Install.yards,
+	}
+	local n = 0
+	for name in piles do
+		n += how[name](data[name].centres, data[name].boxes)
+	end
 	print("[alam desa] " .. n .. " cetakan siap di ServerStorage.VillageSet. Yang lama ada di " .. spare.Name)
 end
 
--- `sure` = true builds although somebody else is in the place too.
-function Alam.bangun(sure)
+-- `sure` = true builds although somebody else is in the place too. `only`: these steps instead of all.
+function Alam.bangun(sure, only)
 	stopped()
 	local people = others()
 	assert(
@@ -254,12 +279,17 @@ function Alam.bangun(sure)
 		end
 	end
 	local steps = Builder.new(plan)
-	for _, name in Alam.STEPS do
+	for _, name in only or Alam.STEPS do
 		local start = os.clock()
 		print(string.format("[alam desa] %s: %s (%.0f detik)", name, tostring(steps[name]()), os.clock() - start))
 		task.wait()
 	end
 	print("[alam desa] pemeriksaan:", steps.check())
+end
+
+-- After a new halaman.glb: only the yard packs are set down again.
+function Alam.halaman(sure)
+	Alam.bangun(sure, { "halaman" })
 end
 
 return Alam

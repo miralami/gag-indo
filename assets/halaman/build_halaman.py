@@ -19,6 +19,7 @@ _code = open(_src, encoding="utf-8").read().rstrip()
 assert _code.endswith("\nmain()")
 P = {"__file__": os.path.abspath(_src), "__name__": "pohon"}
 exec(compile(_code[: -len("main()")], _src, "exec"), P)
+SOIL = (80, 888, 28)  # pixels of plants.png: bark without a crack in it
 A, V, UP, TAU, material = P["A"], P["V"], P["UP"], P["TAU"], P["material"]
 
 
@@ -81,27 +82,57 @@ def chilli(m, rng, x, y, z, h):
         m.tube([p, p - UP * 0.5], [0.1, 0.02], A.HIBIS, 4, cap=False)
 
 
-def cassava(m, rng, x, y, h):
-    m.tube([(x, y, 0.3), (x + rng.uniform(-0.2, 0.2), y, h)], [0.16, 0.1], A.PALE, 5, cap=False)
-    for i in range(6):
+def cassava(m, rng, x, y, z, h):
+    """A thin ringed stem that forks at the top, red-brown leaf stalks, and hands of hanging fingers."""
+    lean = V(rng.uniform(-0.25, 0.25), rng.uniform(-0.2, 0.2), 0)
+    foot, top = V(x, y, z - 0.1), V(x, y, z + h) + lean
+    fork = foot.lerp(top, 0.62)
+    m.tube([foot, fork, top], [0.13, 0.1, 0.06], A.PALM, 5, cap=False)
+    side = fork + V(0.55 * math.cos(x), 0.55 * math.sin(x), h * 0.3)
+    m.tube([fork, side], [0.085, 0.05], A.PALM, 4, cap=False)
+    for i in range(9):
         a = i * 2.39996 + x
-        tip = V(x + math.cos(a) * 1.0, y + math.sin(a) * 1.0, h - 0.2 + 0.12 * i)
-        stalk = V(x, y, h - 0.5 + 0.08 * i)
-        m.leaf(stalk, tip - stalk, UP, (tip - stalk).length * 1.08, 0.16, A.HIBIS, fold=0, droop=0)  # red leaf stalk
-        for k in range(5):  # a hand of five fingers
-            b = a + (k - 2) * 0.55
-            m.leaf(tip, V(math.cos(b), math.sin(b), -0.25), UP, 1.15 - 0.12 * abs(k - 2), 0.34, A.LMANGO if i % 2 else A.LMID)
+        start = side if i % 3 == 2 else fork.lerp(top, 0.35 + 0.65 * i / 8)
+        reach = 1.25 - 0.07 * i
+        tip = start + V(math.cos(a) * reach, math.sin(a) * reach, 0.28 + 0.03 * i)
+        stalk = tip - start
+        m.leaf(start, stalk, UP, stalk.length * 1.05, 0.11, (A.FRUIT, 3), fold=0, droop=0)
+        for k in range(5):
+            b = a + (k - 2) * 0.62
+            m.leaf(tip, V(math.cos(b), math.sin(b), -0.35), UP, 1.25 - 0.14 * abs(k - 2), 0.38, (A.LMANGO, A.LMID, A.LDARK)[i % 3])
+
+
+def bed(m, rng, y, length, width, h):
+    """A hoed ridge of soil: rounded, uneven, in a plain brown piece of the bark tile."""
+    first, n = len(m.f), 8
+    section = ((-0.5, 0), (-0.34, 0.72), (0, 1), (0.34, 0.72), (0.5, 0))
+    rows = []
+    for i in range(n + 1):
+        end = 0.55 if i in (0, n) else 1
+        lift = h * end * rng.uniform(0.85, 1.12)
+        shift = rng.uniform(-0.08, 0.08)
+        rows.append([V((i / n - 0.5) * length, y + shift + s * width * (0.8 if end < 1 else 1), max(0, t * lift)) for s, t in section])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(4):
+            m.poly([a[k], b[k], b[k + 1], a[k + 1]], A.BARK)
+    m.poly(rows[0], A.BARK)
+    m.poly(rows[-1][::-1], A.BARK)
+    x0, y0, w = SOIL
+    for f in range(first, len(m.f)):
+        us, vs = [q[0] for q in m.uv[f]], [q[1] for q in m.uv[f]]
+        su, sv = max(us) - min(us) or 1, max(vs) - min(vs) or 1
+        m.uv[f] = [((x0 + (u - min(us)) / su * w) / 1024, 1 - (y0 + (v - min(vs)) / sv * w) / 1024) for u, v in m.uv[f]]
 
 
 def kebun_kecil():
     """A 10 x 6 bed: chillies in front, cassava behind, a low bamboo rail."""
     m, rng = A.Mesh(), random.Random(103)
-    for y in (-1.5, 1.4):
-        m.box((0, y, 0.2), (9.0, 1.9, 0.4), A.BARK, taper=0.9)
+    bed(m, rng, -1.5, 9.2, 1.9, 0.5)
+    bed(m, rng, 1.4, 9.2, 2.1, 0.6)
     for i in range(4):
-        chilli(m, rng, -3.3 + 2.2 * i, -1.5, 0.4, rng.uniform(1.5, 1.9))
+        chilli(m, rng, -3.3 + 2.2 * i, -1.5, 0.45, rng.uniform(1.5, 1.9))
     for i in range(3):
-        cassava(m, rng, -3.0 + 3.0 * i, 1.4, rng.uniform(3.2, 4.2))
+        cassava(m, rng, -3.0 + 3.0 * i, 1.4, 0.55, rng.uniform(3.3, 4.2))
     for x in (-5, 0, 5):
         m.tube([(x, -2.9, 0), (x, -2.9, 1.5)], 0.13, A.CULM, 5)
     m.tube([(-5.2, -2.9, 1.15), (5.2, -2.9, 1.2)], 0.1, A.CULM, 4)
@@ -122,7 +153,7 @@ def rumput_liar():
     return [(m, "plants")]
 
 
-ITEMS = [(jemuran_baju, 250), (pot_kaleng, 420), (kebun_kecil, 900), (rumput_liar, 260)]
+ITEMS = [(jemuran_baju, 250), (pot_kaleng, 420), (kebun_kecil, 1300), (rumput_liar, 260)]
 COLLIDERS = {"jemuran_baju": [{"name": "stand", "centre": [s * 4.6, 3.2, 0], "size": [0.5, 6.4, 1.6]} for s in (-1, 1)]}
 
 

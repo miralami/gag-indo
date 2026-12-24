@@ -271,6 +271,10 @@ function Tiles.mount(_lang: string)
 						if kind == "cropTime" then
 							text = t("crop_" .. crop) .. " " .. text
 						end
+						local tier = tile:GetAttribute("Tier")
+						if near and type(tier) == "string" then
+							text = t("tier_" .. tier) .. " " .. text -- a rare plant says so while it grows
+						end
 						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.padi else Theme.paper
 					elseif kind == "ready" or kind == "readyShort" then

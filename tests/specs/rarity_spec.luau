@@ -19,6 +19,41 @@ return function(t, Env)
 			Tiers = env:require("shared/Config/Tiers")
 		end)
 
+		t:describe("lift", function()
+			t:it("lifts one tier for a good cut by hand and never for Auto, a machine or the top tier", function()
+				local Game = env:require("shared/Config/Game")
+				local function always()
+					return 0
+				end
+				expect(Rarity.lift("biasa", Game.handLiftFull, always)):toBe("bagus")
+				expect(Rarity.lift("langka", Game.handLiftFull, always)):toBe("sultan")
+				expect(Rarity.lift("sultan", Game.handLiftFull, always)):toBe("sultan")
+				expect(Rarity.lift("biasa", Game.autoQuality, always)):toBe("biasa")
+				expect(Rarity.lift("biasa", 0 / 0, always)):toBe("biasa")
+				expect(Rarity.lift("biasa", Game.handLiftFull, function()
+					return Game.handLift.biasa
+				end)):toBe("biasa")
+			end)
+
+			t:it("makes a perfect hand worth more than Auto, but not by more than a quarter", function()
+				local Game = env:require("shared/Config/Game")
+				local function worth(plant, cut)
+					local total, value = 0, 0
+					for position, id in Tiers.order do
+						local weight = Rarity.weight(id, plant)
+						local over = math.clamp((cut - Game.autoQuality) / (Game.handLiftFull - Game.autoQuality), 0, 1)
+						local chance = if Tiers.order[position + 1] then Game.handLift[id] * over else 0
+						local up = Tiers.multiplier(Tiers.order[position + 1])
+						total += weight
+						value += weight * (Tiers.multiplier(id) * (1 - chance) + up * chance)
+					end
+					return value / total
+				end
+				local ratio = worth(1, Game.handLiftFull) / worth(Game.autoQuality, Game.autoQuality)
+				expect(ratio > 1.08 and ratio < 1.25):toBe(true)
+			end)
+		end)
+
 		t:describe("weight", function()
 			t:it("uses the table chance for common tiers", function()
 				expect(Rarity.weight("biasa", 0)):toBeNear(Tiers.list.biasa.chance)

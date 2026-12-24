@@ -36,6 +36,7 @@ return function(t, Env, Fakes)
 				return self._children[n]
 			end
 			function node:Destroy() end
+			function node:Emit() end
 			return node
 		end
 		local tile1 = newPart("Tile_1")
@@ -61,6 +62,13 @@ return function(t, Env, Fakes)
 		}
 		env.globals.Color3.fromHex = function()
 			return {}
+		end
+		for _, name in { "NumberRange", "NumberSequence", "ColorSequence", "Vector2" } do
+			env.globals[name] = {
+				new = function()
+					return {}
+				end,
+			}
 		end
 		local vectorMeta = getmetatable(env.Vector3.new(0, 0, 0))
 		vectorMeta.__mul = function(a, b)
@@ -244,19 +252,82 @@ return function(t, Env, Fakes)
 			expect(next(fx.data.tiles)):toBeNil()
 		end)
 
-		t:it("plants by itself: the selected seed first, then the dearest one left, only in empty owned slots", function()
+		t:it("keeps the tier secret until the plant has sprouted, then shows only a rare one", function()
 			local fx = makeFarmEnv()
-			fx.data.tilesOwned = 5
-			fx.data.items.seed_padi, fx.data.items.seed_cabai, fx.data.items.seed_jagung = 1, 1, 9
-			fx.data.tiles.t1 = { crop = "padi", plantedAt = 0, growSeconds = 1 }
-			expect(fx.FarmService.emptySlots(fx.data)):toBe(4)
-			expect(fx.FarmService.plantAuto(fx.player, 3)):toBe(3)
-			expect(fx.data.tiles.t2.crop):toBe("padi")
-			expect(fx.data.tiles.t3.crop):toBe("cabai")
-			expect(fx.data.tiles.t4.crop):toBe("jagung")
-			expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(1)
-			expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(0)
+			fx.data.stats.harvests = 9
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
+			local entry, tile = fx.data.tiles.t1, fx.plot.tiles[1]
+			expect(type(entry.fate)):toBe("string")
+			entry.fate = "sultan"
+			fx.FarmService.refresh(fx.player)
+			expect(tile:GetAttribute("Tier")):toBeNil()
+			fx.env:advance(math.ceil(entry.growSeconds / 3))
+			fx.FarmService.refresh(fx.player)
+			expect(tile:GetAttribute("State")):toBe("growing")
+			expect(tile:GetAttribute("Tier")):toBe("sultan")
+			fx.data.stats.harvests = 1 -- the promised Super still comes as a surprise
+			fx.FarmService.refresh(fx.player)
+			expect(tile:GetAttribute("Tier")):toBeNil()
+			fx.data.stats.harvests, entry.fate = 9, "bagus"
+			fx.FarmService.refresh(fx.player)
+			expect(tile:GetAttribute("Tier")):toBeNil()
 		end)
+
+		t:it("tells the village about a Sultan once, when it sprouts", function()
+			local fx = makeFarmEnv()
+			fx.env.globals.task.spawn = function() end
+			fx.FarmService.start()
+			fx.player.CharacterAdded = fx.env.newSignal()
+			fx.playerData.fireLoaded(fx.player, fx.data)
+			fx.data.stats.harvests = 9
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
+			local entry = fx.data.tiles.t1
+			entry.fate = "sultan"
+			fx.FarmService.tick()
+			expect(#fx.notify.broadcasts):toBe(0)
+			fx.env:advance(math.ceil(entry.growSeconds / 3))
+			fx.FarmService.tick()
+			fx.FarmService.tick()
+			expect(#fx.notify.broadcasts):toBe(1)
+			fx.env:advance(entry.growSeconds)
+			fx.FarmService.tick()
+			expect(fx.plot.tiles[1]:GetAttribute("State")):toBe("ready")
+			expect(#fx.notify.broadcasts):toBe(1)
+		end)
+
+		t:it("harvests the tier that was shown, and leaves rare plants to the player's own hand", function()
+			local fx = makeFarmEnv()
+			fx.data.stats.harvests = 9
+			for index, fate in { "langka", "biasa" } do
+				fx.data.tiles["t" .. index] =
+					{ crop = "padi", plantedAt = 0, growSeconds = 1, quality = 1, fate = fate }
+			end
+			expect(#fx.FarmService.readyTiles(fx.player)):toBe(2)
+			expect(fx.FarmService.readyForHelp(fx.player)):toEqual({ 2 })
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, fx.GameConfig.autoQuality)
+			for _, rec in fx.harvested do
+				if rec.cropId then
+					expect(rec.options.tier):toBe("langka")
+				end
+			end
+		end)
+
+		t:it(
+			"plants by itself: the selected seed first, then the dearest one left, only in empty owned slots",
+			function()
+				local fx = makeFarmEnv()
+				fx.data.tilesOwned = 5
+				fx.data.items.seed_padi, fx.data.items.seed_cabai, fx.data.items.seed_jagung = 1, 1, 9
+				fx.data.tiles.t1 = { crop = "padi", plantedAt = 0, growSeconds = 1 }
+				expect(fx.FarmService.emptySlots(fx.data)):toBe(4)
+				expect(fx.FarmService.plantAuto(fx.player, 3)):toBe(3)
+				expect(fx.data.tiles.t2.crop):toBe("padi")
+				expect(fx.data.tiles.t3.crop):toBe("cabai")
+				expect(fx.data.tiles.t4.crop):toBe("jagung")
+				expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(1)
+				expect(fx.FarmService.plantAuto(fx.player, 99)):toBe(0)
+			end
+		)
 
 		t:it("harvestToStorage refuses when missing/invalid/not ready/full", function()
 			local fx = makeFarmEnv()

@@ -115,7 +115,7 @@ return function(t, Env, Fakes)
 				end,
 			})
 			env:mock("server/Farm/FarmService", {
-				readyTiles = function()
+				readyForHelp = function()
 					return table.clone(ready)
 				end,
 				harvestToStorage = function(_, index)

@@ -129,7 +129,7 @@ local function harvest(player: Player, data): number
 	end
 	local limit = affordable(data, tier, tier.harvestAuto)
 	local done = 0
-	for _, index in FarmService.readyTiles(player) do
+	for _, index in FarmService.readyForHelp(player) do
 		if done >= limit or StorageService.used(data) >= StorageService.capacity(player, data) then
 			break
 		end

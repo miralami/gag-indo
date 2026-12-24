@@ -157,7 +157,7 @@ function WorkerService.tick(player: Player): number
 	end
 
 	local harvested = 0
-	for _, index in FarmService.readyTiles(player) do
+	for _, index in FarmService.readyForHelp(player) do
 		if harvested >= affordable then
 			break
 		end

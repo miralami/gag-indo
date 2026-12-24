@@ -40,7 +40,7 @@ return function(t, Env, Fakes)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Net/RateLimit", rateLimit)
 			env:mock("server/Farm/FarmService", {
-				readyTiles = function()
+				readyForHelp = function()
 					return table.clone(ready)
 				end,
 				plantAuto = function(_, limit)

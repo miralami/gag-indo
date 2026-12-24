@@ -123,6 +123,24 @@ local function tileReadyAt(entry): number
 	return planted + grow
 end
 
+-- When a plant shows its tier. Before that only the server knows it.
+local function shownAt(entry): number
+	local readyAt = tileReadyAt(entry)
+	return readyAt - entry.growSeconds * (1 - GameConfig.fateShownAt)
+end
+
+-- The tier of a rare plant that may be seen now, else nil. The first promised harvests keep their own surprise.
+local function shownTier(player: Player, data, entry): string?
+	if
+		Tiers.isRare(entry.fate)
+		and os.time() >= shownAt(entry)
+		and not FirstSession.isProtectedHarvest(player, data)
+	then
+		return entry.fate
+	end
+	return nil
+end
+
 local function maxTilesFor(player: Player): number
 	if player:GetAttribute("Pass_ExtraPlot") then
 		return GameConfig.maxTilesWithPass
@@ -192,7 +210,23 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 		visual:SetAttribute("Look", signature)
 	end
 	local tier = Visuals.rarity[tierId or Tiers.default]
-	if tier and tier.effect ~= "none" then
+	-- One plant in seven is Super: those only glitter. A Highlight each would pass the engine's limit on a full server.
+	local twinkle = visual:FindFirstChild("SuperSparkles")
+	if tierId == "super" and not twinkle then
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Name = "SuperSparkles"
+		emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		emitter.Rate = 1.5
+		emitter.Lifetime = NumberRange.new(0.5, 0.9)
+		emitter.Speed = NumberRange.new(0.4, 0.9)
+		emitter.Size = NumberSequence.new(0.35)
+		emitter.SpreadAngle = Vector2.new(120, 120)
+		emitter.Color = ColorSequence.new(Color3.fromHex(Visuals.palette.malam))
+		emitter.Parent = visual
+	elseif tierId ~= "super" and twinkle then
+		twinkle:Destroy()
+	end
+	if tier and (tierId == "langka" or tierId == "sultan") then
 		local outline = visual:FindFirstChild("RarityOutline") :: Highlight?
 		if not outline then
 			outline = Instance.new("Highlight")
@@ -206,7 +240,7 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 		outline.FillColor = Color3.fromHex(hex)
 		outline.OutlineColor = Color3.fromHex(hex)
 		outline.OutlineTransparency = if tierId == "sultan" then 0 else 0.18
-		if tierId == "langka" or tierId == "sultan" then
+		do
 			local light = visual:FindFirstChild("RarityGlow") :: PointLight?
 			if not light then
 				light = Instance.new("PointLight")
@@ -216,11 +250,6 @@ local function setCropVisual(tile: BasePart, cropId: string?, ready: boolean, ho
 			light.Color = Color3.fromHex(hex)
 			light.Brightness = if tierId == "sultan" then 1.2 else 0.45
 			light.Range = if tierId == "sultan" then 9 else 5
-		else
-			local light = visual:FindFirstChild("RarityGlow")
-			if light then
-				light:Destroy()
-			end
 		end
 	else
 		for _, name in { "RarityOutline", "RarityGlow" } do
@@ -311,7 +340,8 @@ local function refreshTile(player: Player, data, plot, index: number)
 	end
 	local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
 	local entry = data.tiles[tileKey(index)]
-	local visualTier = entry and entry.tier
+	local visualTier = entry and shownTier(player, data, entry)
+	tile:SetAttribute("Tier", visualTier)
 	tile:SetAttribute("Price", nil)
 	TileSoil.stake(tile, forSale)
 	prompt.Enabled = true
@@ -353,7 +383,9 @@ local function refreshTile(player: Player, data, plot, index: number)
 	tile:SetAttribute("Hot", entry.hot == true)
 	setCropVisual(tile, entry.crop, ready, entry.hot == true, visualTier)
 	if growing[player] then
-		growing[player][index] = if ready then nil else readyAt
+		-- look again when it changes: first when it has sprouted and shows its tier, then when it is ripe
+		local sprouts = shownAt(entry)
+		growing[player][index] = if ready then nil elseif os.time() < sprouts then sprouts else readyAt
 	end
 end
 
@@ -395,11 +427,13 @@ end
 
 local function doPlant(player: Player, data, plot, index: number, cropId: string, quality: number, quiet: boolean?)
 	Inventory.takeSeed(data, cropId, 1)
+	local planted = roundQuality(math.clamp(quality + ToolService.plantBonus(data), 0, 1))
 	data.tiles[tileKey(index)] = {
 		crop = cropId,
 		plantedAt = os.time(),
 		growSeconds = FirstSession.getGrowSeconds(player, cropId, data),
-		quality = roundQuality(math.clamp(quality + ToolService.plantBonus(data), 0, 1)),
+		quality = planted,
+		fate = RarityService.roll(planted),
 		hot = false,
 		harvests = 0,
 		fertilised = false,
@@ -499,9 +533,10 @@ local function doHarvest(
 		weather = runtime.cuaca,
 		anomaly = runtime.anomali,
 	})
-	local tier = RarityService.roll(quality)
+	-- a plant from a save older than the secret tier is rolled now
+	local tier = if Tiers.exists(entry.fate) then entry.fate else RarityService.roll(plantedQuality)
+	tier = RarityService.lift(tier, harvestQuality)
 	tier = FirstSession.getHarvestTier(player, data, tier)
-	entry.tier = tier
 	Analytics.track(player, "harvest", 1, { entry.crop, tier, destination or "sack" })
 
 	if destination == "gudang" then
@@ -521,7 +556,8 @@ local function doHarvest(
 		entry.harvests = harvests
 		entry.plantedAt = os.time()
 		entry.growSeconds = ToolService.growSeconds(crop.regrowSeconds, crop.family, data)
-		entry.quality = roundQuality(harvestQuality)
+		entry.quality = roundQuality(math.clamp(harvestQuality, 0, 1))
+		entry.fate = RarityService.roll(entry.quality)
 		entry.hot = false
 		entry.fertilised = false
 		entry.certified = nil
@@ -895,6 +931,19 @@ function FarmService.readyTiles(player: Player): { number }
 	return ready
 end
 
+-- What a farm hand or a machine may take: a rare plant is left standing for the player's own hand.
+function FarmService.readyForHelp(player: Player): { number }
+	local data = PlayerData.get(player)
+	local out = {}
+	for _, index in FarmService.readyTiles(player) do
+		local entry = data.tiles[tileKey(index)]
+		if not (Mesin.enabled and Mesin.leaveRare and shownTier(player, data, entry)) then
+			table.insert(out, index)
+		end
+	end
+	return out
+end
+
 -- Harvest one ready tile straight into the gudang (buruh tani). No minigame, but the same
 -- rarity/trait/almanak rules; the caller already checked the gudang has room.
 function FarmService.harvestToStorage(player: Player, index: number, quiet: boolean?): boolean
@@ -985,6 +1034,15 @@ function FarmService.refresh(player: Player)
 	refreshAll(player)
 end
 
+-- A plant has just shown what it is. The best ones are news for the whole village: something to walk over and look at.
+local function announce(player: Player, cropId: string, tier: string?)
+	if tier == "sultan" then
+		Notify.broadcast("n_fate_sultan", player.DisplayName or player.Name, "@crop_" .. cropId)
+	elseif tier == "langka" then
+		Notify.send(player, "n_fate_langka", "@crop_" .. cropId)
+	end
+end
+
 -- One pass of the once-a-second loop: ripen due tiles, and catch a player who has just gone broke.
 function FarmService.tick()
 	local now = os.time()
@@ -995,6 +1053,10 @@ function FarmService.tick()
 			for index, readyAt in tiles do
 				if now >= readyAt then
 					refreshTile(player, data, plot, index)
+					local entry = data.tiles[tileKey(index)]
+					if entry and now < tileReadyAt(entry) then
+						announce(player, entry.crop, shownTier(player, data, entry))
+					end
 				end
 			end
 			checkSeedFloor(player)

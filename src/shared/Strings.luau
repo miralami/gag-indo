@@ -259,6 +259,14 @@ local S: { [string]: { id: string, en: string } } = {
 	-- notifications
 	n_planted = { id = "%s ditanam!", en = "%s planted!" },
 	n_harvested = { id = "Panen %s! Bawa ke Pasar.", en = "Harvested %s! Take it to the market." },
+	n_fate_langka = {
+		id = "%s Langka tumbuh di lahanmu! Panen sendiri, jangan sampai rusak.",
+		en = "A Rare %s is growing on your land! Harvest it yourself.",
+	},
+	n_fate_sultan = {
+		id = "Lahan %s bersinar: ada %s Sultan!",
+		en = "%s's land is glowing: a Sultan %s!",
+	},
 	n_rarity_reveal = { id = "%s %s! Langka banget, Juragan!", en = "%s %s! What a find, boss!" },
 	n_almanak_new = { id = "Almanak: %s %s baru!", en = "Almanak: new %s %s!" },
 	n_almanak_page = { id = "Halaman Almanak %s selesai! Hadiah: %s.", en = "Almanak page %s complete! Reward: %s." },

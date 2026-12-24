@@ -27,7 +27,7 @@ return function(t, Env, Fakes)
 		env:mock("server/Net/State", { touch = function() end })
 		env:mock("server/Analytics/Analytics", Fakes.analytics())
 		env:mock("server/Farm/FarmService", {
-			readyTiles = function()
+			readyForHelp = function()
 				return table.clone(farm.ready)
 			end,
 			harvestToStorage = function(_, index)

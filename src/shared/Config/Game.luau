@@ -85,6 +85,12 @@ Game.statePatchInterval = 0.25
 -- Rarity (v2 PLAN §3.2): minigame quality nudges the roll. Each point of quality above
 -- zero adds this much weight to the rare tiers (super and up); 1.0 roughly doubles them.
 Game.rarityQualityBoost = 1
+-- The tier is rolled at planting and kept secret until this share of the growing time has passed; from then on a rare
+-- plant shows what it is, to its owner and to anybody who walks by.
+Game.fateShownAt = 1 / 3
+-- A harvest by hand can lift a plant one tier: this chance at a perfect cut, none at the quality of Auto or a machine.
+Game.handLift = { biasa = 0.2, bagus = 0.15, super = 0.1, langka = 0.05 }
+Game.handLiftFull = 1.3 -- the harvest quality of a perfect minigame
 
 -- Harga Cabai Meroket (GDD §3.2): cabai sells x3 for a few minutes, on a loop.
 -- Short values keep it testable in Studio; raise them before publishing.

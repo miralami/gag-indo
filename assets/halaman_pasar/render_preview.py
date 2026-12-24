@@ -62,6 +62,19 @@ box(-500, 500, -500, 500, -1, -0.02, flat("rumput", (112, 158, 66)))
 for x0, x1, y0, y1 in B["slabs"]:
     box(x0, x1, y0, y1, -0.1, 0.1, flat("semen", (186, 184, 176)))
 box(66, 72, -10, 80, -0.1, 0.02, flat("gang", (176, 146, 104)))
+# the words the game writes, so the pictures show them
+letters = flat("huruf", (250, 250, 250))
+for q in B["boards"]:
+    if q["item"] == "truk_sayur":
+        x, y, _ = B["places"][q["item"]]
+        c = bpy.data.curves.new("tulisan", "FONT")
+        c.body, c.align_x, c.align_y, c.size = "DOA IBU", "CENTER", "CENTER", 1.1
+        c.offset = 0.02
+        c.materials.append(letters)
+        o = bpy.data.objects.new("tulisan", c)
+        o.location = (x + q["centre"][0], y - q["centre"][2], q["centre"][1] + 0.1)
+        o.rotation_euler = (math.radians(90 - q["tilt"]), 0, 0)
+        sc.collection.objects.link(o)
 skin, shirt = flat("kulit", (230, 180, 130)), flat("baju", (48, 92, 170))
 for x, y in ((2, -12), (25, -20), (-19, -13)):
     for dx in (-0.5, 0.5):

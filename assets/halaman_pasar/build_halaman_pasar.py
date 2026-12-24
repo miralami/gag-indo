@@ -42,8 +42,9 @@ def collide(item, x0, x1, y0, y1, z0, z1, name):
         "size": [round(x1 - x0, 2), round(z1 - z0, 2), round(y1 - y0, 2)]})
 
 
-def board(item, x, y, z, w, h):
-    BOARDS.append({"item": item, "centre": [round(x, 2), round(z, 2), round(-y, 2)], "size": [w, h], "facing": "+Z"})
+def board(item, x, y, z, w, h, tilt=0):
+    """`tilt`: degrees the face leans back, as a windshield does."""
+    BOARDS.append({"item": item, "centre": [round(x, 2), round(z, 2), round(-y, 2)], "size": [w, h], "facing": "+Z", "tilt": tilt})
 
 
 def zinc_roof(m, x0, x1, zw, ze, reach, posts, item):
@@ -132,10 +133,10 @@ def truk_sayur():
     m.box(-3.0, 3.0, -8.0, -3.3, 1.9, 4.6, YELLOW, skip="d")
     m.hexa([(-3.0, -7.7, 4.6), (3.0, -7.7, 4.6), (3.0, -3.3, 4.6), (-3.0, -3.3, 4.6),
             (-2.75, -6.7, 7.4), (2.75, -6.7, 7.4), (2.75, -3.4, 7.4), (-2.75, -3.4, 7.4)], YELLOW, skip="d")
-    m.poly([(-2.65, -7.62, 4.85), (2.65, -7.62, 4.85), (2.5, -6.88, 7.05), (-2.5, -6.88, 7.05)], TEAL)
+    m.poly([(-2.65, -7.62, 4.85), (2.65, -7.62, 4.85), (2.5, -6.88, 7.05), (-2.5, -6.88, 7.05)], BLACK)  # dark glass, for the white letters
     for s in (-1, 1):
         q = [(s * 3.0, -7.0, 4.85), (s * 3.0, -3.9, 4.85), (s * 2.82, -3.9, 6.95), (s * 2.82, -6.3, 6.95)]
-        m.poly(q if s > 0 else q[::-1], TEAL)
+        m.poly(q if s > 0 else q[::-1], BLACK)
         m.box(s * 3.02 - 0.03, s * 3.02 + 0.03, -5.0, -4.3, 4.0, 4.2, BLACK)
         m.box(s * 2.1 - 0.5, s * 2.1 + 0.5, -8.12, -8.0, 3.0, 3.8, CREAM, skip="b")
         m.box(s * 2.75 - 0.18, s * 2.75 + 0.18, -8.12, -8.0, 3.0, 3.8, ORANGE, skip="b")
@@ -144,10 +145,8 @@ def truk_sayur():
     m.box(-1.4, 1.4, -8.1, -8.0, 3.0, 3.8, BLACK, skip="b")
     m.box(-3.1, 3.1, -8.35, -7.95, 1.6, 2.3, WHITE)
     m.box(-0.9, 0.9, -8.42, -8.35, 1.75, 2.2, BLACK, skip="b")  # number plate, blank
-    # forehead board over the cab: blank, the game writes on it
-    m.box(-3.0, 3.0, -6.6, -6.3, 7.4, 8.9, BLUE)
-    m.box(-2.8, 2.8, -6.65, -6.6, 7.55, 8.75, WHITE, skip="b")
-    board(item, 0, -6.7, 8.15, 5.4, 1.1)
+    # the game writes on the upper half of the windshield, as a sticker there
+    board(item, 0, -7.18, 6.4, 4.4, 1.0, 18.6)
     # bed: floor, posts and painted planks
     m.box(-3.2, 3.2, -2.9, 7.4, 2.0, 2.4, WOOD)
     for s in (-1, 1):

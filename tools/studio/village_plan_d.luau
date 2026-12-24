@@ -1851,7 +1851,7 @@ return {
 				z = 83.6,
 				yaw = 0,
 				sign = "BONGKAR MUAT",
-				sign_at = { 0, 11.1, 11.85, 8.4, 1.3 },
+				sign_at = { 0, 11.1, 11.85, 8.4, 1.3, 0 },
 			},
 			{
 				name = "truk_sayur",
@@ -1859,7 +1859,7 @@ return {
 				z = 100.2,
 				yaw = 0,
 				sign = "DOA IBU",
-				sign_at = { 0, 8.15, 6.7, 5.4, 1.1 },
+				sign_at = { 0, 6.4, 7.18, 4.4, 1, 18.6 },
 			},
 			{
 				name = "parkir_pasar",
@@ -1867,7 +1867,7 @@ return {
 				z = 83.6,
 				yaw = 0,
 				sign = "PARKIR MOTOR",
-				sign_at = { 0, 8.7, 10.6, 8, 1.1 },
+				sign_at = { 0, 8.7, 10.6, 8, 1.1, 0 },
 			},
 			{
 				name = "bak_sampah",
@@ -1875,7 +1875,7 @@ return {
 				z = 89.1,
 				yaw = 0,
 				sign = "DILARANG BUANG SAMPAH",
-				sign_at = { 0, 3.73, -1.92, 6, 1.1 },
+				sign_at = { 0, 3.73, -1.92, 6, 1.1, 0 },
 			},
 			{
 				name = "gerobak_dorong",

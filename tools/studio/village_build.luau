@@ -916,7 +916,7 @@ function Builder.new(plan)
 		if not yard then
 			return "no yard in this plan"
 		end
-		local top = GROUND + 0.1
+		local top = GROUND + 0.4 -- the paving stones of the terrain come up through a lower slab
 		-- plants of an earlier plan that would stand on the cement or lean over it (a bamboo clump is 4 wide); the step "trees" follows the new plan by itself
 		local plants = map.Desa:FindFirstChild("Pohon")
 		for _, d in plants and plants:GetChildren() or {} do
@@ -943,7 +943,9 @@ function Builder.new(plan)
 			if m.sign ~= "" then
 				local c = m.sign_at
 				local cf = yawFrame(m.x, m.z, m.yaw, top) * CFrame.new(c[1], c[2], c[3])
-				signText(k, m.sign, cf, c[4], c[5], nil, Color3.fromRGB(45, 35, 28))
+				-- one that leans is the sticker on the truck's dark windshield: white letters
+				local ink = c[6] ~= 0 and Color3.new(1, 1, 1) or Color3.fromRGB(45, 35, 28)
+				signText(k, m.sign, cf * CFrame.Angles(-math.rad(c[6]), 0, 0), c[4], c[5], 0.05, ink)
 			end
 		end
 		for _, q in yard.motors do

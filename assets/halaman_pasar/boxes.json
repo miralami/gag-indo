@@ -271,20 +271,22 @@
     8.4,
     1.3
    ],
-   "facing": "+Z"
+   "facing": "+Z",
+   "tilt": 0
   },
   {
    "item": "truk_sayur",
    "centre": [
     0,
-    8.15,
-    6.7
+    6.4,
+    7.18
    ],
    "size": [
-    5.4,
-    1.1
+    4.4,
+    1.0
    ],
-   "facing": "+Z"
+   "facing": "+Z",
+   "tilt": 18.6
   },
   {
    "item": "parkir_pasar",
@@ -297,7 +299,8 @@
     8.0,
     1.1
    ],
-   "facing": "+Z"
+   "facing": "+Z",
+   "tilt": 0
   },
   {
    "item": "bak_sampah",
@@ -310,7 +313,8 @@
     6.0,
     1.1
    ],
-   "facing": "+Z"
+   "facing": "+Z",
+   "tilt": 0
   }
  ],
  "stats": {
@@ -323,11 +327,11 @@
    ]
   },
   "truk_sayur": {
-   "tris": 2818,
+   "tris": 2796,
    "size_xyz": [
     8.0,
     16.0,
-    8.9
+    7.4
    ]
   },
   "parkir_pasar": {

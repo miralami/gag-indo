@@ -159,7 +159,7 @@ def market_yard(plan):
     x0, z0 = m["x"], m["z"] + YARD_WALL  # the market looks north, so its back is on the south
     boards = {q["item"]: q for q in b["boards"]}
     return {"models": [{"name": n, "x": x0 + x, "z": z0 - y, "yaw": yaw, "sign": YARD_NAMES.get(n, ""),
-                        "sign_at": boards[n]["centre"] + boards[n]["size"] if n in boards else []}
+                        "sign_at": boards[n]["centre"] + boards[n]["size"] + [boards[n]["tilt"]] if n in boards else []}
                        for n, (x, y, yaw) in b["places"].items()],
             "motors": [{"x": x0 + x, "z": z0 - y, "yaw": yaw} for x, y, yaw in b["motors"]],
             "slabs": [[x0 + a, x0 + c, round(z0 - e, 2), round(z0 - d, 2)] for a, c, d, e in b["slabs"]],

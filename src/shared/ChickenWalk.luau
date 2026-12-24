@@ -3,7 +3,7 @@
 -- API, so it runs in Lune; World/Chickens (client) draws it. Yaw 0 looks along +Z, like the village-set models.
 
 export type Mode = "stand" | "peck" | "walk"
-export type Kind = { radius: number, speed: number, waddle: number }
+export type Kind = { radius: number, speed: number, waddle: number, stride: number }
 export type Bird = {
 	kind: Kind,
 	homeX: number,
@@ -17,26 +17,30 @@ export type Bird = {
 	targetZ: number,
 	stride: number, -- studs walked, drives the waddle
 	pecked: number, -- seconds into this peck
+	gait: number, -- 0 standing to 1 walking, so the legs come to rest instead of snapping
 }
-export type Pose = { lift: number, pitch: number, roll: number }
+-- swing: how far the right leg is ahead, in radians, the left as far behind; step: which leg is coming forward
+-- through the air, 1 right to -1 left
+export type Pose = { lift: number, pitch: number, roll: number, swing: number, step: number }
 
 local ChickenWalk = {}
 
 ChickenWalk.ENABLED = true
 
--- by model name; radius is how far from home it goes, in studs
+-- by model name; radius is how far from home it goes and stride the length of one step, in studs
 ChickenWalk.KINDS = {
-	ayam_jago = { radius = 8, speed = 2.6, waddle = 0.07 },
-	ayam_betina = { radius = 6, speed = 2.2, waddle = 0.08 },
+	ayam_jago = { radius = 8, speed = 2.6, waddle = 0.07, stride = 0.8 },
+	ayam_betina = { radius = 6, speed = 2.2, waddle = 0.08, stride = 0.55 },
 	-- one mesh with two chicks side by side: rolling it would lift one of them, so it only hops
-	anak_ayam = { radius = 2.5, speed = 3, waddle = 0 },
+	anak_ayam = { radius = 2.5, speed = 3, waddle = 0, stride = 0.3 },
 } :: { [string]: Kind }
 
 local TURN = 5 -- radians per second
 local FACING = 0.08 -- close enough to the heading to start walking
 local MIN_WALK = 1 -- a shorter walk looks like a twitch
 local TRIES = 6
-local STEP_LENGTH = 0.7
+local SWING = 0.6 -- how far a leg swings, in radians
+local SETTLE = 6 -- share of the gait gained or lost per second
 local PECK_TIME = 0.55 -- one dip of the head
 local PECK_PITCH = 0.6
 
@@ -62,6 +66,7 @@ function ChickenWalk.new(kind: Kind, x: number, z: number, yaw: number, random: 
 		targetZ = z,
 		stride = 0,
 		pecked = 0,
+		gait = 0,
 	}
 end
 
@@ -91,7 +96,9 @@ local function chooseTarget(bird: Bird, random: () -> number, clear: (number, nu
 end
 
 function ChickenWalk.step(bird: Bird, dt: number, random: () -> number, clear: (number, number) -> boolean)
-	if bird.mode ~= "walk" then
+	local walking = bird.mode == "walk"
+	bird.gait = math.clamp(bird.gait + (if walking then dt else -dt) * SETTLE, 0, 1)
+	if not walking then
 		-- chicks follow their hen: once she has moved off they do not finish their rest
 		local strayed = math.sqrt((bird.x - bird.homeX) ^ 2 + (bird.z - bird.homeZ) ^ 2)
 		if strayed > bird.kind.radius * 1.5 then
@@ -126,18 +133,24 @@ function ChickenWalk.step(bird: Bird, dt: number, random: () -> number, clear: (
 	end
 end
 
--- The body on top of the position: a hop and a waddle for walking, a dip for pecking. The mesh is one piece, so the
--- legs do not move on their own. Positive pitch puts the beak down.
+-- The body on top of the position. Positive pitch puts the beak down. `lift` is for a chicken in one piece, which can only
+-- hop; one with legs of its own (client World/ChickenBody) uses swing and step.
 function ChickenWalk.pose(bird: Bird): Pose
-	if bird.mode == "walk" then
-		local swing = math.sin(bird.stride / STEP_LENGTH * math.pi)
-		return { lift = math.abs(swing) * 0.08, pitch = 0, roll = swing * bird.kind.waddle }
-	elseif bird.mode == "peck" then
+	local phase = bird.stride / bird.kind.stride * math.pi
+	local swing = math.sin(phase) * bird.gait
+	local pitch = 0
+	if bird.mode == "peck" then
 		local dip = math.sin(bird.pecked % PECK_TIME / PECK_TIME * math.pi)
 		-- the pair of chicks is pitched less, for the same reason it does not roll
-		return { lift = 0, pitch = dip * (if bird.kind.waddle > 0 then PECK_PITCH else 0.2), roll = 0 }
+		pitch = dip * (if bird.kind.waddle > 0 then PECK_PITCH else 0.2)
 	end
-	return { lift = 0, pitch = 0, roll = 0 }
+	return {
+		lift = math.abs(swing) * 0.08,
+		pitch = pitch,
+		roll = swing * bird.kind.waddle,
+		swing = swing * SWING,
+		step = math.cos(phase) * bird.gait,
+	}
 end
 
 return ChickenWalk

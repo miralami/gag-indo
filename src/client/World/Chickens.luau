@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local ChickenWalk = require(Shared.ChickenWalk)
+local ChickenBody = require(script.Parent.ChickenBody)
 
 local Chickens = {}
 
@@ -18,6 +19,7 @@ local MAX_DT = 0.1
 
 type Chicken = {
 	model: Model,
+	body: ChickenBody.Body?, -- nil: the map's chicken in one piece
 	bird: ChickenWalk.Bird,
 	floor: number, -- pivot height now
 	nextFloor: number, -- and at the end of this walk
@@ -72,6 +74,7 @@ local function build(model: Model, kind: ChickenWalk.Kind): Chicken
 	local chicken: Chicken
 	chicken = {
 		model = model,
+		body = ChickenBody.new(model),
 		bird = ChickenWalk.new(kind, pivot.X, pivot.Z, math.atan2(front.X, front.Z), roll),
 		floor = pivot.Y,
 		nextFloor = pivot.Y,
@@ -86,11 +89,12 @@ end
 
 local function draw(chicken: Chicken)
 	local bird, pose = chicken.bird, ChickenWalk.pose(chicken.bird)
-	chicken.model:PivotTo(
-		CFrame.new(bird.x, chicken.floor + pose.lift, bird.z)
-			* CFrame.Angles(0, bird.yaw, 0)
-			* CFrame.Angles(pose.pitch, 0, pose.roll)
-	)
+	local stand = CFrame.new(bird.x, chicken.floor, bird.z) * CFrame.Angles(0, bird.yaw, 0)
+	if chicken.body then
+		ChickenBody.pose(chicken.body, stand, pose)
+	else
+		chicken.model:PivotTo(stand * CFrame.new(0, pose.lift, 0) * CFrame.Angles(pose.pitch, 0, pose.roll))
+	end
 end
 
 local function ignored(map: Instance, models: { Instance }): { Instance }

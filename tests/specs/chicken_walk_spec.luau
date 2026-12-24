@@ -1,6 +1,9 @@
 --!nocheck
 -- ChickenWalk: the yard chickens' walking and pecking.
 
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 return function(t, Env)
 	local expect = t.expect
 
@@ -79,6 +82,26 @@ return function(t, Env)
 				expect(pose.pitch >= 0 and (pose.pitch == 0 or bird.mode == "peck")):toBe(true)
 				expect(pose.lift >= 0):toBe(true)
 			end
+		end)
+
+		t:it("swings both legs while walking and rests them when it stops, without a jump", function()
+			local bird = Walk.new(Walk.KINDS.ayam_betina, 0, 0, 0, random)
+			local last, low, high = 0, 0, 0
+			for _ = 1, 60 * 60 do
+				Walk.step(bird, 1 / 60, random, yes)
+				local pose = Walk.pose(bird)
+				expect(math.abs(pose.swing - last) < 0.2):toBe(true)
+				last, low, high = pose.swing, math.min(low, pose.swing), math.max(high, pose.swing)
+				if bird.gait == 0 then
+					expect(pose.swing):toBe(0)
+				end
+			end
+			expect(low < -0.5 and high > 0.5):toBe(true)
+		end)
+
+		t:it("places the body and legs where the Blender build says", function()
+			local built = serde.decode("json", fs.readFile("assets/ayam_jalan/parts.json"))
+			expect(Env.new():require("shared/ChickenParts")):toEqual(built)
 		end)
 	end)
 end

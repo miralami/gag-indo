@@ -1,6 +1,7 @@
 --!nocheck
 -- Village builder (Edit-time tool): builds map v2 from the plan in tools/studio/village_plan.luau (data only,
--- designed by Sonnet, D25) or village_plan_d.luau (option D, 2026-12-24). Load both as ModuleScripts in the Edit DataModel: `Builder.new(plan)` returns
+-- designed by Sonnet, D25) or village_plan_d.luau (option D, 2026-12-24), with the land around it from
+-- village_horizon.luau (as VillageHorizonTool) and the rice from village_sawah.luau (as VillageSawahTool). Load them as ModuleScripts in the Edit DataModel: `Builder.new(plan)` returns
 -- `steps`; run them in the order of `Builder.order`. Every step can be rerun: generated content lives in
 -- JuraganMap.Desa and is rebuilt. The map before it is place version 669.
 --
@@ -11,6 +12,8 @@ local CollectionService = game:GetService("CollectionService")
 local T = workspace.Terrain
 local M = Enum.Material
 local GROUND = 0.5
+local Horizon = require(script.Parent:FindFirstChild("VillageHorizonTool"))
+local Sawah = require(script.Parent:FindFirstChild("VillageSawahTool"))
 
 local Builder = {}
 Builder.order = {
@@ -22,7 +25,9 @@ Builder.order = {
 	"houses",
 	"roads",
 	"sawah",
+	"air",
 	"street",
+	"halaman",
 	"trees",
 	"people",
 }
@@ -348,66 +353,10 @@ function Builder.new(plan)
 		return t * t * (3 - 2 * t)
 	end
 
-	local VOLCANOES = {
-		{ x = -300, z = -1080, h = 440, r = 640, crater = 34, seed = 3 },
-		{ x = 760, z = -980, h = 270, r = 520, crater = 24, seed = 11 },
-		{ x = -1080, z = -260, h = 210, r = 470, crater = 0, seed = 23 },
-	}
+	local outsideDistance, hillAt, riverLine, fields -- set below, once the land is known
 
-	local function volcanoAt(v, x, z)
-		local dx, dz = x - v.x, z - v.z
-		local r = math.sqrt(dx * dx + dz * dz)
-		local q = r / (v.r * (1 + 0.12 * math.noise(dx / 260, dz / 260, v.seed)))
-		if q >= 1 then
-			return 0
-		end
-		local h = v.h * (1 - q) ^ 1.95
-		local ang = math.atan2(dz, dx)
-		local g = math.noise(math.cos(ang) * 5.5, math.sin(ang) * 5.5, v.seed + r / 900)
-		h *= 1 + 0.42 * g * math.min(1, q * 4) * (1 - q)
-		if v.crater > 0 and r < v.crater then
-			h -= (1 - r / v.crater) * v.crater * 0.7
-		end
-		return math.max(0, h)
-	end
-
-	-- The river runs on past the village with its end directions, so the valley leaves the map cleanly.
-	local riverLine = table.clone(river.points)
-	do
-		local function extend(a, b)
-			local dx = a[1] - b[1]
-			return { a[1] + math.sign(dx) * 900, a[2] + (a[2] - b[2]) / math.max(1, math.abs(dx)) * 200 }
-		end
-		table.insert(riverLine, 1, extend(riverLine[1], riverLine[2]))
-		table.insert(riverLine, extend(riverLine[#riverLine], riverLine[#riverLine - 1]))
-	end
-
-	-- How far up a field a point is, 0 at its foot and 1 at its top. A slow bend keeps the bunds from being ruler straight.
-	local function climb(f, index, x, z)
-		local len = math.sqrt(f.rise[1] ^ 2 + f.rise[2] ^ 2)
-		local rx, rz = f.rise[1] / len, f.rise[2] / len
-		if not f._lo then
-			local lo, hi = math.huge, -math.huge
-			for _, p in f.points do
-				local d = p[1] * rx + p[2] * rz
-				lo, hi = math.min(lo, d), math.max(hi, d)
-			end
-			f._lo, f._hi = lo, hi
-		end
-		local bend = math.noise(x / 95, z / 95, 6.1 + index) * 16
-		return (x * rx + z * rz + bend - f._lo) / (f._hi - f._lo)
-	end
-
-	-- Height, field, band number and studs from the band's lip at a point, or nil outside every field.
 	local function terraceAt(x, z)
-		for index, f in plan.sawah do
-			if inside(f.points, x, z) then
-				local t = climb(f, index, x, z)
-				local band = math.clamp(math.floor(t * f.bands), 0, f.bands - 1)
-				return GROUND + band * f.step, index, band, (t * f.bands - band) * (f._hi - f._lo) / f.bands
-			end
-		end
-		return nil
+		return fields.terraceAt(x, z)
 	end
 
 	-- The ends of a terraced field lean down to the lawn as a grassy slope instead of a cliff.
@@ -416,17 +365,11 @@ function Builder.new(plan)
 		for index, f in plan.sawah do
 			local d = edgeDistance(f.points, x, z)
 			if d < 55 then
-				local t = math.clamp(climb(f, index, x, z), 0, 1)
+				local t = math.clamp(fields.climb(f, index, x, z), 0, 1)
 				best = math.max(best, math.max(0, t * f.bands - 0.7) * f.step * smooth(1 - d / 55))
 			end
 		end
 		return best
-	end
-
-	local function outsideDistance(x, z)
-		local ox = math.max(0, E.x0 - x, x - E.x1)
-		local oz = math.max(0, E.z0 - z, z - E.z1)
-		return math.sqrt(ox * ox + oz * oz)
 	end
 
 	-- The highest terrace near the village edge sets how high the hills start there, so no step shows.
@@ -440,29 +383,10 @@ function Builder.new(plan)
 		return best
 	end
 
-	local function hillAt(x, z)
-		local d = outsideDistance(x, z)
-		local ramp = smooth(d / 330)
-		local n = 0.5 + 0.5 * math.noise(x / 210, z / 210, 7.3)
-		local n2 = 0.5 + 0.5 * math.noise(x / 85, z / 85, 1.7)
-		local ridge = 1 - math.abs(math.noise(x / 330, z / 330, 4.4)) * 2
-		local amp = z > 0 and 74 or 96
-		local h = GROUND
-			+ shelfAt(x, z) * smooth(1 - d / 200)
-			+ ramp * (10 + amp * (0.62 * n * math.max(0, ridge) + 0.3 * n + 0.14 * n2))
-			+ math.min(1, d / 60) * 3 * n2
-		local top = 0
-		for _, v in VOLCANOES do
-			top = math.max(top, volcanoAt(v, x, z) * smooth(d / 90))
-		end
-		local k = 26
-		h = math.max(h, top) + math.max(0, k - math.abs(h - top)) ^ 2 / (4 * k) * math.min(1, top / 20)
-		local rim = math.max(math.abs(x) - 1180, z - 1010, -1500 - z)
-		if rim > 0 then
-			h -= rim * 1.1
-		end
-		return h
-	end
+	-- the hills, the volcanoes and the river outside the village
+	local land = Horizon.new(plan, shelfAt)
+	outsideDistance, hillAt, riverLine = land.outsideDistance, land.hillAt, land.riverLine
+	fields = Sawah.new(plan, riverLine)
 
 	local channels = plan.water.channels or {}
 	local pond = plan.water.pond
@@ -474,7 +398,7 @@ function Builder.new(plan)
 		if d > 0 then
 			h = hillAt(x, z)
 			local patch = math.noise(x / 60, z / 60, 9.1)
-			if h > 14 and patch > -0.15 then
+			if (h > 14 and patch > -0.15) or land.wood(x, z) > 0.4 then
 				mat = M.LeafyGrass
 			end
 			if h > 235 + patch * 60 then
@@ -544,13 +468,12 @@ function Builder.new(plan)
 				if d > 0 then
 					bank = RIVER_BED + math.max(0, rd - half * 0.55) * 0.55
 				end
-				if bank < h then
-					h = bank
-					if h < -0.5 then
-						mat = M.Sand
-					end
-					water = RIVER_LEVEL
+				-- outside the village the hills already slope down to the bed, so the water does not wait for a cut
+				h = math.min(h, bank)
+				if h < -0.5 then
+					mat = M.Sand
 				end
+				water = RIVER_LEVEL
 			end
 		end
 		for _, c in near.channels do
@@ -569,6 +492,15 @@ function Builder.new(plan)
 			h = math.min(h, GROUND - math.min(7, 1 + e * 1.1))
 			mat = M.Mud
 			water = GROUND - 1.6
+		end
+		-- the spring last: its pool is the head of the channels
+		if d < 60 then
+			local sh, material, level = land.springAt(x, z)
+			if sh and material == "Sand" then
+				h, mat, water = math.min(h, sh), M.Sand, level
+			elseif sh and sh > h then
+				h, mat, water = sh, M[material], level
+			end
 		end
 		return h, mat, water
 	end
@@ -1230,7 +1162,12 @@ function Builder.new(plan)
 				local p = cf * Vector3.new(x, 0, z)
 				return place(tpl(name), g, p.X, p.Z, h.yaw + (yaw or 0))
 			end
-			if i % 2 == 0 then
+			-- a pack of steps.halaman may take the shrub's corner
+			local corner, taken = cf * Vector3.new(-18, 0, 22.5), false
+			for _, y in plan.yards or {} do
+				taken = taken or (y.x - corner.X) ^ 2 + (y.z - corner.Z) ^ 2 < 9 ^ 2
+			end
+			if i % 2 == 0 and not taken then
 				put(i % 4 == 0 and "semak_a" or "semak_b", -18, 22.5, i * 70)
 			end
 			if i % 3 == 0 then
@@ -1265,96 +1202,96 @@ function Builder.new(plan)
 
 	-- 7. Rice: 12 x 12 patches along each terrace ----------------------------------------------------------
 
+	-- A model of assets/sawah, or `other` (which may be nil) while those are not installed yet.
+	local function fieldModel(name, other)
+		return ServerStorage.VillageSet:FindFirstChild(name) or (other and tpl(other))
+	end
+
 	function steps.sawah()
 		local k = desa("Sawah")
-		local n = 0
-		local STEP = 12
-		for index, f in plan.sawah do
-			local folder = child(k, f.name or ("Sawah_" .. index))
-			local r = rectOf(f.points, 0)
-			local yaw = math.deg(math.atan2(f.rise[1], f.rise[2]))
-			local reach = math.ceil(math.sqrt((r[2] - r[1]) ^ 2 + (r[4] - r[3]) ^ 2) / 2)
-			-- +Z of this frame climbs the field
-			local frame = yawFrame((r[1] + r[2]) / 2, (r[3] + r[4]) / 2, yaw)
-			local function fits(lx, lz, depth)
-				for _, o in { { 5.8, 0.48 }, { -5.8, 0.48 }, { 5.8, -0.48 }, { -5.8, -0.48 } } do
-					local c = frame * Vector3.new(lx + o[1], 0, lz + o[2] * depth)
-					local bank = river.width / 2 + 34 -- the river cuts its bank into a field that reaches it
-					if not inside(f.points, c.X, c.Z) or lineDistance(c.X, c.Z, riverLine) < bank then
-						return false
-					end
+		local count = {}
+		for n, q in fields.patches() do
+			local folder = child(k, q.field)
+			local m = place(fieldModel(Sawah.MODELS[q.age], "padi_petak"), folder, q.x, q.z, q.yaw, nil, q.y)
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Size *= Vector3.new(q.sx, 1, q.sz)
 				end
-				return true
 			end
-			for i = -math.ceil(reach / STEP), math.ceil(reach / STEP) do
-				local lx = i * STEP
-				-- walk uphill through this strip and fill every band from its lip to the next step
-				local band, start = nil, 0
-				for lz = -reach, reach + 1 do
-					local q = frame * Vector3.new(lx, 0, lz)
-					local _, field, b = terraceAt(q.X, q.Z)
-					local now = field == index and b or nil
-					if now ~= band then
-						if band then
-							local room = lz - start - 5
-							local rows = math.floor(room / STEP + 0.45)
-							local depth = rows > 0 and room / rows or 0
-							for row = 1, rows do
-								local cz = start + 4.6 + (row - 0.5) * depth
-								if fits(lx, cz, depth) then
-									local c = frame * Vector3.new(lx, 0, cz)
-									local m = place(
-										tpl("padi_petak"),
-										folder,
-										c.X,
-										c.Z,
-										yaw + 180 * ((i + row) % 2),
-										nil,
-										GROUND + band * f.step - 0.1
-									)
-									for _, d in m:GetDescendants() do
-										if d:IsA("BasePart") then
-											d.Size *= Vector3.new(1, 1, depth / STEP)
-										end
-									end
-									n += 1
-									if n % 60 == 0 then
-										task.wait()
-									end
-								end
-							end
-						end
-						band, start = now, lz
-					end
-				end
+			count[q.age] = (count[q.age] or 0) + 1
+			if n % 60 == 0 then
+				task.wait()
 			end
 		end
-		-- small level fields between the houses
-		for index, q in plan.rice or {} do
-			local folder = child(k, "Petak_" .. index)
-			local nx, nz = math.floor((q.w - 3) / STEP + 0.5), math.floor((q.d - 3) / STEP + 0.3)
-			local sx, sz = (q.w - 3) / nx, (q.d - 3) / nz
-			for ix = 1, nx do
-				for iz = 1, nz do
-					local c = yawFrame(q.x, q.z, q.yaw)
-						* Vector3.new((ix - 0.5 - nx / 2) * sx, 0, (iz - 0.5 - nz / 2) * sz)
-					local m =
-						place(tpl("padi_petak"), folder, c.X, c.Z, q.yaw + 180 * ((ix + iz) % 2), nil, GROUND - 0.1)
-					for _, d in m:GetDescendants() do
-						if d:IsA("BasePart") then
-							d.Size *= Vector3.new(sx / STEP, 1, sz / STEP)
-						end
-					end
-					n += 1
-				end
+		return `rice patches: muda {count.muda}, hijau {count.hijau}, kuning {count.kuning}`
+	end
+
+	-- Water things: the waterfall at the head of the channels, sluice gates, river stones, and what stands in the rice.
+	function steps.air()
+		local k = desa("Air")
+		local missing, n = {}, 0
+		local function put(name, x, z, yaw, y)
+			local src = fieldModel(name)
+			if src then
+				n += 1
+				return place(src, k, x, z, yaw, nil, y)
+			end
+			missing[name] = true
+			return nil
+		end
+		local w = plan.water.waterfall
+		local fall = w and put("air_terjun", w.x, w.z, w.yaw, GROUND)
+		if fall then
+			local spray = part(
+				k,
+				"Percik",
+				Vector3.new(8, 1, 3),
+				yawFrame(w.x, w.z, w.yaw, GROUND - 1) * CFrame.new(0, 0, 3),
+				M.SmoothPlastic,
+				Color3.new(1, 1, 1),
+				{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+			)
+			local mist = Instance.new("ParticleEmitter")
+			mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			mist.Rate, mist.Lifetime = 4, NumberRange.new(1.5, 2.2)
+			mist.Speed, mist.SpreadAngle = NumberRange.new(1.5, 2.5), Vector2.new(35, 35)
+			mist.Size = NumberSequence.new(2, 5)
+			mist.Transparency = NumberSequence.new(0.8, 1)
+			mist.Parent = spray
+		end
+		for _, g in plan.water.gates or {} do
+			put("pintu_air", g.x, g.z, g.yaw, GROUND)
+		end
+		for _, s in fields.stones() do
+			put(s.big and "batu_besar" or "batu_kecil", s.x, s.z, s.yaw, RIVER_LEVEL - 0.6)
+		end
+		for _, p in plan.field_props or {} do
+			local y = terraceAt(p.x, p.z) or GROUND
+			if p.kind == "saung" then
+				place(tpl("saung"), k, p.x, p.z, p.yaw, nil, y)
+			else
+				put(p.kind, p.x, p.z, p.yaw, y)
 			end
 		end
-		return "rice patches " .. n
+		local list = {}
+		for name in missing do
+			table.insert(list, name)
+		end
+		return "water things " .. n .. (#list > 0 and ", not installed: " .. table.concat(list, ", ") or "")
 	end
 
 	-- 8. Street furniture, water crossings and everything the plan lists by name ---------------------------
 
 	-- plan prop kind -> template, height (nil = own size)
+	-- Name and height of the model for a tree; the original while the other shapes are not installed yet.
+	local function treeShape(kind, roll, distance)
+		local name, h = Horizon.tree(kind, roll, distance)
+		if name ~= kind and not ServerStorage.VillageSet:FindFirstChild(name) then
+			return kind, Horizon.TREES[kind].shapes[1][2]
+		end
+		return name, h or 34
+	end
+
 	local PROPS = {
 		barrel = { "drum_biru" },
 		drum = { "drum_biru" },
@@ -1697,6 +1634,9 @@ function Builder.new(plan)
 				goal(k, p)
 			elseif p.kind == "proyek_rangka" then
 				abandonedFrame(k, yawFrame(p.x, p.z, p.yaw))
+			elseif p.kind == "kamboja" and not p.h then
+				local name, h = treeShape("pohon_kamboja", (p.x * 0.618) % 1, 0)
+				place(tpl(name), k, p.x, p.z, p.yaw or 0, h)
 			elseif def then
 				place(tpl(def[1]), k, p.x, p.z, p.yaw or 0, p.h or def[2])
 				if p.kind == "gerobak_bakso" then
@@ -1736,8 +1676,6 @@ function Builder.new(plan)
 	end
 
 	-- 9. Trees: the composed ones, then groves outside the village ----------------------------------------
-
-	local TREE = { kelapa = 30, beringin = 34, beringin_kecil = 22, mangga = 18, randu = 32, pisang2 = 13, bambu = 20 }
 
 	-- Is there anything at this spot a wild tree must not stand on?
 	local function blocked(x, z, r)
@@ -1798,6 +1736,16 @@ function Builder.new(plan)
 					return true
 				end
 			end
+			for _, y in plan.yards or {} do
+				if (x - y.x) ^ 2 + (z - y.z) ^ 2 < (6 + r) ^ 2 then
+					return true
+				end
+			end
+			-- the view of the waterfall from its footpath stays open
+			local fall = plan.water.waterfall
+			if fall and (x - fall.x) ^ 2 + (z - fall.z) ^ 2 < (36 + r) ^ 2 then
+				return true
+			end
 		end
 		for _, road in plan.roads do
 			if lineDistance(x, z, road.points, road.closed) < road.width / 2 + 6 + r then
@@ -1805,6 +1753,39 @@ function Builder.new(plan)
 			end
 		end
 		return lineDistance(x, z, riverLine) < river.width / 2 + 10 + r
+	end
+
+	-- 8b. Yards and roadsides: the packs of the plan (tools/studio/village_halaman.py says what goes where and why).
+	function steps.halaman()
+		local k = desa("Halaman")
+		local set, count, left = ServerStorage.VillageSet, {}, {}
+		for i, y in plan.yards or {} do
+			local cf = yawFrame(y.x, y.z, y.yaw)
+			for _, q in plan.packs[y.pack] do
+				local name, h = q.model, nil
+				if not set:FindFirstChild(name) then
+					name, h = q.fallback, q.h or (PROPS.jemuran[1] == q.fallback and PROPS.jemuran[2] or nil)
+				end
+				if name then
+					local p = cf * Vector3.new(q.x, 0, q.z)
+					place(tpl(name), k, p.X, p.Z, y.yaw + q.yaw, h)
+				else
+					left[q.model] = true
+				end
+			end
+			count[y.pack] = (count[y.pack] or 0) + 1
+			if i % 20 == 0 then
+				task.wait()
+			end
+		end
+		local out = {}
+		for name, n in count do
+			table.insert(out, name .. " " .. n)
+		end
+		for name in left do
+			table.insert(out, "not installed: " .. name)
+		end
+		return "yard packs: " .. table.concat(out, ", ")
 	end
 
 	function steps.trees()
@@ -1816,15 +1797,11 @@ function Builder.new(plan)
 			if kind == "beringin" and (t.h or 34) < 26 then
 				kind = "beringin_kecil"
 			end
-			place(
-				tpl(kind),
-				k,
-				t.x,
-				t.z,
-				i * 47,
-				(t.h and t.h * (kind == "pisang2" and 1.2 or 1)) or TREE[kind],
-				y - 0.25
-			)
+			-- a height in the plan is for the first shape; the others keep their own proportion to it
+			local name, h = treeShape(kind, (i * 0.618) % 1, 0)
+			local first = Horizon.TREES[kind]
+			local grow = t.h and t.h * (kind == "pisang2" and 1.2 or 1) / (first and first.shapes[1][2] or h) or 1
+			place(tpl(name), k, t.x, t.z, i * 47, h * grow, y - 0.25)
 		end
 		local cells, count = {}, {}
 		local function near(x, z, r)
@@ -1845,26 +1822,27 @@ function Builder.new(plan)
 			if not y or ny < 0.72 or y < -1 then
 				return false
 			end
-			place(tpl(kind), k, x, z, rng:NextNumber(0, 360), TREE[kind] * rng:NextNumber(0.85, 1.2), y - 0.5)
+			local name, h = treeShape(kind, rng:NextNumber(), outsideDistance(x, z))
+			place(tpl(name), k, x, z, rng:NextNumber(0, 360), h * rng:NextNumber(0.85, 1.2), y - 0.5)
 			local key = math.floor(x / 20) .. "," .. math.floor(z / 20)
 			cells[key] = cells[key] or {}
 			table.insert(cells[key], { x, z })
-			count[kind] = (count[kind] or 0) + 1
+			count[name] = (count[name] or 0) + 1
 			total += 1
 			if total % 25 == 0 then
 				task.wait()
 			end
 			return true
 		end
-		-- the belt round the village: dense where the noise is high
+		-- the woods round the village: standing together on the near hills, with open grass between
 		local tries = 0
-		while total < 380 and tries < 12000 do
+		while total < Horizon.WOODS.trees and tries < 20000 do
 			tries += 1
 			local x, z = rng:NextNumber(E.x0 - 260, E.x1 + 260), rng:NextNumber(E.z0 - 300, E.z1 + 240)
 			if
 				outsideDistance(x, z) > 4
-				and math.noise(x / 90, z / 90, 5.5) > -0.12
-				and not near(x, z, 16)
+				and math.noise(x / 90, z / 90, 5.5) > 0.1
+				and not near(x, z, Horizon.WOODS.spacing)
 				and not blocked(x, z, 4)
 			then
 				local roll = rng:NextNumber()
@@ -1878,10 +1856,10 @@ function Builder.new(plan)
 		-- leftover lawns inside: a coconut or mango with a banana or a bush at its foot
 		tries = 0
 		local clumps = 0
-		while clumps < 60 and tries < 9000 do
+		while clumps < Horizon.WOODS.lawns and tries < 9000 do
 			tries += 1
 			local x, z = rng:NextNumber(E.x0, E.x1), rng:NextNumber(E.z0, E.z1)
-			if not near(x, z, 28) and not blocked(x, z, 6) then
+			if not near(x, z, Horizon.WOODS.lawnSpacing) and not blocked(x, z, 6) then
 				if add(rng:NextNumber() < 0.6 and "kelapa" or "mangga", x, z) then
 					clumps += 1
 					for _ = 1, rng:NextInteger(0, 2) do
@@ -1894,11 +1872,22 @@ function Builder.new(plan)
 				end
 			end
 		end
-		-- grass and wildflowers in loose patches, so a lawn is not one flat colour
+		-- grass and wildflowers: in groups where the plan puts them, at walls, trunks and verges, the open lawn bare
 		tries = 0
 		local tufts = 0
+		for _, q in plan.grass or {} do
+			local y = surface(q.x, q.z)
+			if y and y > 0 then
+				place(tpl(q.model), k, q.x, q.z, q.yaw, nil, y - 0.1):ScaleTo(q.scale)
+				tufts += 1
+				if tufts % 40 == 0 then
+					task.wait()
+				end
+			end
+		end
+		-- an older plan has none: loose patches all over
 		local lawn = plan.plot and 470 or 310
-		while tufts < 640 * lawn / 310 and tries < 14000 do
+		while not plan.grass and tufts < 640 * lawn / 310 and tries < 14000 do
 			tries += 1
 			local x, z = rng:NextNumber(-lawn, lawn), rng:NextNumber(-300, 310)
 			if math.noise(x / 26, z / 26, 8.8) > 0.02 and not blocked(x, z, -2) then

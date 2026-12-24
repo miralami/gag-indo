@@ -49,10 +49,25 @@ This is the only record of project state: replace lines, do not append history. 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
 1. **Map "option D", next stages (wait for the owner's go):** more houses, the named places per corner, riding the angkot. Their ground is
-   kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,install}.luau` to
-   `src/server/World/Village{Plan,Build,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
+   kept free (`keep` in the plan). To rebuild: copy `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to
+   `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the steps in Edit (all but `park`), read `steps.check()`, remove the copies.
    `UNVERIFIED`: phone fps, phone size, a motorbike ride from plot 7 (its gate faces away from the market), a raid at a far plot.
    Weakest look: crops and trees, which are Ragun's issues on the board.
+   **New horizon (#30, Ragun), `LUNE-ONLY`:** `village_horizon.luau` adds two rows of wooded hills in front of the untouched volcanoes and
+   bends the river behind them, so no player spot looks out over the end of the terrain. The dev place still has the old land: rerun the steps
+   `terrain`, `sawah` and `trees`. `UNVERIFIED`: looks in Studio, triangles and fps on a phone.
+   **Trees (#30, PR 2), `LUNE-ONLY`:** new shapes, light far versions and new shrubs in `assets/pohon_variasi/` and `assets/alam_desa/`; fewer trees,
+   further apart. `BLOCKED` on the upload (key and account of @miralami). Then `Install.more("ImportAlam", ...)`, `Install.trees(...)` with the
+   tables of `glb_centres.py`, and the steps `street` and `trees`. Until then the builder uses the old shapes.
+   **Rice and water (#30, PR 3), `LUNE-ONLY`:** rice of three ages in beds, a waterfall on a new knoll at the head of the channels (end of
+   `gang_air_terjun`), four sluice gates, river stones, a rest hut and scarecrows, a second footbridge. Same upload block (`assets/sawah/`,
+   `Install.sawah`). Steps to rerun: `terrain`, `sawah`, `air`, `street`, `trees`. Before the upload `air` skips the missing models.
+   **Yards and roadsides (#30, PR 4), `LUNE-ONLY`:** 123 packs from `tools/studio/village_halaman.py`, vegetables and pots only in house yards, the loose roadside fences and water jars removed, wild grass in groups at walls, trunks and verges instead of all over the lawns; no main roadside is empty for more than 20 studs
+   but beside the gapura. Same upload block (`assets/halaman/`, `Install.yards`). New step `halaman`, before `trees`; rerun `houses` too.
+   **Round leaves (#30), `LUNE-ONLY`:** `assets/pohon_variasi/daun.py` gives every tree, shrub and yard plant broad round leaves with soft shading;
+   `pohon_variasi` now also replaces the first trees of the village set. Crops on the plots are unchanged. `tanaman()` swaps the plants in place.
+   **Installing #30 by hand, without a Rojo sync:** `python tools/studio/alam_desa_tool.py` packs one `.rbxm`; its `cek()`, `rapikan()` and `bangun()`
+   (`tools/studio/village_alam.luau`) turn the four piled imports into templates and rebuild. Finding the piles is `LUNE-ONLY`, the rest `UNVERIFIED` in Studio.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,

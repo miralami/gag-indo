@@ -1,0 +1,67 @@
+{
+ "frame": "x right, y up, z toward the front; studs from each model origin",
+ "colliders": {
+  "jemuran_baju": [
+   {
+    "name": "stand",
+    "centre": [
+     -4.6,
+     3.2,
+     0
+    ],
+    "size": [
+     0.5,
+     6.4,
+     1.6
+    ]
+   },
+   {
+    "name": "stand",
+    "centre": [
+     4.6,
+     3.2,
+     0
+    ],
+    "size": [
+     0.5,
+     6.4,
+     1.6
+    ]
+   }
+  ]
+ },
+ "stats": {
+  "jemuran_baju": {
+   "tris": 88,
+   "size_xyz": [
+    10.8,
+    2.7,
+    6.5
+   ]
+  },
+  "pot_kaleng": {
+   "tris": 525,
+   "size_xyz": [
+    6.7,
+    2.4,
+    3.5
+   ]
+  },
+  "kebun_kecil": {
+   "tris": 2048,
+   "size_xyz": [
+    10.6,
+    6.6,
+    5.0
+   ]
+  },
+  "rumput_liar": {
+   "tris": 306,
+   "size_xyz": [
+    5.5,
+    2.3,
+    2.7
+   ]
+  }
+ }
+}

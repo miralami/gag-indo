@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-24 · suite 2,248 passing · selene 0/0/0
+**Updated:** 2026-12-24 · suite 2,259 passing · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -30,6 +30,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
   Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
   Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
+- **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
+  benches, stools, bus shelters, porches, and cross-legged on lesehan. A raid makes you stand up. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kentongan-duduk/`.
+  `UNVERIFIED`: the knock by ear, a real phone, two players. Places and off switches: `src/shared/Kentongan.luau`, `src/shared/Duduk.luau`.
 - **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
   `Config/Jemuran`. Save schema v4.
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are

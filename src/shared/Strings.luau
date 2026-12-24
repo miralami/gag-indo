@@ -177,6 +177,11 @@ local S: { [string]: { id: string, en: string } } = {
 	n_motor_ride = { id = "Gas! Lompat buat turun.", en = "Go! Jump to get off." },
 	prompt_becak = { id = "Becak", en = "Becak" },
 	prompt_becak_sit = { id = "Duduk", en = "Sit" },
+	prompt_kursi = { id = "Kursi", en = "Seat" },
+	prompt_lesehan = { id = "Lesehan", en = "Floor seat" },
+	prompt_kentongan = { id = "Kentongan", en = "Kentongan" },
+	prompt_kentongan_hit = { id = "Pukul", en = "Hit" },
+	n_duduk = { id = "Santai dulu. Lompat buat berdiri.", en = "Take it easy. Jump to stand up." },
 	-- drying floor (Config/Jemuran), beyond MVP
 	trait_jemuran = { id = "Kering jemur", en = "Sun-dried" },
 	prompt_jemuran = { id = "Jemuran", en = "Drying floor" },

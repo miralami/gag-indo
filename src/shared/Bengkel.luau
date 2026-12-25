@@ -23,8 +23,8 @@ Bengkel.ENABLED = true
 Bengkel.NAME = "UBENGKEL"
 Bengkel.MODEL = "Ubengkel"
 
--- "Bengkel motor" in tools/studio/village_denah.py; the plan keeps this ground free. The front faces the west garden road.
-Bengkel.SPOT = { x = -300, z = -105, yaw = -70.19 }
+-- On the ring road, south of the polsek, front to the asphalt. The kampung has Shared/BengkelJadul.
+Bengkel.SPOT = { x = 109.8, z = -112, yaw = 94 }
 Bengkel.WIDTH, Bengkel.DEPTH = 28, 22
 Bengkel.MAX_SLOPE = 3 -- ground rising more than this under the floor means the map is not the one planned for
 

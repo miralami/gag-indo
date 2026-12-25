@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 2,658 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 2,663 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -48,9 +48,10 @@ This is the only record of project state: replace lines, do not append history. 
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
 - **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
   chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
-- **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
-  Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
-  Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
+- **Two motorbike workshops (Willy, 2026-12-25, beyond MVP):** UBENGKEL moved to the ring road, south of the polsek (109.8, -112); its old ground in the kampung (-300, -105) has
+  a shed of second-hand tin under a blue tarpaulin. Both are scenery, built from parts when Play starts. `LUNE-ONLY` for both places and the shed (looks checked in Blender,
+  `assets/bengkel/preview/`); UBENGKEL itself was `SEEN-IN-STUDIO` on its old spot. Parts, places and off switches: `src/shared/Bengkel.luau`, `BengkelJadul.luau`.
+  The village plan does not reserve the new spot yet: keep it free.
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
   After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in

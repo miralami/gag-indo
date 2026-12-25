@@ -1,9 +1,9 @@
-"""Preview of UBENGKEL from its Luau data (src/shared/Bengkel.luau), without Studio.
+"""Preview of a workshop from its Luau data (src/shared/Bengkel.luau or BengkelJadul.luau), without Studio.
 
-    lune run assets/bengkel/dump_parts.luau parts.json
+    lune run assets/bengkel/dump_parts.luau parts.json BengkelJadul
     blender --background --factory-startup --python assets/bengkel/render_preview.py -- parts.json
 
-Writes preview/<shot>.jpg with a 5.3-stud figure and a grey box where the bike goes. Colours only, no Roblox materials.
+Writes preview/[jadul_]<shot>.jpg with a 5.3-stud figure and a grey box where the bike goes. Colours only, no Roblox materials.
 """
 
 import json
@@ -105,6 +105,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scene.collection.objects.link(cam)
 scene.camera = cam
 scene.render.resolution_x, scene.render.resolution_y = 1100, 800
+PREFIX = "jadul_" if DATA["name"] == "BengkelJadul" else ""
 # name: camera and target in Roblox axes, lens
 SHOTS = {
     "depan": ((30, 22, 48), (0, 7.5, 1), 40),
@@ -115,5 +116,5 @@ for name, (pos, target, lens) in SHOTS.items():
     cam.data.lens = lens
     cam.location = TO_BLENDER @ Vector(pos)
     cam.rotation_euler = (TO_BLENDER @ Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    scene.render.filepath = os.path.join(HERE, "preview", name + ".jpg")
+    scene.render.filepath = os.path.join(HERE, "preview", PREFIX + name + ".jpg")
     bpy.ops.render.render(write_still=True)

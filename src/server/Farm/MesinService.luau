@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local GameConfig = require(Shared.Config.Game)
+local Garasi = require(Shared.Config.Garasi)
 local Mesin = require(Shared.Config.Mesin)
 local Produce = require(Shared.Produce)
 local Remotes = require(Shared.Remotes)
@@ -73,6 +74,10 @@ function MesinService.buy(player: Player, lineId: any): boolean
 	end
 	if not EconomyService.hasRank(data, tier.rank) then
 		Notify.send(player, "n_rank_locked", "@rank_" .. tier.rank)
+		return false
+	end
+	if tier.vehicle and Garasi.enabled and not Garasi.own(data, tier.vehicle) then
+		Notify.send(player, "n_mesin_need_vehicle", "@garasi_" .. tier.vehicle)
 		return false
 	end
 	if not EconomyService.trySpend(player, tier.cost, { sku = "mesin_" .. tier.id }) then

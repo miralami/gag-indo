@@ -48,9 +48,14 @@ This is the only record of project state: replace lines, do not append history. 
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
 - **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
   chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
-- **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
-  Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
-  Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
+- **UBENGKEL and own vehicles (2026-12-25, beyond MVP, #24):** a new textured workshop on the west garden road (`assets/bengkel`, `tools/studio/bengkel_build.luau`). A
+  player buys a motorbike (petani) or a pickup (juragan) there, and engine, tyres, baskets or stake bed, paint and a loud exhaust that raises Sus; the vehicle goes on the
+  lift for 5 seconds. It waits outside the gate of the farm (prompt "Garasi"), is loaded from the gudang or the sack, driven to the bay behind the Pasar and sold there by the load:
+  market price plus 3 to 15%. The machine tier "pikap" is now a hired driver (Rp 40,000) and needs the player's own pickup; save v9 gives one to whoever had him. `SEEN-IN-STUDIO`,
+  `docs/v2/evidence/2026-12-25-bengkel-garasi/`. `Config/Garasi` (off switch, prices), `Vehicle/GarasiService`, `GarasiVisual`, `World/BengkelService`. `UNVERIFIED`: a full
+  drive by hand from farm to dock, two players in the workshop, a real phone. The village's own bikes stay free and carry nothing.
+- **Prices weighed against the farm (2026-12-25):** `lune run tools/economy/harga.luau` (stalls, fish, food per rank) and `sim_tycoon.luau`, which now counts the trips to the
+  market. Fish and food prices, and what daily buyers take and pay, follow the rank (`Lapak.rank`, `Makanan.rank`). Sultan comes at about minute 221 (was 245).
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
   After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
@@ -92,7 +97,7 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
 0. **The lobby (#39):** tidying, food and fishing are built. Next: the owner plays it and judges the size 0.85; then the other games (greased pole, sack race).
-0. **The Pasar (#13), next:** its prices are guesses and need a playtest (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
+0. **The Pasar (#13), next:** its prices are computed, not played: a playtest is next (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
@@ -128,7 +133,10 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 ## Waiting on the designer
 
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
-- **Pasar and food defaults:** +40% for the daily order, bonuses of 2 to 40%, fish from Rp 8 to 650, night market from 18:00. All in config.
+- **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
+  from 18:00. All in config.
+- **Vehicles (2026-12-25):** motorbike Rp 5,000 for 60 goods, pickup Rp 75,000 for 250; parts Rp 2,500 to 300,000; the dock pays +3 to +15%. Say so if a price or a joke on the pickup
+  ("RESTU IBU", "JANGAN DIKLAKSON, LAGI MIKIR CICILAN") should change.
 - **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed
   places. The land behind the yard costs Rp 200,000 and 1,500,000 now (was 40,000 and 150,000). The guard is called Hansip Bejo; the truck says "DOA IBU".
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a

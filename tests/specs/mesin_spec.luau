@@ -39,7 +39,7 @@ return function(t, Env, Fakes)
 				local tiers = Mesin.list[lineId].tiers
 				for index = 2, #tiers do
 					for key in tiers[index - 1] do
-						if key ~= "run" then
+						if key ~= "run" and key ~= "vehicle" then
 							expect(tiers[index][key] ~= nil):toBe(true)
 						end
 					end

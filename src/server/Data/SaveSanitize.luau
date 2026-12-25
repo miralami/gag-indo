@@ -25,6 +25,7 @@ local NESTED = {
 	pesanan = true,
 	lapak = true,
 	mancing = true,
+	garasi = true,
 	debt = true,
 	shop = true,
 	tutorial = true,

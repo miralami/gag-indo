@@ -802,6 +802,9 @@ local function buildDevice(ctx: any)
 			local subtitleColor: Color3? = nil
 			if nextTier and not hasRank(nextTier.rank) then
 				action = { kind = "locked", text = t("rank_" .. nextTier.rank) }
+			elseif nextTier and nextTier.vehicle and not player:GetAttribute("Punya_" .. nextTier.vehicle) then
+				subtitle = t("kit_mesin_vehicle", "@garasi_" .. nextTier.vehicle)
+				action = { kind = "locked", text = "UBENGKEL" }
 			elseif nextTier then
 				local short = nextTier.cost - cash()
 				if short > 0 then

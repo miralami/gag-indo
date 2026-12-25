@@ -127,6 +127,7 @@ function Tiles.mount(_lang: string)
 		WarungPrompt = { objectKey = "prompt_warung", actionKey = "prompt_warung_chat" },
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
 		BecakPrompt = { objectKey = "prompt_becak", actionKey = "prompt_motor_ride" },
+		PikapPrompt = { objectKey = "garasi_pikap", actionKey = "prompt_motor_ride" },
 		JemuranPrompt = { objectKey = "prompt_jemuran", actionKey = "prompt_jemuran_empty" },
 		LahanPrompt = { objectKey = "prompt_lahan", actionKey = "prompt_lahan_buy" },
 		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },

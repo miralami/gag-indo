@@ -12,6 +12,7 @@
 --   v6  a tile became one plant: tilesOwned counts slots (D31).
 --   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board, a farm hand per job.
 --   v8  the stalls of the Pasar and the pond: lapak = what was sold to whom today, mancing = what was ever caught.
+--   v9  garasi = own vehicles with their parts and the load; whoever had hired the pickup driver now owns that pickup.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -23,7 +24,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 8
+local CURRENT_VERSION = 9
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -78,6 +79,8 @@ local TEMPLATE = {
 	lapak = { day = 0, sold = {} },
 	-- Fishing (Config/Mancing): how often each thing was caught. The fish themselves are items.
 	mancing = { caught = {} },
+	-- Garage (Config/Garasi): owned vehicles by id, the one in use, and the produce stacks on it.
+	garasi = { punya = {}, pakai = "", muatan = {} },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -315,6 +318,17 @@ local function migrate(data)
 			data.mancing = { caught = {} }
 		end
 		data.version = 8
+	end
+	if data.version < 9 then
+		if type(data.garasi) ~= "table" then
+			data.garasi = { punya = {}, pakai = "", muatan = {} }
+		end
+		local owned = if type(data.mesin) == "table" then data.mesin.owned else nil
+		if type(owned) == "table" and (owned.angkut == "pikap" or owned.angkut == "truk") then
+			data.garasi.punya = { pikap = { mesin = 0, ban = 0, bak = 0, knalpot = false, cat = "merah" } }
+			data.garasi.pakai = "pikap"
+		end
+		data.version = 9
 	end
 end
 

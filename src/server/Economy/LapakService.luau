@@ -30,14 +30,26 @@ local ShopService = require(script.Parent.ShopService)
 
 local LapakService = {}
 
-type Text = { key: string, args: { any }? }
-type Row = { id: string, icon: string?, title: Text, sub: Text?, button: Text?, enabled: boolean }
-type View = { id: string, title: Text, talk: Text, rows: { Row }, page: string? }
+export type Text = { key: string, args: { any }? }
+export type Row = { id: string, icon: string?, title: Text, sub: Text?, button: Text?, enabled: boolean }
+export type View = { id: string, title: Text, talk: Text, rows: { Row }, page: string? }
 
 local COUNTER = 0.7 -- a seller stands on something, or the goods hide them
 local WHISPERS = { "bisik_1", "bisik_2", "bisik_3", "bisik_4" }
 
 local positions: { [string]: Vector3 } = {}
+
+-- Panels of other services that work the same way: a counter, a dock, a player's own vehicle (Vehicle/GarasiService).
+export type Panel = {
+	position: (Player) -> Vector3?, -- nil: not here for this player
+	view: (Player, any) -> (Text, Text, { Row }), -- title, talk, rows
+	act: (Player, any, string) -> (),
+}
+local panels: { [string]: Panel } = {}
+
+function LapakService.register(id: string, panel: Panel)
+	panels[id] = panel
+end
 
 function LapakService.place(id: string, position: Vector3)
 	positions[id] = position
@@ -94,7 +106,12 @@ function LapakService.amount(data: any, id: string, cropId: string): number
 	local tiles = if type(data.tilesOwned) == "number" then data.tilesOwned else 0
 	local rule = Lapak.daily
 	local count = math.floor(tiles / 2 * rule.workSeconds / Crops.list[cropId].growSeconds + 0.5)
-	return math.clamp(count, rule.min, rule.max) * (if Lapak.list[id].hours then Lapak.borong.scale else 1)
+	local scale = (if Lapak.list[id].hours then Lapak.borong.scale else 1) * Lapak.byRank("jumlah", data.rank)
+	return math.floor(math.clamp(count, rule.min, rule.max) * scale)
+end
+
+local function goodCount(data: any): number
+	return Lapak.pilih.count * Lapak.byRank("pilih", data.rank)
 end
 
 local function good(stack: any): boolean
@@ -126,8 +143,8 @@ function LapakService.guardFee(data: any): number
 	return math.clamp(math.floor(cash * Lapak.aman.share), Lapak.aman.min, Lapak.aman.max)
 end
 
-local function fishPay(stall: any): number
-	return if stall.rare then Lapak.ikan.rarePay else Lapak.ikan.pay
+local function fishPay(stall: any, data: any): number
+	return (if stall.rare then Lapak.ikan.rarePay else Lapak.ikan.pay) * Lapak.byRank("ikan", data.rank)
 end
 
 -- Panels -------------------------------------------------------------------------------------------------------------
@@ -152,15 +169,15 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 	local talk: Text = { key = "lapak_talk_" .. stall.kind }
 	if stall.kind == "makan" then
 		for _, foodId in stall.menu or {} do
-			local food = Makanan.list[foodId]
+			local food, price = Makanan.list[foodId], Makanan.price(foodId, data.rank)
 			table.insert(rows, {
 				id = foodId,
 				title = { key = "food_" .. foodId },
 				sub = if food.fish and not MakanService.fishFor(data)
 					then { key = "lapak_need_fish" }
 					else bonusText(foodId),
-				button = { key = "lapak_price", args = { food.price } },
-				enabled = data.cash >= food.price and (not food.fish or MakanService.fishFor(data) ~= nil),
+				button = { key = "lapak_price", args = { price } },
+				enabled = data.cash >= price and (not food.fish or MakanService.fishFor(data) ~= nil),
 			})
 		end
 	elseif stall.kind == "beli" then
@@ -168,7 +185,7 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 		if not cropId then
 			return rows, { key = "lapak_talk_none" }
 		end
-		local pay = if stall.hours then Lapak.borong.pay else Lapak.daily.pay
+		local pay = Lapak.buyerPay(stall, data.rank)
 		local limit = LapakService.amount(data, id, cropId)
 		local left = math.max(0, limit - done(data, day, id))
 		local have = EconomyService.countMatching(player, function(stack)
@@ -186,7 +203,7 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 			enabled = left > 0 and have > 0,
 		})
 	elseif stall.kind == "pilih" then
-		local left = math.max(0, Lapak.pilih.count - done(data, day, id))
+		local left = math.max(0, goodCount(data) - done(data, day, id))
 		local have = EconomyService.countMatching(player, good)
 		if left <= 0 then
 			talk = { key = "lapak_talk_full" }
@@ -204,7 +221,7 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 			local fish = Mancing.list[fishId]
 			local have = Inventory.get(data, Mancing.itemId(fishId))
 			if not fish.junk and have > 0 and (fish.rare or not stall.rare) then
-				local price = math.floor(fish.price * fishPay(stall))
+				local price = math.floor(fish.price * fishPay(stall, data))
 				total += price * have
 				kinds += 1
 				table.insert(rows, {
@@ -293,7 +310,40 @@ local function allowed(player: Player, id: any): boolean
 	return true
 end
 
+local function panelPosition(player: Player, id: string): Vector3?
+	local position = panels[id].position(player)
+	if not position or RaidService.isBusy(player) then
+		return nil
+	end
+	if not EconomyService.near(player, position, Lapak.reach) then
+		Notify.send(player, "n_too_far")
+		return nil
+	end
+	return position
+end
+
+local function showPanel(player: Player, id: string): boolean
+	local position, data = panelPosition(player, id), PlayerData.get(player)
+	if not position or not data then
+		return false
+	end
+	local title, talk, rows = panels[id].view(player, data)
+	Remotes.Lapak_Show:FireClient(player, { id = id, title = title, talk = talk, rows = rows }, position)
+	return true
+end
+
+-- Shows a panel again when something changed by itself, but only to a player who still stands there.
+function LapakService.refresh(player: Player, id: string)
+	local position = panels[id].position(player)
+	if position and EconomyService.near(player, position, Lapak.reach) then
+		showPanel(player, id)
+	end
+end
+
 function LapakService.show(player: Player, id: string): boolean
+	if panels[id] then
+		return showPanel(player, id)
+	end
 	if not allowed(player, id) then
 		return false
 	end
@@ -320,9 +370,9 @@ local function act(player: Player, data: any, id: string, rowId: string, day: nu
 				return stack.crop == cropId
 			end
 			limit = LapakService.amount(data, id, cropId)
-			pay = if stall.hours then Lapak.borong.pay else Lapak.daily.pay
+			pay = Lapak.buyerPay(stall, data.rank)
 		else
-			match, limit, pay = good, Lapak.pilih.count, Lapak.pilih.pay
+			match, limit, pay = good, goodCount(data), Lapak.pilih.pay
 		end
 		local sold, value = EconomyService.sellMatching(player, match, limit - done(data, day, id), pay, "lapak_" .. id)
 		if sold <= 0 then
@@ -338,7 +388,7 @@ local function act(player: Player, data: any, id: string, rowId: string, day: nu
 			local have = Inventory.get(data, Mancing.itemId(fishId))
 			local mine = not fish.junk and (fish.rare or not stall.rare) and (rowId == "semua" or rowId == fishId)
 			if mine and have > 0 and Inventory.take(data, Mancing.itemId(fishId), have) then
-				total += math.floor(fish.price * fishPay(stall)) * math.floor(have)
+				total += math.floor(fish.price * fishPay(stall, data)) * math.floor(have)
 			end
 		end
 		if total <= 0 then
@@ -376,7 +426,18 @@ local function act(player: Player, data: any, id: string, rowId: string, day: nu
 end
 
 function LapakService.act(player: Player, id: any, rowId: any): boolean
-	if not RateLimit.allow(player, "Lapak_Act", 4) or type(rowId) ~= "string" or not allowed(player, id) then
+	if not RateLimit.allow(player, "Lapak_Act", 4) or type(rowId) ~= "string" then
+		return false
+	end
+	if type(id) == "string" and panels[id] then
+		local data = PlayerData.get(player)
+		if not data or not panelPosition(player, id) then
+			return false
+		end
+		panels[id].act(player, data, rowId)
+		return showPanel(player, id)
+	end
+	if not allowed(player, id) then
 		return false
 	end
 	local data = PlayerData.get(player)
@@ -427,7 +488,8 @@ local function frameOf(map: Instance, stall: any): CFrame?
 	return model:GetPivot()
 end
 
-local function seller(routes: Instance?, id: string, stall: any, frame: CFrame)
+-- A villager who stands in one spot (client World/VillageLife shows them).
+function LapakService.seller(routes: Instance?, id: string, stall: any, frame: CFrame)
 	if not routes or not stall.seller then
 		return
 	end
@@ -478,6 +540,22 @@ local function paint(parent: Instance, text: string, frame: CFrame)
 	end
 end
 
+-- A prompt that opens the panel `id`; client UI/Lapak translates it and hides it during the tutorial.
+function LapakService.prompt(parent: Instance, id: string, object: string, action: string): ProximityPrompt
+	local prompt = Props.prompt(parent, id, "Lihat")
+	prompt.MaxActivationDistance = 9
+	prompt:SetAttribute("Objek", object)
+	prompt:SetAttribute("Aksi", action)
+	prompt:SetAttribute("Buka", true)
+	CollectionService:AddTag(prompt, "LapakPrompt")
+	prompt.Triggered:Connect(function(player)
+		if RateLimit.allow(player, "Lapak", 3) then
+			LapakService.show(player, id)
+		end
+	end)
+	return prompt
+end
+
 local function light(stand: BasePart): PointLight
 	local lamp = Instance.new("PointLight")
 	lamp.Color = Color3.fromRGB(255, 205, 140)
@@ -515,23 +593,13 @@ function LapakService.start()
 				CanQuery = false,
 				CanTouch = false,
 			})
-			local prompt = Props.prompt(stand, id, "Lihat")
-			prompt.MaxActivationDistance = 9
-			prompt:SetAttribute("Objek", "lapak_" .. id)
-			prompt:SetAttribute("Aksi", "prompt_lapak_" .. stall.kind)
-			prompt:SetAttribute("Buka", true)
-			CollectionService:AddTag(prompt, "LapakPrompt") -- client UI/Lapak translates it and hides it during the tutorial
-			prompt.Triggered:Connect(function(player)
-				if RateLimit.allow(player, "Lapak", 3) then
-					LapakService.show(player, id)
-				end
-			end)
+			local prompt = LapakService.prompt(stand, id, "lapak_" .. id, "prompt_lapak_" .. stall.kind)
 			if stall.hours then
 				table.insert(clocked, { stall = stall, prompt = prompt, lamp = light(stand) })
 			end
 			stand.Parent = folder
 			LapakService.place(id, stand.Position)
-			seller(routes, id, stall, frame)
+			LapakService.seller(routes, id, stall, frame)
 			if stall.sign then
 				paint(folder, stall.sign, frame)
 			end

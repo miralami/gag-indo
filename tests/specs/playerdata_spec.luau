@@ -58,6 +58,20 @@ return function(t, Env)
 				expect(old.mesin.owned.bajak):toBe(2)
 			end)
 
+			t:it("gives a v8 save an empty garage, and the pickup to whoever had hired its driver", function()
+				local old = { version = 8, cash = 321, mesin = { owned = { bajak = "bajak" }, off = {} } }
+				PlayerData.migrate(old)
+				expect(old.garasi):toEqual({ punya = {}, pakai = "", muatan = {} })
+				expect(old.cash):toBe(321)
+				for _, tier in { "pikap", "truk" } do
+					local hired = { version = 8, mesin = { owned = { angkut = tier }, off = {} } }
+					PlayerData.migrate(hired)
+					expect(hired.garasi.pakai):toBe("pikap")
+					expect(hired.garasi.punya.pikap.mesin):toBe(0)
+					expect(hired.mesin.owned.angkut):toBe(tier)
+				end
+			end)
+
 			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
 				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
 				PlayerData.migrate(old)

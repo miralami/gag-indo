@@ -15,6 +15,7 @@
 --   store                  extra room in the gudang
 --   haul                   items per pass from the sack to the gudang
 --   sell, sellCut          items per pass from the gudang to the Pasar, and what the driver keeps
+--   vehicle                the player must own this one (Config/Garasi): the driver takes the wheel of it
 --   cook                   batches per pass: `batch` raw goods become one processed
 --   shelf, autoSeed        bigger seed shelves; seeds are bought for the tractor
 --   spray                  oplosan for a whole bed at once
@@ -29,7 +30,7 @@ Mesin.leaveSeconds = 180 -- ripe this long, a machine or a farm hand takes it af
 Mesin.crowded = 0.75 -- a gudang this full sends the best goods off with the pickup too
 Mesin.batch = 3 -- raw goods in one processed one (Config/Traits, "olahan", holds the price)
 
-export type Tier = { id: string, cost: number, rank: string, run: number?, [string]: any }
+export type Tier = { id: string, cost: number, rank: string, run: number?, vehicle: string?, [string]: any }
 export type Line = { label: string, icon: string, tiers: { Tier } }
 
 Mesin.order = { "lumbung", "tanam", "panen", "air", "bibit", "angkut", "dapur", "semprot" }
@@ -90,7 +91,7 @@ Mesin.list = {
 		icon = "sack",
 		tiers = {
 			{ id = "gerobak_angkut", cost = 4000, rank = "petani", haul = 10 },
-			{ id = "pikap", cost = 90000, rank = "juragan", haul = 40, sell = 15, sellCut = 0.1 },
+			{ id = "pikap", cost = 40000, rank = "juragan", vehicle = "pikap", haul = 40, sell = 15, sellCut = 0.1 },
 			{ id = "truk", cost = 1200000, rank = "tuanTanah", haul = 100, sell = 60, sellCut = 0.05 },
 		},
 	},

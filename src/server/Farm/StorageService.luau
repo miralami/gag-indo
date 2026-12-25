@@ -105,6 +105,32 @@ local function sortedKeys(sack): { string }
 	return keys
 end
 
+-- Moves up to `limit` clean goods from one set of stacks to another, the plainest first (a player's load, Config/Garasi).
+function StorageService.move(from: any, to: any, limit: number): number
+	if type(from) ~= "table" or type(to) ~= "table" then
+		return 0
+	end
+	local keys = {}
+	for key, stack in from do
+		if type(stack) == "table" and Produce.validCount(stack.count) and not Produce.isHot(stack) then
+			table.insert(keys, key)
+		end
+	end
+	table.sort(keys, function(a, b)
+		local left, right = Tiers.multiplier(from[a].tier), Tiers.multiplier(from[b].tier)
+		return if left ~= right then left < right else a < b
+	end)
+	local moved = 0
+	for _, key in keys do
+		local amount = math.min(from[key].count, limit - moved)
+		if amount > 0 then
+			moveStack(from, to, key, from[key], amount)
+			moved += amount
+		end
+	end
+	return moved
+end
+
 function StorageService.publish(player: Player, data)
 	if data then
 		ensureGudang(data)
@@ -113,7 +139,8 @@ function StorageService.publish(player: Player, data)
 	player:SetAttribute("GudangCapacity", StorageService.capacity(player, data))
 end
 
-local function afterMove(player: Player, data)
+-- After goods moved in or out of the sack or the gudang.
+function StorageService.moved(player: Player, data)
 	StorageService.publish(player, data)
 	EconomyService.sync(player)
 	State.touch(player, "produce")
@@ -152,7 +179,7 @@ function StorageService.depositAll(player: Player): number
 		Notify.send(player, "n_gudang_nothing")
 		return 0
 	end
-	afterMove(player, data)
+	StorageService.moved(player, data)
 	Notify.send(player, "n_gudang_deposit", moved)
 	if depositHook then
 		depositHook(player, moved)
@@ -185,7 +212,7 @@ function StorageService.haul(player: Player, limit: number): number
 		end
 	end
 	if moved > 0 then
-		afterMove(player, data)
+		StorageService.moved(player, data)
 	end
 	return moved
 end
@@ -214,7 +241,7 @@ function StorageService.withdrawAll(player: Player): number
 		Notify.send(player, "n_gudang_empty")
 		return 0
 	end
-	afterMove(player, data)
+	StorageService.moved(player, data)
 	Notify.send(player, "n_gudang_withdraw", moved)
 	return moved
 end

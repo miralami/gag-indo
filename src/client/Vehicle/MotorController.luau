@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Motor)
+local Garasi = require(Shared.Config.Garasi)
 local MotorRide = require(Shared.MotorRide)
 
 local MotorController = {}
@@ -48,7 +49,12 @@ local function ride(seat: VehicleSeat, model: Model, character: Model)
 	local heading = math.atan2(ahead.X, ahead.Z)
 	local speed, steer, pitch = 0, 0, 0
 	local lean, leanRate, dive, diveRate = 0, 0, 0, 0
-	local drive, balance = kind.drive, kind.balance
+	-- a player's own vehicle carries its engine and tyres as attributes; new parts are only fitted while nobody drives
+	local faster, grip = model:GetAttribute("Laju"), model:GetAttribute("Cengkeram")
+	local drive = if type(faster) == "number" and type(grip) == "number"
+		then Garasi.tune(kind.drive, faster, grip)
+		else kind.drive
+	local balance = kind.balance
 	local height = kind.body.centreHeight * scale
 	local wheel = kind.body.wheel * scale
 

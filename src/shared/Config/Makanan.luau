@@ -13,6 +13,8 @@ local Makanan = {}
 Makanan.enabled = true
 Makanan.holdSeconds = 9 -- how long the food is seen in the hand
 Makanan.MAX_JUAL = 1.05
+-- "Harga menyesuaikan sepatu": the same plate costs a juragan more, or it would cost nothing (tools/economy/harga.luau).
+Makanan.rank = { gurem = 0.4, petani = 1, juragan = 4, tuanTanah = 12, sultan = 18 } :: { [string]: number }
 
 export type Food = {
 	price: number,
@@ -45,6 +47,10 @@ Makanan.list = {
 } :: { [string]: Food }
 
 Makanan.kinds = { "jalan", "jual", "hoki", "mancing" }
+
+function Makanan.price(id: string, rank: any): number
+	return math.max(1, math.floor(Makanan.list[id].price * (Makanan.rank[rank] or 1) / 5 + 0.5) * 5)
+end
 
 -- The player attribute that carries a bonus; the server writes it, everybody may read it.
 function Makanan.attribute(kind: string): string

@@ -107,6 +107,15 @@ function MotorRide.pitch(front: number, back: number, wheelbase: number): number
 	return math.clamp(-math.atan2(front - back, wheelbase), -math.rad(35), math.rad(35))
 end
 
+-- The same gears for a tuned engine: each one reaches `faster` times as far.
+function MotorRide.gearing(engine: Engine, faster: number): Engine
+	local gears = {}
+	for index, top in engine.gears do
+		gears[index] = top * faster
+	end
+	return { idle = engine.idle, low = engine.low, high = engine.high, gears = gears }
+end
+
 -- Playback speed of the engine sound: it climbs through each gear and drops back at the change.
 function MotorRide.enginePitch(speed: number, engine: Engine): number
 	local pace = math.abs(speed)

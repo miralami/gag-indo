@@ -35,7 +35,10 @@ local function dressPrompt(prompt: Instance)
 	local lang = Language.current()
 	prompt.ObjectText = Strings.get(lang, tostring(prompt:GetAttribute("Objek")))
 	prompt.ActionText = Strings.get(lang, tostring(prompt:GetAttribute("Aksi")))
-	prompt.Enabled = prompt:GetAttribute("Buka") == true and player:GetAttribute("TutorialStep") == ""
+	local owner = prompt:GetAttribute("Pemilik") -- the load of somebody's own vehicle is nobody else's business
+	prompt.Enabled = prompt:GetAttribute("Buka") == true
+		and player:GetAttribute("TutorialStep") == ""
+		and (owner == nil or owner == player.UserId)
 end
 
 local function dressAll()

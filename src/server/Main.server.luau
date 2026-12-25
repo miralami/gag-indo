@@ -45,6 +45,7 @@ local WarungService = require(script.Parent.World.WarungService)
 local MotorService = require(script.Parent.Vehicle.MotorService)
 local FootballService = require(script.Parent.World.FootballService)
 local BengkelService = require(script.Parent.World.BengkelService)
+local GarasiService = require(script.Parent.Vehicle.GarasiService)
 local NongkrongService = require(script.Parent.World.NongkrongService)
 local DudukService = require(script.Parent.World.DudukService)
 local KentonganService = require(script.Parent.World.KentonganService)
@@ -118,6 +119,7 @@ CabaiEvent.start()
 MotorService.start() -- off unless Config/Motor says so
 FootballService.start()
 BengkelService.start()
+GarasiService.start() -- off unless Config/Garasi says so (beyond MVP); after the workshop, the stalls and the bikes
 NongkrongService.start() -- before the seats, which look for its models
 DudukService.start()
 KentonganService.start()

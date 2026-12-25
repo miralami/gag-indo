@@ -20,12 +20,20 @@ Lapak.daySeconds = 1440 -- a market day, the same on every server
 Lapak.open = 2 -- how many of the daily buyers want something today
 Lapak.reach = 14 -- studs; also closes the panel
 
-Lapak.daily = { pay = 1.4, workSeconds = 300, min = 6, max = 80 }
+Lapak.daily = { pay = 1.4, workSeconds = 300, min = 6, max = 200 }
 Lapak.borong = { pay = 1.25, scale = 2 } -- the night buyer: less per piece, twice as many
-Lapak.pilih = { pay = 1.2, tiers = { "bagus", "super", "langka", "sultan" }, count = 25 }
-Lapak.ikan = { pay = 1, rarePay = 1.5 }
+Lapak.pilih = { pay = 1.2, tiers = { "bagus", "super", "langka", "sultan" }, count = 15 } -- `count` times `rank`
+Lapak.ikan = { pay = 1, rarePay = 1.5 } -- times `rank`
 Lapak.bibit = { price = 1.5, count = 10 }
-Lapak.aman = { share = 0.02, min = 25, max = 5000, sus = 5 }
+Lapak.aman = { share = 0.02, min = 25, max = 25000, sus = 5 }
+-- The sellers look at your shoes: fish and food stay a small thing beside the farm at every rank instead of nothing at all
+-- (tools/economy/harga.luau).
+Lapak.rank = {
+	jumlah = { gurem = 1, petani = 1, juragan = 1.5, tuanTanah = 2, sultan = 2.5 }, -- how many the daily buyers take
+	untung = { gurem = 1, petani = 1, juragan = 1.25, tuanTanah = 1.75, sultan = 2 }, -- what they pay above the base price
+	ikan = { gurem = 1, petani = 2.5, juragan = 8, tuanTanah = 20, sultan = 30 },
+	pilih = { gurem = 1, petani = 2, juragan = 4, tuanTanah = 7, sultan = 10 },
+} :: { [string]: { [string]: number } }
 
 export type Stall = {
 	kind: string,
@@ -327,6 +335,16 @@ function Lapak.wanting(day: number): { [string]: boolean }
 		out[ids[i]] = true
 	end
 	return out
+end
+
+-- What a daily buyer (or the night buyer) pays a player of this rank, times the base price.
+function Lapak.buyerPay(stall: any, rank: any): number
+	local pay = if stall.hours then Lapak.borong.pay else Lapak.daily.pay
+	return 1 + (pay - 1) * Lapak.byRank("untung", rank)
+end
+
+function Lapak.byRank(what: string, rank: any): number
+	return Lapak.rank[what][rank] or 1
 end
 
 return Lapak

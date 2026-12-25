@@ -343,6 +343,27 @@ return function(t, Env, Fakes)
 			end)
 		end)
 
+		t:describe("sellLoad (the loading dock, Config/Garasi)", function()
+			t:it("pays the shown price once, empties the load and keeps hot goods out of it", function()
+				local load = {
+					["padi|biasa|"] = { crop = "padi", tier = "biasa", traits = {}, count = 60, qualitySum = 60 },
+					["padi|biasa|oplosan"] = { crop = "padi", tier = "biasa", traits = { "oplosan" }, count = 5, qualitySum = 5 },
+				}
+				local count, shown = Economy.loadValue(player, load, 1.1)
+				expect(count):toBe(60)
+				local before = data.cash
+				local sold, value = Economy.sellLoad(player, load, 1.1, 0.75)
+				expect(sold):toBe(60)
+				expect(value):toBe(shown)
+				expect(data.cash):toBe(before + value)
+				expect(load["padi|biasa|"]):toBe(nil)
+				expect(load["padi|biasa|oplosan"].count):toBe(5)
+				expect((Economy.sellLoad(player, load, 1.1, 0.75))):toBe(0)
+				expect(data.cash):toBe(before + value)
+				expect((Economy.sellLoad(player, nil, 1.1, 0.75))):toBe(0)
+			end)
+		end)
+
 		t:describe("sellMatching (a stall that wants only some of it, Config/Lapak)", function()
 			local function padi(stack)
 				return stack.crop == "padi"

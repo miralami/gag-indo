@@ -1,20 +1,35 @@
 --!strict
--- BengkelService: builds the motorbike workshop UBENGKEL (parts in Shared/Bengkel) on the ground the village plan keeps
--- free for it. Scenery only. Off: Bengkel.ENABLED.
+-- BengkelService: the building UBENGKEL in the map (assets/bengkel, placed by tools/studio/bengkel_build.luau): the bike that
+-- stands on the lift, the two people who work there, and what one sees while something is fitted. What is for sale there is
+-- Vehicle/GarasiService.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Bengkel = require(Shared.Bengkel)
+local Bengkel = require(ReplicatedStorage:WaitForChild("Shared").Bengkel)
 
-local PartKit = require(script.Parent.PartKit)
+local LapakService = require(script.Parent.Parent.Economy.LapakService)
+local Props = require(script.Parent.Props)
 
 local BengkelService = {}
 
-local function addBike(model: Model, map: Instance, origin: CFrame)
+local origin: CFrame? = nil
+local shown: Model? = nil -- the bike on the lift
+local home: Instance? = nil
+local sparks: { ParticleEmitter } = {}
+
+-- A place in the workshop's own frame: x right, y up from its floor's ground, z to the front.
+function BengkelService.at(place: { x: number, y: number?, z: number, yaw: number? }): CFrame?
+	local frame = origin
+	return if frame
+		then frame * CFrame.new(place.x, place.y or 0, place.z) * CFrame.Angles(0, math.rad(place.yaw or 0), 0)
+		else nil
+end
+
+local function addBike(model: Model, frame: CFrame)
 	local bike = Bengkel.BIKE
 	local set = ServerStorage:FindFirstChild("VillageSet")
-	local template = (set and set:FindFirstChild(bike.template)) or map:FindFirstChild(bike.template, true)
+	local template = set and set:FindFirstChild(bike.template)
 	if not template or not template:IsA("Model") then
 		return -- the lift stands empty
 	end
@@ -28,27 +43,64 @@ local function addBike(model: Model, map: Instance, origin: CFrame)
 		end
 	end
 	copy:ScaleTo(bike.scale)
-	copy:PivotTo(origin * CFrame.new(PartKit.vector(bike.at)) * CFrame.Angles(0, math.rad(bike.yaw), 0))
+	copy:PivotTo(frame * CFrame.new(Bengkel.LIFT.x, Bengkel.LIFT.y, Bengkel.LIFT.z))
 	copy.Parent = model
+	shown, home = copy, model
+end
+
+local function sparkler(parent: Instance, position: Vector3)
+	local spot = Props.part({
+		Name = "Percikan",
+		Size = Vector3.one,
+		CFrame = CFrame.new(position),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+	})
+	local spark = Instance.new("ParticleEmitter")
+	spark.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	spark.Color = ColorSequence.new(Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 140, 40))
+	spark.LightEmission = 1
+	spark.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+	spark.Lifetime = NumberRange.new(0.25, 0.6)
+	spark.Speed = NumberRange.new(8, 16)
+	spark.SpreadAngle = Vector2.new(70, 70)
+	spark.Acceleration = Vector3.new(0, -40, 0)
+	spark.Rate = 60
+	spark.Enabled = false
+	spark.Parent = spot
+	spot.Parent = parent
+	table.insert(sparks, spark)
+end
+
+-- While work goes on the shown bike makes room (only for a motorbike) and sparks fly on the lift (1) or outside (2).
+function BengkelService.work(place: number?)
+	for index, spark in sparks do
+		spark.Enabled = index == place
+	end
+	if shown then
+		shown.Parent = if place == 1 then nil else home
+	end
 end
 
 function BengkelService.start()
 	local map = Workspace:FindFirstChild("JuraganMap") -- the greybox fallback has no room for it
-	if not Bengkel.ENABLED or not map or map:FindFirstChild(Bengkel.MODEL, true) then
+	local model = map and map:FindFirstChild(Bengkel.MODEL, true)
+	if not Bengkel.ENABLED or not model or not model:IsA("Model") then
 		return
 	end
-	local spot = Bengkel.SPOT
-	local flat = CFrame.new(spot.x, 0, spot.z) * CFrame.Angles(0, math.rad(spot.yaw), 0)
-	local ground, reason = PartKit.groundUnder(flat, Bengkel.WIDTH, Bengkel.DEPTH, Bengkel.MAX_SLOPE)
-	if not ground then
-		warn(`[Bengkel] not built: {reason}`)
-		return
+	local frame = model:GetPivot()
+	origin = frame
+	addBike(model, frame)
+	sparkler(model, (frame * CFrame.new(Bengkel.LIFT.x + 1.1, Bengkel.LIFT.y + 1.2, Bengkel.LIFT.z + 0.8)).Position)
+	sparkler(model, (frame * CFrame.new(Bengkel.BAY.x, 2.5, Bengkel.BAY.z - 7)).Position)
+	local life = ReplicatedStorage:FindFirstChild("VillageLife")
+	local routes = life and life:FindFirstChild("Routes")
+	for name, person in Bengkel.PEOPLE do
+		LapakService.seller(routes, name, { at = { 0, frame.Position.Y + person.y, 0 }, seller = person }, frame)
 	end
-	local origin = flat + Vector3.new(0, ground, 0)
-	local model = PartKit.build(Bengkel.MODEL, Bengkel.parts(), origin)
-	addBike(model, map, origin)
-	model.Parent = map
-	print(`[Bengkel] {Bengkel.NAME} ready at {spot.x}, {spot.z}`)
+	print(`[Bengkel] {Bengkel.NAME} ready`)
 end
 
 return BengkelService

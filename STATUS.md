@@ -91,11 +91,12 @@ This is the only record of project state: replace lines, do not append history. 
 - **Planting and harvesting by hand (2026-12-25, Ragun):** planting is one press with an animation, no game. Harvesting is "Cabut!": hold the ripe
   plant, it shakes, stands still for 0.4 s under the word "CABUT!!!", let go then. A hit gives the full chance of one tier up (`handLift`), with a notice ("Langka jadi Sultan!"); a miss harvests like Auto.
   `Config/Tani`, `Minigames/Cabut`, `Feel/TaniFeel`. `Tani.minigameLama = true` brings Mencangkul and Babat back. `LUNE-ONLY`.
-- **Hoe and water (2026-12-25, Ragun, beyond MVP):** a player starts with one whole bed of 12 slots of hard, flat, cracked ground (so are the slots of an opened bed that are not bought yet) (was 8 ready slots) and hoes it first, a new
-  tutorial step; no seed goes into wild ground, also in a bed bought later. Everything goes slot by slot, like planting (a bed at once with the plough). After five harvests a slot is tired and looks hard again. That can be planted, with half the chance of Super and up; the
-  hoe is F there, a second button on the phone. In kemarau or an El Nino a plant grows slowly on flat, pale, cracked soil until its bucket brings the dark ridges back, also a plant that was already growing when the dry began; that is the season's own penalty, not a second one. Farm hand
-  "Buruh Bajak", plough and tractors hoe; sprinkler (a model on every bed) and diesel pump water. The first session has no dry season (except when F2 sets the season by hand in Studio) and no tiring. Old saves start hoed, save v13.
-  `Config/Tanah` (off switches), `Farm/FarmService`, `Farm/TileSoil`, `Feel/AlatTangan`. `LUNE-ONLY`: nothing of it seen in Studio, so looks, particles and the two buttons at phone size are open.
+- **Hoe and water (2026-12-25, Ragun, beyond MVP):** a player starts with one bed of 12 wild slots (was 8 ready ones) and hoes each before the first seed, a new tutorial step.
+  Everything goes slot by slot, a bed at once with the plough. After five harvests a slot is tired: still plantable, half the chance of Super and up (hoe on F). In kemarau or an El Nino
+  hoed soil is pale and takes no seed by hand before the watering can (`Tanah.siram.dulu`); helpers and machines plant it dry, and such a plant grows slowly, by the season's own penalty, until watered.
+  Farm hand "Buruh Bajak", plough and tractors hoe; sprinkler and diesel pump water. No dry season or tiring in the first session (except when F2 sets the season in Studio). Old saves start hoed, save v13.
+  An opened bed is a dark floor with twelve patches, one per slot: the bed's own meshes made small, flat and weedy, pale furrows, or dark furrows. Hoe or can is in the hand while the slot in reach asks for it.
+  `Config/Tanah` (off switches), `Farm/FarmService`, `Farm/TileSoil`, `Feel/AlatTangan`. `LUNE-ONLY`: patches and can were looked at in Blender only; Ragun plays it in Studio.
 - **Square beds (2026-12-25, Ragun):** all 28 beds are one box of 13 x 15.5 studs, ridges run towards the gate, the channel is straight and the only place with
   water. Slot numbers and saves unchanged. `assets/kebun`, `LUNE-ONLY`: the map needs `tools/studio/village_petak.luau` (import `kebun.glb`, `cek()`, `pasang()`) in the same
   step as this code, because `PetakLayout` and the meshes belong together. The uploaded `ImportKebun` file still holds the curved beds.

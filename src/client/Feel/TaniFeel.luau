@@ -1,5 +1,5 @@
 -- TaniFeel: how a villager's body works the field: bends down and pokes a seedling in, takes hold of a plant and pulls,
--- swings a hoe, or tips a bucket of water (Feel/AlatTangan puts the tool in the hand).
+-- swings a hoe, or tips a watering can (Feel/AlatTangan puts the tool in the hand).
 -- Only the look, on this client. The player's own hands start at the press (Minigames/Cabut calls `play`); everybody
 -- else's start when the server says so (attribute `Tani`). R6 bodies stay upright.
 
@@ -15,7 +15,7 @@ local TaniFeel = {}
 TaniFeel.PLANT_SECONDS = 0.6
 TaniFeel.HOE_SECONDS = 0.8
 TaniFeel.WATER_SECONDS = 0.9
-TaniFeel.HIT = 0.55 -- the share of a swing after which the blade is in the ground, or the water out of the bucket
+TaniFeel.HIT = 0.55 -- the share of a swing after which the blade is in the ground, or the water out of the can
 local PULL_SECONDS = Tani.cabut.tarik[2] + Tani.cabut.pas -- for others, whose hand we do not feel
 local LET_GO = 0.18 -- straightening up again
 
@@ -30,7 +30,7 @@ local SECONDS: { [string]: number } = {
 -- { share of the swing, bend, reach }: straight lines in between. Reach over 1 is above the shoulder (2.1 overhead).
 local SWING: { [string]: { { number } } } = {
 	hoe = { { 0, 0, 0 }, { 0.38, 0, 2.1 }, { TaniFeel.HIT, 0.65, 0.95 }, { 0.72, 0.6, 0.85 }, { 1, 0, 0 } },
-	water = { { 0, 0, 0 }, { 0.32, 0.1, 1.45 }, { TaniFeel.HIT, 0.4, 0.35 }, { 0.75, 0.4, 0.3 }, { 1, 0, 0 } },
+	water = { { 0, 0, 0 }, { 0.25, 0.1, 0.6 }, { TaniFeel.HIT, 0.2, 0.7 }, { 0.85, 0.2, 0.62 }, { 1, 0, 0 } },
 }
 
 -- Pure: how deep the body bends (0 to 1), how far down the hands reach (0 to 1) and how it rocks (-1 to 1).
@@ -80,7 +80,7 @@ local function step()
 		turn(character, "Head", "Neck", CFrame.Angles(math.rad(22 * bend), 0, 0))
 		-- the arms hang from the bent back: forward again, and down to the ground
 		turn(character, "RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(78 * reach), 0, math.rad(6 * rock)))
-		if work.action ~= "plant" then
+		if work.action ~= "plant" and work.action ~= "water" then
 			turn(character, "LeftUpperArm", "LeftShoulder", CFrame.Angles(math.rad(78 * reach), 0, math.rad(6 * rock)))
 		end
 	end

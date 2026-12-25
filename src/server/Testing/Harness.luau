@@ -166,6 +166,7 @@ local function plant(player: Player, value: any): (any?, string?)
 	end
 
 	FarmService.hoeAuto(player, GameConfig.startTiles) -- wild ground takes no seed
+	FarmService.waterSlot(player, index) -- nor does dry soil
 	local planted = FarmService.commitAttempt(
 		player,
 		{ tile = index, action = "plant", cropId = cropId },

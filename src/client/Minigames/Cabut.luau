@@ -17,6 +17,7 @@ local Tani = require(Shared.Config.Tani)
 
 local Audio = require(script.Parent.Parent.Audio)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
+local AlatTangan = require(script.Parent.Parent.Feel.AlatTangan)
 local TaniFeel = require(script.Parent.Parent.Feel.TaniFeel)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Language = require(script.Parent.Parent.Language)
@@ -121,13 +122,31 @@ local function splash(tile: BasePart)
 	emitter.Lifetime = NumberRange.new(0.4, 0.6)
 	emitter.Rate = 0
 	emitter.Parent = attachment
-	emitter:Emit(22)
+	emitter:Emit(40)
 	task.delay(1, function()
 		attachment:Destroy()
 	end)
 end
 
--- One swing over this slot, or the bed for a hoe with the plough. The server decides what it did; this is only the look.
+local function needs(tile: BasePart, action: string): boolean
+	if action == "hoe" then
+		return tile:GetAttribute("Lelah") == true
+	end
+	return tile:GetAttribute("Haus") == true or tile:GetAttribute("Kering") == true
+end
+
+-- What the main button of this slot asks the hands to take: the hoe, the watering can or nothing.
+local function toolFor(tile: BasePart): string?
+	local state = tile:GetAttribute("State")
+	if state == "empty" and tile:GetAttribute("Mentah") then
+		return "hoe"
+	elseif (state == "empty" and tile:GetAttribute("Kering")) or (state == "growing" and tile:GetAttribute("Haus")) then
+		return "water"
+	end
+	return nil
+end
+
+-- One swing over this slot, or the bed for who has the plough. The server decides what it did; this is only the look.
 local function swing(tile: BasePart, action: string)
 	local index = tile:GetAttribute("TileIndex")
 	local plot = tile.Parent
@@ -137,12 +156,11 @@ local function swing(tile: BasePart, action: string)
 	swungAt = os.clock()
 	face(tile)
 	TaniFeel.play(player.Character, action)
-	local wide = action == "hoe" and player:GetAttribute("Mesin_tanam") ~= nil
-	local mark = if action == "hoe" then "Lelah" else "Haus"
+	local wide = player:GetAttribute("Mesin_tanam") ~= nil
 	local reached: { BasePart } = {}
 	for _, other in if wide then PetakLayout.slotsOf(index) else { index } do
 		local neighbour = plot:FindFirstChild("Tile_" .. other)
-		if neighbour and neighbour:IsA("BasePart") and neighbour:GetAttribute(mark) then
+		if neighbour and neighbour:IsA("BasePart") and needs(neighbour, action) then
 			table.insert(reached, neighbour)
 		end
 	end
@@ -333,15 +351,43 @@ function Cabut.mount()
 			swing(tile, "hoe")
 			return
 		end
-		local state = tile:GetAttribute("State")
-		if state == "empty" and tile:GetAttribute("Mentah") then
-			swing(tile, "hoe")
-		elseif state == "growing" and tile:GetAttribute("Haus") then
-			swing(tile, "water")
+		local state, tool = tile:GetAttribute("State"), toolFor(tile)
+		if tool then
+			swing(tile, tool)
 		elseif state == "empty" and mayPlant(tile) then
 			plant(tile)
 		elseif state == "ready" and not sackFull() then
 			pull(tile)
+		end
+	end)
+	-- The tool is in the hand as soon as the slot in reach asks for it, not only during the swing.
+	local shown: BasePart?, changed: RBXScriptConnection? = nil, nil
+	local function take()
+		AlatTangan.carry(player.Character, if shown and shown.Parent then toolFor(shown) else nil)
+	end
+	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt)
+		local tile = prompt.Parent
+		if
+			prompt.Name ~= "Prompt"
+			or not tile
+			or not tile:IsA("BasePart")
+			or not CollectionService:HasTag(tile, "Tile")
+		then
+			return
+		end
+		if changed then
+			changed:Disconnect()
+		end
+		shown, changed = tile, tile.AttributeChanged:Connect(take)
+		take()
+	end)
+	ProximityPromptService.PromptHidden:Connect(function(prompt: ProximityPrompt)
+		if shown and prompt.Name == "Prompt" and prompt.Parent == shown then
+			if changed then
+				changed:Disconnect()
+			end
+			shown, changed = nil, nil
+			take()
 		end
 	end)
 	ProximityPromptService.PromptTriggerEnded:Connect(function(prompt: ProximityPrompt, who: Player)

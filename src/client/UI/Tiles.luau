@@ -63,6 +63,8 @@ function Tiles.mount(_lang: string)
 			prompt.ActionText = t("prompt_capek")
 		elseif state == "empty" and tile:GetAttribute("Mentah") then
 			prompt.ActionText = t("prompt_cangkul")
+		elseif thirsty or (state == "empty" and tile:GetAttribute("Kering")) then
+			prompt.ActionText = t("prompt_siram")
 		elseif state == "empty" then
 			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
 			local seed = if type(plan) == "string" and (player:GetAttribute("Seed_" .. plan) or 0) > 0
@@ -71,8 +73,6 @@ function Tiles.mount(_lang: string)
 			prompt.ActionText = t("prompt_plant", "@crop_" .. seed)
 		elseif state == "ready" then
 			prompt.ActionText = t(if Tani.minigameLama then "prompt_harvest" else "prompt_cabut")
-		elseif thirsty then
-			prompt.ActionText = t("prompt_siram")
 		elseif state == "growing" then
 			prompt.ActionText = t("prompt_growing")
 		elseif state == "buy" then

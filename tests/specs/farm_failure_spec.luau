@@ -271,6 +271,7 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("wants the hoe on a newly bought bed; the plough hoes before it plants", function()
+			fx.runtime.musim = "pancaroba"
 			fx.data.tilesOwned = 12
 			fx.data.cash = 1e9
 			fx.plot.tiles[13] = fx.plot.tiles[1]
@@ -292,6 +293,7 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("slows an unwatered plant in the dry by the season's own penalty, once; one bucket lifts it", function()
+			Tanah.siram.dulu = false
 			fx.runtime.musim = "pancaroba"
 			press(1, nil)
 			local normal = fx.data.tiles.t1.growSeconds
@@ -311,6 +313,28 @@ return function(t, Env, Fakes)
 			expect(entry.growSeconds >= normal):toBe(true)
 			press(1, nil) -- nothing left to water
 			expect(before - fx.data.tenaga.isi):toBe(2)
+		end)
+
+		t:it("takes no seed by hand in dry soil before the water; the helpers plant it dry", function()
+			local plant = { tile = 1, action = "plant", cropId = "padi" }
+			fx.FarmService.refresh(fx.player)
+			expect(fx.plot.tiles[1]:GetAttribute("Kering")):toBe(true)
+			expect(fx.FarmService.commitAttempt(fx.player, plant, 1)):toBe(false)
+			local before = fx.data.tenaga.isi
+			press(1, nil) -- the can
+			expect(fx.data.tiles.t1):toBeNil()
+			expect(before - fx.data.tenaga.isi):toBe(2)
+			expect(fx.plot.tiles[1]:GetAttribute("Kering")):toBeNil()
+			press(1, nil) -- the seed
+			expect(fx.data.tiles.t1.crop):toBe("padi")
+			expect(fx.data.tiles.t1.haus):toBeNil()
+			fx.FarmService.tick()
+			expect(fx.data.tiles.t1.haus):toBeNil() -- its water is not forgotten
+			fx.data.tiles = {}
+			fx.FarmService.refresh(fx.player)
+			expect(fx.plot.tiles[1]:GetAttribute("Kering")):toBe(true) -- used up by that plant
+			expect(fx.FarmService.plantAuto(fx.player, 1)):toBe(1)
+			expect(fx.data.tiles.t1.haus ~= nil):toBe(true)
 		end)
 
 		t:it("makes growing plants thirsty when the dry begins, once, and not again after the bucket", function()
@@ -334,6 +358,7 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("holds for a newcomer only when the season was set by hand in Studio", function()
+			Tanah.siram.dulu = false
 			fx.data.stats.harvests = 1
 			press(1, nil)
 			expect(fx.data.tiles.t1.haus):toBeNil()
@@ -346,6 +371,7 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("needs no bucket with a sprinkler or a pump, in the first session, or once the rain is back", function()
+			Tanah.siram.dulu = false
 			press(1, nil)
 			expect(fx.data.tiles.t1.haus ~= nil):toBe(true)
 			fx.FarmService.tick()

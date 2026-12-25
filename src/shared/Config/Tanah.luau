@@ -29,6 +29,7 @@ Tanah.cangkul = {
 
 Tanah.siram = {
 	enabled = true,
+	dulu = true, -- by hand, dry soil takes no seed before the water; helpers and machines plant it dry
 	kering = 0.75, -- an unwatered plant grows at most this fast in the dry, whatever its family; Seasons may be slower still
 }
 

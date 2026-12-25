@@ -104,6 +104,8 @@ local plantedLast: { [Player]: number } = {}
 local growing: { [Player]: { [number]: number } } = {}
 -- What the weather and the water works were when the whole garden was last drawn; a change draws it again.
 local waterState: { [Player]: string } = {}
+-- Empty slots that were watered and wait for their seed. Not saved: soil dries while its owner is away.
+local wetSlots: { [Player]: { [number]: boolean } } = {}
 
 local function tileKey(index: number): string
 	return "t" .. index
@@ -361,6 +363,15 @@ local function thirst(player: Player, data, family: string?): number?
 	return SeasonService.growth(family, false) / SeasonService.growth(family, true)
 end
 
+local function isWet(player: Player, index: number): boolean
+	return wetSlots[player] ~= nil and wetSlots[player][index] == true
+end
+
+-- An empty slot of dry soil: by hand it is watered first.
+local function needsWater(player: Player, data, index: number): boolean
+	return Tanah.siram.dulu and not isWet(player, index) and thirst(player, data, nil) ~= nil
+end
+
 -- `entry.haus`: how thirsty it is; `entry.basah`: it has had its water.
 local function giveWater(entry)
 	local elapsed = os.time() - finiteOr(entry.plantedAt, 0)
@@ -418,6 +429,9 @@ local function refreshTile(player: Player, data, plot, index: number)
 	if entry then
 		followSeason(player, data, entry)
 	end
+	if not dry and wetSlots[player] then
+		wetSlots[player] = nil
+	end
 	local worn = owned and tired(data, index)
 	local thirsty = entry ~= nil and entry.haus ~= nil and os.time() < tileReadyAt(entry)
 	local hoePrompt = tile:FindFirstChild("Cangkul")
@@ -426,9 +440,14 @@ local function refreshTile(player: Player, data, plot, index: number)
 	end
 	tile:SetAttribute("Lelah", if worn then true else nil)
 	tile:SetAttribute("Mentah", if owned and entry == nil and needsHoe(data, index) then true else nil)
+	tile:SetAttribute(
+		"Kering",
+		if owned and entry == nil and not needsHoe(data, index) and needsWater(player, data, index) then true else nil
+	)
 	tile:SetAttribute("Haus", if thirsty then true else nil)
 	if plot.frame then
-		local wet = dry and (ToolService.autoWater(data) or (entry ~= nil and entry.basah == true))
+		local wet = dry
+			and (ToolService.autoWater(data) or (entry ~= nil and entry.basah == true) or isWet(player, index))
 		local parched = not wet and thirst(player, data, nil) ~= nil
 		TileSoil.look(
 			tile,
@@ -436,7 +455,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 				then nil
 				elseif worn then (if wet then "keras_basah" else "keras")
 				elseif parched then "kering"
-				else nil
+				else "gembur"
 		)
 	end
 	local visualTier = entry and shownTier(player, data, entry)
@@ -560,12 +579,17 @@ local function doPlant(player: Player, data, plot, index: number, cropId: string
 		hoeSlot(player, data, plot, index) -- the plough goes first
 	end
 	local planted = roundQuality(math.clamp(quality + ToolService.plantBonus(data), 0, 1))
-	local haus = thirst(player, data, Crops.list[cropId].family)
+	local wet = isWet(player, index)
+	local haus = if wet then nil else thirst(player, data, Crops.list[cropId].family)
+	if wet then
+		wetSlots[player][index] = nil
+	end
 	data.tiles[tileKey(index)] = {
 		crop = cropId,
 		plantedAt = os.time(),
 		growSeconds = FirstSession.getGrowSeconds(player, cropId, data, nil, haus == nil),
 		haus = haus,
+		basah = if wet then true else nil,
 		quality = planted,
 		fate = RarityService.roll(planted, nil, rareChance(data, index)),
 		hot = false,
@@ -790,12 +814,27 @@ local function swingHoe(player: Player, data, plot, index: number)
 	end
 end
 
--- One bucket, one plant.
+-- One can of water: this slot, planted or not yet, or the whole bed for who has the plough.
 local function swingBucket(player: Player, data, plot, index: number)
-	local entry = data.tiles[tileKey(index)]
-	if entry and entry.haus ~= nil then
-		giveWater(entry)
-		refreshTile(player, data, plot, index)
+	local reach = if Mesin.value(data, "plantBed") then PetakLayout.slotsOf(index) else { index }
+	local done = false
+	for _, other in reach do
+		local entry = data.tiles[tileKey(other)]
+		if not ownsTile(data, other) then
+			continue
+		elseif entry and entry.haus ~= nil and os.time() < tileReadyAt(entry) then
+			giveWater(entry)
+		elseif entry == nil and not needsHoe(data, other) and needsWater(player, data, other) then
+			local wet = wetSlots[player] or {}
+			wetSlots[player] = wet
+			wet[other] = true
+		else
+			continue
+		end
+		refreshTile(player, data, plot, other)
+		done = true
+	end
+	if done then
 		showWork(player, "water")
 		TenagaService.swing(player, "water")
 	end
@@ -849,6 +888,12 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number, ac
 
 	local entry = data.tiles[tileKey(index)]
 	if entry == nil then
+		if needsWater(player, data, index) then
+			if mayWork(player) then
+				swingBucket(player, data, plot, index)
+			end
+			return
+		end
 		local plan = Kebun.plan(data, (PetakLayout.bedOf(index)))
 		local cropId = if plan and usableSeed(data, plan) then plan else selectedSeed[player] or "padi"
 		if not canPlant(player, data, cropId) then
@@ -922,7 +967,7 @@ end
 
 local function plantRow(player: Player, data, plot, index: number, cropId: string, quality: number)
 	local rest = restOfRow(data, index, "plantBed", function(other)
-		return data.tiles[tileKey(other)] == nil and not needsHoe(data, other)
+		return data.tiles[tileKey(other)] == nil and not needsHoe(data, other) and not needsWater(player, data, other)
 	end)
 	for _, other in rest do
 		if Inventory.getSeed(data, cropId) < 1 then
@@ -970,7 +1015,7 @@ function finish(player: Player, quality: number, score: number?): boolean
 		return false
 	end
 	if attempt.action == "plant" then
-		if data.tiles[tileKey(index)] ~= nil or needsHoe(data, index) then
+		if data.tiles[tileKey(index)] ~= nil or needsHoe(data, index) or needsWater(player, data, index) then
 			pending[player] = nil
 			return false
 		end
@@ -1011,6 +1056,16 @@ function finish(player: Player, quality: number, score: number?): boolean
 	end
 	pending[player] = nil
 	return false
+end
+
+-- Water on one empty slot without the walk and the tenaga: for the harness.
+function FarmService.waterSlot(player: Player, index: number)
+	local data = PlayerData.get(player)
+	if data and needsWater(player, data, index) then
+		local wet = wetSlots[player] or {}
+		wetSlots[player] = wet
+		wet[index] = true
+	end
 end
 
 -- Harness/tests only: run the real plant/harvest resolution without a minigame
@@ -1462,6 +1517,7 @@ Players.PlayerRemoving:Connect(function(player)
 	plantedLast[player] = nil
 	growing[player] = nil
 	waterState[player] = nil
+	wetSlots[player] = nil
 end)
 
 return FarmService

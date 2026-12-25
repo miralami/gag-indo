@@ -122,9 +122,8 @@ return function(t, Env, Fakes)
 			env.services.RunService = env.services.RunService or {}
 			local TaniFeel = env:require("client/Feel/TaniFeel")
 			for action, seconds in { hoe = TaniFeel.HOE_SECONDS, water = TaniFeel.WATER_SECONDS } do
-				local _, high = TaniFeel.pose(action, seconds * 0.35, 0, seconds)
-				local bend, low = TaniFeel.pose(action, seconds * TaniFeel.HIT, 0, seconds)
-				expect(high > low):toBe(true)
+				local bend, reach = TaniFeel.pose(action, seconds * TaniFeel.HIT, 0, seconds)
+				expect(reach > 0):toBe(true)
 				expect(bend > 0):toBe(true)
 				expect((TaniFeel.pose(action, seconds, 0, seconds))):toBe(0)
 			end

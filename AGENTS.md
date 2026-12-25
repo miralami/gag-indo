@@ -51,6 +51,9 @@ something was discussed.
   New logic and every fixed bug get a spec, registered in `tests/run.luau`.
 - **Commit and push finished work without waiting to be asked:** topical commits, files staged by name,
   no attribution lines. The owner's agents push to `main`.
+- **Binary assets** (`.blend`, `.glb`, `.fbx`, renders): git keeps every version whole and forever, so commit one when it is final or
+  goes into the game, or once at the end of the session, not per iteration. Commit the build script as often as you like. Previews are
+  JPEG, at most about 300 KB; PNG only for textures, icons and anything that needs transparency. No second copy of a file under another name.
 - **Tracking:** when a task changes what is done, open or next, edit `STATUS.md` in the same commit.
   Replace stale lines instead of appending; git log is the history. If the task has a GitHub issue, close it with
   `Closes #N` in the commit. Check with the assignee before taking their issue.

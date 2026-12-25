@@ -40,6 +40,8 @@ Hanya ini, karena kalau salah susah dibalikkan:
 opsional, dan isinya adalah arah serta ide: boleh diubah, dipecah, digabung, dilewati, atau dikerjakan dengan cara lain. Kalau PR menyelesaikan issue, tulis `Closes #nomor`.
 
 Saran, bukan syarat: fitur baru sebaiknya punya saklar hidup/mati di config, jadi gampang dimatikan kalau ternyata kurang cocok.
+File biner (`.blend`, `.glb`, `.fbx`, render) disimpan git utuh di setiap versi, selamanya. Jadi sebaiknya commit saat sudah final atau di
+akhir sesi, bukan tiap iterasi; script pembuatnya bebas di-commit kapan saja. Preview cukup JPEG, sekitar 300 KB; PNG untuk tekstur dan ikon.
 Kalau mau mengubah file yang sedang dikerjakan orang lain, kabari dulu supaya tidak bentrok.
 
 | Area | Paling paham | Folder |

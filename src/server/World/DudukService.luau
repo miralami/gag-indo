@@ -134,9 +134,12 @@ function DudukService.start()
 	for _, model in map:GetDescendants() do
 		local spots = model:IsA("Model") and Duduk.SPOTS[model.Name]
 		if spots then
-			for _, spot in spots do
-				addSeat(model :: Model, spot)
-				count += 1
+			local villagers = Duduk.taken(model:GetAttribute("Terisi")) -- villagers sit there
+			for index, spot in spots do
+				if not villagers[index] then
+					addSeat(model :: Model, spot)
+					count += 1
+				end
 			end
 		end
 	end

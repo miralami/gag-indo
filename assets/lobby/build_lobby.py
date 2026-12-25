@@ -1189,12 +1189,352 @@ def tiang_bambu():
     return [(item, m)]
 
 
+# 10. Hangout spots of the lively night (picture 3 of 2026-12-26, assets/lobby/refs/rame_3.webp) ---------------------------------
+def flat_lamp(m, item, x, y, z, drop):
+    """A wide enamel shade on a flex over a table; lights the whole spot."""
+    m.tube([(x, y, z), (x, y, z - drop)], 0.06, IRON, 3, cap=False)
+    m.lathe((x, y, z - drop - 0.95), [(0, 1.45), (0.12, 1.45), (0.75, 0.45), (1.0, 0.28)], B_GREEN, 12)
+    lamp(item, x, y, z - drop - 1.05, "sorot")
+
+
+def cloth_roof(m, x0, x1, y0, y1, corner, sag, tile, seed=0.0, nx=9, ny=6):
+    """A tarp hung from four corners (heights front-left, front-right, back-right, back-left)."""
+    def at(i, j):
+        u, v = i / nx, j / ny
+        z = (corner[0] * (1 - u) + corner[1] * u) * (1 - v) + (corner[3] * (1 - u) + corner[2] * u) * v
+        z -= sag * math.sin(math.pi * u) * math.sin(math.pi * v)
+        return V(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, z + 0.08 * math.sin(u * 15 + v * 7 + seed))
+
+    for i in range(nx):
+        for j in range(ny):
+            q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+            uvs = [(i / nx, j / ny), ((i + 1) / nx, j / ny), ((i + 1) / nx, (j + 1) / ny), (i / nx, (j + 1) / ny)]
+            m.out(q, tile, (0, 0, 1), uvs=uvs)
+            m.out([p - V(0, 0, 0.1) for p in q], tile, (0, 0, -1), uvs=uvs)
+    rims = [[at(i, 0) for i in range(nx + 1)], [at(i, ny) for i in range(nx + 1)], [at(0, j) for j in range(ny + 1)], [at(nx, j) for j in range(ny + 1)]]
+    for rim, out in zip(rims, ((0, -1, 0), (0, 1, 0), (-1, 0, 0), (1, 0, 0))):  # a short valance all round
+        for a, b in zip(rim, rim[1:]):
+            q = [a - V(0, 0, 0.9), b - V(0, 0, 0.9), b, a]
+            m.out(q, tile, out, uvs=[(0, 0), (0.2, 0), (0.2, 0.2), (0, 0.2)])
+            m.out(q, tile, tuple(-c for c in out), uvs=[(0, 0), (0.2, 0), (0.2, 0.2), (0, 0.2)])
+    return at
+
+
+def gerobak_sate():
+    """Satay cart: big spoked wheels, a glass case, a blue tarp on four poles."""
+    m, item = Mesh(), "gerobak_sate"
+    m.box(-4.4, 4.4, -1.8, 1.8, 1.9, 3.5, DARKW, 4.4)
+    for k in range(4):
+        m.box(-4.2 + 2.12 * k, -2.24 + 2.12 * k, -1.92, -1.8, 2.05, 3.35, WARMW, (2.0, 1.3), skip="b")
+    m.box(-4.9, 4.9, -2.3, 2.3, 3.5, 3.85, WARMW, (4.9, 2.3))
+    solid(item, -4.8, 4.8, -2.2, 2.2, 0, 3.85)
+    for x in (-4.7, 4.7):
+        for y, h in ((-2.1, 9.0), (2.1, 10.2)):
+            pole(m, (x, y, 1.9), (x, y, h), 0.2, 6)
+            lash(m, x, y, h - 0.35, 0.3)
+    roof = cloth_roof(m, -6.4, 6.4, -4.4, 3.6, (9.0, 9.0, 10.6, 10.6), 0.7, TERPAL)
+    for s in (-1, 1):  # the tarp's front edge rests on two poles in the ground
+        pole(m, (s * 6.0, -4.2, 0), (s * 6.0, -4.2, 9.3), 0.24, 6)
+        solid(item, s * 6.0 - 0.3, s * 6.0 + 0.3, -4.5, -3.9, 0, 9)
+        m.torus((s * 2.5, -2.25, 1.75), 1.6, 0.2, DARKW, "y", 18, 4)
+        m.torus((s * 2.5, 2.25, 1.75), 1.6, 0.2, DARKW, "y", 18, 4)
+        for y in (-2.25, 2.25):
+            for k in range(4):
+                a = math.pi * k / 4 + 0.2
+                dx, dz = 1.5 * math.cos(a), 1.5 * math.sin(a)
+                m.beam((s * 2.5 - dx, y, 1.75 - dz), (s * 2.5 + dx, y, 1.75 + dz), 0.15, WARMW)
+            m.blob((s * 2.5, y, 1.75), 0.36, IRON)
+    m.tube([(-2.5, -2.2, 1.75), (-2.5, 2.2, 1.75)], 0.16, IRON, 5)
+    m.tube([(2.5, -2.2, 1.75), (2.5, 2.2, 1.75)], 0.16, IRON, 5)
+    # glass case with raw satay
+    for x in (-4.3, -0.6):
+        for y in (-1.6, 0.9):
+            m.box(x - 0.12, x + 0.12, y - 0.12, y + 0.12, 3.85, 6.2, WARMW, 4, skip="d")
+    m.box(-4.5, -0.4, -1.8, 1.1, 6.2, 6.45, WARMW, 4)
+    m.box(-4.4, -0.5, -1.7, 1.0, 4.9, 5.0, GLASS)
+    for z in (3.9, 5.05):
+        for k in range(12):
+            x = -4.05 + 0.29 * k
+            m.beam((x, -1.5, z + 0.1), (x, 0.7, z + 0.14), 0.07, B_BUFF)
+            m.beam((x, -1.45, z + 0.12), (x, -0.4, z + 0.15), 0.23, (TERRA, FRIED, BROWN)[k % 3])
+    plate(m, 0.7, -1.1, 3.85, 0.85, B_CREAM, 7, 5)
+    plate(m, 2.4, -1.2, 3.85, 0.75, B_GREEN, 6, 8)
+    m.lathe((1.5, 0.6, 3.85), [(0, 0.7), (1.0, 0.85), (1.1, 0.9)], CHROME, 10)
+    jar(m, 3.9, -1.2, 3.85, FRIED, RED, 1.1)
+    jar(m, 3.9, 0.1, 3.85, B_COAL, YELLOW, 1.0)
+    for k in range(6):  # rice cakes hanging in a row
+        m.tube([(0.4 + 0.7 * k, -2.0, 8.6), (0.4 + 0.7 * k, -2.0, 7.9)], 0.04, B_CREAM, 3, cap=False)
+        m.box(0.12 + 0.7 * k, 0.68 + 0.7 * k, -2.25, -1.75, 7.35, 7.9, C_LEAF, 1.0)
+    m.beam((-4.7, -2.0, 8.6), (4.7, -2.0, 8.6), 0.16, BAMBOO)
+    bulb(m, item, -3.0, -3.0, roof(3, 1).z, 1.0)
+    flat_lamp(m, item, 1.6, -3.4, roof(6, 1).z, 0.6)
+    return [(item, m)]
+
+
+def tikar_makan():
+    """Eating on the floor: a mat, a low table full of food, four places."""
+    m, item = Mesh(), "tikar_makan"
+    m.box(-5.4, 5.4, -4.4, 4.4, 0.02, 0.16, BILIK, 4.4, skip="d")
+    for y in (-4.05, 4.05):
+        m.box(-5.4, 5.4, y - 0.2, y + 0.2, 0.16, 0.19, RED, skip="d")
+    m.box(-2.7, 2.7, -1.35, 1.35, 1.05, 1.3, WARMW, (2.7, 1.35))
+    for x in (-2.3, 2.3):
+        m.box(x - 0.18, x + 0.18, -1.1, 1.1, 0.16, 1.05, DARKW, 3, skip="du")
+    solid(item, -2.7, 2.7, -1.35, 1.35, 0, 1.3)
+    plate(m, -1.7, -0.3, 1.3, 0.85, FRIED, 8, 3)
+    plate(m, 1.7, 0.3, 1.3, 0.8, B_GREEN, 6, 6)
+    m.lathe((0.1, 0.35, 1.3), [(0, 0.45), (0.55, 0.75)], TERRA, 10)
+    m.lathe((0.1, 0.35, 1.75), [(0, 0.66), (0.03, 0.0)], B_GOLD, 10, cap=False)
+    for k in range(6):
+        m.beam((-0.4 + 0.2 * k, -1.2, 1.36), (-0.4 + 0.2 * k, -0.3, 1.4), 0.17, (BROWN, TERRA)[k % 2])
+    for x, y in ((-2.3, 0.9), (2.2, -0.9), (1.0, -0.95), (-1.0, 1.0)):
+        glass_kopi(m, x, y, 1.3, 1.25)
+    kettle(m, 4.3, 2.9, 0.16, 0.9, TEAL)
+    for x, y, yaw in ((-1.5, -2.9, 180), (1.5, -2.9, 180), (-1.5, 2.9, 0), (1.5, 2.9, 0)):
+        seat(item, x, y, 0.18, yaw, True)
+    return [(item, m)]
+
+
+def bangku_bambu():
+    """Bamboo bench with a back; faces the front."""
+    m, item = Mesh(), "bangku_bambu"
+    for i in range(6):
+        pole(m, (-3.7, -1.15 + 0.42 * i, 2.0), (3.7, -1.15 + 0.42 * i, 2.0), 0.22, 6)
+    for x in (-3.2, 3.2):
+        pole(m, (x, -1.0, 0), (x, -1.0, 2.0), 0.26, 6)
+        pole(m, (x, 1.05, 0), (x, 1.6, 4.6), 0.26, 6)
+        pole(m, (x, -1.2, 1.65), (x, 1.3, 1.65), 0.2, 6)
+        lash(m, x, -1.0, 1.7, 0.33)
+        lash(m, x, 1.3, 2.0, 0.33)
+    for y, z in ((1.38, 3.1), (1.48, 3.75), (1.58, 4.4)):
+        pole(m, (-3.7, y, z), (3.7, y, z), 0.2, 6)
+    solid(item, -3.7, 3.7, -1.3, 1.6, 0, 2.2)
+    solid(item, -3.7, 3.7, 1.3, 1.75, 2.2, 4.6)
+    for x in (-2.3, 0, 2.3):
+        seat(item, x, 0, 2.23, 0)
+    return [(item, m)]
+
+
+def meja_karambol():
+    """Carrom table under a big enamel lamp on a bamboo arm; a bench on every side."""
+    m, item = Mesh(), "meja_karambol"
+    m.box(-2.75, 2.75, -2.75, 2.75, 2.75, 3.1, DARKW, 2.75)
+    for x in (-2.2, 2.2):
+        for y in (-2.2, 2.2):
+            m.box(x - 0.25, x + 0.25, y - 0.25, y + 0.25, 0, 2.75, DARKW, 4, skip="du")
+    m.box(-2.4, 2.4, -2.4, 2.4, 3.1, 3.16, B_BUFF, skip="d")
+    for s in (-1, 1):  # raised frame
+        m.box(-2.75, 2.75, s * 2.58 - 0.17, s * 2.58 + 0.17, 3.1, 3.42, WARMW, (5.5, 0.4), skip="d")
+        m.box(s * 2.58 - 0.17, s * 2.58 + 0.17, -2.4, 2.4, 3.1, 3.42, WARMW, (0.4, 4.8), skip="d")
+        for t in (-1, 1):
+            m.lathe((s * 2.12, t * 2.12, 3.155), [(0, 0.27), (0.02, 0.0)], B_COAL, 9, cap=False)
+        m.box(-1.55, 1.55, s * 1.65 - 0.04, s * 1.65 + 0.04, 3.16, 3.175, RED, skip="d")
+        m.box(s * 1.65 - 0.04, s * 1.65 + 0.04, -1.55, 1.55, 3.16, 3.175, RED, skip="d")
+    m.torus((0, 0, 3.165), 0.8, 0.05, RED, "z", 16, 3)
+    rng = random.Random(12)
+    for k in range(13):
+        r, a = (0.0, 0.0) if k == 0 else (rng.uniform(0.35, 1.9), rng.uniform(0, TAU))
+        m.lathe((r * math.cos(a), r * math.sin(a), 3.165), [(0, 0.19), (0.1, 0.19)], RED if k == 0 else (B_COAL, B_WHITE)[k % 2], 8)
+    m.lathe((0.6, -1.95, 3.165), [(0, 0.25), (0.12, 0.25)], BLUE, 9)
+    solid(item, -2.75, 2.75, -2.75, 2.75, 0, 3.4)
+    for q in range(4):
+        a = q * math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+
+        def at(x, y, z):
+            return (x * ca - y * sa, x * sa + y * ca, z)
+
+        m.rbox(at(0, -4.5, 2.05), (4.4, 1.2, 0.26), WARMW, a)
+        for x in (-1.7, 1.7):
+            m.rbox(at(x, -4.5, 0.96), (0.3, 1.0, 1.92), DARKW, a, skip="du")
+        solid(item, -2.2, 2.2, -5.1, -3.9, 0, 2.18, a)
+        for x in (-1.1, 1.1):
+            p = at(x, -4.5, 2.2)
+            seat(item, p[0], p[1], p[2], 180 + math.degrees(a))
+    pole(m, (5.4, 5.4, -1), (5.4, 5.4, 11.6), 0.36, 7)
+    m.lathe((5.4, 5.4, 0), [(0, 1.0), (0.5, 0.85), (0.7, 0.45)], BATU, 8, wobble=0.1, rng=random.Random(4))
+    m.tube([(5.4, 5.4, 11.0), (3.0, 3.0, 11.9), (0, 0, 11.5)], [0.3, 0.25, 0.18], BAMBOO, 6)
+    pole(m, (5.4, 5.4, 8.6), (3.2, 3.2, 11.6), 0.18, 5)
+    lash(m, 5.4, 5.4, 10.9, 0.5)
+    solid(item, 5.0, 5.8, 5.0, 5.8, 0, 11)
+    flat_lamp(m, item, 0, 0, 11.5, 1.6)
+    return [(item, m)]
+
+
+def gendang(m, x, y, z, L=1.5, r=0.6, a=0.0, tile=BROWN):
+    """A two-headed drum lying on its stand."""
+    d = V(math.cos(a), math.sin(a), 0)
+    c = V(x, y, z + r + 0.35)
+    m.tube([c - d * L, c - d * L * 0.4, c + d * L * 0.3, c + d * L], [r * 0.72, r, r * 0.95, r * 0.6], tile, 10)
+    for s, q in ((-1, 0.74), (1, 0.62)):
+        m.tube([c + d * (s * L), c + d * (s * (L + 0.1))], r * q, B_CREAM, 10)
+        m.tube([c + d * (s * L * 0.78), c + d * (s * L * 0.9)], r * (q + 0.13), DARKW, 10)
+    n = V(-d.y, d.x, 0)
+    for s in (-0.6, 0.6):
+        m.beam(c + d * (s * L) - n * 0.6 - V(0, 0, r + 0.35), c + d * (s * L) + n * 0.45 - V(0, 0, r * 0.4), 0.16, DARKW)
+        m.beam(c + d * (s * L) + n * 0.6 - V(0, 0, r + 0.35), c + d * (s * L) - n * 0.45 - V(0, 0, r * 0.4), 0.16, DARKW)
+
+
+def panggung_musik():
+    """The band's pavilion: a raised deck under thatch, drums, a gong and a xylophone; open to the front."""
+    m, item = Mesh(), "panggung_musik"
+    H = 1.8
+    n = 13
+    for i in range(n):
+        x = -9.0 + 18.0 * i / n
+        m.box(x, x + 18.0 / n - 0.06, -6, 6, H - 0.3, H, WARMW if i % 3 else OLDW, (1.4, 6))
+    m.box(-9, 9, -6.1, -5.85, 0.1, H - 0.05, DARKW, (4.5, 1.7))
+    culms(m, -9, 9, -6.1, 0.1, H - 0.25, 7)
+    for s in (-1, 1):
+        m.box(s * 8.95 - 0.12, s * 8.95 + 0.12, -6, 6, 0.1, H - 0.1, DARKW, (6, 1.7))
+    m.box(-9, 9, 5.85, 6.1, 0.1, H - 0.05, DARKW, (4.5, 1.7))
+    solid(item, -9, 9, -6.1, 6.1, 0, H)
+    for k, d in ((0, 1.0), (1, 2.0)):  # steps
+        m.box(-2.4, 2.4, -6.1 - d, -5.1 - d, 0, 1.2 - 0.6 * k, WARMW, (4.8, 1.0), skip="d")
+        solid(item, -2.4, 2.4, -6.1 - d, -5.1 - d, 0, 1.2 - 0.6 * k)
+    for x in (-8.3, 8.3):
+        for y in (-5.3, 5.3):
+            pole(m, (x, y, 0), (x, y, 11.0), 0.42, 8)
+            lash(m, x, y, 10.2, 0.55)
+            lash(m, x, y, H + 0.3, 0.55)
+            solid(item, x - 0.45, x + 0.45, y - 0.45, y + 0.45, 0, 11)
+    for y in (-5.3, 5.3):
+        pole(m, (-9.4, y, 10.6), (9.4, y, 10.6), 0.3, 6)
+    for x in (-8.3, 8.3):
+        pole(m, (x, -6.2, 10.9), (x, 6.2, 10.9), 0.3, 6)
+        for z in (3.3, 4.4):  # side rails
+            pole(m, (x, -5.3, z), (x, 5.3, z), 0.2, 6)
+    pole(m, (-8.3, 5.3, 3.3), (8.3, 5.3, 3.3), 0.2, 6)
+    pole(m, (-8.3, 5.3, 4.4), (8.3, 5.3, 4.4), 0.2, 6)
+    for i in range(9):
+        x = -7.2 + 1.8 * i
+        m.beam((x - 0.6, 5.3, H), (x + 0.6, 5.3, 4.4), 0.2, BAMBOO)
+        m.beam((x + 0.6, 5.35, H), (x - 0.6, 5.35, 4.4), 0.2, BAMBOO)
+    rumbia(m, 11.2, 8.0, 10.4, 5.4, 4.0, 77, 3)
+    # gong on its frame
+    for x in (4.0, 7.2):
+        m.beam((x, 3.7, H), (x, 3.7, H + 4.9), 0.32, DARKW)
+        m.beam((x, 2.9, H + 0.12), (x, 4.5, H + 0.12), 0.3, DARKW)
+    m.beam((3.4, 3.7, H + 4.9), (7.8, 3.7, H + 4.9), 0.36, WARMW)
+    m.tube([(5.6, 3.35, H + 2.7), (5.6, 3.75, H + 2.7)], [1.45, 1.55], BRASS, 16)
+    m.blob((5.6, 3.32, H + 2.7), 0.42, B_GOLD, (1, 0.7, 1))
+    for x in (4.9, 6.3):
+        m.beam((x, 3.6, H + 3.9), (x, 3.7, H + 4.8), 0.08, B_CREAM)
+    # drums
+    gendang(m, -5.2, 1.7, H, 1.5, 0.68, 0.15)
+    gendang(m, -5.5, 3.6, H, 1.0, 0.5, -0.1, TERRA)
+    # xylophone
+    m.box(0.2, 3.6, 0.6, 1.9, H, H + 0.75, DARKW, 3.4, skip="d", top=0.92)
+    for k in range(7):
+        m.box(0.42 + 0.44 * k, 0.78 + 0.44 * k, 0.55 + 0.03 * k, 1.95 - 0.03 * k, H + 0.8, H + 0.92, BRASS)
+    m.box(-7, 7, -2.4, 4.8, H, H + 0.05, C_BILIK, 3.6, skip="d")
+    # loudspeaker, because the band is never quite loud enough
+    for s in (-1, 1):
+        m.box(s * 7.0 - 0.95, s * 7.0 + 0.95, -4.9, -3.5, H, H + 3.0, B_COAL, 2)
+        for z, r in ((H + 0.95, 0.72), (H + 2.2, 0.45)):
+            m.tube([(s * 7.0, -4.93, z), (s * 7.0, -4.99, z)], [r, r * 0.9], IRON, 12)
+            m.tube([(s * 7.0, -5.0, z), (s * 7.0, -5.03, z)], [r * 0.45, r * 0.3], CHROME, 10)
+        solid(item, s * 7.0 - 0.95, s * 7.0 + 0.95, -4.9, -3.5, 0, H + 3.0)
+    solid(item, 3.6, 7.8, 3.2, 4.4, 0, H + 5)
+    flat_lamp(m, item, 0, -1.0, 11.4, 1.0)
+    for x in (-5.6, 5.6):
+        bulb(m, item, x, -5.3, 10.6, 0.7)
+    return [(item, m)]
+
+
+SWING_TOP = 10.6
+SWINGS = (-2.9, 2.9)
+
+
+def ayunan():
+    """Frame of a double bamboo swing with a lantern at each end; the seats hang from it as models of their own."""
+    m, item = Mesh(), "ayunan"
+    for s in (-1, 1):
+        for t in (-1, 1):
+            pole(m, (s * 7.4, t * 3.6, 0), (s * 6.4, t * 0.25, SWING_TOP + 0.9), 0.42, 8)
+            solid(item, s * 7.3 - 0.5, s * 7.3 + 0.5, t * 3.3 - 0.6, t * 3.3 + 0.6, 0, 3.5)
+        pole(m, (s * 7.05, -2.4, 3.9), (s * 7.05, 2.4, 3.9), 0.26, 6)
+        lash(m, s * 6.45, 0, SWING_TOP, 0.75)
+        m.tube([(s * 6.4, 0, SWING_TOP + 0.3), (s * 8.7, 0, SWING_TOP + 0.5)], 0.24, BAMBOO, 6)
+        x = s * 8.5
+        m.tube([(x, 0, SWING_TOP + 0.4), (x, 0, SWING_TOP - 0.7)], 0.05, DARKW, 3, cap=False)
+        for z, r in ((SWING_TOP - 0.8, 0.5), (SWING_TOP - 2.9, 0.55)):
+            m.lathe((x, 0, z), [(0, r), (0.22, r)], DARKW, 9)
+        for k in range(8):
+            a = TAU * k / 8
+            m.tube([V(x + r * math.cos(a), r * math.sin(a), z) for z, r in
+                    ((SWING_TOP - 0.75, 0.48), (SWING_TOP - 1.3, 0.9), (SWING_TOP - 2.2, 0.92), (SWING_TOP - 2.75, 0.52))], 0.06, BAMBOO, 3, cap=False)
+        lamp(item, x, 0, SWING_TOP - 1.75, "sorot" if s > 0 else "lentera")
+    pole(m, (-7.6, 0, SWING_TOP), (7.6, 0, SWING_TOP), 0.46, 8)
+    for x0 in SWINGS:
+        for s in (-1, 1):
+            m.torus((x0 + s * 1.35, 0, SWING_TOP), 0.52, 0.09, B_CREAM, "x", 9, 3)
+    return [(item, m)]
+
+
+def ayunan_papan():
+    """One seat on its two ropes. Origin: on the frame's beam, so turning the model swings it."""
+    m, item = Mesh(), "ayunan_papan"
+    drop = SWING_TOP - 2.3
+    for s in (-1, 1):
+        m.tube([(s * 1.35, 0, -0.3), (s * 1.35, 0, -drop)], 0.1, B_CREAM, 5, cap=False)
+        m.blob((s * 1.35, 0, -drop - 0.22), 0.2, B_CREAM)
+    m.box(-1.75, 1.75, -0.65, 0.65, -drop - 0.1, -drop + 0.14, WARMW, (3.5, 1.3))
+    seat(item, 0, 0, -drop + 0.16, 0)
+    return [(item, m)]
+
+
+def umbul_tinggi():
+    """The tall curved banner that stands along a village road on a feast day."""
+    m, item = Mesh(), "umbul_tinggi"
+    H, n = 14.0, 16
+
+    def stem(t):
+        return V(2.6 * max(0.0, t - 0.45) ** 1.6 * 2.2, 0, H * (t - 0.12 * max(0.0, t - 0.6) ** 2 * 6))
+
+    m.tube([stem(t / 10) for t in range(11)], [0.24 - 0.018 * t for t in range(11)], BAMBOO, 6)
+    cols = (RED, B_WHITE, B_GOLD, B_GREEN, BLUE)
+    for i in range(n):
+        a, b = 0.14 + 0.84 * i / n, 0.14 + 0.84 * (i + 1) / n
+
+        def far(t):
+            w = 2.7 * (1 - t) ** 0.75 + 0.15
+            return stem(t) + V(w, 0.32 * math.sin(t * 13), -0.55 * w * (1 - 0.4 * t))
+
+        q = [stem(a) + V(0.1, 0, 0), far(a), far(b), stem(b) + V(0.1, 0, 0)]
+        for s in (-1, 1):
+            m.out([p + V(0, 0.02 * s, 0) for p in q], cols[(i // 2) % 5], (0, s, 0), uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    solid(item, -0.3, 0.3, -0.3, 0.3, 0, 8)
+    return [(item, m)]
+
+
+def lampu_taman():
+    """Bamboo post with a hanging lantern beside a path: it lights the way, more calmly than a torch."""
+    m, item = Mesh(), "lampu_taman"
+    pole(m, (0, 0, -1), (0, 0, 8.2), 0.34, 7)
+    m.lathe((0, 0, 0), [(0, 0.85), (0.4, 0.7), (0.6, 0.4)], BATU, 8, wobble=0.1, rng=random.Random(2))
+    pole(m, (-0.5, 0, 7.5), (2.3, 0, 7.8), 0.2, 6)
+    pole(m, (0, 0, 6.2), (1.4, 0, 7.6), 0.14, 5)
+    lash(m, 0, 0, 7.5, 0.46)
+    m.tube([(2.0, 0, 7.7), (2.0, 0, 7.0)], 0.05, DARKW, 3, cap=False)
+    for z, r in ((6.9, 0.55), (5.0, 0.58)):
+        m.lathe((2.0, 0, z), [(0, r), (0.2, r * 0.92)], DARKW, 6)
+    for k in range(6):
+        a = TAU * k / 6
+        m.beam((2.0 + 0.55 * math.cos(a), 0.55 * math.sin(a), 5.1), (2.0 + 0.55 * math.cos(a), 0.55 * math.sin(a), 6.95), 0.1, DARKW)
+    lamp(item, 2.0, 0, 6.0, "lentera")
+    solid(item, -0.35, 0.35, -0.35, 0.35, 0, 8)
+    return [(item, m)]
+
+
 ITEMS = [(warkop, 6000), (lapak_rumbia, 5000), (lapak_terpal, 5000), (lapak_seng, 5000), (lapak_kelapa, 4500), (angkringan, 3000),
          (meja_panjang, 1500), (bangku_plastik("bangku_merah", RED), 400), (bangku_plastik("bangku_biru", BLUE), 400), (panggangan, 700),
          (beringin_lobby, 24000), (dek_beringin, 4500), (lampion, 500), (layar, 2600), (bangku_tribun, 900), (proyektor, 900), (tikar, 1500),
          (peti, 300), (dermaga, 900), (pagar_dermaga, 200), (rakit, 700), (teratai, 700), (koi, 400), (gapura, 3500), (pos_ojek, 3000), (panjat_pinang, 2600),
          (karung_lomba, 200), (gasing, 400), (api_unggun, 800), (batang_duduk, 250), (buffalo("kerbau", False), 1200),
-         (buffalo("kerbau_rebah", True), 1200), (pagar_kerbau, 200), (palung, 500), (umbul, 250), (kabel_lampu, 300), (tiang_bambu, 100)]
+         (buffalo("kerbau_rebah", True), 1200), (pagar_kerbau, 200), (palung, 500), (umbul, 250), (kabel_lampu, 300), (tiang_bambu, 100),
+         (gerobak_sate, 4000), (tikar_makan, 1200), (bangku_bambu, 700), (meja_karambol, 1800), (panggung_musik, 5000), (ayunan, 1100),
+         (ayunan_papan, 200), (umbul_tinggi, 250), (lampu_taman, 400)]
 
 
 def plants_material():

@@ -19,8 +19,9 @@ local GLOW = {
 	street = Color3.fromRGB(255, 214, 150),
 	window = Color3.fromRGB(214, 150, 72),
 	hall = Color3.fromRGB(255, 214, 150),
-	stall = Color3.fromRGB(255, 220, 160),
+	stall = Color3.fromRGB(250, 200, 124),
 	pasar = Color3.fromRGB(255, 220, 160),
+	sorot = Color3.fromRGB(244, 186, 104),
 	glow = Color3.fromRGB(255, 200, 112),
 }
 local LIGHT = Color3.fromRGB(255, 196, 124)
@@ -95,6 +96,7 @@ local function collect()
 			local kind: LampPlan.Kind = if item:GetAttribute("Selalu")
 				then "hall"
 				elseif item:GetAttribute("Jenis") == "stall" then "stall"
+				elseif item:GetAttribute("Jenis") == "sorot" then "sorot"
 				elseif item:FindFirstAncestor("RukoPasar") then "pasar"
 				else "street"
 			add(kind, item.Position, item, item)
@@ -144,11 +146,14 @@ local function step()
 	end
 	local tier = Players.LocalPlayer:GetAttribute("FidelityTier")
 	local preset = DayCycle.presetFor(DayClock.elapsed(), nil, tier)
-	local eye = camera.CFrame.Position
+	local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
 	local lit, distances = {}, {}
 	for index, lamp in lamps do
 		lit[index] = preset.lampLevel >= lamp.threshold
-		distances[index] = LampPlan.weigh(lamp.kind, (lamp.position - eye).Magnitude)
+		local away = lamp.position - eye
+		local distance = away.Magnitude
+		distances[index] =
+			LampPlan.behind(LampPlan.weigh(lamp.kind, distance), distance, away:Dot(look) + lamp.light.Range / 2)
 		glow(lamp, lit[index])
 	end
 	local casting = LampPlan.nearest(distances, lit, preset.maxLights)

@@ -57,6 +57,7 @@ Status values: **open** · **decided** · **changed**
 | D38 | What food does | **Bonuses, not stamina** (owner, 2026-12-25). Eating is never needed; one meal gives a small bonus for a few minutes: walking, market price (at most +5%), harvest luck or fishing. This replaces "stamina pulih" in Ragun's plan of the Pasar. Numbers: `Config/Makanan`. Ragun (D34) has since built tenaga on `ragun/stamina`, where food also gives strength back: @miralami to confirm at the PR | **decided** 2026-12-25, change proposed |
 | D39 | Where icons and screens come from | **Never made up in code** (owner, 2026-12-25). Icons: Gemini sheet by the owner from the agent's prompt, then cut, redrawn on the palette and tweaked by the tools. New screens: mockups first, the owner picks. `docs/v2/visual/art/ICONS.md`. |
 | D40 | The village as a figure eight | **Upper loop of the ring road: all lobby. Lower loop: the market and the village's offices** (owner, 2026-12-26). The lobby's gate faces the market's front; balai desa, Pak RT, polsek and UBENGKEL made room and may stand anywhere handy. |
+| D41 | How lively the lobby is | **As in the owner's Gemini picture 3** (2026-12-26): many places to sit, each with its own light and villagers, and the games that exist stay. Goes before the calm lobby of #39; D37 still holds, since every small thing belongs to a place. |
 
 ## How to change one
 

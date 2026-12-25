@@ -63,6 +63,30 @@ local seats: { [string]: { { at: { number }, yaw: number, floor: boolean? } } } 
 		{ at = { -1.7, 2.12, 0 }, yaw = 0 },
 		{ at = { 1.2, 2.12, 0 }, yaw = 0 },
 	},
+	tikar_makan = {
+		{ at = { -1.5, 0.18, 2.9 }, yaw = 180, floor = true },
+		{ at = { 1.5, 0.18, 2.9 }, yaw = 180, floor = true },
+		{ at = { -1.5, 0.18, -2.9 }, yaw = 0, floor = true },
+		{ at = { 1.5, 0.18, -2.9 }, yaw = 0, floor = true },
+	},
+	bangku_bambu = {
+		{ at = { -2.3, 2.23, 0 }, yaw = 0 },
+		{ at = { 0, 2.23, 0 }, yaw = 0 },
+		{ at = { 2.3, 2.23, 0 }, yaw = 0 },
+	},
+	meja_karambol = {
+		{ at = { -1.1, 2.2, 4.5 }, yaw = 180 },
+		{ at = { 1.1, 2.2, 4.5 }, yaw = 180 },
+		{ at = { 4.5, 2.2, 1.1 }, yaw = 270 },
+		{ at = { 4.5, 2.2, -1.1 }, yaw = 270 },
+		{ at = { 1.1, 2.2, -4.5 }, yaw = 360 },
+		{ at = { -1.1, 2.2, -4.5 }, yaw = 360 },
+		{ at = { -4.5, 2.2, -1.1 }, yaw = 450 },
+		{ at = { -4.5, 2.2, 1.1 }, yaw = 450 },
+	},
+	ayunan_papan = {
+		{ at = { 0, -8.14, 0 }, yaw = 0 },
+	},
 }
 
 return seats

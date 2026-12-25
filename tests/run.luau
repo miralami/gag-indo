@@ -126,6 +126,7 @@ local specs = {
 	require("./specs/lomba_spec"),
 	require("./specs/nongkrong_spec"),
 	require("./specs/duduk_kentongan_spec"),
+	require("./specs/pose_spec"),
 	require("./specs/tile_soil_spec"),
 	require("./specs/season_admin_failure_spec"),
 	require("./specs/cosmetics_leaderboard_failure_spec"),

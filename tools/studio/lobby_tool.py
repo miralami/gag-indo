@@ -27,6 +27,9 @@ def main():
     out += ["\t},", "\tlamps = {"]
     for k, v in box["lamps"].items():
         out.append(f"\t\t{k} = {{ " + ", ".join("{ at = " + row(b["at"]) + f', kind = "{b["kind"]}" }}' for b in v) + " },")
+    out += ["\t},", "\tseats = {"]
+    for k, v in box["seats"].items():
+        out.append(f"\t\t{k} = {{ " + ", ".join("{ at = " + row(b["at"]) + f', yaw = {b["yaw"]:g} }}' for b in v) + " },")
     out += ["\t},", "}"]
     with open(os.path.join(ROOT, "tools", "studio", "lobby_data.luau"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")

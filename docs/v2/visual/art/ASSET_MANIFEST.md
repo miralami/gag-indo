@@ -1038,7 +1038,8 @@ model.alam_desa,model,assets/alam_desa/build_alam_desa.py,assets/alam_desa/alam_
 model.pohon_variasi,model,assets/pohon_variasi/build_pohon_variasi.py,assets/pohon_variasi/pohon_variasi.glb,original work,,88861883108522,miralami,SEEN-IN-STUDIO
 model.sawah,model,assets/sawah/build_sawah.py,assets/sawah/sawah.glb,original work,,90641171862101,miralami,SEEN-IN-STUDIO
 model.halaman,model,assets/halaman/build_halaman.py,assets/halaman/halaman.glb,original work,,76727740002964,miralami,SEEN-IN-STUDIO
-model.lobby,model,assets/lobby/build_lobby.py,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,82553059142820,miralami,SEEN-IN-STUDIO
+model.lobby,model,assets/lobby/build_lobby.py,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,122750618930359,miralami,SEEN-IN-STUDIO
+model.lobby_v2,model,before the lively night's spots: do not use,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,82553059142820,miralami,SEEN-IN-STUDIO
 texture.tanah_halaman,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman.png,original work,,135180986328945,miralami,SEEN-IN-STUDIO
 texture.tanah_halaman_normal,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_normal.png,original work,,126565505299605,miralami,SEEN-IN-STUDIO
 texture.tanah_halaman_rough,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_rough.png,original work,,81643897578900,miralami,SEEN-IN-STUDIO

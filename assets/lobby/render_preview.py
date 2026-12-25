@@ -69,6 +69,9 @@ SHOTS = {
     "main": (lambda: (put("panjat_pinang"), put("umbul", 15, 0, 0, 24), put("kabel_lampu", -15, 0, 0, 20), man(5, -4), put("tiang_bambu", 30, 0)), (0, -66, 16), (0, 0, 16), 34),
     "kerbau": (lambda: (put("kerbau", 0, 0, 40), put("kerbau_rebah", 11, 1, -60), put("palung", 5, 6), man(-6, 0), *(put("pagar_kerbau", -4 + 8 * i, 9) for i in range(3)),
                         put("api_unggun", 24, 0)), (4, -26, 11), (8, 0, 2.5), 32),
+    "rame_1": (lambda: (put("gerobak_sate"), put("panggangan", 9.5, -3), put("tikar_makan", 0, -13), put("bangku_bambu", -10, -12, -90), man(3, 4), man(-8, -4), put("lampu_taman", 9, -13)), (10, -40, 17), (0, -4, 3.5), 34),
+    "rame_2": (lambda: (put("meja_karambol"), man(7, -5), put("umbul_tinggi", -9, 3), put("ayunan", 24, 2), *(put("ayunan_papan", 24 + x, 2, 0, 10.6) for x in (-2.9, 2.9)), man(32, -4)), (13, -40, 15), (12, 0, 5), 32),
+    "rame_3": (lambda: (put("panggung_musik"), man(0, -11), man(-2, 2, 1.8), put("umbul_tinggi", 14, -4)), (14, -38, 12), (0, 0, 6), 34),
 }
 for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
     try:

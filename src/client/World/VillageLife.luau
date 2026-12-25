@@ -4,8 +4,10 @@
 --
 -- The place supplies it all in ReplicatedStorage.VillageLife (tools/studio/village_build.luau, step "life"):
 --   Templates   rigs and vehicles by name
---   Routes      one Configuration per traveller: Template, Kind "walk" | "idle" | "sit" | "drive", Points (JSON list of
+--   Routes      one Configuration per traveller: Template, Kind "walk" | "idle" | "sit" | "drive" | "pose", Points (JSON list of
 --               { x, z }), Closed, Speed, Lane, Start (0 to 1 along the line), Yaw, Floor, StopAt (studs along the line), StopFor (seconds)
+--               A "pose" also has Pose (Shared/World/Pose), Shirt and Pants (names of templates whose clothes it wears) and, on a
+--               swing, Swing: the height its ropes hang from.
 -- A place without the folder has no villagers and no error.
 
 local HttpService = game:GetService("HttpService")
@@ -16,6 +18,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AngkotConfig = require(Shared.Config.Angkot)
 local PathLine = require(Shared.PathLine)
 local Ukuran = require(Shared.Config.Ukuran)
+local Pose = require(Shared.World.Pose)
+local PoseBody = require(script.Parent.PoseBody)
 
 local VillageLife = {}
 
@@ -28,6 +32,12 @@ local SIT_DROP = 1.6 -- a sitting figure's hips are this much lower than when it
 local SEEN_WITHIN = 260 -- studs from the camera: further away a walker is not moved until it comes near again
 local SEEN_DRIVING = 900 -- a vehicle shows from much further, so it never stands frozen on the road
 local GIVE_WAY = 15 -- the angkot waits for a player this close in front of it
+
+-- Posed figures: they move only near the camera, and are taken out of the world far from it. Fewer on a weak phone.
+local POSE_MOVES = { Rendah = 45, Sedang = 80, Tinggi = 120 }
+local POSE_SHOWS = { Rendah = 130, Sedang = 210, Tinggi = 280 }
+
+type Posed = { body: PoseBody.Body, at: CFrame, swing: Vector3?, shown: boolean }
 
 type Traveller = {
 	model: Model,
@@ -189,6 +199,70 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 	return traveller
 end
 
+-- A figure in a pose of its own, dressed from the other villagers' wardrobe so that a crowd is not all twins.
+local function buildPosed(route: Instance, templates: Instance, parent: Instance, seed: number): Posed?
+	local template = templates:FindFirstChild(tostring(route:GetAttribute("Template")))
+	local ok, points = pcall(function()
+		return HttpService:JSONDecode(route:GetAttribute("Points") :: string)
+	end)
+	if not template or not template:IsA("Model") or not ok then
+		return nil
+	end
+	local model = template:Clone()
+	model.Name = route.Name
+	for _, kind in { "Shirt", "Pants" } do
+		local other = templates:FindFirstChild(tostring(route:GetAttribute(kind)))
+		local wear = other and other:FindFirstChildWhichIsA(kind)
+		if wear then
+			local old = model:FindFirstChildWhichIsA(kind)
+			if old then
+				old:Destroy()
+			end
+			wear:Clone().Parent = model
+		end
+	end
+	model:ScaleTo(model:GetScale() * Ukuran.PERSON)
+	local body = PoseBody.new(model, tostring(route:GetAttribute("Pose")), seed)
+	if not body then
+		model:Destroy()
+		return nil
+	end
+	local floor, hang = tonumber(route:GetAttribute("Floor")) or GROUND, tonumber(route:GetAttribute("Swing"))
+	local at = CFrame.new(points[1][1], floor, points[1][2])
+		* CFrame.Angles(0, math.rad(tonumber(route:GetAttribute("Yaw")) or 0) + math.pi, 0)
+	if hang then
+		body.seed = 0 -- the legs go with the swing, not with a clock of their own
+	end
+	PoseBody.place(body, at, 0)
+	model.Parent = parent
+	return { body = body, at = at, swing = if hang then Vector3.new(0, hang - floor, 0) else nil, shown = true }
+end
+
+local function movePosed(all: { Posed }, parent: Instance, eye: Vector3, now: number, beat: number)
+	local tier = tostring(Players.LocalPlayer:GetAttribute("FidelityTier"))
+	local moves, shows = POSE_MOVES[tier] or POSE_MOVES.Sedang, POSE_SHOWS[tier] or POSE_SHOWS.Sedang
+	for index, posed in all do
+		if index % 2 ~= beat and not posed.swing then
+			continue -- each figure every other frame
+		end
+		local far = (posed.at.Position - eye).Magnitude
+		local shown = far < shows + (if posed.shown then 10 else 0)
+		if shown ~= posed.shown then
+			posed.shown = shown
+			posed.body.model.Parent = if shown then parent else nil
+		end
+		if not shown or far > moves then
+			continue
+		end
+		local at = posed.at
+		local hang = posed.swing
+		if hang then -- the figure looks along -Z, the swing's seat along +Z: the same turn has the other sign
+			at = at * CFrame.new(hang) * CFrame.Angles(-Pose.swing(at.X, at.Z, now, 1), 0, 0) * CFrame.new(-hang)
+		end
+		PoseBody.place(posed.body, at, now)
+	end
+end
+
 -- Is this client's player standing just in front of the vehicle?
 local function inTheWay(traveller: Traveller): boolean
 	local character = Players.LocalPlayer and Players.LocalPlayer.Character
@@ -237,9 +311,22 @@ function VillageLife.start()
 		parent.Name = "VillageLife"
 		parent.Parent = workspace
 		local travellers: { Traveller } = {}
+		local posed: { Posed } = {}
+		local people = 0
 		for _, route in routes:GetChildren() do
 			if AngkotConfig.enabled and route:GetAttribute("Kind") == "drive" then
 				continue -- client/World/Angkot drives them
+			end
+			if route:GetAttribute("Kind") == "pose" then
+				people += 1
+				local fine, figure = pcall(buildPosed, route, templates, parent, people * 1.7)
+				if fine and figure then
+					table.insert(posed, figure)
+				else
+					warn(`[VillageLife] {route.Name}: {tostring(figure)}`)
+				end
+				task.wait()
+				continue
 			end
 			local ok, traveller = pcall(build, route, templates, parent)
 			if ok and traveller then
@@ -249,9 +336,12 @@ function VillageLife.start()
 			end
 			task.wait() -- one figure a frame, so joining does not hitch
 		end
+		local beat = 0
 		RunService.Heartbeat:Connect(function(dt)
 			local camera = workspace.CurrentCamera
 			local eye = if camera then camera.CFrame.Position else Vector3.zero
+			beat = 1 - beat
+			movePosed(posed, parent, eye, workspace:GetServerTimeNow() % 86400, beat)
 			for _, traveller in travellers do
 				step(traveller, dt)
 				if traveller.speed > 0 then

@@ -85,4 +85,15 @@ for name, spots in LobbySeats do -- the lobby's own models
 end
 Duduk.SPOTS = SPOTS
 
+-- A model's attribute "Terisi" says which of its places villagers sit on: "1:R7_petani:lesehan+makan;3:...". Those are not for players.
+function Duduk.taken(text: any): { [number]: { rig: string, pose: string } }
+	local list = {}
+	if type(text) == "string" then
+		for index, rig, pose in string.gmatch(text, "(%d+):([%w_]+):([%l%+]+)") do
+			list[tonumber(index) :: number] = { rig = rig, pose = pose }
+		end
+	end
+	return list
+end
+
 return Duduk

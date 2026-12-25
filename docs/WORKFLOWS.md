@@ -40,7 +40,6 @@ memakai pengganti sementara yang ditandai, lalu lanjut ke pekerjaan berikutnya. 
 | Baju baru di Tas, seragam Bejo | Pilih: baju katalog Roblox, atau gambar dari Gemini | Gambaran skrip (`tools/clothes_draw.py`) |
 | Jendela Tas | Setuju dengan bentuknya, atau minta mockup lain | Sudah dibuat tanpa mockup, dari gambar acuan owner |
 | Baju penagih utang | Pilih baju baru: tes buta tidak mengenalinya (2 dari 10) | Baju pilihan November |
-| Lobby lebih rame dan terang | Buat gambar di Gemini dari `docs/v2/visual/mockups/PROMPT_LOBBY.md`, tahap 3, simpan di `assets/lobby/refs/` sebagai `rame_*.png` | Lobby sekarang, tanpa tambahan |
 | Thumbnail dan ikon game | Ceritakan alat dan promptnya (nomor 14) | - |
 
 ## 1. Ikon `OK`
@@ -80,6 +79,7 @@ Model Creator Store hanya lewat `LookDevAssetLoader` (AGENTS.md, "Hard limits").
 2. `village_plan_d.py` mengubahnya jadi rencana, `village_build.luau` membangun di Edit. Langkah pasangnya: `STATUS.md`, "Next", nomor 1.
 3. `steps.check()`, lalu `grass_paint` (`clear`, `paint`). Yang diganti disimpan di `ServerStorage.Backup_*`.
 4. Memindah sebagian saja (contoh: angka delapan, 2026-12-26): `lobby_pindah.luau`, cadangan dulu, lalu geser, lalu `paint`. Alat masuk Studio lewat Rojo dengan `lobby.project.json`.
+5. Menambah isi lobby (contoh: 2026-12-26): gambar Gemini yang dipilih owner → model di `assets/lobby/build_lobby.py` → `render_preview.py` → `tools/model_upload.py` → `python tools/studio/lobby_tool.py` → `L.import()` lalu `L.build()`, `B.field()`, `paint`. Siapa duduk di mana ditulis di `PLACES`; pose di `src/shared/World/Pose.luau`.
 5. Tidak ada barang kecil yang ditabur (D37). Menyimpan versi place hanya kalau owner minta.
 
 ## 6. Tanah dan tekstur `OK`

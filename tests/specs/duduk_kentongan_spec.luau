@@ -11,10 +11,14 @@ return function(t, Env)
 		end)
 
 		t:it("has full places above the ground", function()
-			for _, spots in Duduk.SPOTS do
+			for name, spots in Duduk.SPOTS do
 				expect(#spots > 0):toBe(true)
 				for _, spot in spots do
 					expect(#spot.at):toBe(3)
+					if name == "ayunan_papan" then
+						expect(spot.at[2] < -5):toBe(true) -- it hangs from its beam
+						continue
+					end
 					expect(spot.at[2] > 0.1 and spot.at[2] < 5):toBe(true) -- the lowest is a mat on the ground
 					expect(type(spot.yaw)):toBe("number")
 				end

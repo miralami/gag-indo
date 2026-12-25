@@ -105,6 +105,11 @@ This is the only record of project state: replace lines, do not append history. 
   In the map as `JuraganMap.Lobby`; layout `tools/studio/lobby_build.luau`, the move `lobby_pindah.luau` (both through `lobby.project.json`), the plan `swap_lobby` in
   `village_plan_d.py`. Everything as it was waits in `ServerStorage.Backup_Tukar_2026-12-26`; delete it, `Backup_Lobby` and `Backup_Taburan` once the owner is happy.
   Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`.
+- **The lobby comes alive (owner, D41, 2026-12-26):** after the owner's picture 3: satay with mats by the gate, carrom, a band in a pavilion with its own music zone,
+  swings one can sit in, mats behind the food stands, 72 villagers who eat, drum, dance and swing, lit paths, banners. Every spot keeps free seats for players. The race
+  track moved 16 studs west; pole, race and fishing are kept. Villagers in poses are `Shared/World/Pose` + client `PoseBody` (no Animator, hold still when far, gone when
+  further); the big lamp of a spot (`sorot` in `LampPlan`) gets real light first, so six lights on a weak phone still show the lobby. `SEEN-IN-STUDIO`,
+  `docs/v2/evidence/2026-12-26-lobby-rame/`. `UNVERIFIED`: a real phone, several players on the swings.
 - **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
   benches, stools, bus shelters, porches, and cross-legged on lesehan. A raid makes you stand up. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kentongan-duduk/`.
   `UNVERIFIED`: the knock by ear, a real phone, two players. Places and off switches: `src/shared/Kentongan.luau`, `src/shared/Duduk.luau`.

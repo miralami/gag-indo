@@ -12,7 +12,7 @@ local Data = require(script.Parent and script.Parent:FindFirstChild("LobbyData")
 
 local L = {}
 
-L.ASSET = 82553059142820
+L.ASSET = 122750618930359
 local GROUND = 0.5
 local M = Enum.Material
 local EARTH = M.Ground -- the village's own bare earth, where people stand about
@@ -32,24 +32,117 @@ local function rad(d)
 end
 
 -- Models ------------------------------------------------------------------------------------------------------------
--- { model, x, z, yaw, y over the ground, scale }
--- Kept calm on purpose (#39): from the gate the banyan, the food and the screen are in view with nothing in between, and small
--- things stand together in four places: food, fire, games, ojek. Before adding something here, take something away.
+-- { model, x, z, yaw, y over the ground, scale, who sits on it }
+-- Lively on purpose (owner, 2026-12-26, assets/lobby/refs/rame_3.webp): a place to sit wherever one looks, each with a light and a few
+-- villagers of its own, joined by lit paths. Still nothing sprinkled: every small thing belongs to one of the places, and the view
+-- from the gate to the banyan, the food and the screen stays open. The games (track, pole, fishing) keep their room.
+-- Who sits: "seat:rig:pose;..." (seats: assets/lobby/boxes.json, poses: Shared/World/Pose). The other seats are for players.
 local PLACES = {
 	{ "lapak_rumbia", -62, -142, 58, 0, 1.2 },
 	{ "warkop", -78, -108, 78, 0, 1.2 },
-	{ "angkringan", -38, -72, 100 },
+	{ "angkringan", -38, -72, 100, nil, nil, "1:R7_petani:duduk+makan;3:R8_bapak_ojek:duduk+ngobrol" },
+	{ "tikar_makan", -21, -77, 96, nil, nil, "2:R7_petani_wanita:lesehan+makan;3:R7_petani:lesehan+ngobrol" },
 	{ "beringin_lobby", TREE.X, TREE.Z, 28 },
-	{ "dek_beringin", TREE.X, TREE.Z, 0 },
+	{
+		"dek_beringin",
+		TREE.X,
+		TREE.Z,
+		0,
+		nil,
+		nil,
+		"16:R8_ibu_warung:duduk+ngobrol;15:R7_petani:duduk+diam;13:R7_pedagang:duduk+ngobrol",
+	},
 	{ "layar_tancap", SCREEN.X, SCREEN.Z, 0, 3 },
 	{ "proyektor", 59, -158, 0 },
-	{ "tikar_besar", 70, -188, 0 },
+	{
+		"tikar_besar",
+		70,
+		-188,
+		0,
+		nil,
+		nil,
+		"2:R8_anak_anak:lesehan+tepuk;3:R7_petani_wanita:lesehan+makan;4:R8_anak_anak:lesehan+diam",
+	},
 	{ "gapura_lobby", 0, -40, 0 },
 	{ "pos_ojek", 34, -43, 0 },
 	{ "panjat_pinang", -74, -78, 15 },
 	{ "karung_lomba", -64, -84, 30 },
 	{ "gasing", -64, -72, 20 },
 	{ "api_unggun", FIRE.X, FIRE.Z, 0 },
+	-- satay by the gate: cart, charcoal, two mats, a bench
+	{ "gerobak_sate", -35, -35.5, 180 },
+	{ "panggangan", -23.6, -40.5, 184 },
+	{
+		"tikar_makan",
+		-40,
+		-47.4,
+		5,
+		nil,
+		nil,
+		"1:R7_petani:lesehan+makan;2:R7_petani_wanita:lesehan+ngobrol;4:R7_pedagang:lesehan+makan",
+	},
+	{ "tikar_makan", -27.2, -48.6, -7, nil, nil, "1:R8_bapak_ojek:lesehan+makan;3:R7_petani:lesehan+ngobrol" },
+	{ "bangku_bambu", -15.6, -46.5, -90, nil, nil, "1:R7_pedagang:duduk+makan" },
+	-- carrom, between the gate and the pond
+	{
+		"meja_karambol",
+		24,
+		-61.5,
+		16,
+		nil,
+		nil,
+		"1:R7_petani:duduk+sentil;3:R7_pedagang:duduk+diam;5:R8_bapak_ojek:duduk+sentil;8:R7_petani_wanita:duduk+ngobrol",
+	},
+	-- the band, north of the pond, playing towards the fire and the banyan
+	{ "panggung_musik", 104, -141, -56 },
+	-- the swings, south of the pond
+	{ "ayunan", 112, -43, -90 },
+	{ "ayunan_papan", 112, -45.9, -90, 10.6, nil, "1:R8_anak_anak:ayun+pegang" },
+	{ "ayunan_papan", 112, -40.1, -90, 10.6 },
+	{ "bangku_bambu", 98.5, -51.8, 28, nil, nil, "1:R7_petani_wanita:duduk+tepuk;2:R8_ibu_warung:duduk+ngobrol" },
+	{ "bangku_bambu", 98, -34, 152, nil, nil, "2:R7_petani:duduk+diam" },
+	-- behind the food stands
+	{
+		"tikar_makan",
+		-90,
+		-152,
+		40,
+		nil,
+		nil,
+		"1:R7_pedagang:lesehan+ngobrol;2:R8_bapak_ojek:lesehan+makan;3:R7_petani:lesehan+makan",
+	},
+	{ "bangku_bambu", -80.5, -160.5, -150, nil, nil, "3:R8_ibu_warung:duduk+ngobrol" },
+	-- lanterns along the paths, their arm over it
+	{ "lampu_taman", -28, -88.5, 0 },
+	{ "lampu_taman", 19, -85, 90 },
+	{ "lampu_taman", 47.5, -122, 180 },
+	{ "lampu_taman", 37, -148, 0 },
+	{ "lampu_taman", 74, -119, 90 },
+	{ "lampu_taman", 45, -58, 0 },
+	{ "lampu_taman", 78, -36.5, 90 },
+	{ "lampu_taman", 4, -178, 180 },
+	{ "lampu_taman", -16, -206, 0 },
+	{ "lampu_taman", -34, -199.5, 90 },
+	{ "lampu_taman", -46, -156, 0 },
+	{ "lampu_taman", -69, -169, 90 },
+	{ "lampu_taman", -62, -70, 90 },
+	-- banners: the gate, the kerb, the screen
+	{ "umbul_tinggi", -17.5, -30.5, 180 },
+	{ "umbul_tinggi", 17.5, -30.5, 0 },
+	{ "umbul_tinggi", 47, -31, 0 },
+	{ "umbul_tinggi", -49, -31, 180 },
+	{ "umbul_tinggi", -101, -78, 90 },
+	{ "umbul_tinggi", -108, -108, 90 },
+	{ "umbul_tinggi", -121, -144, 90 },
+	{ "umbul_tinggi", -121, -166, 90 },
+	{ "umbul_tinggi", -109, -192, 60 },
+	{ "umbul_tinggi", -52, -224, 0 },
+	{ "umbul_tinggi", 17, -214, 0 },
+	{ "umbul_tinggi", 47, -205, 0 },
+	{ "umbul_tinggi", 93, -205, 0 },
+	{ "umbul_tinggi", 116, -172, -90 },
+	{ "umbul_tinggi", 121, -118, -90 },
+	{ "umbul_tinggi", 126, -62, -90 },
 	{ "kerbau", -68, -196, 118 },
 	{ "kerbau", -76, -191, -70 },
 	{ "palung", -66, -189, 5 },
@@ -81,33 +174,80 @@ local BORROWED = {
 	{ "pagar_bambu", 68, -52, -5 },
 	{ "pagar_bambu", 76, -51.4, -5 },
 	{ "pagar_bambu", 84, -51, -3 },
-	{ "pagar_bambu", 92, -51, 3 },
-	{ "pagar_bambu", 100, -51.8, 10 },
 	{ "ayam_jago", -90, -181, 200 },
 	{ "ayam_betina", -93, -172, 80 },
 	{ "anak_ayam", -91.5, -171, 60 },
 	{ "anak_ayam", -94, -170, 10 },
-	{ "pisang_b", 113, -122, 80 },
-	{ "pisang_c", 119, -130, 0 },
+	{ "pisang_b", 118, -160, 80 },
 	{ "kelapa", 122, -112, 160 },
-	{ "kelapa", 20, -214, 30 },
-	{ "kelapa", -104, -56, 90 },
+	{ "kelapa", 28, -212, 30 },
+	{ "kelapa", -104, -94, 90 },
 	{ "mangga_b", -108, -128, 40 },
 	{ "batu_kecil", 60, -56, 130 },
 	{ "batu_besar", 113, -112, 60 },
 	{ "obor", -14, -34.5, 0 },
 	{ "obor", 14, -34.5, 0 },
+	{ "obor", -9, -56, 0 },
+	{ "obor", 9, -56, 0 },
+	{ "obor", -8, -92, 0 },
+	{ "obor", 8, -92, 0 },
+	{ "obor", -46, -98.5, 0 },
+	{ "obor", 40, -72.5, 0 },
+	{ "obor", 87, -121, 0 },
+	{ "obor", 81, -137, 0 },
+	{ "obor", 12, -160, 0 },
 }
 
--- Long tables with stools: x, z, yaw, the stools somebody sits on (three on each side: 1 to 3 in front, 4 to 6 behind)
-local TABLES = { { -45.9, -131.9, 58, { 4, 5 } }, { -58.4, -103.8, 78, { 4, 5 } } }
+-- Long tables with stools: x, z, yaw, the stools somebody sits on (three on each side: 1 to 3 in front, 4 to 6 behind) and who
+local TABLES = {
+	{ -45.9, -131.9, 58, { [2] = "R7_petani_wanita", [3] = "R8_bapak_ojek", [4] = "R7_petani", [5] = "R7_pedagang" } },
+	{ -58.4, -103.8, 78, { [1] = "R8_ibu_warung", [2] = "R7_petani", [4] = "R7_petani_wanita", [6] = "R7_pedagang" } },
+}
 
--- Poles, and strings of bulbs between points { x, height, z }: over the front of the food stands and nowhere else
-local POLES = { { -45.5, -145.8 }, { -61.2, -121.9 }, { -69.9, -93.0 } }
+-- Who watches the film, in the benches beside the aisle: by the row's distance, left of the aisle negative
+local CINEMA = {
+	[36.5] = "2:R7_petani_wanita:duduk+makan;3:R7_pedagang:duduk+diam",
+	[-36.5] = "1:R8_anak_anak:duduk+tepuk;2:R8_ibu_warung:duduk+diam",
+	[45] = "3:R7_petani:duduk+ngobrol;4:R8_bapak_ojek:duduk+makan",
+	[-45] = "3:R7_petani:duduk+diam",
+}
+
+-- Poles, and strings of bulbs between them: over each place where people sit, never across the view from the gate
+local POLES = {
+	{ -45.5, -145.8 }, -- food
+	{ -61.2, -121.9 },
+	{ -69.9, -93.0 },
+	{ -46.8, -38.5 }, -- satay
+	{ -46.5, -54.8 },
+	{ -18.5, -55 },
+	{ -16.5, -37.5 },
+	{ 91, -54.5 }, -- swings
+	{ 121, -56 },
+	{ 122, -31.5 },
+	{ 91, -30.5 },
+	{ -79, -146 }, -- behind the stands
+	{ -101, -147 },
+	{ -92, -165 },
+	{ 80, -146 }, -- the band
+	{ 92, -118 },
+}
 local function top(i)
 	return { POLES[i][1], 16.6, POLES[i][2] }
 end
-local BULBS = { { top(1), top(2) }, { top(2), top(3) } }
+local BULBS = {
+	{ top(1), top(2) },
+	{ top(2), top(3) },
+	{ top(4), top(5) },
+	{ top(5), top(6) },
+	{ top(6), top(7) },
+	{ top(8), top(9) },
+	{ top(9), top(10) },
+	{ top(10), top(11) },
+	{ top(12), top(13) },
+	{ top(13), top(14) },
+	{ top(14), top(12) },
+	{ top(15), top(16) },
+}
 local FLAGS = { { { -45.5, 18, -145.8 }, { -61.2, 18, -121.9 } }, { { -61.2, 18, -121.9 }, { -69.9, 18, -93.0 } } } -- pennants, above the signs
 
 -- Lanterns in the banyan: angle, distance from the trunk, height of the rope's top
@@ -135,20 +275,32 @@ local TEXTS = {
 	pos_ojek = { "SAWAH: DEKAT\nPASAR: DEKAT\nMANTAN: JAUH", "OJEK DESA" },
 }
 
--- Villagers, in groups; only sellers stand alone.
--- { rig, model they belong to, right, forward (studs in that model's frame), yaw, floor over its base, sits }
+-- Villagers who stand: { rig, model they belong to (nil: the lobby itself), right, forward (studs in its frame), yaw, floor over its
+-- base, pose }. Those who sit are written with what they sit on, above.
 local PEOPLE = {
-	{ "R7_pedagang", "lapak_rumbia", 0, 0.6, 0, 2.4 },
-	{ "R8_ibu_warung", "warkop", -2, 0.8, 0, 2.4 },
-	{ "R7_pedagang", "angkringan", 0, -2.7, 0, 0 },
-	{ "R7_petani", "proyektor", 0, 3.6, 180, 0 },
-	{ "R8_bapak_ojek", "pos_ojek", -3, -1.5, 0, 2.17, true },
-	{ "R8_ibu_warung", "dek_beringin", 9.5, 14.2, 10, 1.55, true },
-	{ "R7_petani", "dek_beringin", 6.4, 15.6, 40, 1.55, true },
-	{ "R7_petani_wanita", "TribunTerisi", -1.2, -1.35, 180, 1.75, true },
-	{ "R7_pedagang", "TribunTerisi", 1.2, -1.35, 180, 1.75, true },
-	{ "R7_petani", "BatangTerisi", -1.7, 0, 0, 2.12, true },
-	{ "R7_petani_wanita", "BatangTerisi", 1.2, 0, 0, 2.12, true },
+	{ "R7_pedagang", "lapak_rumbia", 0, 0.6, 0, 2.4, "berdiri+ngobrol" },
+	{ "R8_ibu_warung", "warkop", -2, 0.8, 0, 2.4, "berdiri+ngobrol" },
+	{ "R7_pedagang", "angkringan", 0, -2.7, 0, 0, "berdiri+lepas" },
+	{ "R7_petani", "proyektor", 0, 3.6, 180, 0, "berdiri+lepas" },
+	{ "R8_bapak_ojek", "pos_ojek", -3, -1.5, 0, 2.17, "duduk+diam" },
+	{ "R7_pedagang", "gerobak_sate", 0.6, -3.4, 0, 0, "berdiri+ngobrol" },
+	{ "R8_bapak_ojek", "panggangan", 0, -2.2, 0, 0, "berdiri+kipas" },
+	{ "R7_petani_wanita", nil, 31.5, -56.2, -60, 0, "berdiri+tepuk" },
+	{ "R8_anak_anak", nil, 17.2, -55.5, 45, 0, "berdiri+ngobrol" },
+	-- the band and those who dance to it
+	{ "R8_ibu_warung", "panggung_musik", 0, 3.2, 0, 1.82, "berdiri+nyanyi" },
+	{ "R7_petani", "panggung_musik", -5.3, -3.4, 0, 1.85, "lesehan+gendang" },
+	{ "R7_pedagang", "panggung_musik", 1.9, -3, 0, 1.85, "lesehan+gendang" },
+	{ "R7_petani", "panggung_musik", -3.4, 13.6, 170, 0, "joget+joget" },
+	{ "R7_petani_wanita", "panggung_musik", 0.6, 15.4, 185, 0, "joget+joget" },
+	{ "R8_bapak_ojek", "panggung_musik", 4.6, 13.2, 200, 0, "joget+joget" },
+	{ "R8_anak_anak", "panggung_musik", -7.6, 16.4, 155, 0, "joget+joget" },
+	{ "R7_pedagang", "panggung_musik", 7.4, 17.2, 205, 0, "berdiri+tepuk" },
+	{ "R8_ibu_warung", "panggung_musik", -3.2, 19.4, 175, 0, "berdiri+tepuk" },
+	-- small talk
+	{ "R7_petani", nil, 14.5, -101, 65, 0, "berdiri+ngobrol" },
+	{ "R7_petani_wanita", nil, 18.6, -99.2, 245, 0, "berdiri+ngobrol" },
+	{ "R8_anak_anak", nil, 104.5, -44, 90, 0, "berdiri+tepuk" },
 }
 local WALKERS = {
 	{
@@ -168,8 +320,41 @@ local WALKERS = {
 	},
 	{
 		"R8_anak_anak",
-		{ { -62, -62 }, { -76, -60 }, { -86, -66 }, { -89, -80 }, { -82, -90 }, { -66, -92 }, { -54, -78 } },
+		{ { -62, -66 }, { -76, -65 }, { -86, -70 }, { -89, -80 }, { -82, -90 }, { -66, -92 }, { -54, -78 } },
 		7.5,
+		true,
+	},
+	{
+		"R7_pedagang",
+		{
+			{ 2, -66 },
+			{ 36, -77 },
+			{ 43, -80 },
+			{ 50, -61 },
+			{ 66, -45 },
+			{ 88, -43 },
+			{ 66, -42 },
+			{ 48, -60 },
+			{ 40, -82 },
+			{ 4, -78 },
+		},
+		4,
+		true,
+	},
+	{
+		"R8_bapak_ojek",
+		{
+			{ 2, -84 },
+			{ -30, -103 },
+			{ -44, -118 },
+			{ -42, -150 },
+			{ -58, -167 },
+			{ -43, -152 },
+			{ -47, -118 },
+			{ -31, -107 },
+			{ -1, -90 },
+		},
+		4.2,
 		true,
 	},
 }
@@ -301,6 +486,14 @@ local ROUNDS = {
 	{ FIRE.X, FIRE.Z, 13 },
 	{ -72, -78, 10 },
 	{ -72, -194, 9 },
+	{ -31, -44, 13 }, -- satay
+	{ -19, -46, 6 },
+	{ -21, -77, 6 },
+	{ 24, -61.5, 9.5 }, -- carrom
+	{ 91, -131, 12 }, -- in front of the band
+	{ 109, -43, 9 }, -- under the swings
+	{ 98, -50, 5 },
+	{ -88, -154, 11 }, -- behind the food stands
 }
 local PATHS = {
 	{ 0, -22, 0, -72, 7 }, -- in from the market's street
@@ -313,8 +506,16 @@ local PATHS = {
 	{ 44, -150, 62, -163, 4 },
 	{ 62, -163, 70, -164, 4 },
 	{ 70, -164, 70, -180, 3 },
-	{ 0, -64, -34, -58, 4.5 }, -- games
-	{ -34, -58, -80, -66, 4 },
+	{ 0, -64, -32, -60.5, 4.5 }, -- satay and the games
+	{ -32, -60.5, -52, -61, 4 },
+	{ -52, -61, -80, -68, 4 },
+	{ 42, -80, 50, -60, 3.5 }, -- the swings
+	{ 50, -60, 66, -43.5, 3.5 },
+	{ 66, -43.5, 102, -43, 3.5 },
+	{ 41, -126, 84, -128, 4 }, -- the band
+	{ -44, -128, -42, -152, 3.5 }, -- behind the food stands
+	{ -42, -152, -58, -167, 3.5 },
+	{ -58, -167, -82, -157, 3.5 },
 	{ -11, -230, -6, -196, 4.5 }, -- the back door, from the angkot
 	{ -6, -196, 12, -172, 4.5 },
 	{ 12, -172, 24, -148, 4.5 },
@@ -416,9 +617,9 @@ function L.import(id)
 				part.Color, part.Material = Color3.fromRGB(255, 226, 160), M.SmoothPlastic
 			else
 				part.Name = "Bohlam"
-				part:SetAttribute("Jenis", "stall")
+				part:SetAttribute("Jenis", q.kind == "sorot" and "sorot" or "stall")
 				part.Shape = Enum.PartType.Ball
-				part.Size = Vector3.one * 0.8
+				part.Size = Vector3.one * (if q.kind == "lentera" then 1.15 elseif q.kind == "sorot" then 1.1 else 0.8)
 				part.Color, part.Material = Color3.fromRGB(255, 236, 190), M.SmoothPlastic
 			end
 			part.Parent = m
@@ -576,13 +777,14 @@ function L.ground()
 	return n
 end
 
-local function put(folder, set, name, x, z, yaw, y, scale, alias)
+local function put(folder, set, name, x, z, yaw, y, scale, who)
 	local template = assert(set:FindFirstChild(name), "no template " .. name)
 	local m = template:Clone()
 	if scale then
 		m:ScaleTo(scale)
 	end
-	m.Name = alias or name
+	m.Name = name
+	m:SetAttribute("Terisi", who)
 	m:PivotTo(CFrame.new(x, (y and y ~= 0 and GROUND + y) or groundAt(x, z), z) * CFrame.Angles(0, rad(yaw or 0), 0))
 	m.Parent = folder
 	return m
@@ -605,7 +807,7 @@ function L.models()
 		assert(ServerStorage:FindFirstChild("LobbySet"), "run import() first"), ServerStorage.VillageSet
 	local rng = Random.new(5)
 	for _, p in PLACES do
-		put(lobby, set, p[1], p[2], p[3], p[4], p[5], p[6])
+		put(lobby, set, p[1], p[2], p[3], p[4], p[5], p[6], p[7])
 	end
 	for _, p in BORROWED do
 		put(lobby, village, p[1], p[2], p[3], p[4], p[5], p[6])
@@ -626,8 +828,8 @@ function L.models()
 			for _, s in { -1, 1 } do
 				local a = rad(row[i] * s)
 				local x, z = HUB.X + row[1] * math.sin(a), HUB.Z + row[1] * math.cos(a)
-				local taken = row[1] == 36.5 and i == 2 and s == 1
-				put(lobby, set, "bangku_tribun", x, z, row[i] * s, nil, nil, taken and "TribunTerisi" or nil)
+				local who = CINEMA[row[1] * s]
+				put(lobby, set, "bangku_tribun", x, z, row[i] * s, nil, nil, i == 2 and who or nil)
 			end
 		end
 	end
@@ -638,13 +840,20 @@ function L.models()
 			local p = (at * CFrame.new(s[1], 0, s[2])).Position
 			local name = t % 2 == 0 and "bangku_merah" or "bangku_biru"
 			local yaw = q[3] + (s[2] > 0 and 180 or 0) + rng:NextInteger(-14, 14)
-			put(lobby, set, name, p.X, p.Z, yaw, nil, nil, table.find(q[4], i) and "BangkuTerisi" or nil)
+			local rig = q[4][i]
+			local arms = if i % 2 == 0 then "makan" else "ngobrol"
+			put(lobby, set, name, p.X, p.Z, yaw, nil, nil, rig and "1:" .. rig .. ":duduk+" .. arms or nil)
 		end
 	end
 	for _, i in { 0, 1, 4 } do -- logs round the fire, open towards the path
 		local a = rad(i * 72 + 20)
 		local x, z = FIRE.X + 9.5 * math.sin(a), FIRE.Z + 9.5 * math.cos(a)
-		put(lobby, set, "batang_duduk", x, z, i * 72 + 200, nil, nil, i == 1 and "BatangTerisi" or nil)
+		local who = {
+			[0] = "2:R8_anak_anak:duduk+tepuk",
+			"1:R7_petani:duduk+ngobrol;2:R7_petani_wanita:duduk+diam",
+			[4] = "1:R7_pedagang:duduk+makan",
+		}
+		put(lobby, set, "batang_duduk", x, z, i * 72 + 200, nil, nil, who[i])
 	end
 	-- a lantern in every hut over the water; unlike those in the banyan it lights the floor and the pond round it
 	for _, m in lobby:GetChildren() do
@@ -679,8 +888,14 @@ function L.models()
 			torch.Parent = m
 		end
 	end
-	-- smoke from the big pot and the coffee stall
-	for _, s in { { "lapak_rumbia", -2.2, 6.6, 3.2, 0.08 }, { "warkop", 0.2, 6, 2.2, 0.05 } } do
+	-- smoke from the big pot, the coffee stall and the satay
+	for _, s in
+		{
+			{ "lapak_rumbia", -2.2, 6.6, 3.2, 0.08 },
+			{ "warkop", 0.2, 6, 2.2, 0.05 },
+			{ "panggangan", 0, 3.4, 0, 0.16 },
+		}
+	do
 		local stand = lobby[s[1]]
 		local puff = fire:Clone()
 		puff:ClearAllChildren()
@@ -693,6 +908,28 @@ function L.models()
 		smoke.Parent = puff
 		puff.Parent = lobby
 	end
+	-- the light of the places that have no big lamp of their own: under the banyan's crown, and in the middle of a string of bulbs
+	for _, q in { { 6, 13, -108 }, { -14, 13, -140 }, { -54, 13.5, -123 }, { -90, 12.5, -152 }, { 70, 9, -178 } } do
+		local lantern = set.lampion:Clone()
+		lantern:ScaleTo(1.5)
+		lantern:PivotTo(CFrame.new(q[1], q[2] + 5, q[3]))
+		local core = lantern:FindFirstChild("NyalaLampion")
+		core.Name = "Bohlam"
+		core:SetAttribute("Jenis", "sorot")
+		lantern.Parent = lobby
+	end
+	-- embers, and where the band's own music plays (client/Audio)
+	local ember = Instance.new("PointLight")
+	ember.Color, ember.Range, ember.Brightness = Color3.fromRGB(255, 110, 40), 9, 1.6
+	ember.Parent = lobby.panggangan:FindFirstChildWhichIsA("MeshPart")
+	local zone = Instance.new("Part")
+	zone.Name = "ZonaMusik"
+	zone.Anchored, zone.CanCollide, zone.CanQuery, zone.CanTouch, zone.Transparency = true, false, false, false, 1
+	zone.Size = Vector3.new(54, 24, 54)
+	zone.CFrame = CFrame.new(94, 12, -134)
+	zone:SetAttribute("Music", "music_pasar")
+	zone:AddTag("MusicZone")
+	zone.Parent = lobby
 	-- the pen
 	for i = 0, 2 do
 		put(lobby, set, "pagar_kerbau", PEN.x0 + 4 + i * 8, PEN.z1, 0)
@@ -737,33 +974,36 @@ function L.people()
 		c:SetAttribute("Lobby", true)
 		c.Parent = routes
 	end
-	for _, p in PEOPLE do
-		local home = map().Lobby[p[2]]
-		local at = home:GetPivot()
-		local spot = (at * CFrame.new(p[3], 0, p[4])).Position
+	-- everybody in a pose; the wardrobe goes round so that neighbours differ
+	local shirts = { "R7_petani", "R8_bapak_ojek", "R7_petani_wanita", "R7_pedagang", "R8_anak_anak" }
+	local function posed(rig, pose, at, swing)
 		local _, yaw = at:ToOrientation()
+		local k = n + 1
 		route({
-			Template = p[1],
-			Kind = p[7] and "sit" or "idle",
-			Points = { { spot.X, spot.Z } },
-			Yaw = math.deg(yaw) + p[5],
-			Floor = at.Y + p[6],
+			Template = rig,
+			Kind = "pose",
+			Pose = pose,
+			Points = { { at.X, at.Z } },
+			Yaw = math.deg(yaw),
+			Floor = at.Y,
+			Swing = swing,
+			Shirt = rig ~= "R8_ibu_warung" and shirts[k * 3 % #shirts + 1] or nil,
+			Pants = shirts[(k * 2 + 1) % #shirts + 1],
 		})
 	end
-	local cast = { "R7_petani", "R8_bapak_ojek", "R7_petani_wanita", "R7_pedagang", "R8_ibu_warung" }
-	local i = 0
+	for _, p in PEOPLE do
+		local at = if p[2]
+			then map().Lobby[p[2]]:GetPivot() * CFrame.new(p[3], p[6], p[4])
+			else CFrame.new(p[3], groundAt(p[3], p[4]), p[4])
+		posed(p[1], p[7], at * CFrame.Angles(0, rad(p[5]), 0))
+	end
 	for _, m in map().Lobby:GetChildren() do
-		if m.Name == "BangkuTerisi" then
-			i += 1
-			local p = m:GetPivot()
-			local _, yaw = p:ToOrientation()
-			route({
-				Template = cast[i % #cast + 1],
-				Kind = "sit",
-				Points = { { p.X, p.Z } },
-				Yaw = math.deg(yaw),
-				Floor = p.Y + 2.23,
-			})
+		for index, rig, pose in string.gmatch(m:GetAttribute("Terisi") or "", "(%d+):([%w_]+):([%l%+]+)") do
+			local s = assert(Data.seats[m.Name][tonumber(index)], m.Name .. " has no seat " .. index)
+			local at = m:GetPivot()
+				* CFrame.new(Vector3.new(s.at[1], s.at[2], s.at[3]) * m:GetScale())
+				* CFrame.Angles(0, rad(s.yaw), 0)
+			posed(rig, pose, at, m.Name == "ayunan_papan" and m:GetPivot().Y or nil)
 		end
 	end
 	for _, w in WALKERS do

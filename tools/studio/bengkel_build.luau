@@ -241,7 +241,7 @@ function B.build()
 end
 
 -- The sack race track of the lobby (Shared/Config/Lomba, `track`): chalk, two gates with a lamp, and earth instead of grass.
-B.TRACK = { x = -34, z = -53.5, lane = 3, lanes = 4, goal = 46 }
+B.TRACK = { x = -50, z = -53.5, lane = 3, lanes = 4, goal = 46 }
 
 function B.field()
 	local home = map().Desa.Halaman

@@ -1,5 +1,5 @@
 -- Cabut!: the hands of this player in the field (rules in Config/Tani). Everything happens on the plant itself, there is
--- no card and no bar: press and hold a ripe plant, it shakes, stands still, let go. A press on an empty slot plants.
+-- no card and no bar: press and hold a ripe plant, it shakes, stands still under the word "CABUT!!!", let go. A press on an empty slot plants.
 --
 -- It starts at the press, not at the server's answer, so the shaking is never late. The server has seen the same press
 -- and decides; when it refuses (too far, sack full) only the movement was for nothing.
@@ -8,14 +8,18 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PetakLayout = require(Shared.PetakLayout)
 local Remotes = require(Shared.Remotes)
+local Strings = require(Shared.Strings)
 local Tani = require(Shared.Config.Tani)
 
 local Audio = require(script.Parent.Parent.Audio)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
 local TaniFeel = require(script.Parent.Parent.Feel.TaniFeel)
+local Kit = require(script.Parent.Parent.UI.Kit)
+local Language = require(script.Parent.Parent.Language)
 
 local Cabut = {}
 
@@ -124,6 +128,35 @@ local function shake(pull: Pull): () -> ()
 	end
 end
 
+-- "CABUT!!!" over the plant: it pops up the moment the hand may let go. Answers with what takes it away.
+local function shout(tile: BasePart): () -> ()
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Aba"
+	gui.Size = UDim2.fromOffset(260, 64)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	local text = Kit.outlined({
+		Size = UDim2.fromScale(1, 1),
+		Text = Strings.get(Language.current(), "cabut_now"),
+		TextSize = 44,
+		TextColor3 = Kit.boldColor("coin"),
+		Outline = 4,
+		Parent = gui,
+	})
+	-- readable from the first frame: it only settles, it does not grow out of nothing
+	local size = Instance.new("UIScale")
+	size.Scale = 1.35
+	size.Parent = text
+	gui.Adornee = tile
+	gui.Parent = player:FindFirstChildOfClass("PlayerGui") or tile
+	TweenService:Create(size, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Play()
+	return function()
+		gui:Destroy()
+	end
+end
+
 local function sparkle(tile: BasePart)
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "Pas"
@@ -158,6 +191,12 @@ local function pull(tile: BasePart)
 	face(tile)
 	TaniFeel.play(player.Character, "harvest", mine.still, mine.still + Tani.cabut.pas)
 	local putBack = shake(mine)
+	local hush: (() -> ())? = nil
+	task.delay(mine.still, function()
+		if not mine.done then
+			hush = shout(tile)
+		end
+	end)
 
 	local function finish(released: number)
 		if mine.done then
@@ -171,6 +210,9 @@ local function pull(tile: BasePart)
 			mine.shaking:Disconnect()
 		end
 		putBack()
+		if hush then
+			hush()
+		end
 		TaniFeel.stop(player.Character)
 		local score = Tani.nilai(released, mine.still)
 		ActionFeel.setLastTile(tile)

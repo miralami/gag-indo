@@ -178,7 +178,10 @@ local S: { [string]: { id: string, en: string } } = {
 
 	-- tutorial (Config/Onboarding)
 	tutorial_plant = { id = "Tanam bibit padi di petakmu", en = "Plant a rice seed in your plot" },
-	tutorial_harvest = { id = "Tunggu tumbuh, tahan buat cabut", en = "Wait for it to grow, then hold to pull" },
+	tutorial_harvest = {
+		id = "Tunggu tumbuh, tahan, lepas pas CABUT!!!",
+		en = "Wait for it to grow, hold, let go at PULL!!!",
+	},
 	tutorial_sell = { id = "Bawa hasil panen ke Pasar", en = "Bring your harvest to the Market" },
 	tutorial_buy = {
 		id = "Buka HP → Toko Bibit, beli bibit baru",
@@ -189,7 +192,8 @@ local S: { [string]: { id: string, en: string } } = {
 	-- prompts
 	prompt_tile = { id = "Slot tanam", en = "Planting spot" },
 	prompt_plant = { id = "Tanam %s", en = "Plant %s" },
-	prompt_cabut = { id = "Tahan, lepas saat diam", en = "Hold, let go when still" },
+	prompt_cabut = { id = "Tahan, lepas pas CABUT!!!", en = "Hold, let go at PULL!!!" },
+	cabut_now = { id = "CABUT!!!", en = "PULL!!!" }, -- over the plant, the moment to let go
 	prompt_harvest = { id = "Panen", en = "Harvest" },
 	prompt_growing = { id = "Sedang tumbuh…", en = "Growing…" },
 	prompt_buy_tile = { id = "Beli slot (Rp %s)", en = "Buy spot (Rp %s)" },

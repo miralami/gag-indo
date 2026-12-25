@@ -75,7 +75,7 @@ return function(t, Env)
 		t:it("has its words in both languages and its sound", function()
 			local Strings = env:require("shared/Strings")
 			local Audio = env:require("shared/Config/Audio")
-			for _, key in { "prompt_cabut", "n_tier_up" } do
+			for _, key in { "prompt_cabut", "cabut_now", "n_tier_up" } do
 				expect(Strings.raw[key] ~= nil):toBe(true)
 			end
 			expect(Audio.exists(Tani.cabut.bunyi)):toBe(true)

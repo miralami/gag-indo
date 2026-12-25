@@ -1,6 +1,6 @@
 --!strict
 -- Tani: what the hands do in the field (Ragun, 2026-12-25). Planting is one press and cannot go wrong. Harvesting is
--- "Cabut!": press and hold a ripe plant, it shakes harder and harder, then stands still for a moment; let go right then.
+-- "Cabut!": press and hold a ripe plant, it shakes harder and harder, then stands still and "CABUT!!!" pops up; let go right then.
 -- One pull per swing, whatever the swing reaches. A miss harvests all the same, at the quality of Auto.
 --
 -- Everything here is pure. Client: Minigames/Cabut and Feel/TaniFeel; server: Farm/FarmService.

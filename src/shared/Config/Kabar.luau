@@ -14,7 +14,7 @@ local Kabar = {}
 Kabar.order = { bahaya = 1, penting = 2, untung = 3, gagal = 4, kabar = 5 } :: { [string]: number }
 Kabar.seconds = { bahaya = 9, penting = 6, untung = 3.5, gagal = 3, kabar = 3.5 } :: { [string]: number }
 Kabar.icons =
-	{ bahaya = "sus", penting = "warning", untung = "cash", gagal = "lock", kabar = "report" } :: { [string]: string }
+	{ bahaya = "sus", penting = "reputation", untung = "cash", gagal = "lock", kabar = "report" } :: { [string]: string }
 
 local LEVELS: { [string]: { string } } = {
 	bahaya = {
@@ -52,7 +52,6 @@ local LEVELS: { [string]: { string } } = {
 		"n_mesin_bought",
 		"n_lahan_bought",
 		"n_worker_unpaid",
-		"n_raid_came",
 		"n_mancing_rare",
 		"n_panjat_win",
 		"n_debt_shamed",
@@ -162,7 +161,12 @@ local ICONS: { [string]: string } = {
 	n_debt_overdue_warning = "debt",
 	n_debt_borrowed = "debt",
 	n_bongkar = "pikap",
-	n_too_far = "warning",
+	n_too_far = "report",
+	n_sus_up = "sus",
+	n_knalpot = "sus",
+	n_gossip = "report",
+	n_patroli_coming = "mandor",
+	n_worker_unpaid = "worker",
 	n_not_enough_cash = "cash",
 	n_crop_hama = "warning",
 	n_crop_banjir = "air",

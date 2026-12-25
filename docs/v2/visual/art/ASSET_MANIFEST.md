@@ -1076,4 +1076,34 @@ icon.semprot,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/sem
 icon.motor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/motor.png,original work,,88506679000386,miralami,UNVERIFIED
 icon.pikap,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/pikap.png,original work,,77504706193679,miralami,UNVERIFIED
 icon.mandor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/mandor.png,original work,,77415820667566,miralami,UNVERIFIED
+icon.baju_batik,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,93543097663181,miralami,UNVERIFIED
+icon.baju_blangkon,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,140125222717015,miralami,UNVERIFIED
+icon.baju_caping,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138075430990384,miralami,UNVERIFIED
+icon.baju_jas,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,136727872698116,miralami,UNVERIFIED
+icon.baju_kacamata,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138655582781767,miralami,UNVERIFIED
+icon.baju_kaos,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,139111484321370,miralami,UNVERIFIED
+icon.baju_mahkota,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,130312938238665,miralami,UNVERIFIED
+icon.baju_peci,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138942253202961,miralami,UNVERIFIED
+icon.baju_proyek,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,75029340162590,miralami,UNVERIFIED
+icon.baju_sarung,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,131205196324146,miralami,UNVERIFIED
+icon.hadiah_ember,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,136012924732012,miralami,UNVERIFIED
+icon.hadiah_kipas,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,116479561741336,miralami,UNVERIFIED
+icon.hadiah_panci,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,105451630439785,miralami,UNVERIFIED
+icon.hadiah_sepeda,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,135238083306936,miralami,UNVERIFIED
+icon.hadiah_setrika,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138025908865652,miralami,UNVERIFIED
+icon.ikan_arwana,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,88444042167892,miralami,UNVERIFIED
+icon.ikan_belut,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,94693443017820,miralami,UNVERIFIED
+icon.ikan_gurame,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,122794479505118,miralami,UNVERIFIED
+icon.ikan_koi,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,105765590138518,miralami,UNVERIFIED
+icon.ikan_lele,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,85790736092365,miralami,UNVERIFIED
+icon.ikan_mujair,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,80289232496728,miralami,UNVERIFIED
+icon.ikan_nila,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,88900234193275,miralami,UNVERIFIED
+icon.ikan_patin,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,93746932837275,miralami,UNVERIFIED
+icon.tangan,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,75154124281122,miralami,UNVERIFIED
+clothes.batik,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/batik.png,original work,,124485231213641,miralami,UNVERIFIED
+clothes.hansip_baju,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_baju.png,original work,,94957360194558,miralami,UNVERIFIED
+clothes.hansip_celana,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_celana.png,original work,,91687205258986,miralami,UNVERIFIED
+clothes.jas,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/jas.png,original work,,88094037707188,miralami,UNVERIFIED
+clothes.kaos,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/kaos.png,original work,,82656445693867,miralami,UNVERIFIED
+clothes.sarung,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/sarung.png,original work,,87435965163259,miralami,UNVERIFIED
 ```

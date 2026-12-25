@@ -270,6 +270,12 @@ Visuals.kit = {
 			bambooDeep = "8a6a22",
 			batik = "a8452f",
 			batikDeep = "7a2f1f",
+			-- the inventory (UI/Tas): a dark wooden chest
+			bagPanel = "3a2b1f",
+			bagWell = "261b13",
+			bagSlot = "57432f",
+			bagLine = "7d6246",
+			bagSoft = "cdb897",
 		},
 		cardStroke = 3,
 		cardRing = 4,

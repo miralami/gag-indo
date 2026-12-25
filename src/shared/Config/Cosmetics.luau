@@ -1,22 +1,59 @@
 --!strict
--- Cosmetic shop (GDD §9.3). v1 uses cash so the shop is testable without Robux;
--- swap `price` for a Robux purchase flow later without touching the UI.
--- `kind` decides how the client renders it on the character.
+-- Clothes (GDD §9.3), bought with cash. One thing can be worn in each slot of the body at a time; the bag (client UI/Tas) shows
+-- the slots round the player's character, and shared/Pakaian dresses the body.
 
 export type Cosmetic = {
 	price: number,
-	kind: string, -- "hat" | "shirt"
-	color: Color3,
+	slot: string, -- "kepala" | "muka" | "badan" | "pinggang"
+	template: number?, -- shirt or trousers picture (tools/clothes_draw.py); the rest is built from parts
 }
 
 local Cosmetics = {}
 
-Cosmetics.order = { "caping", "peci", "batik" }
+Cosmetics.slots = { "kepala", "muka", "badan", "pinggang" }
+
+Cosmetics.order = {
+	"caping",
+	"peci",
+	"blangkon",
+	"proyek",
+	"mahkota",
+	"kacamata",
+	"kaos",
+	"batik",
+	"jas",
+	"sarung",
+}
 
 Cosmetics.list = {
-	caping = { price = 250, kind = "hat", color = Color3.fromRGB(222, 196, 120) },
-	peci = { price = 750, kind = "hat", color = Color3.fromRGB(25, 25, 30) },
-	batik = { price = 1200, kind = "shirt", color = Color3.fromRGB(90, 60, 140) },
+	caping = { price = 250, slot = "kepala" },
+	peci = { price = 750, slot = "kepala" },
+	blangkon = { price = 3500, slot = "kepala" },
+	proyek = { price = 8000, slot = "kepala" },
+	mahkota = { price = 500000, slot = "kepala" },
+	kacamata = { price = 4000, slot = "muka" },
+	kaos = { price = 600, slot = "badan", template = 82656445693867 },
+	batik = { price = 1200, slot = "badan", template = 124485231213641 },
+	jas = { price = 75000, slot = "badan", template = 88094037707188 },
+	sarung = { price = 900, slot = "pinggang", template = 87435965163259 },
 } :: { [string]: Cosmetic }
+
+-- The uniform of Hansip Bejo: not for sale.
+Cosmetics.hansip = { badan = 94957360194558, pinggang = 91687205258986 }
+
+function Cosmetics.icon(itemId: string): string
+	return "baju_" .. itemId
+end
+
+-- What is worn, as a clean table: one known thing per slot, "" for nothing.
+function Cosmetics.worn(equipped: any): { [string]: string }
+	local out = {}
+	for _, slot in Cosmetics.slots do
+		local itemId = if type(equipped) == "table" then equipped[slot] else nil
+		local item = if type(itemId) == "string" then Cosmetics.list[itemId] else nil
+		out[slot] = if item and item.slot == slot then itemId else ""
+	end
+	return out
+end
 
 return Cosmetics

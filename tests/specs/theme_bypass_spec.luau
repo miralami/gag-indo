@@ -23,15 +23,15 @@ local THEME = "src/client/UI/Theme.luau"
 -- 20:1, 22:3, 999:2 -- 16 sites (8 is the token chip radius; the second is the menu claim dot). UI/Kit.luau passes radii through a variable (Visuals.kit), so its
 -- corners are not literal sites.
 local EXPECTED_CORNER_COUNTS = {
-	[3] = 3,
-	[8] = 2,
-	[10] = 3,
+	[3] = 4,
+	[8] = 3,
+	[10] = 5,
 	[11] = 1,
-	[12] = 9,
+	[12] = 7,
 	[16] = 6,
 	[20] = 1,
 	[22] = 3,
-	[999] = 4,
+	[999] = 5,
 }
 local EXPECTED_NON_TOKEN_CORNERS = 27
 

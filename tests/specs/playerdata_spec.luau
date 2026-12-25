@@ -80,6 +80,23 @@ return function(t, Env)
 				expect(old.cash):toBe(321)
 			end)
 
+			t:it("moves the one thing a v10 save wears to its slot of the body", function()
+				local bare = { kepala = "", muka = "", badan = "", pinggang = "" }
+				local hat = { version = 10, cash = 321, cosmetics = { peci = true }, equipped = { cosmetic = "peci" } }
+				PlayerData.migrate(hat)
+				expect(hat.version):toBe(PlayerData.CURRENT_VERSION)
+				expect(hat.equipped):toEqual({ kepala = "peci", muka = "", badan = "", pinggang = "" })
+				expect(hat.cosmetics):toEqual({ peci = true })
+				expect(hat.cash):toBe(321)
+				for _, odd in { {}, { cosmetic = "gone" }, { cosmetic = 7 }, "broken" } do
+					local old = { version = 10, equipped = odd }
+					PlayerData.migrate(old)
+					expect(old.equipped):toEqual(bare)
+				end
+				PlayerData.migrate(hat)
+				expect(hat.equipped.kepala):toBe("peci")
+			end)
+
 			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
 				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
 				PlayerData.migrate(old)

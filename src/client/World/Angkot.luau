@@ -1,7 +1,8 @@
 --!strict
--- Angkot (client): draws the angkots where the server's clock puts them (Config/Angkot), carries everybody who sits in one, shows
--- when the next one comes at each stop, and gives the rider a button to get off. A pedestrian in front of one is honked aside.
+-- Angkot (client): draws the angkots where the server's clock puts them (Config/Angkot), carries everybody who sits in one, fills
+-- the screens at the stops (World/LayarHalte), and gives the rider a button to get off. A pedestrian in front of one is honked aside.
 
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -16,6 +17,7 @@ local Audio = require(script.Parent.Parent.Audio)
 local Language = require(script.Parent.Parent.Language)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local LayarHalte = require(script.Parent.LayarHalte)
 
 local Angkot = {}
 
@@ -151,30 +153,6 @@ local function honk(car: Car)
 	end
 end
 
--- A sign at every stop with the time until the next one.
-local function signs(timeline: Config.Timeline, parent: Instance): { { label: TextLabel, stop: string } }
-	local list = {}
-	for _, leg in timeline.legs do
-		local x, z, dx, dz = PathLine.at(timeline.line, leg.from)
-		local spot = Instance.new("Part")
-		spot.Name = "Halte_" .. leg.stop
-		spot.Anchored, spot.CanCollide, spot.CanQuery, spot.CanTouch = true, false, false, false
-		spot.Transparency = 1
-		spot.Size = Vector3.one
-		spot.Position = Vector3.new(x + dz * 9, 9.5, z - dx * 9) -- left of the way it drives
-		local gui = Instance.new("BillboardGui")
-		gui.Size = UDim2.fromOffset(300, 26)
-		gui.MaxDistance = 110
-		gui.LightInfluence = 0
-		gui.Parent = spot
-		local label =
-			Kit.outlined({ Size = UDim2.fromScale(1, 1), Text = "", TextSize = 18, TextWrapped = true, Parent = gui })
-		spot.Parent = parent
-		table.insert(list, { label = label, stop = leg.stop })
-	end
-	return list
-end
-
 function Angkot.start()
 	if not Config.enabled then
 		return
@@ -193,7 +171,7 @@ function Angkot.start()
 		for index = 1, Config.cars do
 			cars[index] = build(template, index, folder)
 		end
-		local boards = signs(timeline, folder)
+		LayarHalte.build(timeline, folder)
 
 		local gui = Theme.screenGui("Angkot", 21)
 		local holder, button = Kit.button("primary", {
@@ -243,7 +221,10 @@ function Angkot.start()
 			end
 			carry()
 		end)
-		RunService.PreRender:Connect(carry) -- once more after the network has moved the others
+		RunService.PreRender:Connect(function()
+			carry() -- once more after the network has moved the others
+			LayarHalte.run()
+		end)
 
 		while true do
 			local now, lang = Workspace:GetServerTimeNow(), Language.current()
@@ -255,12 +236,8 @@ function Angkot.start()
 				end
 			end
 			button.Text = Strings.get(lang, "angkot_off")
-			for _, board in boards do
-				local eta = Config.eta(timeline, board.stop, now)
-				board.label.Text = if eta < 1
-					then Strings.get(lang, "angkot_here", "@angkot_" .. board.stop)
-					else Strings.get(lang, "angkot_eta", "@angkot_" .. board.stop, math.ceil(eta))
-			end
+			local clock = Lighting.ClockTime
+			LayarHalte.refresh(timeline, now, string.format("%02d:%02d", clock // 1, clock % 1 * 60 // 1))
 			task.wait(0.25)
 		end
 	end)

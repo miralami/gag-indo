@@ -6,6 +6,7 @@
 -- UI/Hud passes every server notice here, and Theme.toast ends here too.
 
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Kabar)
@@ -37,7 +38,7 @@ local pins: {
 local serial = 0
 
 local function width(): number
-	return if Kit.mode() == "compact" then 244 else 306
+	return if Kit.mode() == "compact" then 270 else 380
 end
 
 -- fill, words, edge
@@ -57,6 +58,7 @@ end
 local function ensure(): Frame
 	local existing = column
 	if existing and existing.Parent then
+		existing.Size = UDim2.fromOffset(width(), 0) -- the first notice can come before the camera knows how big the screen is
 		return existing
 	end
 	local gui = Theme.screenGui("Kabar", 60)
@@ -72,7 +74,7 @@ local function ensure(): Frame
 		Theme.new("UIListLayout", {
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			HorizontalAlignment = Enum.HorizontalAlignment.Right,
-			Padding = UDim.new(0, 6),
+			Padding = UDim.new(0, 9),
 		}),
 	})
 	column = made
@@ -127,6 +129,43 @@ local function shell(level: string, height: number, order: number, fill: Color3,
 	return holder, card
 end
 
+-- How high `text` gets in `wide` pixels.
+local function tall(text: string, size: number, face: Enum.Font, wide: number): number
+	return TextService:GetTextSize(text, size, face, Vector2.new(wide, 400)).Y
+end
+
+-- Danger also colours the edge of the screen: what is red there has to be dealt with now.
+local rim: { Frame } = {}
+local flash = 0
+local function makeRim()
+	local gui = Theme.screenGui("KabarTepi", 5)
+	gui.IgnoreGuiInset = true
+	for _, side in
+		{
+			{ at = UDim2.new(), size = UDim2.new(1, 0, 0, 70), turn = 90, anchor = Vector2.zero },
+			{ at = UDim2.fromScale(0, 1), size = UDim2.new(1, 0, 0, 70), turn = -90, anchor = Vector2.new(0, 1) },
+			{ at = UDim2.new(), size = UDim2.new(0, 90, 1, 0), turn = 0, anchor = Vector2.zero },
+			{ at = UDim2.fromScale(1, 0), size = UDim2.new(0, 90, 1, 0), turn = 180, anchor = Vector2.new(1, 0) },
+		}
+	do
+		local edge = Theme.new("Frame", {
+			AnchorPoint = side.anchor,
+			Position = side.at,
+			Size = side.size,
+			BackgroundColor3 = Kit.boldColor("risky"),
+			BorderSizePixel = 0,
+			Visible = false,
+			Parent = gui,
+		}, {
+			Theme.new("UIGradient", {
+				Rotation = side.turn,
+				Transparency = NumberSequence.new(0, 1),
+			}),
+		})
+		table.insert(rim, edge)
+	end
+end
+
 local function sort(level: string): number
 	serial += 1
 	return (Config.order[level] or 5) * 10000 - serial % 10000 -- urgent first, then the newest
@@ -163,23 +202,25 @@ function Kabar.push(text: string, options: Options?)
 		if opts.color then
 			fill, words = opts.color, Theme.contrastText(opts.color)
 		end
-		local big = level == "bahaya" or level == "penting"
-		local wide = width() - 54
-		local size = if big then 16 else 15
-		local bounds = game:GetService("TextService")
-			:GetTextSize(text .. "  x9", size, Theme.font, Vector2.new(wide - 8, 200))
-		local height = math.max(if big then 46 else 38, bounds.Y + 16)
+		local danger = level == "bahaya"
+		local big = danger or level == "penting"
+		local size, icon = if danger then 20 elseif big then 18 else 17, if danger then 42 elseif big then 32 else 26
+		local wide = width() - icon - 24
+		local height = math.max(icon + 14, tall(text .. "  x9", size, Theme.font, wide - 12) + 16)
+		if danger then
+			flash = os.clock()
+		end
 		local holder, card = shell(level, height, sort(level), fill, edge)
 		Icons.make(opts.icon or Config.icons[level] or "report", {
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.new(0, 8, 0.5, 0),
-			Size = UDim2.fromOffset(if big then 32 else 26, if big then 32 else 26),
+			Size = UDim2.fromOffset(icon, icon),
 			Parent = card,
 		})
 		local label = Kit.text("body", {
 			Name = "Text",
-			Position = UDim2.fromOffset(46, 0),
-			Size = UDim2.new(1, -54, 1, 0),
+			Position = UDim2.fromOffset(icon + 16, 0),
+			Size = UDim2.fromOffset(wide, height),
 			Text = "",
 			TextWrapped = true,
 			TextTruncate = Enum.TextTruncate.None,
@@ -232,22 +273,24 @@ function Kabar.pin(id: string, props: Pin)
 			Name = "Title",
 			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(64, 7),
-			Size = UDim2.new(1, -72, 0, 22),
 			Font = Theme.displayFont,
-			TextSize = 19,
+			TextSize = 21,
 			TextColor3 = words,
+			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+			TextYAlignment = Enum.TextYAlignment.Top,
 			Parent = card,
 		})
 		local text = Kit.text("body", {
 			Name = "Text",
-			Position = UDim2.fromOffset(64, 28),
-			Size = UDim2.new(1, -72, 0, 24),
 			Text = "",
 			TextColor3 = words,
+			TextWrapped = true,
+			TextTruncate = Enum.TextTruncate.None,
+			TextYAlignment = Enum.TextYAlignment.Top,
 			Parent = card,
 		})
+		text.TextSize = 17
 		local track = Theme.new("Frame", {
 			Name = "Track",
 			Position = UDim2.new(0, 64, 1, -17),
@@ -270,7 +313,14 @@ function Kabar.pin(id: string, props: Pin)
 	pin.text.Text = props.text or ""
 	pin.track.Visible = props.progress ~= nil
 	pin.fill.Size = UDim2.fromScale(math.clamp(props.progress or 0, 0, 1), 1)
-	pin.holder.Size = UDim2.new(1, 0, 0, if props.progress then 74 else 58)
+	-- never cut off: the card grows with its words
+	local wide = width() - 76
+	local titleTall = tall(props.title, 21, Theme.displayFont, wide)
+	local textTall = tall(props.text or "", 17, Theme.font, wide - 6)
+	pin.title.Size = UDim2.fromOffset(wide, titleTall)
+	pin.text.Position = UDim2.fromOffset(64, 9 + titleTall)
+	pin.text.Size = UDim2.fromOffset(wide, textTall)
+	pin.holder.Size = UDim2.new(1, 0, 0, math.max(62, titleTall + textTall + (if props.progress then 34 else 18)))
 end
 
 -- The village television. `line` runs along the foot of the card.
@@ -283,16 +333,13 @@ function Kabar.news(props: { header: string, live: string, title: string, text: 
 		BorderSizePixel = 0,
 		Parent = card,
 	}, { Theme.corner(nil, 12) })
-	Theme.new(
-		"Frame",
-		{
-			Position = UDim2.fromOffset(0, 20),
-			Size = UDim2.new(1, 0, 0, 14),
-			BackgroundColor3 = Theme.merah,
-			BorderSizePixel = 0,
-			Parent = head,
-		}
-	)
+	Theme.new("Frame", {
+		Position = UDim2.fromOffset(0, 20),
+		Size = UDim2.new(1, 0, 0, 14),
+		BackgroundColor3 = Theme.merah,
+		BorderSizePixel = 0,
+		Parent = head,
+	})
 	Kit.outlined({
 		Position = UDim2.fromOffset(12, 0),
 		Size = UDim2.new(1, -90, 1, 0),
@@ -338,7 +385,7 @@ function Kabar.news(props: { header: string, live: string, title: string, text: 
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = card,
 	})
-	title.TextSize = 16
+	title.TextSize = 18
 	Kit.text("body", {
 		Position = UDim2.fromOffset(82, 82),
 		Size = UDim2.new(1, -92, 0, 22),
@@ -389,15 +436,22 @@ function Kabar.mount()
 	Theme.onToast(function(text: string, color: Color3?)
 		Kabar.push(text, { color = color })
 	end, Kabar.setTop)
+	makeRim()
 	-- what is dangerous now beats like an alarm
 	RunService.RenderStepped:Connect(function()
+		local glow = math.clamp(1 - (os.clock() - flash) / 1.6, 0, 1)
 		for _, pin in pins do
 			if pin.level == "bahaya" then
+				glow = math.max(glow, 0.45 + math.sin(os.clock() * 4) * 0.2)
 				local edge = pin.card:FindFirstChild("Edge")
 				if edge and edge:IsA("UIStroke") then
 					edge.Thickness = 3 + math.abs(math.sin(os.clock() * 4)) * 2.5
 				end
 			end
+		end
+		for _, side in rim do
+			side.Visible = glow > 0.02
+			side.BackgroundTransparency = 1 - glow * 0.75
 		end
 	end)
 end

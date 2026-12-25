@@ -237,16 +237,6 @@ function RaidOverlay.mount(_lang: string)
 		Parent = lowerThird,
 	})
 	lowerThirdLabel.TextSize = 15
-	-- During the scene it is a news bar across the screen; while the officers walk, a slim strip under the money and the goal,
-	-- so the farm stays in view.
-	local lowerThirdLimit = lowerThird:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
-	local function slimBar(slim: boolean)
-		lowerThird.AnchorPoint = Vector2.new(0.5, if slim then 0 else 1)
-		lowerThird.Position = if slim then UDim2.new(0.5, 0, 0, 92) else UDim2.new(0.5, 0, 1, -72)
-		lowerThird.Size = if slim then UDim2.new(0.46, 0, 0, 30) else UDim2.new(0.92, 0, 0, 56)
-		lowerThirdLimit.MinSize = if slim then Vector2.new(240, 30) else Vector2.new(260, 56)
-		lowerThirdLabel.TextXAlignment = if slim then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
-	end
 	Language.bind(function()
 		breakingLabel.Text = t("raid_breaking")
 		bannerTitle.Text = t("raid_title")
@@ -498,7 +488,7 @@ function RaidOverlay.mount(_lang: string)
 		end
 	end
 
-	-- The officers are still walking: give the world back and keep one line saying they are on their way.
+	-- The officers are still walking: give the world back; the column of notices keeps the alarm (UI/Kabar).
 	local function showWalking()
 		pulseToken += 1
 		if pulseTween then
@@ -507,9 +497,8 @@ function RaidOverlay.mount(_lang: string)
 		scrim.BackgroundTransparency = 1
 		card.Visible = false
 		banner.Visible = false
-		slimBar(true)
-		lowerThirdLabel.Text = t("raid_wait")
-		lowerThird.Visible = true
+		lowerThird.Visible = false
+		Kabar.pin("razia", { level = "bahaya", icon = "sus", title = t("raid_title"), text = t("raid_walking") })
 	end
 
 	local function flushPendingChoosing()
@@ -545,7 +534,6 @@ function RaidOverlay.mount(_lang: string)
 			skippable = CutsceneSequencer.skippableAfter(seen),
 		})
 		sequence = seq
-		slimBar(false)
 		uiState = { lowerThird = false, letter = false }
 		scrim.BackgroundTransparency = 1
 		applyUi(uiState)
@@ -610,6 +598,7 @@ function RaidOverlay.mount(_lang: string)
 
 	local function hide()
 		raidMoment.finish()
+		Kabar.unpin("razia")
 		phase = "idle"
 		scrim.Visible = false
 		skipButton.Visible = false
@@ -627,6 +616,7 @@ function RaidOverlay.mount(_lang: string)
 	applyChoosing = function(payload: any)
 		local isViral = payload.isViral == true
 		phase = "choosing"
+		Kabar.unpin("razia")
 		skipButton.Visible = false
 		if not card.Visible then -- the officers have just arrived: the letter lands again, now with the choice
 			applyUi(CutsceneState.endedUi())

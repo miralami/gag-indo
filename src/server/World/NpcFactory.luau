@@ -9,6 +9,11 @@
 -- Designer maps: model a character, tag it NpcSpawn with attribute Npc = "pakrt", and
 -- Village.bind() wraps it with NpcFactory.wrap(model) so services get the same API.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Pakaian = require(Shared.Pakaian)
+local Ukuran = require(Shared.Config.Ukuran)
+
 local Map = require(script.Parent.Map)
 local Props = require(script.Parent.Props)
 local NpcWalk = require(script.Parent.NpcWalk)
@@ -19,7 +24,14 @@ Npc.__index = Npc
 
 local INK = Props.palette("tinta")
 
-local function addPart(model: Model, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?): Part
+local function addPart(
+	model: Model,
+	name: string,
+	size: Vector3,
+	cf: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
 	local p = Props.part({
 		Name = name,
 		Size = size,
@@ -121,19 +133,58 @@ function NpcFactory.build(config)
 	local head = addPart(model, "Head", Vector3.new(2.8, 2.8, 2.8), headCF, skin, Enum.Material.SmoothPlastic)
 	local leftArm = addPart(model, "LeftArm", Vector3.new(0.8, 2.4, 0.9), torsoCF * CFrame.new(-1.6, 0, 0), shirt)
 	local rightArm = addPart(model, "RightArm", Vector3.new(0.8, 2.4, 0.9), torsoCF * CFrame.new(1.6, 0, 0), shirt)
-	addPart(model, "LeftLeg", Vector3.new(0.95, 1.8, 0.95), feet * CFrame.new(-0.6, 0.9, 0), Color3.fromRGB(60, 60, 75), Enum.Material.Fabric)
-	addPart(model, "RightLeg", Vector3.new(0.95, 1.8, 0.95), feet * CFrame.new(0.6, 0.9, 0), Color3.fromRGB(60, 60, 75), Enum.Material.Fabric)
+	addPart(
+		model,
+		"LeftLeg",
+		Vector3.new(0.95, 1.8, 0.95),
+		feet * CFrame.new(-0.6, 0.9, 0),
+		Color3.fromRGB(60, 60, 75),
+		Enum.Material.Fabric
+	)
+	addPart(
+		model,
+		"RightLeg",
+		Vector3.new(0.95, 1.8, 0.95),
+		feet * CFrame.new(0.6, 0.9, 0),
+		Color3.fromRGB(60, 60, 75),
+		Enum.Material.Fabric
+	)
 
 	-- Face (front is -Z)
-	addPart(model, "EyeL", Vector3.new(0.28, 0.4, 0.1), headCF * CFrame.new(-0.5, 0.2, -1.08), Color3.fromRGB(20, 20, 20))
-	addPart(model, "EyeR", Vector3.new(0.28, 0.4, 0.1), headCF * CFrame.new(0.5, 0.2, -1.08), Color3.fromRGB(20, 20, 20))
-	addPart(model, "Mouth", Vector3.new(0.8, 0.14, 0.1), headCF * CFrame.new(0, -0.55, -1.08), Color3.fromRGB(120, 60, 60))
+	addPart(
+		model,
+		"EyeL",
+		Vector3.new(0.28, 0.4, 0.1),
+		headCF * CFrame.new(-0.5, 0.2, -1.08),
+		Color3.fromRGB(20, 20, 20)
+	)
+	addPart(
+		model,
+		"EyeR",
+		Vector3.new(0.28, 0.4, 0.1),
+		headCF * CFrame.new(0.5, 0.2, -1.08),
+		Color3.fromRGB(20, 20, 20)
+	)
+	addPart(
+		model,
+		"Mouth",
+		Vector3.new(0.8, 0.14, 0.1),
+		headCF * CFrame.new(0, -0.55, -1.08),
+		Color3.fromRGB(120, 60, 60)
+	)
 	if config.mustache then
-		addPart(model, "Mustache", Vector3.new(1.1, 0.22, 0.16), headCF * CFrame.new(0, -0.3, -1.1), Color3.fromRGB(30, 25, 20))
+		addPart(
+			model,
+			"Mustache",
+			Vector3.new(1.1, 0.22, 0.16),
+			headCF * CFrame.new(0, -0.3, -1.1),
+			Color3.fromRGB(30, 25, 20)
+		)
 	end
 	if config.cap then
 		local cap = addPart(model, "Cap", Vector3.new(2.5, 0.5, 2.5), headCF * CFrame.new(0, 1.15, 0), config.cap)
-		local brim = addPart(model, "CapBrim", Vector3.new(2.5, 0.14, 0.9), headCF * CFrame.new(0, 1.15, -1.5), config.cap)
+		local brim =
+			addPart(model, "CapBrim", Vector3.new(2.5, 0.14, 0.9), headCF * CFrame.new(0, 1.15, -1.5), config.cap)
 		cap.CanQuery = false
 		brim.CanQuery = false
 	elseif config.peci then
@@ -153,6 +204,63 @@ function NpcFactory.build(config)
 	return npc
 end
 
+local WALK_ANIMATION, IDLE_ANIMATION = "rbxassetid://507777826", "rbxassetid://507766388" -- Roblox's own R15 walk and idle
+local WALK_PACE = 14.5 -- studs a second at which that walk does not slide
+
+-- A dressed villager instead of the box figure: a copy of a rig in ReplicatedStorage.VillageLife.Templates in other clothes, with
+-- a walk. nil when the place has no such rig; the caller then builds the box figure.
+-- config: name, template, position (feet), shirt and trousers (picture ids), looks (shared/Pakaian, on the head). Without a shirt the
+-- rig keeps the clothes and the hat it has.
+function NpcFactory.villager(config): any?
+	local life = ReplicatedStorage:FindFirstChild("VillageLife")
+	local templates = life and life:FindFirstChild("Templates")
+	local template = templates and templates:FindFirstChild(config.template)
+	if not template or not template:FindFirstChild("HumanoidRootPart") or not template:FindFirstChild("Head") then
+		return nil
+	end
+	local model = template:Clone()
+	model.Name = config.name
+	model:ScaleTo(model:GetScale() * Ukuran.PERSON)
+	local root = model.HumanoidRootPart
+	model.PrimaryPart = root
+	for _, item in model:GetDescendants() do
+		if item:IsA("Accessory") and config.shirt then
+			item:Destroy()
+		elseif item:IsA("BasePart") then
+			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = item == root, false, false, false
+		end
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.EvaluateStateMachine = false
+	if config.shirt then
+		Pakaian.picture(model, config.shirt, config.trousers)
+	end
+	model:PivotTo(CFrame.new(config.position + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0)))
+	local extras = Instance.new("Folder")
+	extras.Name = Pakaian.FOLDER
+	extras.Parent = model
+	for _, look in config.looks or {} do
+		Pakaian.build(look, model.Head, extras)
+	end
+	model.Parent = workspace
+
+	local npc = NpcFactory.wrap(model, { name = config.name })
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local function track(id: string, priority: Enum.AnimationPriority)
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local loaded = animator:LoadAnimation(animation)
+		loaded.Priority, loaded.Looped = priority, true
+		return loaded
+	end
+	npc.walk = track(WALK_ANIMATION, Enum.AnimationPriority.Movement)
+	track(IDLE_ANIMATION, Enum.AnimationPriority.Idle):Play()
+	return npc
+end
+
 function Npc:getPosition(): Vector3
 	local pivot = self.model.PrimaryPart
 	return if pivot then pivot.Position else self.homeCFrame.Position
@@ -165,7 +273,10 @@ function Npc:say(text: string, seconds: number?)
 	self.speechToken += 1
 	local token = self.speechToken
 	if self.mouth then
-		self.mouth.Size = if string.find(text, "!", 1, true) then Vector3.new(0.45, 0.35, 0.1) elseif string.find(text, "?", 1, true) then Vector3.new(0.55, 0.2, 0.1) else Vector3.new(0.8, 0.14, 0.1)
+		self.mouth.Size = if string.find(text, "!", 1, true)
+			then Vector3.new(0.45, 0.35, 0.1)
+			elseif string.find(text, "?", 1, true) then Vector3.new(0.55, 0.2, 0.1)
+			else Vector3.new(0.8, 0.14, 0.1)
 	end
 	self.speechLabel.Text = text
 	task.delay(seconds or 4, function()
@@ -195,9 +306,17 @@ end
 function Npc:walkTo(target: Vector3, speed: number?)
 	self.walkToken += 1
 	local token = self.walkToken
-	return NpcWalk.walkTo(self.model, target, speed, function()
+	local walk = self.walk
+	if walk then
+		walk:Play(0.2, 1, (speed or 14) / WALK_PACE / Ukuran.PERSON)
+	end
+	local arrived = NpcWalk.walkTo(self.model, target, speed, function()
 		return self.walkToken ~= token
-	end)
+	end, walk ~= nil)
+	if walk and self.walkToken == token then
+		walk:Stop(0.25)
+	end
+	return arrived
 end
 
 -- Teleport instantly (used to reset police after a raid).

@@ -29,6 +29,7 @@ return function(t, Env, Fakes)
 		local economy = { spent = {} }
 
 		env:mock("shared/Remotes", remotes)
+		env:mock("shared/Pakaian", { wear = function() end })
 		env:mock("server/Data/PlayerData", playerData)
 		env:mock("server/Net/Notify", notify)
 		env:mock("server/Net/RateLimit", rateLimit)
@@ -77,27 +78,37 @@ return function(t, Env, Fakes)
 		t:it("bad equip ids change nothing and send no toast", function()
 			local fx = makeCosmetics()
 			fx.data.cosmetics.caping = true
-			for _, bad in { 42, {}, true, "bogus", "CAPING" } do
+			for _, bad in { 42, {}, true, "bogus", "CAPING", "", "kepala" } do
 				fx.equip(bad)
 			end
-			expect(fx.data.equipped.cosmetic):toBeNil()
+			expect(next(fx.data.equipped)):toBeNil()
 			expect(#fx.notify.keys(fx.player)):toBe(0)
 		end)
 
-		t:it("equipping an unowned item is refused; an empty id unequips the owned one", function()
+		t:it("equipping an unowned item is refused; the same item again takes it off", function()
 			local fx = makeCosmetics()
 			fx.data.cosmetics.caping = true
 			fx.equip("peci")
-			expect(fx.data.equipped.cosmetic):toBeNil()
-			expect(fx.player:GetAttribute("EquippedCosmetic")):toBeNil()
+			expect(fx.data.equipped.kepala):toBeNil()
+			expect(fx.player:GetAttribute("Pakai_kepala")):toBeNil()
 
 			fx.equip("caping")
-			expect(fx.data.equipped.cosmetic):toBe("caping")
-			expect(fx.player:GetAttribute("EquippedCosmetic")):toBe("caping")
+			expect(fx.data.equipped.kepala):toBe("caping")
+			expect(fx.player:GetAttribute("Pakai_kepala")):toBe("caping")
 
-			fx.equip("")
-			expect(fx.data.equipped.cosmetic):toBeNil()
-			expect(fx.player:GetAttribute("EquippedCosmetic")):toBe("")
+			fx.equip("caping")
+			expect(fx.data.equipped.kepala):toBe("")
+			expect(fx.player:GetAttribute("Pakai_kepala")):toBe("")
+		end)
+
+		t:it("one thing per slot: a second hat replaces the first, a shirt goes with it", function()
+			local fx = makeCosmetics()
+			for _, itemId in { "caping", "peci", "batik", "sarung", "kacamata" } do
+				fx.data.cosmetics[itemId] = true
+				fx.equip(itemId)
+			end
+			expect(fx.data.equipped):toEqual({ kepala = "peci", muka = "kacamata", badan = "batik", pinggang = "sarung" })
+			expect(fx.player:GetAttribute("Pakai_badan")):toBe("batik")
 		end)
 
 		t:it("bad buy ids (wrong type, unknown, empty) spend nothing and grant nothing", function()
@@ -156,7 +167,7 @@ return function(t, Env, Fakes)
 			fx.equip("caping")
 			expect(fx.data.cash):toBe(5000)
 			expect(fx.data.cosmetics.peci):toBeNil()
-			expect(fx.data.equipped.cosmetic):toBeNil()
+			expect(next(fx.data.equipped)):toBeNil()
 			expect(#fx.economy.spent):toBe(0)
 			expect(#fx.notify.keys(fx.player)):toBe(0)
 			expect(fx.rateLimit.calls[1]):toBe("Cosmetic_Buy")

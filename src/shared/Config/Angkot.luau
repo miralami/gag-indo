@@ -8,7 +8,7 @@
 local AngkotRoute = require(script.Parent.Parent.AngkotRoute)
 local PathLine = require(script.Parent.Parent.PathLine)
 
-export type Stop = { id: string, x: number, z: number }
+export type Stop = { id: string, x: number, z: number, screen: number? }
 export type Leg = { from: number, length: number, begins: number, drive: number, stop: string }
 export type Timeline = { line: PathLine.Line, legs: { Leg }, period: number }
 
@@ -16,21 +16,20 @@ local Angkot = {}
 
 Angkot.enabled = true
 Angkot.cars = 3
-Angkot.speed = 24 -- studs a second; walking is 16
-Angkot.pull = 9 -- getting up to speed and down again, studs/s²
-Angkot.wait = 7 -- seconds at a stop
+Angkot.speed = 40 -- studs a second; walking is 16
+Angkot.pull = 13 -- getting up to speed and down again, studs/s²
+Angkot.wait = 6 -- seconds at a stop
 Angkot.floor = 0.65
 Angkot.reach = 16 -- from the middle of the angkot, to get on
 Angkot.fare = 10 -- times what the player's rank pays for food (Config/Makanan)
 
--- In any order; they are sorted along the route.
+-- Few and far apart (owner, 2026-12-25): at least a quarter of a kilostud between two, the rest is walked. In any order; they are
+-- sorted along the route. `screen` is where the timetable stands, in studs past the door: clear of the shelter, gate and signposts.
 Angkot.stops = {
-	{ id = "lobby", x = 24, z = 236 },
-	{ id = "kebun_barat", x = -375, z = 23 },
-	{ id = "ubengkel", x = -374, z = -67 },
-	{ id = "balai", x = -11, z = -238 },
-	{ id = "kebun_timur", x = 372, z = -36 },
-	{ id = "kebun_selatan", x = 374, z = 46 },
+	{ id = "lobby", x = 24, z = 236, screen = -12 },
+	{ id = "kebun_barat", x = -375, z = 23, screen = 18 },
+	{ id = "balai", x = -11, z = -238, screen = -14 },
+	{ id = "kebun_timur", x = 374, z = 46, screen = -18 },
 	{ id = "pasar", x = 155, z = 76 },
 } :: { Stop }
 
@@ -123,22 +122,32 @@ function Angkot.where(timeline: Timeline, index: number, now: number): (number, 
 	return legs[1].from, 0, legs[1].stop, legs[2].stop, 0
 end
 
--- Seconds until the next car stands at a stop; 0 while one does.
-function Angkot.eta(timeline: Timeline, stop: string, now: number): number
-	local best = math.huge
-	for _, leg in timeline.legs do
+export type Arrival = { car: number, seconds: number, to: string }
+
+-- Every car on its way to a stop, the soonest first: seconds until it stands there (0 while it does) and where it goes next.
+function Angkot.arrivals(timeline: Timeline, stop: string, now: number): { Arrival }
+	local list: { Arrival } = {}
+	for i, leg in timeline.legs do
 		if leg.stop == stop then
-			for index = 1, Angkot.cars do
-				local t = (now + (index - 1) * timeline.period / Angkot.cars) % timeline.period
+			for car = 1, Angkot.cars do
+				local t = (now + (car - 1) * timeline.period / Angkot.cars) % timeline.period
 				local wait = (leg.begins - t) % timeline.period
 				if t >= leg.begins and t < leg.begins + Angkot.wait then
 					wait = 0
 				end
-				best = math.min(best, wait)
+				table.insert(list, { car = car, seconds = wait, to = timeline.legs[i % #timeline.legs + 1].stop })
 			end
 		end
 	end
-	return best
+	table.sort(list, function(a, b)
+		return a.seconds < b.seconds
+	end)
+	return list
+end
+
+-- Seconds until the next car stands at a stop; 0 while one does.
+function Angkot.eta(timeline: Timeline, stop: string, now: number): number
+	return Angkot.arrivals(timeline, stop, now)[1].seconds
 end
 
 return Angkot

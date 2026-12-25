@@ -43,6 +43,7 @@ local FirstSession = require(script.Parent.Progression.FirstSession)
 local QuestService = require(script.Parent.Progression.QuestService)
 local DebtService = require(script.Parent.Economy.DebtService)
 local DebtCollector = require(script.Parent.Economy.DebtCollector)
+local NpcFactory = require(script.Parent.World.NpcFactory)
 local WarungService = require(script.Parent.World.WarungService)
 local MotorService = require(script.Parent.Vehicle.MotorService)
 local FootballService = require(script.Parent.World.FootballService)
@@ -82,6 +83,7 @@ DebtService.bindRaid({
 		return RaidService.isBusy(player)
 	end,
 })
+DebtCollector.bindBody(NpcFactory.villager)
 DebtService.bindCollector({
 	summon = function(player)
 		DebtCollector.summon(player)

@@ -124,6 +124,8 @@ function KebunService.bag(player: Player, action: any, from: any, key: any): boo
 	local stack = if from == "gudang" then shed[key] elseif from == "karung" then sack[key] else nil
 	if action == "kunci" then
 		return lock(player, data, key)
+	elseif action == "pegang" and player:GetAttribute("Pegang") then
+		return hold(player, nil) -- the hand is full: put that away, whatever was pressed
 	elseif type(stack) ~= "table" or not Produce.validCount(stack.count) or not Crops.list[stack.crop] then
 		return false
 	elseif action == "pegang" then

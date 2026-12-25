@@ -14,18 +14,20 @@
 --   v8  the stalls of the Pasar and the pond: lapak = what was sold to whom today, mancing = what was ever caught.
 --   v9  garasi = own vehicles with their parts and the load; whoever had hired the pickup driver now owns that pickup.
 --   v10 kebun = what grows on which bed (the plan) and the goods the player has locked.
+--   v11 equipped = one thing worn per slot of the body, was a single `cosmetic`.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local ProfileStore = require(script.Parent.Parent.Packages.ProfileStore)
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Cosmetics = require(Shared.Config.Cosmetics)
 local GameConfig = require(Shared.Config.Game)
 local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 10
+local CURRENT_VERSION = 11
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -99,7 +101,8 @@ local TEMPLATE = {
 	timesElected = 0,
 	cooldowns = {},
 	cosmetics = {},
-	equipped = {},
+	-- What is worn, one thing per slot of the body (Config/Cosmetics).
+	equipped = { kepala = "", muka = "", badan = "", pinggang = "" },
 	stats = { raids = 0, reportsMade = 0, timesReported = 0, cheats = 0 },
 	receipts = {},
 }
@@ -339,6 +342,16 @@ local function migrate(data)
 			data.kebun = { rencana = {}, kunci = {} }
 		end
 		data.version = 10
+	end
+	if data.version < 11 then
+		-- v11: one thing worn became one per slot of the body.
+		local old = if type(data.equipped) == "table" then data.equipped.cosmetic else nil
+		data.equipped = Cosmetics.worn(nil)
+		local item = if type(old) == "string" then Cosmetics.list[old] else nil
+		if item then
+			data.equipped[item.slot] = old
+		end
+		data.version = 11
 	end
 end
 

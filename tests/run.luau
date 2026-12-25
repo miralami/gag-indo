@@ -118,6 +118,7 @@ local specs = {
 	require("./specs/motor_ride_spec"),
 	require("./specs/football_spec"),
 	require("./specs/angkot_spec"),
+	require("./specs/pakaian_spec"),
 	require("./specs/bengkel_spec"),
 	require("./specs/garasi_spec"),
 	require("./specs/kebun_spec"),

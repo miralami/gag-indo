@@ -126,6 +126,12 @@ return function(t, Env)
 			expect(LampPlan.threshold("hall", 36, 13)):toBe(0)
 		end)
 
+		t:it("lights a food stall before a street lamp as far away, and never a lantern that only glows", function()
+			expect(LampPlan.weigh("stall", 60) < LampPlan.weigh("street", 40)):toBe(true)
+			expect(LampPlan.weigh("street", 40)):toBe(40)
+			expect(LampPlan.weigh("glow", 1)):toBe(math.huge)
+		end)
+
 		t:it("gives real light to the nearest lit lamps only", function()
 			local chosen = LampPlan.nearest({ 50, 10, 30, 5 }, { true, true, true, false }, 2)
 			expect(chosen[2]):toBe(true)

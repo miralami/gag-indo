@@ -106,6 +106,9 @@ is right; everything else is sized against it, a little larger than life where t
 sized as if the player were a little shorter than they are. Big enough, not giant. A place that looks busy gets fewer and bigger things, not more. How this is
 done, and by how much, is open in issue #39; the table below still holds the sizes in use now.
 
+**Nothing sprinkled (D37, owner 2026-12-25).** No tufts, bushes, flower beds, jars or crates spread over the grass to fill it. A small thing needs a
+reason to stand where it does: a wall, a bench, a bigger tree. One lawn material, no mixed patches.
+
 | Thing | Target (studs) |
 |---|---|
 | Player | 5.3 tall |

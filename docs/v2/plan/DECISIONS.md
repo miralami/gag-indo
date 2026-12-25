@@ -53,6 +53,7 @@ Status values: **open** · **decided** · **changed**
 | D34 | Who steers gameplay | **Ragun, nearly on a par with the owner** (owner, 2026-12-25): their gameplay ideas and direction are approved to build without asking first. Merging into `main` and the hard limits stay as they are | **decided** 2026-12-25 |
 | D35 | Side features and the core | **Side features such as the workshop and minigames are welcome from anyone, as they come.** Big changes to the core (the tycoon loop, saves, the economy) are talked over with the owner or Ragun first, because everything hangs on it (owner, 2026-12-25). `CONTRIBUTING.md` says the same | **decided** 2026-12-25 |
 | D36 | Scale of the world against the player | **Everything big enough, the player a bit smaller than life** (owner, 2026-12-25: "a core principle"). Real proportions stay between things. **Still open** (issue #39): shrink the avatar or enlarge the models, and the number. First try: 0.78, `docs/v2/evidence/2026-12-25-lobby/skala_pemain.jpg` | **decided** 2026-12-25 (principle only) |
+| D37 | Small things spread over the village | **Nothing sprinkled** (owner, 2026-12-25: "like a particle system, it only adds visual noise"). Small things stand by a house, a bench or a bigger tree, or not at all; an open lawn may be empty. Roblox grass (`Terrain.Decoration`), the owner's idea, was tried at its shortest: a blind judge gave calm 3/10 against 8/10 for the plain lawn, so it is off. The rule is `reason()` in `tools/studio/village_plan_d.py` | **decided** 2026-12-25; the grass is open |
 
 ## How to change one
 

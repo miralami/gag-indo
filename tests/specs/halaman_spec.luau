@@ -1,6 +1,6 @@
 --!nocheck
--- Yard and roadside packs (tools/studio/village_halaman.py writes them into village_plan_d.luau, issue #30).
--- Whether a roadside is still empty is checked by that script itself; here: nothing stands in anybody's way.
+-- Yard packs (tools/studio/village_halaman.py writes them into village_plan_d.luau, issue #30): nothing stands in anybody's
+-- way, and nothing is there only to fill an empty lawn.
 
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -40,8 +40,8 @@ return function(t)
 			end
 		end)
 
-		t:it("fills house yards and roadsides without crowding them", function()
-			expect(#plan.yards > 60 and #plan.yards < 125):toEqual(true)
+		t:it("fills house yards without crowding them", function()
+			expect(#plan.yards > 10 and #plan.yards < 40):toEqual(true)
 			for i, a in plan.yards do
 				for j = i + 1, #plan.yards do
 					local b = plan.yards[j]
@@ -86,21 +86,18 @@ return function(t)
 			end
 		end)
 
-		t:it("keeps wild grass in groups and off the roads", function()
-			expect(#plan.grass > 300 and #plan.grass < 600):toEqual(true)
-			for i, q in plan.grass do
-				local friends = 0
-				for j, o in plan.grass do
-					if i ~= j and (q.x - o.x) ^ 2 + (q.z - o.z) ^ 2 < 9.5 ^ 2 then
-						friends += 1
-					end
+		t:it(
+			"sprinkles nothing over the lawns",
+			function() -- owner, 2026-12-25: small things without a reason are noise
+				expect(#plan.grass):toEqual(0)
+				for _, y in plan.yards do
+					expect(y.house ~= nil or y.pack == "teduh"):toEqual(true)
 				end
-				expect(friends >= 2):toEqual(true)
-				for _, r in plan.roads do
-					expect(toLine(q.x, q.z, r.points, r.closed) > r.width / 2 + 1):toEqual(true)
+				for _, q in plan.props do
+					expect(q.kind ~= "rumpun_semak" and q.kind ~= "lapak_bunga"):toEqual(true)
 				end
 			end
-		end)
+		)
 
 		t:it("has no loose fences along the roads", function()
 			for _, q in things do

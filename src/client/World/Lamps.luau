@@ -146,8 +146,7 @@ local function step()
 	local lit, distances = {}, {}
 	for index, lamp in lamps do
 		lit[index] = preset.lampLevel >= lamp.threshold
-		-- a lamp that only glows never takes the place of one that lights the ground
-		distances[index] = if lamp.kind == "glow" then math.huge else (lamp.position - eye).Magnitude
+		distances[index] = LampPlan.weigh(lamp.kind, (lamp.position - eye).Magnitude)
 		glow(lamp, lit[index])
 	end
 	local casting = LampPlan.nearest(distances, lit, preset.maxLights)

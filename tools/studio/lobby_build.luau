@@ -23,7 +23,7 @@ local HUB = Vector3.new(92, 0, 111) -- middle of the curved rows
 local POND = { x = 112, z = 190, rx = 31, rz = 21 }
 local TREE = Vector3.new(-6, 0, 151)
 local PEN = { x0 = -17, x1 = 7, z0 = 202, z1 = 218 }
-local FIRE = Vector3.new(62, 0, 191)
+local FIRE = Vector3.new(67, 0, 192)
 
 local function rad(d)
 	return math.rad(d)
@@ -85,8 +85,6 @@ local BORROWED = {
 	{ "ayam_betina", -25, 209, 80 },
 	{ "anak_ayam", -23.5, 210, 60 },
 	{ "anak_ayam", -26, 211, 10 },
-	{ "kambing", 124, 143, 200 },
-	{ "kambing", 131, 150, 60 },
 	{ "pisang_b", 137, 174, 80 },
 	{ "pisang_c", 147, 182, 0 },
 	{ "kelapa_b", 128, 128, 100 },
@@ -101,7 +99,7 @@ local BORROWED = {
 }
 
 -- Long tables with stools: x, z, yaw, the stools somebody sits on (three on each side: 1 to 3 in front, 4 to 6 behind)
-local TABLES = { { 25, 152, 4, { 1, 2, 5 } }, { 52, 158, -12, { 4, 5 } } }
+local TABLES = { { 25, 152, 4, { 4, 5 } }, { 52, 158, -12, { 4, 5 } } }
 
 -- Poles, and strings of bulbs between points { x, height, z }: over the front of the food stands and nowhere else
 local POLES = { { 16.5, 145 }, { 38, 147 }, { 61.5, 137.5 } }
@@ -138,8 +136,8 @@ local TEXTS = {
 -- Villagers, in groups; only sellers stand alone.
 -- { rig, model they belong to, right, forward (studs in that model's frame), yaw, floor over its base, sits }
 local PEOPLE = {
-	{ "R7_pedagang", "lapak_rumbia", 0, -1.2, 0, 0.46 },
-	{ "R8_ibu_warung", "warkop", 0, -1.6, 0, 0.52 },
+	{ "R7_pedagang", "lapak_rumbia", 0, 0.6, 0, 1.7 },
+	{ "R8_ibu_warung", "warkop", -2, 0.8, 0, 1.7 },
 	{ "R7_pedagang", "angkringan", 0, -2.7, 0, 0 },
 	{ "R7_petani", "proyektor", 0, 3.6, 180, 0 },
 	{ "R8_bapak_ojek", "pos_ojek", -3, -1.5, 0, 2.17, true },
@@ -153,7 +151,7 @@ local PEOPLE = {
 local WALKERS = {
 	{
 		"R7_petani_wanita",
-		{ { 24, 224 }, { 23, 200 }, { 21, 180 }, { 17, 164 }, { 15, 150 }, { 11, 136 }, { 8, 118 }, { 8, 105 } },
+		{ { -4, 174 }, { 12, 172 }, { 17, 162 }, { 15, 150 }, { 11, 136 }, { 8, 118 }, { 8, 105 } },
 		4.4,
 		false,
 	},
@@ -607,7 +605,7 @@ function L.models()
 			put(lobby, set, name, p.X, p.Z, yaw, nil, nil, table.find(q[4], i) and "BangkuTerisi" or nil)
 		end
 	end
-	for i = 0, 4 do -- logs round the fire
+	for _, i in { 0, 1, 4 } do -- logs round the fire, open towards the path
 		local a = rad(i * 72 + 20)
 		local x, z = FIRE.X + 9.5 * math.sin(a), FIRE.Z + 9.5 * math.cos(a)
 		put(lobby, set, "batang_duduk", x, z, i * 72 + 200, nil, nil, i == 1 and "BatangTerisi" or nil)

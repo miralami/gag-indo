@@ -40,6 +40,12 @@ function LampPlan.threshold(kind: Kind, x: number, z: number): number
 	return range[1] + (range[2] - range[1]) * chance(x, z)
 end
 
+-- How near a lamp counts as being when the few real lights are shared out: a food stall, where people are heading, comes
+-- before a street lamp at the same distance; a lamp that only glows never takes the place of one that lights the ground.
+function LampPlan.weigh(kind: Kind, distance: number): number
+	return if kind == "glow" then math.huge elseif kind == "stall" then distance * 0.5 else distance
+end
+
 -- Indexes of the `count` nearest lit lamps: only these cast real light, the others just glow.
 function LampPlan.nearest(distances: { number }, lit: { boolean }, count: number): { [number]: boolean }
 	local order = {}

@@ -162,6 +162,11 @@ local Color3 = {
 	new = function(r, g, b)
 		return { R = r, G = g, B = b }
 	end,
+	-- here for every spec: this table is shared, so one spec adding it changed which modules load in the next
+	fromHex = function(hex)
+		local value = tonumber((hex:gsub("#", "")), 16) or 0
+		return { R = value // 65536 / 255, G = value // 256 % 256 / 255, B = value % 256 / 255 }
+	end,
 }
 
 -- Enum.X.Y evaluates to the string "X.Y" so tests can compare it directly.

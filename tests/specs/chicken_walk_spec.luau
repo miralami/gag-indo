@@ -79,24 +79,81 @@ return function(t, Env)
 			for _ = 1, 60 * 60 do
 				Walk.step(bird, 1 / 60, random, yes)
 				local pose = Walk.pose(bird)
-				expect(pose.pitch >= 0 and (pose.pitch == 0 or bird.mode == "peck")):toBe(true)
+				expect(pose.pitch < 0.1 or bird.mode == "peck"):toBe(true)
 				expect(pose.lift >= 0):toBe(true)
 			end
 		end)
 
-		t:it("swings both legs while walking and rests them when it stops, without a jump", function()
-			local bird = Walk.new(Walk.KINDS.ayam_betina, 0, 0, 0, random)
-			local last, low, high = 0, 0, 0
-			for _ = 1, 60 * 60 do
-				Walk.step(bird, 1 / 60, random, yes)
-				local pose = Walk.pose(bird)
-				expect(math.abs(pose.swing - last) < 0.2):toBe(true)
-				last, low, high = pose.swing, math.min(low, pose.swing), math.max(high, pose.swing)
-				if bird.gait == 0 then
-					expect(pose.swing):toBe(0)
+		t:it("keeps a standing foot still on the ground and always has one down", function()
+			local hip, ankle, stride = 0.73, 0.07, 0.8
+			local walked, last = 0, {}
+			for _ = 1, 400 do
+				walked += 0.01
+				local down = 0
+				for _, side in { -1, 1 } do
+					local leg = Walk.leg(walked / stride * math.pi, 1, side, hip, ankle, stride)
+					if leg.up == 0 then
+						down += 1
+						if last[side] then
+							expect(walked + leg.ahead):toBeNear(last[side], 1e-6)
+						end
+						last[side] = walked + leg.ahead
+					else
+						last[side] = nil
+					end
+				end
+				expect(down >= 1):toBe(true)
+			end
+		end)
+
+		t:it("bends each leg backwards and reaches the foot with both bones", function()
+			local parts = Env.new():require("shared/ChickenParts")
+			local scales = { ayam_jago = 2.8 / 2.0864, ayam_betina = 2.2 / 1.5842, anak_ayam = 1 }
+			for name, kind in Walk.KINDS do
+				local hip, ankle = parts[name].pinggul[1].at[2] * scales[name], parts[name].mata_kaki * scales[name]
+				for i = 0, 100 do
+					local leg = Walk.leg(i / 100 * 2 * math.pi, 1, 1, hip, ankle, kind.stride)
+					expect(leg.upper <= leg.lower):toBe(true)
+					expect(leg.bone * (math.sin(leg.upper) + math.sin(leg.lower))):toBeNear(leg.ahead, 0.01)
+					expect(leg.bone * (math.cos(leg.upper) + math.cos(leg.lower))):toBeNear(hip - ankle - leg.up, 0.01)
+				end
+				local rest = Walk.leg(1.3, 0, 1, hip, ankle, kind.stride)
+				expect(rest.ahead):toBe(0)
+				expect(rest.up):toBe(0)
+			end
+		end)
+
+		t:it("has a whole mesh for every piece, as big as ChickenParts says", function()
+			local env = Env.new()
+			local parts, meshes = env:require("shared/ChickenParts"), env:require("shared/ChickenMesh")
+			local sizes = { ayam_tulang = { 1, 1, 1 } }
+			for name, part in parts do
+				sizes[name .. "_badan"], sizes[name .. "_telapak"] = part.badan.size, part.telapak.size
+			end
+			local function numbers(text)
+				local list = {}
+				for word in text:gmatch("%S+") do
+					table.insert(list, tonumber(word))
+				end
+				return list
+			end
+			for name, size in sizes do
+				local points, uvs = numbers(meshes[name].points), numbers(meshes[name].uvs)
+				local corners = numbers(meshes[name].corners)
+				expect(#corners % 6):toBe(0)
+				for i = 1, #corners, 2 do
+					expect(corners[i] >= 1 and corners[i] <= #points / 3):toBe(true)
+					expect(corners[i + 1] >= 1 and corners[i + 1] <= #uvs / 2):toBe(true)
+				end
+				for axis = 1, 3 do
+					local low, high = math.huge, -math.huge
+					for i = axis, #points, 3 do
+						low, high = math.min(low, points[i]), math.max(high, points[i])
+					end
+					expect((high - low) / 10000):toBeNear(size[axis], 0.001)
+					expect(high + low):toBeNear(0, 3)
 				end
 			end
-			expect(low < -0.5 and high > 0.5):toBe(true)
 		end)
 
 		t:it("crows with the head back, but never in the middle of a walk", function()

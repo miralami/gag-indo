@@ -4,6 +4,20 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
+-- Names that exist in Enum.Material; any other name errors in Studio and stops the server while it starts.
+local MATERIALS = {
+	SmoothPlastic = true,
+	Metal = true,
+	CorrodedMetal = true,
+	Concrete = true,
+	Wood = true,
+	WoodPlanks = true,
+	Neon = true,
+	Fabric = true,
+	Ground = true,
+	Slate = true,
+}
+
 return function(t, Env)
 	local expect = t.expect
 
@@ -51,6 +65,67 @@ return function(t, Env)
 			for _, person in Bengkel.PEOPLE do
 				expect(hits(person, { X = 1, Z = 1 }, Bengkel.FLOOR)):toBe(false)
 			end
+		end)
+	end)
+
+	t:describe("BengkelJadul", function()
+		local shop, parts
+		t:beforeEach(function()
+			shop = Env.new():require("shared/BengkelJadul")
+			parts = shop.parts()
+		end)
+
+		t:it("carries its name on one board", function()
+			local names = {}
+			for _, part in parts do
+				if part.name == "PapanNama" then
+					table.insert(names, part.text)
+				end
+			end
+			expect(#names):toBe(1)
+			expect(names[1]):toBe("BENGKEL")
+		end)
+
+		t:it("has only real sizes, colours and materials, and few enough parts for a phone", function()
+			for _, part in parts do
+				for axis = 1, 3 do
+					expect(part.size[axis] > 0):toBe(true)
+				end
+				expect(string.match(part.color, "^%x%x%x%x%x%x$") ~= nil):toBe(true)
+				expect(MATERIALS[part.material]):toBe(true)
+				expect((part.text == nil) == (part.textColor == nil)):toBe(true)
+			end
+			expect(#parts <= 240):toBe(true)
+		end)
+
+		t:it("stands on its own ground", function()
+			for _, part in parts do
+				expect(math.abs(part.at[1]) <= shop.WIDTH / 2):toBe(true)
+				expect(part.at[3] >= -shop.DEPTH / 2 - 0.1 and part.at[3] <= 9):toBe(true)
+			end
+		end)
+
+		t:it("leaves the way in open", function()
+			for _, part in parts do
+				if part.solid and part.rot[2] == 0 then
+					local upright = part.rot[3] == 90
+					local w = if upright then part.size[2] else part.size[1]
+					local h = if upright then part.size[1] else part.size[2]
+					local inWay = math.abs(part.at[1] - 2.5) < w / 2 + 1
+						and part.at[3] + part.size[3] / 2 > -4
+						and part.at[2] + h / 2 > 0.7
+						and part.at[2] - h / 2 < 6
+					if inWay then
+						error(part.name .. " is in the way")
+					end
+				end
+			end
+		end)
+
+		t:it("waits while UBENGKEL stands on its ground, and not once that has moved", function()
+			local spot = Env.new():require("shared/Bengkel").SPOT
+			expect(shop.free(spot.x, spot.z)):toBe(false)
+			expect(shop.free(109.8, -112)):toBe(true)
 		end)
 	end)
 end

@@ -45,7 +45,7 @@ Tenaga.makanan = {
 	ikan_bakar = 230,
 } :: { [string]: number }
 
-Tenaga.lari = { enabled = true, speed = 24, biaya = 1 } -- studs per second, and tenaga per second
+Tenaga.lari = { enabled = true, speed = 20, biaya = 1 } -- studs per second, and tenaga per second
 Tenaga.jalan = 16
 
 -- Ragun's proposals, not decided yet: each has its own switch.

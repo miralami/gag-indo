@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 3,006 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 3,076 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -74,6 +74,8 @@ This is the only record of project state: replace lines, do not append history. 
   edge of the screen red. `Config/Kabar` gives each notice a level. The guard in the yard (`PatroliMeter`) and a neighbour's raid (a news card) go there too.
 - **Prices weighed against the farm (2026-12-25):** `lune run tools/economy/harga.luau` (stalls, fish, food per rank) and `sim_tycoon.luau`, which now counts the trips to the
   market. Fish and food prices, and what daily buyers take and pay, follow the rank (`Lapak.rank`, `Makanan.rank`). Sultan comes at about minute 221 (was 245).
+- **Old tin workshop (Willy, 2026-12-25, beyond MVP):** a shed of second-hand tin under a blue tarpaulin for the kampung (-300, -105), built from parts when Play starts, but
+  **not visible yet**: UBENGKEL stands on that ground, and the shed waits until it is 40 studs away. `LUNE-ONLY`, pictures in `assets/bengkel/preview/jadul_*.jpg`. `src/shared/BengkelJadul.luau`.
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
   After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
@@ -164,6 +166,8 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 Pictures and picks that wait for the owner (icons, clothes, the bag's look) are in `docs/WORKFLOWS.md`, "Menunggu owner".
 
 - **Envelope against fine:** the fine stops at Rp 5,000 but the envelope is always 10% of the cash, so for a rich player it costs 40 times as much. Cap it too?
+- **Where does UBENGKEL go (Willy's PR 41)?** Willy wants it on the ring road at (109.8, -112) and the tin shed in its old place. Left where Studio has it: at the new spot the bay and the
+  waiting place for vehicles are 3 to 4 studs from the middle of that road, where the angkot drives. Set it further back, turn it, or give the shed another place?
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market

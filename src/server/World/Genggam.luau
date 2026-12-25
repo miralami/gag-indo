@@ -13,7 +13,7 @@ local Visuals = require(Shared.Config.Visuals)
 local Genggam = {}
 
 local NAME = "Genggam"
-local HELD = 2.4 -- studs, the longest side of a plant in the hand
+local HELD = 3.4 -- studs, the longest side of a plant in the hand
 local WHITE = Color3.fromRGB(240, 236, 226)
 
 local tracks: { [Model]: AnimationTrack } = {}
@@ -182,7 +182,7 @@ function Genggam.crop(character: Model?, cropId: string, tierId: string): Model?
 	if Tiers.isRare(tierId) then
 		local glow = Instance.new("PointLight")
 		glow.Color = Color3.fromHex(Visuals.palette[Visuals.rarity[tierId].token])
-		glow.Range, glow.Brightness = 10, 1.2
+		glow.Range, glow.Brightness = 14, 2
 		glow.Parent = plant
 		local outline = Instance.new("Highlight")
 		outline.Adornee = plant

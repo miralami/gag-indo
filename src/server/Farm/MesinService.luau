@@ -7,7 +7,6 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
-local GameConfig = require(Shared.Config.Game)
 local Garasi = require(Shared.Config.Garasi)
 local Kebun = require(Shared.Config.Kebun)
 local Mesin = require(Shared.Config.Mesin)
@@ -20,8 +19,8 @@ local RateLimit = require(script.Parent.Parent.Net.RateLimit)
 local Notify = require(script.Parent.Parent.Net.Notify)
 local State = require(script.Parent.Parent.Net.State)
 local EconomyService = require(script.Parent.Parent.Economy.EconomyService)
-local ShopService = require(script.Parent.Parent.Economy.ShopService)
 local FarmService = require(script.Parent.FarmService)
+local SeedOrder = require(script.Parent.SeedOrder)
 local StorageService = require(script.Parent.StorageService)
 
 local MesinService = {}
@@ -196,19 +195,7 @@ local function buySeeds(player: Player, data)
 	if not running(data, "bibit", "autoSeed") or not running(data, "tanam", "plantAuto") then
 		return
 	end
-	-- what the empty slots want: the plan of their bed, else the selected seed
-	for cropId, slots in FarmService.wantedSeeds(player, data) do
-		local crop = Crops.list[cropId]
-		local amount = math.min(
-			slots - FarmService.seedCount(data, cropId),
-			ShopService.stock(player)[cropId] or 0,
-			GameConfig.maxSeedBuy,
-			math.floor((tonumber(data.cash) or 0) / crop.seedCost)
-		)
-		if amount >= 1 and EconomyService.hasRank(data, crop.rank) then
-			ShopService.buyFor(player, data, cropId, amount)
-		end
-	end
+	SeedOrder.fill(player, data)
 end
 
 -- One pass of every machine of one player. Returns what each did, for tests and the harness.

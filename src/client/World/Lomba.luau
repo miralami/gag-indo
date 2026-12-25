@@ -131,7 +131,7 @@ local function mountBar()
 		Name = "Bar",
 		Position = UDim2.fromOffset(0, 34),
 		Size = UDim2.new(1, 0, 0, 30),
-		BackgroundColor3 = Theme.merah,
+		BackgroundColor3 = Theme.inkSoft, -- dark against bright, not red against green
 		BorderSizePixel = 0,
 		Parent = frame,
 	}, { Theme.corner(nil, 8), Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }) })
@@ -140,7 +140,7 @@ local function mountBar()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0),
 		Size = UDim2.fromScale(0.2, 1),
-		BackgroundColor3 = Theme.padi,
+		BackgroundColor3 = Kit.color("buy"),
 		BorderSizePixel = 0,
 		Parent = bar,
 	})
@@ -149,7 +149,7 @@ local function mountBar()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0),
 		Size = UDim2.fromScale(1 / 3, 1),
-		BackgroundColor3 = Theme.kunyit,
+		BackgroundColor3 = Kit.boldColor("take"),
 		BorderSizePixel = 0,
 		Parent = green,
 	})

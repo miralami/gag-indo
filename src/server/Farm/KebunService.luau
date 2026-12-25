@@ -20,6 +20,7 @@ local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Genggam = require(script.Parent.Parent.World.Genggam)
 local FarmService = require(script.Parent.FarmService)
 local LahanService = require(script.Parent.LahanService)
+local SeedOrder = require(script.Parent.SeedOrder)
 local StorageService = require(script.Parent.StorageService)
 local ToolService = require(script.Parent.ToolService)
 
@@ -63,6 +64,10 @@ function KebunService.buy(player: Player, what: any): boolean
 		return FarmService.buyNextSlot(player)
 	elseif what == "tanah" then
 		return LahanService.buy(player, data) ~= nil
+	elseif what == "bibit" then
+		local bought = SeedOrder.fill(player, data)
+		Notify.send(player, if bought > 0 then "n_bibit_order" else "n_bibit_none", bought)
+		return bought > 0
 	end
 	return false
 end

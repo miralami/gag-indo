@@ -165,8 +165,8 @@ local function drawBox(ctx: Ctx, grid: Instance, box: Box, order: number, size: 
 	})
 	Icons.make(box.icon, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(size - 32, size - 32),
+		Position = UDim2.new(0.5, 0, 0, if box.stack then 14 else 6),
+		Size = UDim2.fromOffset(size - 38, size - 38),
 		Parent = button,
 	})
 	local count = Kit.outlined({
@@ -179,6 +179,20 @@ local function drawBox(ctx: Ctx, grid: Instance, box: Box, order: number, size: 
 		Parent = button,
 	})
 	count.TextXAlignment = Enum.TextXAlignment.Right
+	-- two stacks of one crop differ in what happened to them: say what
+	local trait = box.stack and (box.stack.traits or {})[1]
+	if trait then
+		local tag = Kit.text("caption", {
+			Name = "Trait",
+			Position = UDim2.fromOffset(6, 4),
+			Size = UDim2.new(1, -12, 0, 16),
+			Text = ctx.t("trait_" .. trait),
+			TextXAlignment = if box.locked then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,
+			ZIndex = 3,
+			Parent = button,
+		})
+		tag.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	end
 	if box.locked then
 		Icons.make(
 			"lock",
@@ -373,6 +387,10 @@ function Tas.render(page: Instance, ctx: Ctx)
 		end
 	end
 	drawDetail(ctx, page, pick, 2)
+	local total = 0
+	for _, box in list do
+		total += if box.stack then (box.value or 0) * box.count else 0
+	end
 	local used, capacity = room()
 	if capacity > 0 then
 		local actions = if sub == "karung"
@@ -387,7 +405,7 @@ function Tas.render(page: Instance, ctx: Ctx)
 			parent = page,
 			order = 3,
 			icon = "sack",
-			title = ctx.t("tas_room", used, capacity),
+			title = ctx.t("tas_room", used, capacity) .. " · " .. ctx.rp(total),
 			subtitle = ctx.t("tas_room_" .. sub),
 			progress = { value = used, max = capacity },
 			action = if actions

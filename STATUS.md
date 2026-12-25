@@ -54,6 +54,19 @@ This is the only record of project state: replace lines, do not append history. 
   market price plus 3 to 15%. The machine tier "pikap" is now a hired driver (Rp 40,000) and needs the player's own pickup; save v9 gives one to whoever had him. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-25-bengkel-garasi/`. `Config/Garasi` (off switch, prices), `Vehicle/GarasiService`, `GarasiVisual`, `World/BengkelService`. `UNVERIFIED`: a full
   drive by hand from farm to dock, two players in the workshop, a real phone. The village's own bikes stay free and carry nothing.
+- **The bag (2026-12-25, core):** phone tab "Tas", its own button and the key B: sack, barn, seeds, things and vehicle as boxes with the colour of the tier. Per stack: store,
+  take, hold up in the hand for everybody to see, lock (never sold, cooked, loaded or sent). The sack hangs on the back and grows, sacks pile up before the barn. `UI/Tas`,
+  `Farm/KebunService`, `World/KebunDunia`. `SEEN-IN-STUDIO`. The owner finds the page still looks like a shop: see "Next", round in progress.
+- **Running the farm (2026-12-25, core):** the Kebun tab has a map of the 28 beds, a crop plan per bed (hand, farm hand, tractor and seed agent follow it), all upgrades of land,
+  tools, machines and vehicles on one page, income per minute, and a foreman who names today's jam and marks the upgrade that opens it (`Config/Kebun`). A board beside the path
+  shows name and income and opens it. Save v10. Buying a slot from the page `SEEN-IN-STUDIO`.
+  Rebuilt after the blind test, `LUNE-ONLY`: big numbered bed tiles, one button that does what the foreman says, his upgrade on top.
+- **The angkot takes passengers (2026-12-25, beyond MVP, #24):** three on a round of 160 s past the lobby, both sides of farms, UBENGKEL, the hall and the market; a sign at each stop counts
+  down. Getting on is free, getting off is not. Driven by the server's clock alone. `Config/Angkot`, route from `tools/studio/angkot_route.luau`. `SEEN-IN-STUDIO`; two riders `UNVERIFIED`.
+- **Greased pole and sack race in the lobby (2026-12-25, beyond MVP, #39):** press while the marker is on the green; company on the pole widens it, up to four race. `Config/Lomba`.
+  `SEEN-IN-STUDIO` alone; several players `UNVERIFIED`. Track in the map: `bengkel_build.luau`, `field()`.
+- **One place for every notice (2026-12-25, `LUNE-ONLY`, never opened in Studio):** `UI/Kabar`, a column under the bag and the phone, urgent first; `Config/Kabar` gives each
+  notice a level. `Theme.toast`, the guard in the yard (`PatroliMeter`) and a neighbour's raid (a news card, no more red screen) all go there.
 - **Prices weighed against the farm (2026-12-25):** `lune run tools/economy/harga.luau` (stalls, fish, food per rank) and `sim_tycoon.luau`, which now counts the trips to the
   market. Fish and food prices, and what daily buyers take and pay, follow the rank (`Lapak.rank`, `Makanan.rank`). Sultan comes at about minute 221 (was 245).
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
@@ -95,8 +108,15 @@ Ideas, assumptions and order for later features, with everything beyond the MVP 
 with upgrading and managing the land, automation, and tech that opens new mechanics. Open, and yours to interpret: which mechanic is layered on top, and the
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
+0. **Round in progress (owner, 2026-12-25), in this order; each is judged by a blind test with context:**
+   - Notices: look at `UI/Kabar` in Play for the first time (#50), then the blind test the owner asked for.
+   - The bag as a real inventory, not a shop page: a window of its own, dark slots, the player's character in it, a details panel, and places to wear things. Today's cosmetics
+     are one at a time (`data.equipped.cosmetic`: caping, peci, batik). Idea: head, face, body, waist. Icons for fish, prizes and clothes: `python tools/icon_draw_bag.py`,
+     drawn, not uploaded. More than one worn at a time changes the save: `PlayerData.migrate` with a fixture test.
+   - Hansip Bejo looks wrong (box head, `NpcFactory.build`): use a dressed rig from `ReplicatedStorage.VillageLife.Templates`, box rig only as the fallback.
+   - Angkot: fewer stops, further apart, faster (`Config/Angkot`), and a digital screen with running text at the stop instead of the floating countdown (`World/Angkot`, `signs()`).
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (#39):** tidying, food and fishing are built. Next: the owner plays it and judges the size 0.85; then the other games (greased pole, sack race).
+0. **The lobby (#39):** tidying, food, fishing, the greased pole and the sack race are built. Next: the owner plays it and judges the size 0.85.
 0. **The Pasar (#13), next:** its prices are computed, not played: a playtest is next (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy

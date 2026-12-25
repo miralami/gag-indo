@@ -642,6 +642,10 @@ local function buildDevice(ctx: any)
 		refresh = function()
 			refreshPage(currentTab, true)
 		end,
+		upgrades = function()
+			kebunSub = "upgrade"
+			refreshPage("kebun", true)
+		end,
 	}
 
 	local function kebunSignature(): string

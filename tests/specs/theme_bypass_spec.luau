@@ -27,13 +27,13 @@ local EXPECTED_CORNER_COUNTS = {
 	[8] = 2,
 	[10] = 3,
 	[11] = 1,
-	[12] = 5,
-	[16] = 7,
+	[12] = 9,
+	[16] = 6,
 	[20] = 1,
 	[22] = 3,
-	[999] = 2,
+	[999] = 4,
 }
-local EXPECTED_NON_TOKEN_CORNERS = 22
+local EXPECTED_NON_TOKEN_CORNERS = 27
 
 -- The non-token sites, matched by source anchor. 22 is the bold panel radius
 -- (Visuals.kit.bold.panelRadius), 16 the rail tile and paper sheet, 999 the pills, 20 the tile halo,

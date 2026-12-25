@@ -195,8 +195,8 @@ Visuals.kit = {
 			sectionIcon = 20,
 		},
 		regular = {
-			panelW = 880,
-			panelH = 560,
+			panelW = 940,
+			panelH = 640,
 			header = 64,
 			rail = 200,
 			railTab = 52,

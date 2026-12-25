@@ -603,10 +603,9 @@ local S: { [string]: { id: string, en: string } } = {
 	-- raid overlay
 	raid_breaking = { id = "BREAKING NEWS", en = "BREAKING NEWS" },
 	raid_title = { id = "OPERASI SAPU BERSIH", en = "OPERATION CLEAN SWEEP" },
-	raid_spectate_subtitle = {
-		id = "Rumah tetangga digerebek. Kali ini bukan kamu.",
-		en = "Your neighbour is getting raided. Not you, this time.",
-	},
+	raid_live = { id = "LIVE", en = "LIVE" },
+	raid_spectate_title = { id = "Rumah tetangga digerebek polisi", en = "Police raid a neighbour's house" },
+	raid_spectate_subtitle = { id = "Kali ini bukan kamu.", en = "Not you, this time." },
 	raid_subtitle = { id = "Polisi Desa datang ke ladangmu!", en = "The Village Police are at your farm!" },
 	raid_viral_title = { id = "VIRAL", en = "VIRAL" },
 	raid_viral_subtitle = {
@@ -761,6 +760,14 @@ local S: { [string]: { id: string, en: string } } = {
 	prompt_patroli_coffee = { id = "Ajak ngopi (Rp %s)", en = "Buy him coffee (Rp %s)" },
 	patroli_say = { id = "Numpang lihat-lihat, Juragan.", en = "Just having a look around, boss." },
 	patroli_here = { id = "Hansip di lahanmu", en = "Guard in your yard" },
+	patroli_here_do = {
+		id = "Dia cuma lihat-lihat. Jangan curang dulu.",
+		en = "He is only looking round. No cheating now.",
+	},
+	patroli_curious_do = {
+		id = "Curiga %s%%. Singkirkan yang panas!",
+		en = "%s%% suspicious. Get rid of the hot stuff!",
+	},
 	patroli_curious = { id = "Hansip mulai curiga!", en = "He is getting suspicious!" },
 	n_patroli_coming = {
 		id = "Hansip Bejo jalan ke lahanmu. Ada yang perlu dirapikan?",
@@ -944,6 +951,20 @@ local S: { [string]: { id: string, en: string } } = {
 		en = "All runs smoothly. Time for more land.",
 	},
 	papan_kebun_name = { id = "KEBUN %s", en = "%s'S FARM" },
+	papan_kebun_idle = { id = "Baru buka lapak", en = "Just opened" },
+	kelola_tile_ready = { id = "%s siap!", en = "%s ready!" },
+	kelola_tile_empty = { id = "Kosong", en = "Empty" },
+	kelola_tile_plan = { id = "Menunggu", en = "Waiting" },
+	kelola_tile_planted = { id = "%s/%s", en = "%s/%s" },
+	kelola_tile_more = { id = "+ Petak baru", en = "+ New bed" },
+	kelola_seed = { id = "%s %s", en = "%s %s" },
+	kelola_do_bibit = { id = "Beli %s bibit, %s", en = "Buy %s seeds, %s" },
+	kelola_do_upgrade = { id = "Lihat upgrade", en = "See upgrades" },
+	n_bibit_order = { id = "%s bibit datang. Tinggal ditanam!", en = "%s seeds are in. Get planting!" },
+	n_bibit_none = {
+		id = "Bibitnya kosong di toko, atau uangnya kurang.",
+		en = "The shop is out of those seeds, or you are short of cash.",
+	},
 	papan_kebun_rate = { id = "Rp %s / menit", en = "Rp %s / minute" },
 	papan_kebun_rank = { id = "Pangkat %s", en = "Rank %s" },
 	tas_count = { id = "x%s", en = "x%s" },

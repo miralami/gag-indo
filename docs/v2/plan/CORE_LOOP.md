@@ -76,6 +76,10 @@ Harga diatur dengan `lune run tools/economy/sim_tycoon.luau`. Mesin menunggu tig
 disisakan selamanya, tanaman langka memenuhi lahan dan kebun berhenti. Bentuk mesin masih dari part (`shared/MesinModel`); model Ragun
 tinggal ditaruh di `ServerStorage.MesinModels` dengan nama tingkatnya, misalnya `traktor`.
 
+**Ditambah 2026-12-25 (atas permintaan owner):** inventory yang kelihatan (Tas), peta petak dengan rencana tanam per petak, semua upgrade di satu
+halaman, dan Mandor yang bilang apa yang sedang macet lalu menandai upgrade yang membukanya (`Config/Kebun`, `jam` dan `cures`). Inilah bentuk
+"kerja tangan, macet, beli mesin" yang bisa dibaca pemain.
+
 **Belum ada:** maling malam (C), pagar dan anjing, mesin yang bergerak di lahan, menaruh mesin sendiri, tujuan setelah sekitar lima jam.
 
 ## Pertanyaan untuk Ragun

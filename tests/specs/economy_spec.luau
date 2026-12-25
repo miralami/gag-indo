@@ -343,6 +343,25 @@ return function(t, Env, Fakes)
 			end)
 		end)
 
+		t:describe("locked goods (Config/Kebun)", function()
+			t:it("stay with the player whatever is sold", function()
+				Economy.addHarvest(player, "padi", 1)
+				Economy.addHarvest(player, "padi", 1, { tier = "langka" })
+				data.kebun = { rencana = {}, kunci = { ["padi|langka|"] = true } }
+				local function any()
+					return true
+				end
+				expect(Economy.countMatching(player, any)):toBe(1)
+				expect((Economy.sellMatching(player, any, 99, 1, "lapak_buah"))):toBe(1)
+				Economy.addHarvest(player, "padi", 1)
+				Economy.sellAll(player, "pasar")
+				expect(data.produce["padi|biasa|"]):toBe(nil)
+				expect(data.produce["padi|langka|"].count):toBe(1)
+				data.gudang = { stacks = { ["padi|langka|"] = data.produce["padi|langka|"] } }
+				expect((Economy.sellFromStore(player, 10, 0.1))):toBe(0)
+			end)
+		end)
+
 		t:describe("sellLoad (the loading dock, Config/Garasi)", function()
 			t:it("pays the shown price once, empties the load and keeps hot goods out of it", function()
 				local load = {

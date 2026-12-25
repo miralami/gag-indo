@@ -17,6 +17,11 @@ local NAMES = {
 	"Pesanan_Send", -- (orderId: number) -- send goods on an order (Config/Pesanan)
 	"Pesanan_Reject", -- (orderId: number) -- take an untouched order off the board
 	"Lapak_Act", -- (stallId: string, rowId: string) -- press a row of a stall's panel (Config/Lapak)
+	"Kebun_Plan", -- (bed: number, cropId: string) -- what grows on a bed; "" for any seed (Config/Kebun)
+	"Kebun_Buy", -- ("slot"|"tanah") -- the next piece of land, from the farm's page
+	"Tas_Act", -- (action: "simpan"|"ambil"|"kunci"|"pegang", from: "karung"|"gudang", key: string) -- one stack of the bag
+	"Lomba_Act", -- (action: "tekan"|"keluar", stamp: number?) -- a press in a lobby game (Config/Lomba), or give up
+	"Angkot_Ride", -- (car: number) -- get on that angkot (Config/Angkot); 0 to get off
 	"Mancing_Cast", -- () -- cast again from the same spot (Config/Mancing)
 	"Mancing_Pull", -- () -- the float went under
 	"Mancing_Stop", -- () -- put the rod away

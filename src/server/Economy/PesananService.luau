@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local Mesin = require(Shared.Config.Mesin)
+local Kebun = require(Shared.Config.Kebun)
 local Pesanan = require(Shared.Config.Pesanan)
 local Produce = require(Shared.Produce)
 local Remotes = require(Shared.Remotes)
@@ -123,9 +124,12 @@ local function matching(sack: any, order: Pesanan.Order): { string }
 	return keys
 end
 
-local function take(sack: any, order: Pesanan.Order): number
+local function take(data: any, sack: any, order: Pesanan.Order): number
 	local moved = 0
 	for _, key in matching(sack, order) do
+		if Kebun.locked(data, key) then
+			continue
+		end
 		local stack = sack[key]
 		local amount = math.min(stack.count, order.count - order.sent)
 		if amount <= 0 then
@@ -170,7 +174,7 @@ function PesananService.send(player: Player, id: any): boolean
 		return false
 	end
 	local order = board.list[index]
-	local moved = take(data.gudang and data.gudang.stacks, order) + take(data.produce, order)
+	local moved = take(data, data.gudang and data.gudang.stacks, order) + take(data, data.produce, order)
 	if moved <= 0 then
 		Notify.send(player, "n_pesanan_nothing", "@crop_" .. order.crop)
 		return false

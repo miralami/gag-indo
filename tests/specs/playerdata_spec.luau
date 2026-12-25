@@ -72,6 +72,14 @@ return function(t, Env)
 				end
 			end)
 
+			t:it("gives a v9 save an empty plan and no locks", function()
+				local old = { version = 9, cash = 321, garasi = { punya = { motor = {} }, pakai = "motor", muatan = {} } }
+				PlayerData.migrate(old)
+				expect(old.kebun):toEqual({ rencana = {}, kunci = {} })
+				expect(old.garasi.pakai):toBe("motor")
+				expect(old.cash):toBe(321)
+			end)
+
 			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
 				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
 				PlayerData.migrate(old)

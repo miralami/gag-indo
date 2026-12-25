@@ -13,6 +13,7 @@
 --   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board, a farm hand per job.
 --   v8  the stalls of the Pasar and the pond: lapak = what was sold to whom today, mancing = what was ever caught.
 --   v9  garasi = own vehicles with their parts and the load; whoever had hired the pickup driver now owns that pickup.
+--   v10 kebun = what grows on which bed (the plan) and the goods the player has locked.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -24,7 +25,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 9
+local CURRENT_VERSION = 10
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -81,6 +82,8 @@ local TEMPLATE = {
 	mancing = { caught = {} },
 	-- Garage (Config/Garasi): owned vehicles by id, the one in use, and the produce stacks on it.
 	garasi = { punya = {}, pakai = "", muatan = {} },
+	-- Running the farm (Config/Kebun): crop by bed ("b3" = "cabai"), and produce keys that are never sold by mistake.
+	kebun = { rencana = {}, kunci = {} },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -329,6 +332,13 @@ local function migrate(data)
 			data.garasi.pakai = "pikap"
 		end
 		data.version = 9
+	end
+	if data.version < 10 then
+		-- v10 adds the plan of the beds and the locks; nothing older is changed.
+		if type(data.kebun) ~= "table" then
+			data.kebun = { rencana = {}, kunci = {} }
+		end
+		data.version = 10
 	end
 end
 

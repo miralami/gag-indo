@@ -51,7 +51,10 @@ function Tiles.mount(_lang: string)
 		local state = tile:GetAttribute("State")
 		prompt.ObjectText = t("prompt_tile")
 		if state == "empty" then
-			local seed = player:GetAttribute("SelectedSeed") or "padi"
+			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
+			local seed = if type(plan) == "string" and (player:GetAttribute("Seed_" .. plan) or 0) > 0
+				then plan
+				else player:GetAttribute("SelectedSeed") or "padi"
 			prompt.ActionText = t("prompt_plant", "@crop_" .. seed)
 		elseif state == "ready" then
 			prompt.ActionText = t("prompt_harvest")

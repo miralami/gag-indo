@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local GameConfig = require(Shared.Config.Game)
 local Garasi = require(Shared.Config.Garasi)
+local Kebun = require(Shared.Config.Kebun)
 local Mesin = require(Shared.Config.Mesin)
 local Produce = require(Shared.Produce)
 local Remotes = require(Shared.Remotes)
@@ -162,6 +163,7 @@ local function cook(data): number
 			and not Produce.isHot(stack)
 			and not Produce.hasTrait(stack, "olahan")
 			and not Tiers.isRare(stack.tier)
+			and not Kebun.locked(data, key)
 		then
 			table.insert(keys, key)
 		end
@@ -194,17 +196,18 @@ local function buySeeds(player: Player, data)
 	if not running(data, "bibit", "autoSeed") or not running(data, "tanam", "plantAuto") then
 		return
 	end
-	local cropId = FarmService.selectedSeed(player)
-	local crop = Crops.list[cropId]
-	local want = FarmService.emptySlots(data) - FarmService.seedCount(data, cropId)
-	local amount = math.min(
-		want,
-		ShopService.stock(player)[cropId] or 0,
-		GameConfig.maxSeedBuy,
-		math.floor((tonumber(data.cash) or 0) / crop.seedCost)
-	)
-	if amount >= 1 and EconomyService.hasRank(data, crop.rank) then
-		ShopService.buyFor(player, data, cropId, amount)
+	-- what the empty slots want: the plan of their bed, else the selected seed
+	for cropId, slots in FarmService.wantedSeeds(player, data) do
+		local crop = Crops.list[cropId]
+		local amount = math.min(
+			slots - FarmService.seedCount(data, cropId),
+			ShopService.stock(player)[cropId] or 0,
+			GameConfig.maxSeedBuy,
+			math.floor((tonumber(data.cash) or 0) / crop.seedCost)
+		)
+		if amount >= 1 and EconomyService.hasRank(data, crop.rank) then
+			ShopService.buyFor(player, data, cropId, amount)
+		end
 	end
 end
 
@@ -224,8 +227,12 @@ function MesinService.step(player: Player): { [string]: number }
 	if cart and cart.sell then
 		-- the best goods wait for the player, until they take up the room the harvest needs
 		local crowded = StorageService.used(data) >= StorageService.capacity(player, data) * Mesin.crowded
-		report.sold =
-			EconomyService.sellFromStore(player, cart.sell, cart.sellCut or 0, if crowded then nil else Mesin.leaveTiers)
+		report.sold = EconomyService.sellFromStore(
+			player,
+			cart.sell,
+			cart.sellCut or 0,
+			if crowded then nil else Mesin.leaveTiers
+		)
 	end
 	buySeeds(player, data)
 	local tractor = running(data, "tanam", "plantAuto")

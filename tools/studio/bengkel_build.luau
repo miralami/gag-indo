@@ -1,6 +1,7 @@
 --!nocheck
 -- UBENGKEL, the pickup and what vehicles carry (assets/bengkel, assets/kendaraan), and the loading dock behind the Pasar. Run in Edit.
 --   import()   the uploaded files -> templates in ServerStorage.VillageSet
+--   field()    the sack race track in the lobby
 --   build()    the workshop at Shared/Bengkel.SPOT, and a marked bay in front of the market's dock (safe to run again)
 -- Then grass_paint: clear() and paint(plan). Data: bengkel_tool.py. Studs; x right, y up, front +Z.
 
@@ -237,6 +238,84 @@ function B.build()
 	word.Parent = bay
 	bay.Parent = yard
 	return "built"
+end
+
+-- The sack race track of the lobby (Shared/Config/Lomba, `track`): chalk, two gates with a lamp, and earth instead of grass.
+B.TRACK = { x = -32, z = 167.5, lane = 3, lanes = 4, goal = 46 }
+
+function B.field()
+	local home = map().Desa.Halaman
+	local old = home:FindFirstChild("LapanganLomba")
+	if old then
+		old:Destroy()
+	end
+	local track, field = B.TRACK, Instance.new("Model")
+	field.Name = "LapanganLomba"
+	local wide = track.lane * track.lanes
+	local middle = track.z + track.lane * (track.lanes - 1) / 2
+	local function part(name, size, at, color, material)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.Size, p.CFrame, p.Color, p.Material = size, at, Color3.fromHex(color), material
+		p.Parent = field
+		return p
+	end
+	local function chalk(x, z, sx, sz)
+		part("GarisLomba", Vector3.new(sx, 0.08, sz), CFrame.new(x, 0.56, z), "f1eee4", Enum.Material.SmoothPlastic).CastShadow =
+			false
+	end
+	for index = 0, track.lanes do
+		chalk(track.x - track.goal / 2, track.z + (index - 0.5) * track.lane, track.goal, 0.18)
+	end
+	for _, gate in { { track.x, "BALAP KARUNG" }, { track.x - track.goal, "FINIS" } } do
+		chalk(gate[1], middle, 0.35, wide)
+		for _, side in { -1, 1 } do
+			local pole = part(
+				"TiangLomba",
+				Vector3.new(10, 0.5, 0.5),
+				CFrame.new(gate[1], 5, middle + side * (wide / 2 + 0.6)) * CFrame.Angles(0, 0, math.pi / 2),
+				"c49e54",
+				Enum.Material.Wood
+			)
+			pole.Shape = Enum.PartType.Cylinder
+			pole.CanCollide = true
+		end
+		local cloth = part(
+			"KainLomba",
+			Vector3.new(0.12, 2, wide + 1.2),
+			CFrame.new(gate[1], 8.6, middle),
+			"c8322a",
+			Enum.Material.Fabric
+		)
+		for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = face
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 40
+			gui.MaxDistance = 120
+			local label = Instance.new("TextLabel")
+			label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+			label.Font = Enum.Font.FredokaOne
+			label.Text, label.TextScaled, label.TextColor3 = gate[2], true, Color3.fromHex("fff4dc")
+			label.Parent = gui
+			gui.Parent = cloth
+		end
+		local bulb =
+			part("Bohlam", Vector3.one * 0.8, CFrame.new(gate[1], 10, middle), "ffecbe", Enum.Material.SmoothPlastic)
+		bulb.Shape = Enum.PartType.Ball
+		bulb:SetAttribute("Jenis", "stall")
+	end
+	local ground = part(
+		"Alas",
+		Vector3.new(track.goal + 12, 5, wide + 1),
+		CFrame.new(track.x - track.goal / 2, 2.5, middle),
+		"ffffff",
+		Enum.Material.SmoothPlastic
+	)
+	ground.Transparency, ground.CanQuery, ground.CastShadow = 1, true, false -- grass_paint makes earth of it
+	field.Parent = home
+	return "field"
 end
 
 B.TRUCK = { x = 24, z = 101, yaw = 0 }

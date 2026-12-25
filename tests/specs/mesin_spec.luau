@@ -129,8 +129,8 @@ return function(t, Env, Fakes)
 				seedCount = function()
 					return 2
 				end,
-				emptySlots = function()
-					return 10
+				wantedSeeds = function()
+					return { padi = 10 }
 				end,
 				plantAuto = function(_, limit)
 					calls.planted = limit

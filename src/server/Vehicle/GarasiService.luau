@@ -8,12 +8,14 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Bengkel = require(Shared.Bengkel)
 local Garasi = require(Shared.Config.Garasi)
+local Kebun = require(Shared.Config.Kebun)
 local Motor = require(Shared.Config.Motor)
 local Produce = require(Shared.Produce)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local Notify = require(script.Parent.Parent.Net.Notify)
 local EconomyService = require(script.Parent.Parent.Economy.EconomyService)
+local State = require(script.Parent.Parent.Net.State)
 local LapakService = require(script.Parent.Parent.Economy.LapakService)
 local PlotService = require(script.Parent.Parent.Farm.PlotService)
 local StorageService = require(script.Parent.Parent.Farm.StorageService)
@@ -69,6 +71,7 @@ local function baseOf(bike: MotorService.Bike): CFrame
 end
 
 local function showLoad(player: Player, data: any)
+	State.touch(player, "muatan")
 	local mine = out[player]
 	local own = mine and Garasi.own(data, mine.id)
 	if mine and own then
@@ -179,6 +182,7 @@ local function atFarm(player: Player): boolean
 end
 
 local function publish(player: Player, data: any)
+	State.touch(player, "muatan")
 	for _, id in Garasi.order do
 		player:SetAttribute("Punya_" .. id, Garasi.own(data, id) ~= nil or nil)
 	end
@@ -456,10 +460,15 @@ end
 
 -- The load -------------------------------------------------------------------------------------------------------------
 
-local function cleanCount(stacks: any): number
+local function cleanCount(data: any, stacks: any): number
 	local count = 0
-	for _, stack in if type(stacks) == "table" then stacks else {} do
-		if type(stack) == "table" and Produce.validCount(stack.count) and not Produce.isHot(stack) then
+	for key, stack in if type(stacks) == "table" then stacks else {} do
+		if
+			type(stack) == "table"
+			and Produce.validCount(stack.count)
+			and not Produce.isHot(stack)
+			and not Kebun.locked(data, key)
+		then
 			count += stack.count
 		end
 	end
@@ -473,7 +482,7 @@ end
 local function loadRows(player: Player, data: any): (Text, { Row })
 	local left, on = room(data), loaded(data)
 	local near = atFarm(player)
-	local shed, sack = cleanCount(gudangOf(data)), cleanCount(data.produce)
+	local shed, sack = cleanCount(data, gudangOf(data)), cleanCount(data, data.produce)
 	return if on > 0
 		then if Garasi.pay(on) > 1
 			then { key = "muatan_talk", args = { on, on + left, percent(Garasi.pay(on)) } }
@@ -505,10 +514,13 @@ end
 local function load(player: Player, data: any, rowId: string)
 	local muatan = book(data).muatan
 	local moved = 0
+	local function keep(key: string): boolean
+		return Kebun.locked(data, key)
+	end
 	if rowId == "gudang" and atFarm(player) then
-		moved = StorageService.move(gudangOf(data), muatan, room(data))
+		moved = StorageService.move(gudangOf(data), muatan, room(data), keep)
 	elseif rowId == "karung" then
-		moved = StorageService.move(data.produce, muatan, room(data))
+		moved = StorageService.move(data.produce, muatan, room(data), keep)
 	elseif rowId == "turun" then
 		if type(data.produce) ~= "table" then
 			data.produce = {}

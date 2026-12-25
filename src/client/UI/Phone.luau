@@ -7,6 +7,8 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Cheats = require(Shared.Config.Cheats)
 local CosmeticsConfig = require(Shared.Config.Cosmetics)
@@ -32,6 +34,8 @@ local NavBridge = require(script.Parent.NavBridge)
 local Theme = require(script.Parent.Theme)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
+local Kelola = require(script.Parent.Kelola)
+local Tas = require(script.Parent.Tas)
 local Widgets = require(script.Parent.PhoneWidgets)
 local Evidence = require(script.Parent.Evidence)
 local LazyPages = require(script.Parent.LazyPages)
@@ -64,8 +68,29 @@ function Phone.openTab(tabId: string)
 	end
 end
 
+local kebunPageFn: ((string) -> ())? = nil
+-- For the playtest driver, which cannot tap (docs/testing/HARNESS.md): "kebun:upgrade", "kebun:lahan:5", "tas:karung:<key>".
+local function openForTest(path: string)
+	local parts = string.split(path, ":")
+	if parts[1] == "tas" then
+		Tas.open(parts[2], parts[3])
+	end
+	Phone.openTab(parts[1])
+	if parts[1] == "kebun" and kebunPageFn and parts[2] then
+		Kelola.pick(tonumber(parts[3]) or 1)
+		kebunPageFn(parts[2])
+	end
+end
+
+-- Opens the bag on one shelf: "karung", "gudang", "bibit", "barang", "muatan" (UI/Tas).
+function Phone.openTas(which: string)
+	Tas.open(which)
+	Phone.openTab("tas")
+end
+
 local TABS = {
 	{ id = "kebun", icon = "garden", label = "phone_tab_kebun" },
+	{ id = "tas", icon = "sack", label = "phone_tab_tas" },
 	{ id = "toko", icon = "shop", label = "kit_tab_toko" },
 	{ id = "tugas", icon = "quest", label = "phone_tab_tugas" },
 	{ id = "uang", icon = "debt", label = "kit_tab_uang" },
@@ -604,10 +629,26 @@ local function buildDevice(ctx: any)
 	end
 
 	---------------------------------------------------------------- kebun
+	local kebunSub = "lahan" -- lahan | upgrade | buruh | harga
+	local refreshPage: (string, boolean?) -> ()
+	kebunPageFn = function(page: string)
+		kebunSub = page
+		refreshPage("kebun", true)
+	end
+	local pageCtx = {
+		t = t,
+		rp = rp,
+		compact = mode == "compact",
+		refresh = function()
+			refreshPage(currentTab, true)
+		end,
+	}
+
 	local function kebunSignature(): string
-		local sig = tostring(player:GetAttribute("GudangUsed"))
-			.. "|"
-			.. tostring(player:GetAttribute("GudangCapacity"))
+		if kebunSub == "lahan" or kebunSub == "upgrade" then
+			return Kelola.signature(kebunSub)
+		end
+		local sig = kebunSub
 			.. "|"
 			.. tostring(player:GetAttribute("WorkerActive"))
 			.. "|"
@@ -624,38 +665,66 @@ local function buildDevice(ctx: any)
 		return sig
 	end
 
+	local function renderHarga(page: Instance, nextOrder: () -> number)
+		Kit.section(page, t("phone_harga"), nextOrder(), "price")
+		for _, cropId in Crops.order do
+			local multiplier = ReplicatedStorage:GetAttribute("Market_" .. cropId) or 1
+			local percent = math.floor(math.abs(multiplier - 1) * 100 + 0.5)
+			local trend = if multiplier > 1.02 then "up" elseif multiplier < 0.98 then "down" else "normal"
+			Kit.row({
+				parent = page,
+				order = nextOrder(),
+				icon = "crop_" .. cropId,
+				title = t("crop_" .. cropId),
+				subtitle = t("kit_price_sub_" .. trend),
+				value = rp(Crops.list[cropId].sellPrice * multiplier),
+				chip = {
+					text = if trend == "up"
+						then t("kit_trend_up", percent)
+						elseif trend == "down" then t("kit_trend_down", percent)
+						else t("kit_trend_normal"),
+					fill = if trend == "up"
+						then Kit.color("buy")
+						elseif trend == "down" then Kit.color("risky")
+						else Kit.color("paper2"),
+				},
+				stripe = if trend == "up" then "owned" else nil,
+			})
+		end
+	end
+
 	local function renderKebun(page: Instance)
 		local order = 1
 		local function nextOrder(): number
 			order += 1
 			return order
 		end
-		local used = player:GetAttribute("GudangUsed") or 0
-		local capacity = player:GetAttribute("GudangCapacity") or GameConfig.gudangBaseCapacity
-		Kit.section(page, t("phone_gudang", used, capacity), nextOrder(), "warehouse")
-		Kit.row({
-			parent = page,
-			order = nextOrder(),
-			icon = "sack",
-			title = t("phone_gudang", used, capacity),
-			progress = { value = used, max = capacity },
-			action2 = {
-				kind = "primary",
-				text = t("phone_gudang_deposit"),
-				width = Kit.size("buttonW") + 16,
-				onClick = function()
-					Remotes.Storage_Deposit:FireServer()
-				end,
+		Kit.capsules(
+			page,
+			nextOrder(),
+			{
+				{ id = "lahan", text = t("kelola_sub_lahan") },
+				{ id = "upgrade", text = t("kelola_sub_upgrade") },
+				{ id = "buruh", text = t("phone_buruh") },
+				{ id = "harga", text = t("kelola_sub_harga") },
 			},
-			action = {
-				kind = "secondary",
-				text = t("phone_gudang_withdraw"),
-				width = Kit.size("buttonW") + 16,
-				onClick = function()
-					Remotes.Storage_Withdraw:FireServer()
-				end,
-			},
-		})
+			kebunSub,
+			function(id: string)
+				Audio.play("ui_click")
+				kebunSub = id
+				refreshPage("kebun", true)
+			end
+		)
+		if kebunSub == "lahan" then
+			Kelola.renderLahan(page, pageCtx, nextOrder())
+			return
+		elseif kebunSub == "upgrade" then
+			Kelola.renderUpgrade(page, pageCtx, nextOrder())
+			return
+		elseif kebunSub == "harga" then
+			renderHarga(page, nextOrder)
+			return
+		end
 
 		Kit.section(page, t("phone_buruh"), nextOrder(), "worker")
 		for _, job in WorkerConfig.jobOrder do
@@ -693,32 +762,6 @@ local function buildDevice(ctx: any)
 				stripe = if working then "owned" else nil,
 			})
 		end
-
-		Kit.section(page, t("phone_harga"), nextOrder(), "price")
-		for _, cropId in Crops.order do
-			local multiplier = ReplicatedStorage:GetAttribute("Market_" .. cropId) or 1
-			local percent = math.floor(math.abs(multiplier - 1) * 100 + 0.5)
-			local trend = if multiplier > 1.02 then "up" elseif multiplier < 0.98 then "down" else "normal"
-			Kit.row({
-				parent = page,
-				order = nextOrder(),
-				icon = "crop_" .. cropId,
-				title = t("crop_" .. cropId),
-				subtitle = t("kit_price_sub_" .. trend),
-				value = rp(Crops.list[cropId].sellPrice * multiplier),
-				chip = {
-					text = if trend == "up"
-						then t("kit_trend_up", percent)
-						elseif trend == "down" then t("kit_trend_down", percent)
-						else t("kit_trend_normal"),
-					fill = if trend == "up"
-						then Kit.color("buy")
-						elseif trend == "down" then Kit.color("risky")
-						else Kit.color("paper2"),
-				},
-				stripe = if trend == "up" then "owned" else nil,
-			})
-		end
 	end
 
 	---------------------------------------------------------------- toko
@@ -753,7 +796,6 @@ local function buildDevice(ctx: any)
 		return sig
 	end
 
-	local refreshPage: (string, boolean?) -> ()
 	local tokoSub = "bibit"
 	tokoPageFn = function(page: string)
 		tokoSub = page
@@ -1592,6 +1634,12 @@ local function buildDevice(ctx: any)
 	local signatures: { [string]: string } = {}
 	local PAGES = {
 		kebun = { signature = kebunSignature, render = renderKebun },
+		tas = {
+			signature = Tas.signature,
+			render = function(page)
+				Tas.render(page, pageCtx)
+			end,
+		},
 		toko = { signature = tokoSignature, render = renderToko },
 		tugas = { signature = tugasSignature, render = renderTugas },
 		uang = { signature = uangSignature, render = renderUang },
@@ -1848,6 +1896,75 @@ function Phone.mount(initialLang: string?)
 	toggle.Activated:Connect(function()
 		ensure();
 		(openDevice :: (string?) -> ())(nil)
+	end)
+
+	-- The bag has its own button beside the menu, always there, with how full the sack is.
+	local bag = Theme.new("TextButton", {
+		Name = "BagButton",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -74, 0, 10),
+		Size = UDim2.fromOffset(56, 64),
+		BackgroundColor3 = Kit.boldColor("cream"),
+		BorderSizePixel = 0,
+		AutoButtonColor = true,
+		Text = "",
+		Parent = gui,
+	}, {
+		Theme.corner(nil, 12),
+		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }),
+	})
+	Icons.make("sack", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 3),
+		Size = UDim2.fromOffset(34, 34),
+		Parent = bag,
+	})
+	local bagText = Kit.text("caption", {
+		Name = "Count",
+		Position = UDim2.new(0, 0, 0, 36),
+		Size = UDim2.new(1, 0, 0, 16),
+		Text = "",
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = bag,
+	})
+	bagText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	local bagTrack = Theme.new("Frame", {
+		Name = "Track",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -5),
+		Size = UDim2.new(1, -12, 0, 6),
+		BackgroundColor3 = Theme.ink,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Parent = bag,
+	}, { Theme.corner(nil, 3) })
+	local bagFill = Theme.new("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0, Parent = bagTrack })
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("UjiHalaman"):Connect(function()
+			local path = player:GetAttribute("UjiHalaman")
+			if type(path) == "string" and path ~= "" then
+				openForTest(path)
+			end
+		end)
+	end
+	local function paintBag()
+		local count = player:GetAttribute("HarvestCount") or 0
+		local most = math.max(1, player:GetAttribute("SackCapacity") or GameConfig.sackBaseCapacity)
+		bagText.Text = count .. "/" .. most
+		bagFill.Size = UDim2.fromScale(math.clamp(count / most, 0, 1), 1)
+		bagFill.BackgroundColor3 = if count >= most then Kit.boldColor("risky") else Kit.boldColor("up")
+		bag.Visible = toggle.Visible and not player:GetAttribute("InJail")
+	end
+	player.AttributeChanged:Connect(paintBag)
+	toggle:GetPropertyChangedSignal("Visible"):Connect(paintBag)
+	paintBag()
+	bag.Activated:Connect(function()
+		Phone.openTas("karung")
+	end)
+	UserInputService.InputBegan:Connect(function(input, busy)
+		if not busy and input.KeyCode == Enum.KeyCode.B and toggle.Visible then
+			Phone.openTas("karung")
+		end
 	end)
 end
 

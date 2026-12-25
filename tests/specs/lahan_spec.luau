@@ -95,6 +95,7 @@ return function(t, Env, Fakes)
 				end,
 			})
 			env:mock("server/Economy/EconomyService", {
+				sync = function() end,
 				hasRank = function()
 					return rank
 				end,

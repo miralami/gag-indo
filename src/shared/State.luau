@@ -7,6 +7,7 @@
 -- This module only shapes data. Transport lives in server/Net/State.luau and the client
 -- store in client/State.luau.
 
+local Garasi = require(script.Parent.Config.Garasi)
 local Produce = require(script.Parent.Produce)
 local Inventory = require(script.Parent.Inventory)
 
@@ -23,6 +24,8 @@ State.SECTIONS = {
 	"gudang",
 	"debt",
 	"pesanan",
+	"kebun",
+	"muatan",
 	"quests",
 	"almanak",
 	"story",
@@ -75,6 +78,17 @@ function State.section(data, name: string): any
 		return copyDeep(data.debt or {})
 	elseif name == "pesanan" then
 		return copyDeep(data.pesanan or {})
+	elseif name == "kebun" then
+		return copyDeep(data.kebun or {})
+	elseif name == "muatan" then -- what lies on the player's own vehicle (Config/Garasi)
+		local garasi = data.garasi or {}
+		local id = Garasi.current(data)
+		local own = id and Garasi.own(data, id)
+		return {
+			id = id or "",
+			capacity = if id and own then Garasi.capacity(id, own) else 0,
+			stacks = Produce.snapshot(garasi.muatan or {}),
+		}
 	elseif name == "quests" then
 		return copyDeep(data.quests or {})
 	elseif name == "almanak" then

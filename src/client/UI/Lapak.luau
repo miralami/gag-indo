@@ -50,9 +50,22 @@ end
 local function watchPrompts()
 	local function added(prompt: Instance)
 		dressPrompt(prompt)
-		prompt:GetAttributeChangedSignal("Buka"):Connect(function()
-			dressPrompt(prompt)
-		end)
+		local page = prompt:GetAttribute("Halaman") -- a board or a barn: it opens a page of the phone
+		if prompt:IsA("ProximityPrompt") and type(page) == "string" then
+			prompt.Triggered:Connect(function()
+				local Phone = require(script.Parent.Phone)
+				if page == "kebun" then
+					Phone.openTab("kebun")
+				else
+					Phone.openTas(page)
+				end
+			end)
+		end
+		for _, name in { "Buka", "Pemilik" } do
+			prompt:GetAttributeChangedSignal(name):Connect(function()
+				dressPrompt(prompt)
+			end)
+		end
 	end
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(added)
 	for _, prompt in CollectionService:GetTagged(TAG) do

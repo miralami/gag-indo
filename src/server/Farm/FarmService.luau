@@ -12,6 +12,7 @@ local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
 local Makanan = require(Shared.Config.Makanan)
+local Kebun = require(Shared.Config.Kebun)
 local Lahan = require(Shared.Config.Lahan)
 local Mesin = require(Shared.Config.Mesin)
 local PetakLayout = require(Shared.PetakLayout)
@@ -314,6 +315,10 @@ local function ownsTile(data, index: number): boolean
 	return index <= data.tilesOwned or Lahan.owns(data.landOwned, index)
 end
 
+local function usableSeed(data, cropId: string): boolean
+	return Inventory.getSeed(data, cropId) > 0 and EconomyService.hasRank(data, Crops.list[cropId].rank)
+end
+
 -- The part of a slot; PlotService makes it the first time.
 local function slotPart(plot, index: number): any?
 	return plot.tiles[index] or (plot.frame and PlotService.slot(plot, index)) or nil
@@ -345,6 +350,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local visualTier = entry and shownTier(player, data, entry)
 	tile:SetAttribute("Tier", visualTier)
 	tile:SetAttribute("Price", nil)
+	tile:SetAttribute("Rencana", Kebun.plan(data, bed)) -- client UI/Tiles names it on the prompt
 	TileSoil.stake(tile, forSale)
 	prompt.Enabled = true
 
@@ -632,7 +638,8 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 
 	local entry = data.tiles[tileKey(index)]
 	if entry == nil then
-		local cropId = selectedSeed[player] or "padi"
+		local plan = Kebun.plan(data, (PetakLayout.bedOf(index)))
+		local cropId = if plan and usableSeed(data, plan) then plan else selectedSeed[player] or "padi"
 		if not canPlant(player, data, cropId) then
 			return
 		end
@@ -660,6 +667,17 @@ local function restOfRow(data, index: number, effect: string, fits: (number) -> 
 		end
 	end
 	return out
+end
+
+-- The next single slot, bought from the farm's own page (Farm/KebunService) without walking to it.
+function FarmService.buyNextSlot(player: Player): boolean
+	local data, plot = PlayerData.get(player), PlotService.getPlotOf(player)
+	if not data or not plot or type(data.tilesOwned) ~= "number" or data.tilesOwned ~= data.tilesOwned then
+		return false
+	end
+	local before = data.tilesOwned
+	buyTile(player, data, plot, before + 1)
+	return data.tilesOwned > before
 end
 
 local function plantRow(player: Player, data, plot, index: number, cropId: string, quality: number)
@@ -975,6 +993,18 @@ function FarmService.harvestToStorage(player: Player, index: number, quiet: bool
 	return true
 end
 
+-- Seeds the empty slots ask for: the plan of their bed, else the selected seed.
+function FarmService.wantedSeeds(player: Player, data): { [string]: number }
+	local wanted = {}
+	for index = 1, GameConfig.tilesBuilt do
+		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil then
+			local cropId = Kebun.plan(data, (PetakLayout.bedOf(index))) or FarmService.selectedSeed(player)
+			wanted[cropId] = (wanted[cropId] or 0) + 1
+		end
+	end
+	return wanted
+end
+
 -- The tractor (Config/Mesin): plants up to `limit` empty slots with the selected seed, falling back to whatever the
 -- player still has. Returns how many it planted.
 function FarmService.plantAuto(player: Player, limit: number): number
@@ -989,12 +1019,15 @@ function FarmService.plantAuto(player: Player, limit: number): number
 			break
 		end
 		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil then
-			local cropId = FarmService.seedToPlant(player, data)
-			if not cropId then
-				break
+			-- a bed with a plan waits for its own seed; the others take what there is
+			local plan = Kebun.plan(data, (PetakLayout.bedOf(index)))
+			local cropId = if plan
+				then (if usableSeed(data, plan) then plan else nil)
+				else FarmService.seedToPlant(player, data)
+			if cropId then
+				doPlant(player, data, plot, index, cropId, GameConfig.autoQuality, true)
+				planted += 1
 			end
-			doPlant(player, data, plot, index, cropId, GameConfig.autoQuality, true)
-			planted += 1
 		end
 	end
 	return planted
@@ -1003,7 +1036,7 @@ end
 -- The seed a machine uses next: the selected one, else the dearest one in the bag.
 function FarmService.seedToPlant(player: Player, data): string?
 	local function usable(cropId: string): boolean
-		return Inventory.getSeed(data, cropId) > 0 and EconomyService.hasRank(data, Crops.list[cropId].rank)
+		return usableSeed(data, cropId)
 	end
 	local selected = selectedSeed[player] or "padi"
 	if usable(selected) then

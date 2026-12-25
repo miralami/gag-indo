@@ -17,6 +17,11 @@ return function(t, Env, Fakes)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Analytics/Analytics", analytics)
 			env:mock("shared/Remotes", Fakes.remotes(env))
+			env:mock("server/Season/SeasonService", {
+				growSeconds = function(seconds) -- an odd day speeds growth up, and which day it is was left to chance
+					return seconds
+				end,
+			})
 
 			FirstSession = env:require("server/Progression/FirstSession")
 			player = Fakes.player(env)

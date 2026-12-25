@@ -1,10 +1,10 @@
 --!strict
--- PartKit: turns a model kept as plain part data (Shared/Bengkel, Shared/Nongkrong) into anchored Parts, and finds the
+-- PartKit: turns a model kept as plain part data (Shared/MesinModel, Shared/Nongkrong) into anchored Parts, and finds the
 -- ground it stands on.
 
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Bengkel = require(Shared.Bengkel)
+local MesinModel = require(Shared.MesinModel)
 
 local PartKit = {}
 
@@ -56,7 +56,7 @@ local function paint(part: BasePart, text: string, color: Color3)
 	label.Parent = gui
 end
 
-function PartKit.build(name: string, defs: { Bengkel.PartDef }, origin: CFrame): Model
+function PartKit.build(name: string, defs: { MesinModel.PartDef }, origin: CFrame): Model
 	local model = Instance.new("Model")
 	model.Name = name
 	for _, def in defs do

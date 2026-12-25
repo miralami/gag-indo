@@ -38,7 +38,7 @@ Mesin.order = { "lumbung", "tanam", "panen", "air", "bibit", "angkut", "dapur", 
 Mesin.list = {
 	lumbung = {
 		label = "mesin_lumbung",
-		icon = "warehouse",
+		icon = "lumbung",
 		tiers = {
 			{ id = "lumbung_kayu", cost = 1000, rank = "petani", store = 40 },
 			{ id = "lumbung_besar", cost = 15000, rank = "juragan", store = 140 },
@@ -47,7 +47,7 @@ Mesin.list = {
 	},
 	tanam = {
 		label = "mesin_tanam",
-		icon = "tools",
+		icon = "traktor",
 		tiers = {
 			{ id = "bajak", cost = 1500, rank = "petani", plantBed = true },
 			{ id = "traktor", cost = 70000, rank = "juragan", plantBed = true, plantAuto = 6, run = 2 },
@@ -56,7 +56,7 @@ Mesin.list = {
 	},
 	panen = {
 		label = "mesin_panen",
-		icon = "worker",
+		icon = "sabit",
 		tiers = {
 			{ id = "sabit_besar", cost = 2000, rank = "petani", harvestBed = true },
 			{ id = "mesin_panen", cost = 90000, rank = "juragan", harvestBed = true, harvestAuto = 6, run = 3 },
@@ -72,7 +72,7 @@ Mesin.list = {
 	},
 	air = {
 		label = "mesin_air",
-		icon = "garden",
+		icon = "air",
 		tiers = {
 			{ id = "pintu_air", cost = 3000, rank = "petani", grow = 1.1, noFlood = true },
 			{ id = "pompa", cost = 150000, rank = "juragan", grow = 1.3, noFlood = true, noDrought = true },
@@ -88,7 +88,7 @@ Mesin.list = {
 	},
 	angkut = {
 		label = "mesin_angkut",
-		icon = "sack",
+		icon = "gerobak",
 		tiers = {
 			{ id = "gerobak_angkut", cost = 4000, rank = "petani", haul = 10 },
 			{ id = "pikap", cost = 40000, rank = "juragan", vehicle = "pikap", haul = 40, sell = 15, sellCut = 0.1 },
@@ -97,7 +97,7 @@ Mesin.list = {
 	},
 	dapur = {
 		label = "mesin_dapur",
-		icon = "shop",
+		icon = "dapur",
 		tiers = {
 			{ id = "tungku", cost = 12000, rank = "petani", cook = 1 },
 			{ id = "penggilingan", cost = 300000, rank = "tuanTanah", cook = 5 },
@@ -105,7 +105,7 @@ Mesin.list = {
 	},
 	semprot = {
 		label = "mesin_semprot",
-		icon = "warning",
+		icon = "semprot",
 		tiers = {
 			{ id = "drum_oplosan", cost = 5000, rank = "petani", spray = true },
 		},

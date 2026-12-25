@@ -178,3 +178,37 @@ Model reference sheet: the same single object shown four times on a plain light 
 ```text
 Character sheet of five stylized blocky game characters in the proportions of a Roblox avatar, full body, front view, on a plain light background: a cheerful coffee stall mother with a headscarf and apron, a skinny angkringan seller with a cap and a towel on his shoulder, a sleepy motorbike taxi driver in a green jacket, a loud fairground announcer with a megaphone and a batik shirt, a proud old film projectionist with thick glasses. Big heads, exaggerated friendly expressions, simple three-colour outfits. Style: stylized 3D game environment render that looks like a high quality Roblox game, cartoonish realism, chunky rounded shapes slightly thicker than real life, hand-painted wood, bamboo, thatch and clay tile textures, rural Central Java village in Indonesia, clean readable silhouettes. No real brands or logos, no user interface, no watermark. Aspect ratio 16:9.
 ```
+
+## TAHAP 3: LOBBY YANG SUDAH JADI, DIBIKIN RAME DAN TERANG (2026-12-26)
+
+Lampirkan foto yang disebut (ada di `assets/lobby/refs/`), lalu tempel promptnya. Simpan hasilnya di folder yang sama sebagai `rame_1.png`, `rame_2.png` dan seterusnya.
+
+### R1. Dari gerbang (lampirkan `malam_1_dari_gerbang.jpg`)
+
+```text
+Edit the attached screenshot of my Roblox game. Keep the same camera, the same place and everything already in it exactly where it is: the giant banyan with lanterns in the middle, the two food stalls on the left, the cinema screen, the campfire and the pond with bamboo huts on the right, the dirt paths, the mountains and the night sky.
+
+It is the lobby of a farming game set in an Indonesian village, where players hang out between harvests. Right now it is too dark and too empty. Add things that make it lively at night, and make every new thing a real spot where a group of 3 to 6 players can sit, stand or play together, with its own warm light, so that from the gate you see several glowing places to walk to.
+
+Invent 5 new spots yourself, different from each other and typical of an Indonesian village evening. Put them on the empty lawns and beside the paths, never on the paths. Also light the paths so the way to each spot is clear.
+
+Rules: few and big things, not many small ones. No clutter in the sky. Leave some open lawn. Every light must come from an object you can see, such as a lamp, a lantern, a fire or a lit sign. Night stays night, but the ground, the paths and the characters are easy to see. Add about 12 villagers in small groups using the spots.
+
+Style: the same as the screenshot, chunky low-poly shapes with textured wood, bamboo, brick and tin, Roblox characters, warm light against a blue night. No photorealism, no user interface, no readable text, no watermark. Wide 16:9 image.
+```
+
+### R2. Dari atas, untuk tahu letaknya (lampirkan `malam_2_dari_atas.jpg` dan hasil R1 yang dipilih)
+
+```text
+The first attached picture is my Roblox game lobby seen from above at night. The second is a concept of the same lobby seen from the gate, with new lit hangout spots. Edit the first picture: add the same new spots from the second picture, in the places where they would stand seen from above, with their warm pools of light and the lit paths.
+
+Keep the camera, the ring road, the paths, the banyan, the food stalls, the cinema, the pond, the campfire, the race track, the pole, the gate and the houses exactly where they are. Spread the new spots so that no part of the lobby is dark or empty and no two touch, and leave open lawn between them. Nothing stands on a path or on the road.
+
+Same chunky low-poly Roblox style. No user interface, no readable text, no arrows, no labels, no watermark. Wide 16:9 image.
+```
+
+### R3. Satu spot dari dekat, untuk dibuat di Blender (lampirkan hasil R1 yang dipilih; ganti bagian dalam kurung)
+
+```text
+From the attached concept, draw only this one hangout spot: [NAME THE SPOT, for example the bamboo stage with drums]. Show it alone on a plain light grey background, three-quarter view from slightly above, evenly lit so all its parts are clear, with one Roblox character standing next to it for scale. Same chunky low-poly shapes and textured materials as the concept. Show clearly where its light comes from and where players sit or stand. No text, no labels, no watermark.
+```

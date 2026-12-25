@@ -113,7 +113,7 @@ Effort: S = texture or simple mesh, M = one model or more. All are my estimates.
 **Must be edited by hand:**
 - `src/server/World/MapSpec.luau`: `V1_HUBS`, `V1_NPC_SPOTS`, read by the layout script and as `Village.luau` fallbacks.
 - `src/shared/Config/RaidCutscene.luau`: `focusAnchors` has typed-in coordinates. Forget it and the raid films grass.
-- `tools/studio/map_layout_v1.luau`: knows one ground height and four yard directions, so phase C needs its own script; reuse `steps.anchors`.
+- `tools/studio/map_layout_v1.luau` (removed 2026-12-25, read it with `git show 979b7085:<path>`): knows one ground height and four yard directions, so phase C needs its own script; reuse `steps.anchors`.
 - `tests/specs/map_v1_spec.luau` and `cutscene_sequencer_spec.luau`: assert today's positions and south doors; Polisi will face west.
 - `LookDevSpawnGroundR6.luau` (run in Play) still reads the **old** `MapSpec` roads, so its patches may already miss the v1.1 roads (inferred).
 - `MusicZone` and `LeaderboardBoard` parts: no repo script creates them; look in the place. Leave `Game.plotCenter` and `Greybox.luau` (fallback world).

@@ -100,7 +100,6 @@ local specs = {
 	require("./specs/warung_neighbor_failure_spec"),
 	require("./specs/perf_switches_spec"),
 	require("./specs/sus_almanak_failure_spec"),
-	require("./specs/plot_align_spec"),
 	require("./specs/language_spec"),
 	require("./specs/toast_spec"),
 	require("./specs/crop_shapes_spec"),

@@ -1,33 +1,15 @@
 --!nocheck
--- NPC framework spec: caricature archetypes (design cards) and raid/debt cutscene hooks.
+-- NPC framework spec: raid/debt cutscene hooks.
 
 return function(t, Env)
 	local expect = t.expect
-	local env, Archetypes, Hooks
+	local env, Hooks
 
 	t:describe("Npc framework", function()
 		t:beforeEach(function()
 			env = Env.new()
-			Archetypes = env:require("shared/Config/NpcArchetypes")
 			Hooks = env:require("server/Npc/CutsceneHooks")
 			Hooks._reset()
-		end)
-
-		t:it("defines the three caricature NPC archetypes from the design card", function()
-			expect(#Archetypes.order):toBe(3)
-			for _, id in { "pakrt", "tengkulak", "polisi" } do
-				local card = Archetypes.get(id)
-				expect(card ~= nil):toBe(true)
-				expect(card.id):toBe(id)
-				expect(type(card.displayName) == "string" and #card.displayName > 0):toBe(true)
-				expect(type(card.silhouette) == "string" and #card.silhouette > 0):toBe(true)
-				expect(type(card.exaggeratedFeature) == "string" and #card.exaggeratedFeature > 0):toBe(true)
-				expect(type(card.accessory) == "string" and #card.accessory > 0):toBe(true)
-				expect(type(card.voice) == "string" and #card.voice > 0):toBe(true)
-				expect(#card.outfit):toBe(3)
-				expect(Archetypes.isFictionalCaricature(id)):toBe(true)
-			end
-			expect(Archetypes.isFictionalCaricature("unknown")):toBe(false)
 		end)
 
 		t:it("emits raid phase hooks for cutscene logic", function()

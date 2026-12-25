@@ -49,9 +49,9 @@ RaidCutscene.kinds = { "establish", "zoom", "walkin", "letter" }
 -- yaw offset); it defaults to north (0, -1). The eye must not sit behind the building. The anchor is at head
 -- height (about 5.7 above the feet) so the camera frames the person, not the roof behind them.
 RaidCutscene.focusAnchors = {
-	kades = { x = 45.34, y = 5.7, z = -145.69, facing = { x = -0.104528, z = 0.994522 } }, -- MapSpec.V1_NPC_SPOTS pakrt
-	police_chief = { x = 78.5, y = 5.7, z = -55.5, facing = { x = -1, z = 0 } }, -- MapSpec.V1_NPC_SPOTS polisi
-	road = { x = 0, y = 2, z = -28 }, -- where the alun-alun path meets the market front
+	kades = { x = 68.5, y = 5.7, z = 208, facing = { x = 0, z = 1 } }, -- MapSpec.V1_NPC_SPOTS pakrt
+	police_chief = { x = 147.5, y = 5.7, z = 155.5, facing = { x = 1, z = 0 } }, -- MapSpec.V1_NPC_SPOTS polisi
+	road = { x = 0, y = 2, z = -28 }, -- where the lobby's path meets the market front
 }
 
 -- Pure resolver: the anchor for a focus label, or nil (no anchor -> caller's fallback).

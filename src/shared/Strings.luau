@@ -1285,8 +1285,8 @@ local S: { [string]: { id: string, en: string } } = {
 	},
 	lapak_talk_ikan = { id = "Ikannya masih kedip? Berarti segar.", en = "Still blinking? Then it's fresh." },
 	lapak_talk_no_fish = {
-		id = "Mana ikannya? Kolam di belakang pasar itu bukan hiasan.",
-		en = "Where's the fish? The pond behind the market isn't for show.",
+		id = "Mana ikannya? Kolam di seberang pasar itu bukan hiasan.",
+		en = "Where's the fish? The pond across from the market isn't for show.",
 	},
 	lapak_talk_no_rare = {
 		id = "Di sini cuma ikan langka. Yang biasa ke lapak ikan.",

@@ -26,9 +26,9 @@ Angkot.fare = 10 -- times what the player's rank pays for food (Config/Makanan)
 -- Few and far apart (owner, 2026-12-25): at least a quarter of a kilostud between two, the rest is walked. In any order; they are
 -- sorted along the route. `screen` is where the timetable stands, in studs past the door: clear of the shelter, gate and signposts.
 Angkot.stops = {
-	{ id = "lobby", x = 24, z = 236, screen = -12 },
+	{ id = "balai", x = 24, z = 236, screen = -12 },
 	{ id = "kebun_barat", x = -375, z = 23, screen = 18 },
-	{ id = "balai", x = -11, z = -238, screen = -14 },
+	{ id = "lobby", x = -11, z = -238, screen = -14 },
 	{ id = "kebun_timur", x = 374, z = 46, screen = -18 },
 	{ id = "pasar", x = 155, z = 76 },
 } :: { Stop }

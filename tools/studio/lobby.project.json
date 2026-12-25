@@ -5,8 +5,27 @@
     "ServerStorage": {
       "LobbyTool": {
         "$className": "Folder",
-        "LobbyBuild": { "$path": "lobby_build.luau" },
-        "LobbyData": { "$path": "lobby_data.luau" }
+        "LobbyBuild": {
+          "$path": "lobby_build.luau"
+        },
+        "LobbyData": {
+          "$path": "lobby_data.luau"
+        },
+        "LobbyPindah": {
+          "$path": "lobby_pindah.luau"
+        },
+        "BengkelBuild": {
+          "$path": "bengkel_build.luau"
+        },
+        "BengkelData": {
+          "$path": "bengkel_data.luau"
+        },
+        "GrassPaint": {
+          "$path": "grass_paint.luau"
+        },
+        "PlanD": {
+          "$path": "village_plan_d.luau"
+        }
       }
     }
   }

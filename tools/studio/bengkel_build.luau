@@ -13,7 +13,7 @@ local B = {}
 
 B.ASSETS = { bengkel = 95802007754483, pikap = 117502043229340 }
 local HALF = CFrame.Angles(0, math.pi, 0) -- an imported mesh lies half a circle against its data
-local SPOT = { x = 92, z = -134, yaw = 93 }
+local SPOT = { x = 205, z = 27, yaw = 0 }
 local WHEEL = 1.42
 local WORDS = {
 	{ "UBENGKEL", Color3.fromRGB(255, 205, 60) },
@@ -241,7 +241,7 @@ function B.build()
 end
 
 -- The sack race track of the lobby (Shared/Config/Lomba, `track`): chalk, two gates with a lamp, and earth instead of grass.
-B.TRACK = { x = -32, z = 167.5, lane = 3, lanes = 4, goal = 46 }
+B.TRACK = { x = -34, z = -53.5, lane = 3, lanes = 4, goal = 46 }
 
 function B.field()
 	local home = map().Desa.Halaman

@@ -48,7 +48,7 @@ This is the only record of project state: replace lines, do not append history. 
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
 - **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
   chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
-- **UBENGKEL and own vehicles (2026-12-25, beyond MVP, #24):** a new textured workshop on the ring road south of the polsek, at (92, -134), set back so that waiting vehicles stand off the asphalt (moved 2026-12-25; the move seen in Edit only, `docs/v2/evidence/2026-12-25-ubengkel-pindah/`) (`assets/bengkel`, `tools/studio/bengkel_build.luau`). A
+- **UBENGKEL and own vehicles (2026-12-25, beyond MVP, #24):** a new textured workshop on the eastern garden lane beside the terminal, at (205, 27) since 2026-12-26, set back so that waiting vehicles stand off the road (moved 2026-12-25; the move seen in Edit only, `docs/v2/evidence/2026-12-25-ubengkel-pindah/`) (`assets/bengkel`, `tools/studio/bengkel_build.luau`). A
   player buys a motorbike (petani) or a pickup (juragan) there, and engine, tyres, baskets or stake bed, paint and a loud exhaust that raises Sus; the vehicle goes on the
   lift for 5 seconds. It waits outside the gate of the farm (prompt "Garasi"), is loaded from the gudang or the sack, driven to the bay behind the Pasar and sold there by the load:
   market price plus 3 to 15%. The machine tier "pikap" is now a hired driver (Rp 40,000) and needs the player's own pickup; save v9 gives one to whoever had him. `SEEN-IN-STUDIO`,
@@ -98,11 +98,13 @@ This is the only record of project state: replace lines, do not append history. 
 - **Fishing in the lobby's pond:** cast, wait, press when it bites; eight fish, two of them rare, and three jokes. Pays less than the smallest farm. `SEEN-IN-STUDIO`.
   `Config/Mancing`.
 - **Players and villagers are 0.85 of their size (D36):** `Config/Ukuran`, 1 turns it off. `SEEN-IN-STUDIO`: walking, sitting, getting on a motorbike; `UNVERIFIED`: tools in the hand.
-- **The lobby (D32, tidied 2026-12-25 for #39, beyond MVP):** POJOK SANTAI fills the ground behind the market: two food stalls, a banyan with a deck, an open-air
-  cinema with village news, a koi pond with huts, an ojek that takes you to your land, 117 things (was 226), 17 villagers. Who has done the tutorial appears there on joining. In the map as
-  `JuraganMap.Lobby`. `SEEN-IN-STUDIO`, a real phone and several players `UNVERIFIED`.
-  `docs/v2/evidence/2026-12-25-lobby/`. Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`. To change the layout: `tools/studio/lobby_build.luau`,
-  loaded as `tools/studio/lobby_tool.py` says; `undo()` puts the old ground back.
+- **The figure eight (owner, D40, 2026-12-26):** the lobby, POJOK SANTAI, fills the whole upper loop of the ring road, its gate straight across from the market's front: the
+  banyan in the middle, food in the west, the race track and greased pole by the street, the pond in the east, the cinema and the buffaloes in the north, a back door at the angkot's stop.
+  Balai desa, Pak RT and the polsek stand behind the market now, UBENGKEL on the eastern garden lane beside the terminal (205, 27). `SEEN-IN-STUDIO`: food, fishing, both games
+  and the ojek work at the new places, `docs/v2/evidence/2026-12-26-lobby-angka-delapan/`. `UNVERIFIED`: a raid from the new polsek, buying at UBENGKEL, a real phone, several players.
+  In the map as `JuraganMap.Lobby`; layout `tools/studio/lobby_build.luau`, the move `lobby_pindah.luau` (both through `lobby.project.json`), the plan `swap_lobby` in
+  `village_plan_d.py`. Everything as it was waits in `ServerStorage.Backup_Tukar_2026-12-26`; delete it, `Backup_Lobby` and `Backup_Taburan` once the owner is happy.
+  Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`.
 - **Kentongan and seats (2026-12-24, beyond MVP):** hit the pos ronda's kentongan (E) and everybody nearby hears it; sit (F, jump to get up) on 126 places:
   benches, stools, bus shelters, porches, and cross-legged on lesehan. A raid makes you stand up. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kentongan-duduk/`.
   `UNVERIFIED`: the knock by ear, a real phone, two players. Places and off switches: `src/shared/Kentongan.luau`, `src/shared/Duduk.luau`.
@@ -127,8 +129,6 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **Swap the lobby with the houses across the ring road (owner, 2026-12-26), drawn, nothing moved yet:** `docs/v2/visual/mockups/denah_tukar_lobby.jpg`, east (A) or west (B). Places that move with
-   it: `lobby_build.luau`, `Nongkrong`, `LobbySeats`, `Lomba`, `Mancing`, `Lapak` (food), the angkot stop, houses in `village_plan_d`. `BLOCKED` on the owner's pick.
 0. **The lobby (#39):** tidying, food, fishing, the greased pole and the sack race are built. Next: the owner plays it and judges the size 0.85.
 0. **The Pasar (#13), next:** its prices are computed, not played: a playtest is next (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room

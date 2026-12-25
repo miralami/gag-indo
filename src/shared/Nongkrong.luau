@@ -1,5 +1,5 @@
 --!strict
--- POJOK SANTAI, the lobby behind the market (D32): the busy middle of the village. The place itself is in the map
+-- POJOK SANTAI, the lobby across the street from the market's front (D32, moved 2026-12-26, D40): the busy middle of the village. The place itself is in the map
 -- (Workspace.JuraganMap.Lobby, built by tools/studio/lobby_build.luau from assets/lobby); this is what it does. Plain data
 -- and no Roblox API, so it runs in Lune. Server World/NongkrongService reads it.
 
@@ -11,9 +11,9 @@ Nongkrong.FOLDER = "Lobby"
 -- Who appears here on joining: "tutorial" = everybody whose tutorial is done, "all" = also a new player, "off" = nobody.
 -- After that a respawn goes to the player's own land as before.
 Nongkrong.ARRIVE = "tutorial"
-Nongkrong.ARRIVAL = { x = 26, z = 183, spread = 2 } -- far enough in that the camera clears the gate
+Nongkrong.ARRIVAL = { x = 0, z = -70, spread = 2 } -- far enough in that the camera clears the gate
 Nongkrong.ARRIVED = "LobbyArrived" -- player attribute: they were put there this visit
-Nongkrong.LOOK = { x = 35, z = 150 }
+Nongkrong.LOOK = { x = 9, z = -128 }
 
 Nongkrong.OJEK = "pos_ojek" -- the model whose driver takes players to their land
 

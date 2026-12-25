@@ -40,7 +40,6 @@ memakai pengganti sementara yang ditandai, lalu lanjut ke pekerjaan berikutnya. 
 | Baju baru di Tas, seragam Bejo | Pilih: baju katalog Roblox, atau gambar dari Gemini | Gambaran skrip (`tools/clothes_draw.py`) |
 | Jendela Tas | Setuju dengan bentuknya, atau minta mockup lain | Sudah dibuat tanpa mockup, dari gambar acuan owner |
 | Baju penagih utang | Pilih baju baru: tes buta tidak mengenalinya (2 dari 10) | Baju pilihan November |
-| Lobby ditukar dengan rumah di seberang pasar | Pilih A (timur) atau B (barat) di `docs/v2/visual/mockups/denah_tukar_lobby.jpg`, dan buka Studio | Lobby masih di belakang pasar |
 | Thumbnail dan ikon game | Ceritakan alat dan promptnya (nomor 14) | - |
 
 ## 1. Ikon `OK`
@@ -79,7 +78,8 @@ Model Creator Store hanya lewat `LookDevAssetLoader` (AGENTS.md, "Hard limits").
 1. Denah dulu, sebagai gambar: `tools/studio/village_lahan.py` (denah), dua atau tiga opsi. **Owner memilih**, tes buta kalau ragu.
 2. `village_plan_d.py` mengubahnya jadi rencana, `village_build.luau` membangun di Edit. Langkah pasangnya: `STATUS.md`, "Next", nomor 1.
 3. `steps.check()`, lalu `grass_paint` (`clear`, `paint`). Yang diganti disimpan di `ServerStorage.Backup_*`.
-4. Tidak ada barang kecil yang ditabur (D37). Menyimpan versi place hanya kalau owner minta.
+4. Memindah sebagian saja (contoh: angka delapan, 2026-12-26): `lobby_pindah.luau`, cadangan dulu, lalu geser, lalu `paint`. Alat masuk Studio lewat Rojo dengan `lobby.project.json`.
+5. Tidak ada barang kecil yang ditabur (D37). Menyimpan versi place hanya kalau owner minta.
 
 ## 6. Tanah dan tekstur `OK`
 

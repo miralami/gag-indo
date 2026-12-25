@@ -55,7 +55,7 @@ local SLOTS = {
 	[29] = { "yard", MUD },
 	[30] = { "path", GRASS },
 }
-local LOBBY = { -90, 146, 113, 224 } -- x and z of the ground inside the south of the ring road
+local LOBBY = { -112, 132, -222, -28 } -- x and z of the ground inside the north of the ring road
 local STEP, CHUNK, LOW, HIGH = 4, 64, -16, 64
 
 local function origin(index)
@@ -191,6 +191,11 @@ local function standing()
 			if not wild then
 				table.insert(sets[kind], m)
 			end
+		end
+	end
+	for _, m in map.Hubs:GetChildren() do -- balai desa and Pak RT; the market has a floor of its own
+		if string.find(m.Name, "Hub_", 1, true) then
+			table.insert(sets.building, m)
 		end
 	end
 	local out = {}

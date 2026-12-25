@@ -40,7 +40,7 @@ NEIGHBOURS = [[2, 3, 4], [1, 3, 10], [1, 2], [1, 10], [6, 7], [5, 7, 8], [5, 6, 
 HOUSES = {6: (-262, 129, 180), 7: (-316, 130, 182), 8: (-212, 129, 178), 9: (-257.5, -96, 182), 10: (-128, -266, 14),
           13: (324, 113, 180), 14: (212, 113, -178), 15: (268, 111, -182), 16: (292, 212, -96)}
 BENGKEL = (-300, -105, -70.19)  # the old tin shed, src/shared/BengkelJadul.luau
-UBENGKEL = (92, -134, 93)  # src/shared/Bengkel.luau
+UBENGKEL = (92, -134, 93)  # where it stood when this was drawn; now src/shared/Bengkel.luau (village_plan_d.py, swap_lobby)
 
 
 def warp(x, z=0):

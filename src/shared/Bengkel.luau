@@ -9,9 +9,10 @@ Bengkel.ENABLED = true
 Bengkel.NAME = "UBENGKEL"
 Bengkel.MODEL = "Ubengkel"
 
--- By the ring road, south of the polsek (Willy's idea, #41). Set back so far that a pickup in BAY or OUT stands clear of the asphalt.
+-- On the eastern garden lane, just off the ring road and across from the market's terminal: the lobby took its old ground (owner,
+-- 2026-12-26). Set back so far that a pickup in BAY or OUT stands clear of the asphalt.
 -- The map tool has the same numbers: SPOT in tools/studio/bengkel_build.luau. The kampung gets Shared/BengkelJadul.
-Bengkel.SPOT = { x = 92, z = -134, yaw = 93 }
+Bengkel.SPOT = { x = 205, z = 27, yaw = 0 }
 Bengkel.WIDTH, Bengkel.DEPTH = 28, 22
 Bengkel.FLOOR = 0.6
 

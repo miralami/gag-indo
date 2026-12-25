@@ -51,8 +51,8 @@ Lomba.games = {
 	},
 } :: { [string]: Game }
 
-Lomba.pole = { x = -47, z = 204, y = 3.2 } -- y: the player's middle at the foot
-Lomba.track = { x = -32, z = 167.5, lane = 3, lanes = 4, y = 3.2 } -- the start; the race runs towards -x
+Lomba.pole = { x = -74, z = -78, y = 3.2 } -- y: the player's middle at the foot
+Lomba.track = { x = -34, z = -53.5, lane = 3, lanes = 4, y = 3.2 } -- the start; the race runs towards -x
 Lomba.gather = 8 -- seconds the first racer waits for others
 Lomba.shares = { 1, 0.6, 0.4, 0.3 } -- of the prize by place
 

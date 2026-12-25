@@ -33,10 +33,10 @@ Mancing.list = {
 
 -- Where one can cast from, and where the float lands; x and z in studs, y over the water is the model's own.
 Mancing.spots = {
-	{ x = 115, y = 3, z = 191, float = { 126, 197 } },
-	{ x = 92, y = 3, z = 191, float = { 92, 199 } },
-	{ x = 95, y = 2, z = 203, float = { 103, 207 } },
-	{ x = 123, y = 2, z = 178, float = { 128, 186 } },
+	{ x = 91, y = 3, z = -83, float = { 102, -77 } },
+	{ x = 68, y = 3, z = -83, float = { 68, -75 } },
+	{ x = 71, y = 2, z = -71, float = { 79, -67 } },
+	{ x = 99, y = 2, z = -96, float = { 104, -88 } },
 }
 
 function Mancing.itemId(id: string): string

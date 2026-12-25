@@ -624,10 +624,10 @@ return {
 	hubs = {
 		pasar = { x = 0, z = 40, yaw = 180, scale = 1 },
 		gelap = { x = -63, z = 128, yaw = -90, scale = 0.9 },
-		balai = { x = -48, z = -174, yaw = 6, scale = 1 },
-		pakrt = { x = 44, z = -176, yaw = -6, scale = 1 },
+		balai = { x = 0, z = 176, yaw = 0, scale = 1 },
+		pakrt = { x = 64, z = 178, yaw = 0, scale = 1 },
 		ronda = { x = -52, z = 268, yaw = 90, scale = 1 },
-		polisi = { x = 102, z = -60, yaw = -90, scale = 1 },
+		polisi = { x = 124, z = 160, yaw = 90, scale = 1 },
 		warung = { x = 108.6, z = 14, yaw = -90, scale = 1 },
 		musala = { x = -214, z = -104, yaw = 90, scale = 1 },
 	},

@@ -1,5 +1,5 @@
 --!strict
--- NongkrongService: what the lobby behind the market does (words and numbers in Shared/Nongkrong). The cinema shows its slides,
+-- NongkrongService: what the lobby does (words and numbers in Shared/Nongkrong). The cinema shows its slides,
 -- the ojek takes a player home to their land. Who appears here on joining: LobbyArrival. Off: Nongkrong.ENABLED.
 
 local CollectionService = game:GetService("CollectionService")

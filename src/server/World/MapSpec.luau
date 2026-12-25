@@ -285,8 +285,8 @@ MapSpec.V1_HUBS = {
 	{ key = "gelap", model = "markas_jago", x = -63, z = 128, width = 34, depth = 30, yaw = -90 },
 	{ key = "warung", model = "RumahWarung", x = 108.6, z = 14, width = 32, depth = 32, yaw = -90 },
 	{ key = "ronda", model = "pos_ronda", x = -52, z = 268, width = 35, depth = 23, yaw = 90 },
-	{ key = "polisi", model = "KantorPolisi", x = 102, z = -60, width = 36, depth = 37, yaw = -90 },
-	{ key = "pakrt", model = "rumah_pakrt", x = 44, z = -176, width = 50, depth = 50, yaw = -6 },
+	{ key = "polisi", model = "KantorPolisi", x = 124, z = 160, width = 36, depth = 37, yaw = 90 },
+	{ key = "pakrt", model = "rumah_pakrt", x = 64, z = 178, width = 50, depth = 50, yaw = 0 },
 }
 
 function MapSpec.v1Hub(key: string)

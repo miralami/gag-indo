@@ -1,4 +1,5 @@
--- The lobby behind the market (D32), built in Edit from the models of assets/lobby. See lobby_tool.py for how to load it.
+-- The lobby in the upper loop of the ring road, across the street from the market's front (D32, D40), built in Edit from the
+-- models of assets/lobby. See lobby_tool.py for how to load it.
 --   import()   the uploaded file -> templates in ServerStorage.LobbySet
 --   build()    ground, pond, stands, models, lamps, villagers -> Workspace.JuraganMap.Lobby (safe to run again)
 --   undo()     puts back the terrain and the things build() took away
@@ -18,12 +19,13 @@ local EARTH = M.Ground -- the village's own bare earth, where people stand about
 local PATH = M.Sand
 local HALF = CFrame.Angles(0, math.pi, 0)
 
-local SCREEN = Vector3.new(106, 0, 121)
-local HUB = Vector3.new(106, 0, 111) -- middle of the curved rows
-local POND = { x = 112, z = 190, rx = 31, rz = 21 }
-local TREE = Vector3.new(-6, 0, 151)
-local PEN = { x0 = -17, x1 = 7, z0 = 202, z1 = 218 }
-local FIRE = Vector3.new(67, 0, 192)
+local SCREEN = Vector3.new(70, 0, -203)
+local HUB = Vector3.new(70, 0, -213) -- middle of the curved rows
+local POND = { x = 88, z = -84, rx = 36, rz = 26 }
+local TREE = Vector3.new(0, 0, -128)
+local PEN = { x0 = -84, x1 = -60, z0 = -202, z1 = -186 }
+local FIRE = Vector3.new(40, 0, -104)
+local BOUNDS = { -124, 136, -228, -28 } -- x and z of everything inside the loop
 
 local function rad(d)
 	return math.rad(d)
@@ -34,78 +36,79 @@ end
 -- Kept calm on purpose (#39): from the gate the banyan, the food and the screen are in view with nothing in between, and small
 -- things stand together in four places: food, fire, games, ojek. Before adding something here, take something away.
 local PLACES = {
-	{ "lapak_rumbia", 28.7, 143, 4, 0, 1.2 },
-	{ "warkop", 51.5, 147, -12, 0, 1.2 },
-	{ "angkringan", 45, 201, 119 },
+	{ "lapak_rumbia", -62, -142, 58, 0, 1.2 },
+	{ "warkop", -78, -108, 78, 0, 1.2 },
+	{ "angkringan", -38, -72, 100 },
 	{ "beringin_lobby", TREE.X, TREE.Z, 28 },
 	{ "dek_beringin", TREE.X, TREE.Z, 0 },
 	{ "layar_tancap", SCREEN.X, SCREEN.Z, 0, 3 },
-	{ "proyektor", 95, 166, 0 },
-	{ "tikar_besar", 106, 136, 0 },
-	{ "gapura_lobby", 24, 214, 0 },
-	{ "pos_ojek", 70, 213, 0 },
-	{ "panjat_pinang", -47, 204, 15 },
-	{ "karung_lomba", -38, 199, 30 },
-	{ "gasing", -39, 208, 20 },
+	{ "proyektor", 59, -158, 0 },
+	{ "tikar_besar", 70, -188, 0 },
+	{ "gapura_lobby", 0, -40, 0 },
+	{ "pos_ojek", 34, -43, 0 },
+	{ "panjat_pinang", -74, -78, 15 },
+	{ "karung_lomba", -64, -84, 30 },
+	{ "gasing", -64, -72, 20 },
 	{ "api_unggun", FIRE.X, FIRE.Z, 0 },
-	{ "kerbau", -1, 208, 118 },
-	{ "kerbau", -9, 213, -70 },
-	{ "palung", 1, 215, 5 },
-	{ "dermaga", 86, 191, 0, -0.7 },
-	{ "dermaga", 98, 191, 0, -0.7 },
-	{ "dermaga", 110, 191, 0, -0.7 },
-	{ "pagar_dermaga", 86, 188.7, 0, 1.1 },
-	{ "pagar_dermaga", 86, 193.3, 0, 1.1 },
-	{ "pagar_dermaga", 110, 188.7, 0, 1.1 },
-	{ "pagar_dermaga", 98, 193.3, 0, 1.1 },
-	{ "rakit", 95, 203, 20, -0.65 },
-	{ "rakit", 123, 178, -35, -0.65 },
-	{ "teratai", 89, 181, 0, -0.62 },
-	{ "teratai", 133, 197, 70, -0.62 },
-	{ "koi", 104, 198, 30, -0.85 },
-	{ "koi", 88, 197, 140, -0.85 },
-	{ "koi", 114, 181, 250, -0.85 },
-	{ "koi", 128, 188, 80, -0.85 },
+	{ "kerbau", -68, -196, 118 },
+	{ "kerbau", -76, -191, -70 },
+	{ "palung", -66, -189, 5 },
+	{ "dermaga", 62, -83, 0, -0.7 },
+	{ "dermaga", 74, -83, 0, -0.7 },
+	{ "dermaga", 86, -83, 0, -0.7 },
+	{ "pagar_dermaga", 62, -85.3, 0, 1.1 },
+	{ "pagar_dermaga", 62, -80.7, 0, 1.1 },
+	{ "pagar_dermaga", 86, -85.3, 0, 1.1 },
+	{ "pagar_dermaga", 74, -80.7, 0, 1.1 },
+	{ "rakit", 71, -71, 20, -0.65 },
+	{ "rakit", 99, -96, -35, -0.65 },
+	{ "teratai", 65, -93, 0, -0.62 },
+	{ "teratai", 109, -77, 70, -0.62 },
+	{ "koi", 80, -76, 30, -0.85 },
+	{ "koi", 64, -77, 140, -0.85 },
+	{ "koi", 90, -93, 250, -0.85 },
+	{ "koi", 104, -86, 80, -0.85 },
 }
 
 -- Models the village has already (ServerStorage.VillageSet)
 local BORROWED = {
-	{ "saung", 98, 181.6, 0, -0.7 },
-	{ "saung", 121.4, 191, -90, -0.7 },
-	{ "saung", 110, 200.4, 180, -0.7 },
-	{ "motor_bebek", 64, 220.5, 4 },
-	{ "motor_bebek", 68.5, 220.8, -3 },
-	{ "becak", 77, 220.8, 95 },
-	{ "pagar_bambu", 88, 214.6, -5 },
-	{ "pagar_bambu", 96, 215.4, -5 },
-	{ "pagar_bambu", 104, 216, -3 },
-	{ "pagar_bambu", 112, 216, 3 },
-	{ "pagar_bambu", 120, 215, 10 },
-	{ "ayam_jago", -22, 199, 200 },
-	{ "ayam_betina", -25, 209, 80 },
-	{ "anak_ayam", -23.5, 210, 60 },
-	{ "anak_ayam", -26, 211, 10 },
-	{ "pisang_b", 137, 174, 80 },
-	{ "pisang_c", 147, 182, 0 },
-	{ "kelapa", 141, 160, 160 },
-	{ "kelapa", 142, 136, 30 },
-	{ "mangga_b", 137, 146, 40 },
-	{ "batu_kecil", 92, 210, 130 },
-	{ "batu_besar", 140, 178, 60 },
-	{ "obor", 10, 220, 0 },
-	{ "obor", 38, 219.5, 0 },
+	{ "saung", 74, -92.4, 0, -0.7 },
+	{ "saung", 97.4, -83, -90, -0.7 },
+	{ "saung", 86, -73.6, 180, -0.7 },
+	{ "motor_bebek", 28, -35.5, 4 },
+	{ "motor_bebek", 32.5, -35.2, -3 },
+	{ "becak", 41, -35.2, 95 },
+	{ "pagar_bambu", 68, -52, -5 },
+	{ "pagar_bambu", 76, -51.4, -5 },
+	{ "pagar_bambu", 84, -51, -3 },
+	{ "pagar_bambu", 92, -51, 3 },
+	{ "pagar_bambu", 100, -51.8, 10 },
+	{ "ayam_jago", -90, -181, 200 },
+	{ "ayam_betina", -93, -172, 80 },
+	{ "anak_ayam", -91.5, -171, 60 },
+	{ "anak_ayam", -94, -170, 10 },
+	{ "pisang_b", 113, -122, 80 },
+	{ "pisang_c", 119, -130, 0 },
+	{ "kelapa", 122, -112, 160 },
+	{ "kelapa", 20, -214, 30 },
+	{ "kelapa", -104, -56, 90 },
+	{ "mangga_b", -108, -128, 40 },
+	{ "batu_kecil", 60, -56, 130 },
+	{ "batu_besar", 113, -112, 60 },
+	{ "obor", -14, -34.5, 0 },
+	{ "obor", 14, -34.5, 0 },
 }
 
 -- Long tables with stools: x, z, yaw, the stools somebody sits on (three on each side: 1 to 3 in front, 4 to 6 behind)
-local TABLES = { { 26, 162, 4, { 4, 5 } }, { 55, 167, -12, { 4, 5 } } }
+local TABLES = { { -45.9, -131.9, 58, { 4, 5 } }, { -58.4, -103.8, 78, { 4, 5 } } }
 
 -- Poles, and strings of bulbs between points { x, height, z }: over the front of the food stands and nowhere else
-local POLES = { { 17.5, 155 }, { 39.5, 157 }, { 63.5, 151.5 } }
+local POLES = { { -45.5, -145.8 }, { -61.2, -121.9 }, { -69.9, -93.0 } }
 local function top(i)
 	return { POLES[i][1], 16.6, POLES[i][2] }
 end
 local BULBS = { { top(1), top(2) }, { top(2), top(3) } }
-local FLAGS = { { { 17.5, 18, 155 }, { 39.5, 18, 157 } }, { { 39.5, 18, 157 }, { 63.5, 18, 151.5 } } } -- pennants, above the signs
+local FLAGS = { { { -45.5, 18, -145.8 }, { -61.2, 18, -121.9 } }, { { -61.2, 18, -121.9 }, { -69.9, 18, -93.0 } } } -- pennants, above the signs
 
 -- Lanterns in the banyan: angle, distance from the trunk, height of the rope's top
 local LANTERNS = {
@@ -150,11 +153,25 @@ local PEOPLE = {
 local WALKERS = {
 	{
 		"R7_petani_wanita",
-		{ { -4, 174 }, { 12, 172 }, { 17, 162 }, { 15, 150 }, { 11, 136 }, { 8, 118 }, { 8, 105 } },
+		{
+			{ 0, -62 },
+			{ 16, -88 },
+			{ 27, -116 },
+			{ 28, -142 },
+			{ 8, -156 },
+			{ -20, -150 },
+			{ -31, -126 },
+			{ -20, -96 },
+		},
 		4.4,
-		false,
+		true,
 	},
-	{ "R8_anak_anak", { { -30, 197 }, { -41, 192 }, { -55, 198 }, { -54, 212 }, { -38, 213 } }, 7.5, true },
+	{
+		"R8_anak_anak",
+		{ { -62, -62 }, { -76, -60 }, { -86, -66 }, { -89, -80 }, { -82, -90 }, { -66, -92 }, { -54, -78 } },
+		7.5,
+		true,
+	},
 }
 
 -- Helpers -----------------------------------------------------------------------------------------------------------
@@ -186,7 +203,7 @@ local function rise(x, z)
 	local dx, dz = x - HUB.X, z - HUB.Z
 	local r = math.sqrt(dx * dx + dz * dz)
 	local side = math.clamp((39 - math.abs(dx)) / 10, 0, 1)
-	local back = math.clamp((z - 108.5) / 5, 0, 1)
+	local back = math.clamp((z - HUB.Z + 2.5) / 5, 0, 1)
 	return 3.6 * math.clamp((54 - r) / 25, 0, 1) * side * back
 end
 L.rise = rise
@@ -195,55 +212,74 @@ local function groundAt(x, z)
 	return GROUND + rise(x, z)
 end
 
--- Middle of the ring road round the lobby (tools/studio/village_plan_d.luau); its kerb is about 9 studs out.
+-- Middle of the ring road round the lobby, closed by the street before the market (tools/studio/village_plan_d.luau); the kerb is
+-- about 9 studs out.
 local ROAD = {
-	{ -123.1, 83.2 },
-	{ -122.2, 94.1 },
-	{ -121, 105.1 },
-	{ -119.4, 115.9 },
-	{ -117.5, 126.8 },
-	{ -115.2, 137.5 },
-	{ -112.5, 148.2 },
-	{ -109.4, 158.7 },
-	{ -105.5, 169 },
-	{ -100.9, 178.9 },
-	{ -95.2, 188.4 },
-	{ -88.6, 197.2 },
-	{ -81.2, 205.3 },
-	{ -73, 212.5 },
-	{ -64, 218.8 },
-	{ -54.1, 223.7 },
-	{ -43.6, 226.9 },
-	{ -32.8, 228.8 },
-	{ -21.9, 230 },
-	{ -10.9, 230.9 },
-	{ 0, 232 },
-	{ 10.9, 233.3 },
-	{ 21.8, 234.5 },
-	{ 32.8, 235.4 },
-	{ 43.8, 235.9 },
-	{ 54.8, 236 },
-	{ 65.7, 235.9 },
-	{ 76.7, 235.8 },
-	{ 87.7, 235.3 },
-	{ 98.6, 234.2 },
-	{ 109.4, 232.1 },
-	{ 119.8, 228.5 },
-	{ 129.6, 223.6 },
-	{ 138.9, 217.7 },
-	{ 147.4, 210.8 },
-	{ 155, 202.9 },
-	{ 161.3, 193.8 },
-	{ 165.7, 183.8 },
-	{ 168.6, 173.2 },
-	{ 170.4, 162.3 },
-	{ 171.5, 151.4 },
-	{ 172, 140.4 },
-	{ 171.5, 129.5 },
-	{ 169.9, 118.6 },
-	{ 167.4, 107.9 },
-	{ 164.5, 97.3 },
-	{ 161.6, 86.7 },
+	{ -115.7, -4 },
+	{ -114.4, -14.9 },
+	{ -114, -25.9 },
+	{ -114.3, -36.8 },
+	{ -115.1, -47.8 },
+	{ -116.3, -58.7 },
+	{ -117.8, -69.6 },
+	{ -119.4, -80.5 },
+	{ -121.2, -91.3 },
+	{ -123.3, -102.1 },
+	{ -126.3, -112.7 },
+	{ -129.9, -123.1 },
+	{ -133.5, -133.4 },
+	{ -136.6, -144 },
+	{ -138.2, -154.9 },
+	{ -137.5, -165.8 },
+	{ -135, -176.5 },
+	{ -131.4, -186.9 },
+	{ -126.6, -196.8 },
+	{ -120.8, -206.1 },
+	{ -113.8, -214.6 },
+	{ -105.6, -221.8 },
+	{ -96.3, -227.6 },
+	{ -86.3, -232.1 },
+	{ -75.9, -235.7 },
+	{ -65.2, -238.4 },
+	{ -54.4, -240.5 },
+	{ -43.5, -241.7 },
+	{ -32.5, -241.9 },
+	{ -21.7, -240.5 },
+	{ -11, -238 },
+	{ -0.4, -235 },
+	{ 10.2, -232 },
+	{ 20.9, -229.4 },
+	{ 31.7, -227.9 },
+	{ 42.7, -228.1 },
+	{ 53.6, -229.5 },
+	{ 64.5, -231.2 },
+	{ 75.4, -232.4 },
+	{ 86.3, -231.8 },
+	{ 96.5, -227.7 },
+	{ 105.3, -221.1 },
+	{ 112.7, -213 },
+	{ 118.9, -204 },
+	{ 123.9, -194.2 },
+	{ 128, -184 },
+	{ 130.8, -173.4 },
+	{ 132.6, -162.6 },
+	{ 133.8, -151.6 },
+	{ 134.6, -140.7 },
+	{ 135.2, -129.7 },
+	{ 135.8, -118.7 },
+	{ 136.5, -107.8 },
+	{ 137.5, -96.8 },
+	{ 138.7, -85.9 },
+	{ 139.9, -75 },
+	{ 141, -64 },
+	{ 142, -53.1 },
+	{ 142.8, -42.1 },
+	{ 143.2, -31.1 },
+	{ 143.2, -20.2 },
+	{ 143, -9.2 },
+	{ 143.2, -17 },
+	{ -117.6, -17 },
+	{ -115.7, -4 },
 }
 local function roadGap(x, z)
 	local best = math.huge
@@ -258,32 +294,33 @@ end
 
 -- Trodden earth: rounds { x, z, radius }. Paths across it: { x0, z0, x1, z1, half width }; both have a ragged edge.
 local ROUNDS = {
-	{ TREE.X, TREE.Z, 21 },
-	{ 40, 158, 13 },
-	{ 28, 157, 8 },
-	{ 53, 161, 9 },
+	{ TREE.X, TREE.Z, 22 },
+	{ -46, -118, 14 },
+	{ -46, -132, 9 },
+	{ -58, -104, 10 },
 	{ FIRE.X, FIRE.Z, 13 },
-	{ -46, 203, 8 },
-	{ -10, 210, 8 },
-	{ 0, 210, 8 },
+	{ -72, -78, 10 },
+	{ -72, -194, 9 },
 }
 local PATHS = {
-	{ 24, 230, 22, 180, 7 }, -- in from the road
-	{ 22, 180, -4, 173, 4.5 }, -- the banyan's steps
-	{ 22, 180, 38, 170, 5 }, -- food
-	{ 22, 180, 17, 162, 4.5 }, -- the market
-	{ 17, 162, 11, 136, 4 },
-	{ 11, 136, 8, 100, 4 },
-	{ 22, 180, 46, 177, 4.5 }, -- the pond
-	{ 46, 177, 70, 177, 4 },
-	{ 70, 177, 80, 191, 4 },
-	{ 46, 177, 62, 163, 4 }, -- the cinema, up its aisle
-	{ 62, 163, 106, 161, 4 },
-	{ 106, 161, 106, 144, 3 },
-	{ 22, 182, -32, 196, 4 }, -- games
-	{ -32, 196, -38, 162, 3.5 }, -- the tengkulak
-	{ -38, 162, -44, 146, 3.5 },
-	{ 70, 216, 70, 230, 6 }, -- ojek
+	{ 0, -22, 0, -72, 7 }, -- in from the market's street
+	{ 0, -72, 0, -106, 5 }, -- the banyan's steps
+	{ 0, -80, -34, -106, 5 }, -- food
+	{ -34, -106, -56, -106, 4.5 },
+	{ 0, -74, 36, -80, 4.5 }, -- the pond
+	{ 36, -80, 58, -83, 4 },
+	{ 38, -92, 44, -150, 4.5 }, -- the cinema, up its aisle
+	{ 44, -150, 62, -163, 4 },
+	{ 62, -163, 70, -164, 4 },
+	{ 70, -164, 70, -180, 3 },
+	{ 0, -64, -34, -58, 4.5 }, -- games
+	{ -34, -58, -80, -66, 4 },
+	{ -11, -230, -6, -196, 4.5 }, -- the back door, from the angkot
+	{ -6, -196, 12, -172, 4.5 },
+	{ 12, -172, 24, -148, 4.5 },
+	{ 24, -148, 40, -140, 4 },
+	{ -6, -196, -56, -192, 3.5 }, -- the buffaloes
+	{ 34, -38, 34, -24, 6 }, -- ojek
 }
 
 local function onStrips(strips, x, z) -- how far inside the strips, in studs
@@ -311,10 +348,8 @@ local function groundKind(x, z) -- nil: grass
 	return if reach(x, z) >= 3.2 * edge(x, z) + 0.5 then EARTH else nil
 end
 
-local function inLobby(x, z)
-	return z > 104
-		and roadGap(x, z) > 9.5
-		and (reach(x, z) > -5 or pondShare(x, z) < 1.55 or (x > 66 and x < 146 and z > 113 and z < 168))
+local function inside(x, z) -- the loop's own ground, up to the kerb
+	return x > BOUNDS[1] and x < BOUNDS[2] and z > BOUNDS[3] and z < BOUNDS[4] and roadGap(x, z) > 9.5
 end
 
 -- Steps -------------------------------------------------------------------------------------------------------------
@@ -454,7 +489,7 @@ function L.clear()
 	L.undo()
 	local spare = Instance.new("Folder")
 	spare.Name = "Cadangan_Lobby"
-	local low, high = Vector3int16.new(-26, -6, 25), Vector3int16.new(39, 4, 58)
+	local low, high = Vector3int16.new(-36, -6, -62), Vector3int16.new(38, 6, -3)
 	local region = workspace.Terrain:CopyRegion(Region3int16.new(low, high))
 	region.Parent = spare
 	spare:SetAttribute("Corner", Vector3.new(low.X, low.Y, low.Z))
@@ -476,11 +511,14 @@ function L.clear()
 		end
 		if m:IsA("Model") then
 			local at, size = m:GetPivot().Position, m:GetExtentsSize()
-			local small = size.X < 26 and size.Z < 26 and not m.Name:find("^aspal") and m.Name ~= "lampu_jalan"
-			if small and inLobby(at.X, at.Z) and at.Z > 113 and not m:FindFirstChildWhichIsA("Humanoid", true) then
+			local small = size.X < 45 and size.Z < 45 and not m.Name:find("^aspal") and m.Name ~= "Zebra"
+			small = small and (m.Name ~= "lampu_jalan" or roadGap(at.X, at.Z) > 16) -- the street lamps along the kerb stay
+			if small and inside(at.X, at.Z) and not m:FindFirstChildWhichIsA("Humanoid", true) then
 				take(m)
 			end
-		elseif m:IsA("BasePart") and m.Parent.Name == "Pohon" and inLobby(m.Position.X, m.Position.Z) then
+		elseif m:IsA("BasePart") and m.Name == "PapanMuka" and inside(m.Position.X, m.Position.Z) then
+			take(m) -- the words of a cart that is gone
+		elseif m:IsA("BasePart") and m.Parent.Name == "Pohon" and inside(m.Position.X, m.Position.Z) then
 			take(m) -- a tree filed as a bare mesh, or its trunk's collider
 		end
 	end
@@ -490,7 +528,7 @@ end
 -- Terrain cells are 4 high. Ground is drawn at the cell's floor + 2 + 4 * occupancy, water at its floor + 4 * occupancy.
 function L.ground()
 	local T = workspace.Terrain
-	local X0, X1, Z0, Z1, Y0, ROWS = -100, 156, 104, 232, -12, 6
+	local X0, X1, Z0, Z1, Y0, ROWS = -128, 140, -232, -24, -12, 6
 	local region = Region3.new(Vector3.new(X0, Y0, Z0), Vector3.new(X1, Y0 + ROWS * 4, Z1))
 	T:ReplaceMaterial(region, 4, M.LeafyGrass, M.Grass) -- the ground that undo() put back
 	local mats, occ = T:ReadVoxels(region, 4)
@@ -515,12 +553,12 @@ function L.ground()
 		local x = X0 + i * 4 - 2
 		for k = 1, #mats[1][1] do
 			local z = Z0 + k * 4 - 2
-			if roadGap(x, z) < 12 then
+			if not inside(x, z) or roadGap(x, z) < 12 then
 				continue
 			end
 			local share, up = pondShare(x, z), rise(x, z)
 			local kind = groundKind(x, z)
-			local wallow = (x + 10) ^ 2 / 40 + (z - 207) ^ 2 / 16 < 1
+			local wallow = (x + 77) ^ 2 / 40 + (z + 197) ^ 2 / 16 < 1
 			if share < 1 then
 				column(i, k, math.clamp(-2 - (1 - share) * 6, -5.4, -2.2), M.Mud)
 				mats[i][3][k], occ[i][3][k] = M.Water, 0.975
@@ -528,8 +566,8 @@ function L.ground()
 				column(i, k, wallow and 0.35 or GROUND, M.Mud)
 			elseif kind then
 				column(i, k, GROUND + up, kind)
-			elseif up > 0.03 then
-				column(i, k, GROUND + up, M.Grass)
+			else
+				column(i, k, GROUND + up, M.Grass) -- also over the paving and the paths of the old alun-alun
 			end
 		end
 	end

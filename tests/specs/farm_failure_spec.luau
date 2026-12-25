@@ -239,6 +239,22 @@ return function(t, Env, Fakes)
 			expect(fx.data.tiles.t2 ~= nil):toBe(true) -- ripe too, but not pulled
 		end)
 
+		t:it("skips time for growing plants only, never past ripe", function()
+			local fx = makeFarmEnv()
+			fx.data.items.seed_padi = 2
+			for tile = 1, 2 do
+				fx.FarmService.commitAttempt(fx.player, { tile = tile, action = "plant", cropId = "padi" }, 1)
+			end
+			local a, b, now = fx.data.tiles.t1, fx.data.tiles.t2, fx.env.wallTime
+			b.plantedAt = now - b.growSeconds - 50 -- ripe already
+			expect(fx.FarmService.skipTime(fx.player, 5)):toBe(1)
+			expect(a.plantedAt):toBe(now - 5)
+			expect(b.plantedAt):toBe(now - b.growSeconds - 50)
+			expect(fx.FarmService.skipTime(fx.player, math.huge)):toBe(1)
+			expect(a.plantedAt + a.growSeconds):toBe(now)
+			expect(fx.FarmService.skipTime(fx.player, 60)):toBe(0)
+		end)
+
 		t:it("works the whole bed in one go with the machines for it (Config/Mesin)", function()
 			local fx = makeFarmEnv()
 			fx.data.tilesOwned, fx.data.items.seed_padi, fx.data.stats.harvests = 14, 20, 9

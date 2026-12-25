@@ -895,6 +895,24 @@ local function onSelectSeed(player: Player, cropId: any)
 	player:SetAttribute("SelectedSeed", cropId)
 end
 
+-- Testing (the admin panel's time skip): every growing plant of this player is `seconds` older. Returns how many.
+function FarmService.skipTime(player: Player, seconds: number): number
+	local data = PlayerData.get(player)
+	if not data or type(data.tiles) ~= "table" or seconds ~= seconds then
+		return 0
+	end
+	local now, moved = os.time(), 0
+	for _, entry in data.tiles do
+		local left = tileReadyAt(entry) - now
+		if left > 0 then
+			entry.plantedAt -= math.clamp(seconds, 0, left)
+			moved += 1
+		end
+	end
+	refreshAll(player)
+	return moved
+end
+
 -- Cheat support (called by CheatService; FarmService still owns the growth numbers).
 function FarmService.applyOplosan(player: Player, index: number): boolean
 	local data = PlayerData.get(player)

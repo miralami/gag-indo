@@ -185,7 +185,7 @@ local function build()
 		Name = "Panel",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(340, 690),
+		Size = UDim2.fromOffset(340, 752),
 		Visible = false,
 		Parent = gui,
 	}, {
@@ -200,15 +200,15 @@ local function build()
 			PaddingBottom = UDim.new(0, 10),
 		}),
 	})
-	-- The panel is 690 tall; shrink it to fit short phone screens (iPhone 14 landscape is 390).
+	-- The panel is 752 tall; shrink it to fit short phone screens (iPhone 14 landscape is 390).
 	local fit = Theme.new("UIScale", { Parent = gui })
 	local function refit()
 		local camera = workspace.CurrentCamera
-		local h = if camera then camera.ViewportSize.Y else 690
+		local h = if camera then camera.ViewportSize.Y else 752
 		-- The panel lives inside the GUI inset (top bar), so fit to the usable height, not the
 		-- full viewport height; otherwise the bottom rows clip on short landscape screens.
 		local inset = game:GetService("GuiService"):GetGuiInset()
-		fit.Scale = math.clamp((h - inset.Y - 24) / 690, 0.4, 1)
+		fit.Scale = math.clamp((h - inset.Y - 24) / 752, 0.4, 1)
 	end
 	refit()
 	if workspace.CurrentCamera then
@@ -377,6 +377,37 @@ local function build()
 		},
 	})
 
+	row(frame, t("admin_skip"), {
+		{
+			text = t("admin_skip_minutes", 1),
+			width = 68,
+			onClick = function()
+				send("skipTime", 60)
+			end,
+		},
+		{
+			text = t("admin_skip_minutes", 5),
+			width = 68,
+			onClick = function()
+				send("skipTime", 300)
+			end,
+		},
+		{
+			text = t("admin_skip_minutes", 30),
+			width = 74,
+			onClick = function()
+				send("skipTime", 1800)
+			end,
+		},
+		{
+			text = t("admin_skip_ready"),
+			width = 92,
+			onClick = function()
+				send("skipTime", "ready")
+			end,
+		},
+	})
+
 	local inspectButtons = {}
 	for _, target in Players:GetPlayers() do
 		table.insert(inspectButtons, {
@@ -487,6 +518,8 @@ function Admin.mount(_langCode: string)
 			elseif result.message then
 				setLog(tostring(result.message))
 			end
+		elseif result.ok and result.message then
+			setLog(tostring(result.message))
 		elseif result.message then
 			setLog(string.format(t("admin_failed"), tostring(result.message)))
 		end

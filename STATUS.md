@@ -107,8 +107,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
   `Config/Jemuran`. Save schema v4.
 - **Walking chickens (2026-12-24):** the chickens placed in the map walk near their spot and peck, chicks follow the hen, on the client only.
-  `LUNE-ONLY`, not yet seen in Play. Off switch: `ChickenWalk.ENABLED`. Swinging legs need `assets/ayam_jalan/ayam_jalan.glb` imported into
-  `ReplicatedStorage` once (`UNVERIFIED`); until then the chickens only hop and waddle.
+  Off switch: `ChickenWalk.ENABLED`. The legs step and bend at the joint; their meshes are drawn by the client from `Shared.ChickenMesh`, so nothing is
+  imported (`UNVERIFIED` in Play). A published game needs "Allow Mesh / Image APIs" on, or `assets/ayam_jalan/ayam_jalan.glb` imported into
+  `ReplicatedStorage`; without either the chickens only hop and waddle.
   A rooster within 40 studs of the player crows (`UNVERIFIED`; `Config/Audio`, `rooster`).
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are
   gone (`LUNE-ONLY`; world, water, sky and sounds not re-checked in Play). `LookDevAssetLoader` and
@@ -164,6 +165,7 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
 
 - **Envelope against fine:** the fine stops at Rp 5,000 but the envelope is always 10% of the cash, so for a rich player it costs 40 times as much. Cap it too?
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
+- **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
   from 18:00. All in config.
 - **Tenaga (Ragun, 2026-12-25), each a switch in `Config/Tenaga`:** saved with time away as standing still; a perfect swing costs half; a reset does not fill it; 5 s between meals; sitting

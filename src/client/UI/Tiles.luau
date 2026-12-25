@@ -7,6 +7,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local GameConfig = require(Shared.Config.Game)
 local Strings = require(Shared.Strings)
 local TileLabel = require(Shared.TileLabel)
 local Patroli = require(Shared.Config.Patroli)
@@ -50,7 +51,9 @@ function Tiles.mount(_lang: string)
 		prompt.MaxActivationDistance = PROMPT_DISTANCE
 		local state = tile:GetAttribute("State")
 		prompt.ObjectText = t("prompt_tile")
-		if state == "empty" then
+		if player:GetAttribute("Capek") and (state == "empty" or state == "ready") then
+			prompt.ActionText = t("prompt_capek")
+		elseif state == "empty" then
 			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
 			local seed = if type(plan) == "string" and (player:GetAttribute("Seed_" .. plan) or 0) > 0
 				then plan
@@ -115,17 +118,20 @@ function Tiles.mount(_lang: string)
 	CollectionService:GetInstanceRemovedSignal("Tile"):Connect(untrack)
 
 	-- Selected seed changes the "Tanam X" text
-	player:GetAttributeChangedSignal("SelectedSeed"):Connect(function()
-		for tile in tracked do
-			applyPrompt(tile)
-		end
-	end)
+	for _, name in { "SelectedSeed", "Capek" } do
+		player:GetAttributeChangedSignal(name):Connect(function()
+			for tile in tracked do
+				applyPrompt(tile)
+			end
+		end)
+	end
 
 	---------------------------------------------------------------- NPC/stall prompts
 	local staticPrompts: { [string]: { objectKey: string, actionKey: string } } = {
 		PasarPrompt = { objectKey = "prompt_pasar", actionKey = "prompt_sell" },
 		GelapPrompt = { objectKey = "prompt_gelap", actionKey = "prompt_sell_gelap" },
 		PakRTPrompt = { objectKey = "prompt_pakrt", actionKey = "prompt_bribe" },
+		SyukuranPrompt = { objectKey = "prompt_pakrt", actionKey = "prompt_syukuran" },
 		PolisiPrompt = { objectKey = "prompt_polisi", actionKey = "prompt_lapor" },
 		WarungPrompt = { objectKey = "prompt_warung", actionKey = "prompt_warung_chat" },
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
@@ -150,6 +156,12 @@ function Tiles.mount(_lang: string)
 				prompt.ObjectText = t(keys.objectKey)
 				if tag == "PakRTPrompt" then
 					prompt.ActionText = t(keys.actionKey, player:GetAttribute("BribePrice") or 100)
+				elseif tag == "SyukuranPrompt" then
+					local due = player:GetAttribute("SyukuranUntuk")
+					prompt.Enabled = type(due) == "string" -- only this player's screen
+					if type(due) == "string" then
+						prompt.ActionText = t(keys.actionKey, "@rank_" .. due, GameConfig.syukuranCost(due))
+					end
 				elseif tag == "PatroliPrompt" then
 					prompt.ActionText = t(keys.actionKey, Patroli.coffee(player:GetAttribute("Cash")))
 				elseif tag == "LahanPrompt" then
@@ -187,6 +199,12 @@ function Tiles.mount(_lang: string)
 	end
 	player:GetAttributeChangedSignal("BribePrice"):Connect(function()
 		for _, prompt in CollectionService:GetTagged("PakRTPrompt") do
+			localizePrompt(prompt)
+		end
+	end)
+
+	player:GetAttributeChangedSignal("SyukuranUntuk"):Connect(function()
+		for _, prompt in CollectionService:GetTagged("SyukuranPrompt") do
 			localizePrompt(prompt)
 		end
 	end)

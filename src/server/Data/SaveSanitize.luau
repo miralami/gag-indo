@@ -28,6 +28,7 @@ local NESTED = {
 	garasi = true,
 	kebun = true,
 	equipped = true,
+	tenaga = true,
 	debt = true,
 	shop = true,
 	tutorial = true,

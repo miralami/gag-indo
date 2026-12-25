@@ -84,7 +84,13 @@ Lapak.order = {
 }
 Lapak.list = {
 	-- the lobby (its sellers stand there already: tools/studio/lobby_build.luau)
-	warkop = { kind = "makan", folder = "Lobby", model = "warkop", front = 6.5, menu = { "kopi", "mi", "gorengan" } },
+	warkop = {
+		kind = "makan",
+		folder = "Lobby",
+		model = "warkop",
+		front = 6.5,
+		menu = { "kopi", "es_teh", "mi", "gorengan" },
+	},
 	rumbia = {
 		kind = "makan",
 		folder = "Lobby",
@@ -97,17 +103,23 @@ Lapak.list = {
 		folder = "Lobby",
 		model = "angkringan",
 		front = 5,
-		menu = { "kopi", "nasi_kucing", "gorengan", "ikan_bakar" },
+		menu = { "kopi", "es_teh", "nasi_kucing", "gorengan", "ikan_bakar" },
 	},
 	-- Bu Tini: her gossip comes with the menu (server World/WarungService)
-	warung = { kind = "makan", folder = "Anchor", model = "Prompt_warung", front = 0, menu = { "kopi", "mi", "pecel" } },
+	warung = {
+		kind = "makan",
+		folder = "Anchor",
+		model = "Prompt_warung",
+		front = 0,
+		menu = { "kopi", "es_teh", "mi", "pecel" },
+	},
 	-- the food corner of the Pasar
 	warteg = {
 		kind = "makan",
 		folder = "Pasar",
 		model = "ruko_warteg",
 		front = 11.5,
-		menu = { "nasi_rames", "gorengan", "kopi" },
+		menu = { "nasi_rames", "gorengan", "es_teh", "kopi" },
 		seller = { template = SELLER[2], z = 7, y = 0.9 },
 		door = "pintu_kiri",
 	},

@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Makanan = require(Shared.Config.Makanan)
 local Mancing = require(Shared.Config.Mancing)
+local Tenaga = require(Shared.Config.Tenaga)
 local Inventory = require(Shared.Inventory)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
@@ -13,11 +14,10 @@ local Notify = require(script.Parent.Parent.Net.Notify)
 local State = require(script.Parent.Parent.Net.State)
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local EconomyService = require(script.Parent.Parent.Economy.EconomyService)
+local TenagaService = require(script.Parent.Parent.Farm.TenagaService)
 local Genggam = require(script.Parent.Genggam)
 
 local MakanService = {}
-
-local WALK = 16
 
 local meals: { [Player]: { id: string, endsAt: number } } = {}
 local fast: { [Player]: boolean } = {} -- whose walking speed is ours to put back
@@ -47,7 +47,7 @@ local function pace(player: Player)
 	if not humanoid or humanoid.WalkSpeed < 1 or RaidService.isBusy(player) then
 		return
 	end
-	humanoid.WalkSpeed = WALK * bonus
+	humanoid.WalkSpeed = (if player:GetAttribute("Lari") then Tenaga.lari.speed else Tenaga.jalan) * bonus
 	fast[player] = if bonus > 1 then true else nil
 end
 
@@ -73,6 +73,9 @@ function MakanService.eat(player: Player, id: string): boolean
 	if not Makanan.enabled or not food or not data or RaidService.isBusy(player) then
 		return false
 	end
+	if not TenagaService.mayEat(player) then
+		return false
+	end
 	local fish = if food.fish then MakanService.fishFor(data) else nil
 	if food.fish and not fish then
 		Notify.send(player, "n_makan_no_fish")
@@ -94,6 +97,7 @@ function MakanService.eat(player: Player, id: string): boolean
 	player:SetAttribute("Makan", id)
 	player:SetAttribute("MakanSampai", endsAt)
 	pace(player)
+	TenagaService.eat(player, id)
 	Genggam.hold(player.Character, food.look, food.color, Makanan.holdSeconds)
 	Notify.send(player, "n_makan", "@food_" .. id)
 	return true

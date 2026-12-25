@@ -40,6 +40,7 @@ local PlotService = require(script.Parent.PlotService)
 local LobbyArrival = require(script.Parent.Parent.World.LobbyArrival)
 local CropModels = require(script.Parent.CropModels)
 local TileSoil = require(script.Parent.TileSoil)
+local TenagaService = require(script.Parent.TenagaService)
 local SeasonsConfig = require(Shared.Config.Seasons)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
@@ -643,12 +644,20 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 		if not canPlant(player, data, cropId) then
 			return
 		end
+		if TenagaService.blocked(player) then
+			return
+		end
+		TenagaService.working(player)
 		pending[player] = { tile = index, action = "plant", cropId = cropId, startedAt = os.clock(), row = true }
 		Remotes.Minigame_Start:FireClient(player, "plant", index, cropId)
 	elseif os.time() >= tileReadyAt(entry) then
 		if sackFull(player, data) then
 			return
 		end
+		if TenagaService.blocked(player) then
+			return
+		end
+		TenagaService.working(player)
 		pending[player] = { tile = index, action = "harvest", startedAt = os.clock(), row = true }
 		Remotes.Minigame_Start:FireClient(player, "harvest", index, entry.crop)
 	else
@@ -709,8 +718,9 @@ local function harvestRow(player: Player, data, plot, index: number, quality: nu
 	end
 end
 
--- Re-validate the pending attempt, then apply it with the minigame's quality.
-local function finish(player: Player, quality: number): boolean
+-- Re-validate the pending attempt, then apply it with the minigame's quality. One swing costs tenaga once, whatever it
+-- reaches, and only when it worked; `score` is the minigame's, nil for Auto.
+local function finish(player: Player, quality: number, score: number?): boolean
 	local attempt = pending[player]
 	if not attempt then
 		return false
@@ -737,10 +747,14 @@ local function finish(player: Player, quality: number): boolean
 			return false
 		end
 		pending[player] = nil
+		if TenagaService.blocked(player) then
+			return false
+		end
 		doPlant(player, data, plot, index, cropId, quality)
 		if attempt.row then
 			plantRow(player, data, plot, index, cropId, quality)
 		end
+		TenagaService.swing(player, "plant", score)
 		return true
 	elseif attempt.action == "harvest" then
 		local entry = data.tiles[tileKey(index)]
@@ -749,13 +763,14 @@ local function finish(player: Player, quality: number): boolean
 			return false
 		end
 		pending[player] = nil
-		if sackFull(player, data) then
+		if sackFull(player, data) or TenagaService.blocked(player) then
 			return false
 		end
 		doHarvest(player, data, plot, index, quality)
 		if attempt.row then
 			harvestRow(player, data, plot, index, quality)
 		end
+		TenagaService.swing(player, "harvest", score)
 		return true
 	end
 	pending[player] = nil
@@ -802,7 +817,7 @@ local function onComplete(player: Player, score: any)
 		return
 	end
 	score = math.clamp(score, 0, 1)
-	finish(player, 0.8 + 0.5 * score)
+	finish(player, 0.8 + 0.5 * score, score)
 end
 
 local function onAuto(player: Player, tile: any, action: any, cropId: any)

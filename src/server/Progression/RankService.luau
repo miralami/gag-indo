@@ -37,6 +37,34 @@ function RankService.sync(player: Player)
 	player:SetAttribute("NamaBaik", clampNamaBaik(data.namaBaik or Law.namaBaikStart))
 end
 
+-- The next rank when its terms are met and only the feast at Pak RT's is missing (Config/Game, `syukuran`), else nil.
+function RankService.due(data): string?
+	local rank = GameConfig.rankOrder[(GameConfig.rankIndex[data.rank] or 1) + 1]
+	if rank and RankService.meets(data, rank) and GameConfig.syukuranCost(rank) > 0 then
+		return rank
+	end
+	return nil
+end
+
+function RankService.meets(data, rank: string): boolean
+	local requirement = GameConfig.rankRequirements[rank]
+	return requirement ~= nil
+		and data.lifetimeEarned >= requirement.lifetimeEarned
+		and data.tilesOwned >= requirement.tilesOwned
+end
+
+function RankService.promote(player: Player, rank: string)
+	local data = PlayerData.get(player)
+	if not data then
+		return
+	end
+	data.rank = rank
+	Notify.send(player, "n_rank_up", "@rank_" .. rank)
+	Analytics.log(player, "rank_up", GameConfig.rankIndex[rank] or 0)
+	FirstSession.onRankUp(player, rank)
+	RankService.sync(player)
+end
+
 -- Promote as far as the requirements allow. Never demotes.
 function RankService.refresh(player: Player)
 	local data = PlayerData.get(player)
@@ -47,19 +75,18 @@ function RankService.refresh(player: Player)
 	local current = GameConfig.rankIndex[data.rank] or 1
 	for i = current + 1, #GameConfig.rankOrder do
 		local rank = GameConfig.rankOrder[i]
-		local requirement = GameConfig.rankRequirements[rank]
-		if requirement
-			and data.lifetimeEarned >= requirement.lifetimeEarned
-			and data.tilesOwned >= requirement.tilesOwned
-		then
-			data.rank = rank
-			Notify.send(player, "n_rank_up", "@rank_" .. rank)
-			Analytics.log(player, "rank_up", GameConfig.rankIndex[rank] or 0)
-			FirstSession.onRankUp(player, rank)
-		else
+		if not RankService.meets(data, rank) or GameConfig.syukuranCost(rank) > 0 then
 			break
 		end
+		RankService.promote(player, rank)
 	end
+
+	-- said once per visit; the goal line of the HUD keeps it
+	local due = RankService.due(data)
+	if due and player:GetAttribute("SyukuranUntuk") ~= due then
+		Notify.send(player, "n_syukuran", "@rank_" .. due, GameConfig.syukuranCost(due))
+	end
+	player:SetAttribute("SyukuranUntuk", due)
 
 	RankService.sync(player)
 end

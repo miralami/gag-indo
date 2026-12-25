@@ -336,6 +336,7 @@ function Hud.mount(initialLang: string?)
 			cash = player:GetAttribute("Cash"),
 			mesin = mesin,
 			tutorialStep = if type(stepId) == "string" then stepId else nil,
+			syukuran = player:GetAttribute("SyukuranUntuk"),
 			rank = player:GetAttribute("Rank"),
 			lifetimeEarned = player:GetAttribute("LifetimeEarned"),
 			tilesOwned = player:GetAttribute("TilesOwned"),

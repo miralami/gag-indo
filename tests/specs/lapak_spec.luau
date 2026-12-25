@@ -238,6 +238,8 @@ return function(t, Env, Fakes)
 			expect(humanoid.WalkSpeed):toBe(0)
 			humanoid.WalkSpeed = 16
 			expect(Makanan.of(player, "jalan")):toBe(1.15)
+			expect(Stalls.act(player, "warkop", "mi")):toBe(false) -- still chewing
+			env:advance(10)
 			expect(Stalls.act(player, "warkop", "mi")):toBe(true)
 			expect(Makanan.of(player, "jalan")):toBe(1)
 			expect(Makanan.of(player, "jual")):toBe(1.03)

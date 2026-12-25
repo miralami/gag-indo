@@ -15,6 +15,7 @@
 --   v9  garasi = own vehicles with their parts and the load; whoever had hired the pickup driver now owns that pickup.
 --   v10 kebun = what grows on which bed (the plan) and the goods the player has locked.
 --   v11 equipped = one thing worn per slot of the body, was a single `cosmetic`.
+--   v12 tenaga = how much strength is left, whether the player is worn out, and when that was (Config/Tenaga).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -25,9 +26,10 @@ local Cosmetics = require(Shared.Config.Cosmetics)
 local GameConfig = require(Shared.Config.Game)
 local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
+local Tenaga = require(Shared.Config.Tenaga)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 11
+local CURRENT_VERSION = 12
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -86,6 +88,8 @@ local TEMPLATE = {
 	garasi = { punya = {}, pakai = "", muatan = {} },
 	-- Running the farm (Config/Kebun): crop by bed ("b3" = "cabai"), and produce keys that are never sold by mistake.
 	kebun = { rencana = {}, kunci = {} },
+	-- Strength (Config/Tenaga): how much is left, worn out or not, and the unix time of that.
+	tenaga = { isi = Tenaga.max("gurem"), capek = false, saat = 0 },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -352,6 +356,11 @@ local function migrate(data)
 			data.equipped[item.slot] = old
 		end
 		data.version = 11
+	end
+	if data.version < 12 then
+		-- v12 adds tenaga. Reconcile has already put a beginner's bar here, so everybody starts with a full one of their rank.
+		data.tenaga = { isi = Tenaga.max(data.rank), capek = false, saat = 0 }
+		data.version = 12
 	end
 end
 

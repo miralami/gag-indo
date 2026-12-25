@@ -82,6 +82,10 @@ This is the only record of project state: replace lines, do not append history. 
   `UI/Lapak`). Two of three daily buyers want one crop a day at +40%; a fruit shop takes only Bagus and up; seeds the Toko has not got; fish; farm, tool and clothes
   shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
   `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pasar-hidup/`. Save schema v8 (what was sold to whom today).
+- **Tenaga (2026-12-25, Ragun, beyond MVP, branch `ragun/stamina`, no PR yet):** a day's strength. A swing costs 2, running 1 a second; at 0 no farming or running until
+  50 again. Rest (standing, a bench in every yard, warung, angkringan, pos ronda) and food fill it. Run with Shift or a button. Save v12. From Juragan on a rank is paid for at
+  Pak RT's (`Config/Game`, `syukuran`): **this changes the core progression**. `LUNE-ONLY`: bar, button, bench place and prompts not yet seen in Studio. `Config/Tenaga`,
+  `Farm/TenagaService`, `Progression/SyukuranService`; `lune run tools/economy/sim_tenaga.luau`. `sim_tycoon` does not count tenaga or the feasts.
 - **Food (D38):** ten dishes at the warkop, soto stall, angkringan, Bu Tini, warteg and carts; held in the hand for everybody to see. `SEEN-IN-STUDIO`. `Config/Makanan`.
 - **Fishing in the lobby's pond:** cast, wait, press when it bites; eight fish, two of them rare, and three jokes. Pays less than the smallest farm. `SEEN-IN-STUDIO`.
   `Config/Mancing`.
@@ -156,6 +160,8 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
   from 18:00. All in config.
+- **Tenaga (Ragun, 2026-12-25), each a switch in `Config/Tenaga`:** saved with time away as standing still; a perfect swing costs half; a reset does not fill it; 5 s between meals; sitting
+  on a vehicle counts as standing. By the model a day of farming takes 72% of the bar for Gurem but 27% for Sultan (target 80%): raise the cost with the rank? It also changes D38.
 - **Clothes (2026-12-25), prices:** Rp 250 (caping) to 500,000 (crown); suit 75,000. Remarks per thing in `Strings`, `cosmetic_note_*`.
 - **Vehicles (2026-12-25):** motorbike Rp 5,000 for 60 goods, pickup Rp 75,000 for 250; parts Rp 2,500 to 300,000; the dock pays +3 to +15%. Say so if a price or a joke on the pickup
   ("RESTU IBU", "JANGAN DIKLAKSON, LAGI MIKIR CICILAN") should change.

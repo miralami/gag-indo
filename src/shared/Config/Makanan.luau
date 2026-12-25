@@ -1,7 +1,8 @@
 --!strict
--- Food (owner, 2026-12-25: "not a stamina system, just bonuses"). BEYOND MVP: switch it off with `enabled = false`.
+-- Food (owner, 2026-12-25: "not a stamina system, just bonuses"; Ragun, 2026-12-25: it also gives back tenaga, see
+-- Config/Tenaga). BEYOND MVP: switch it off with `enabled = false`.
 --
--- Eating is never needed. One meal at a time: it gives a small bonus for a few minutes, a new meal takes its place, and
+-- Eating is never needed: rest gives the tenaga back too, only slower. One meal at a time: it gives a small bonus for a few minutes, a new meal takes its place, and
 -- leaving the game ends it, so nothing of it is saved. Bonuses, each a multiplier:
 --   jalan    walking speed
 --   jual     what the Pasar pays for the sack (never more than MAX_JUAL)
@@ -28,6 +29,7 @@ export type Food = {
 Makanan.list = {
 	kopi = { price = 20, seconds = 180, bonus = { jalan = 1.15 }, look = "gelas", color = "3a2417" },
 	gorengan = { price = 15, seconds = 240, bonus = { jalan = 1.1 }, look = "tusuk", color = "d79a3c" },
+	es_teh = { price = 10, seconds = 120, bonus = { mancing = 1.1 }, look = "gelas", color = "b5672e" },
 	mi = { price = 45, seconds = 240, bonus = { jual = 1.03 }, look = "mangkuk", color = "e8b64a" },
 	nasi_kucing = { price = 30, seconds = 300, bonus = { jual = 1.02 }, look = "piring", color = "efe6cf" },
 	soto = { price = 70, seconds = 240, bonus = { hoki = 1.25 }, look = "mangkuk", color = "d8b13a" },

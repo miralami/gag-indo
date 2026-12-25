@@ -16,11 +16,12 @@ export type Attrs = {
 	lifetimeEarned: number?,
 	tilesOwned: number?,
 	cash: number?,
+	syukuran: string?, -- the rank that only waits for the feast at Pak RT's
 	mesin: { [string]: string }?, -- line -> owned tier; nil: machines are not considered
 }
 
 export type Goal = {
-	kind: "tutorial" | "mesin" | "rank_money" | "rank_tiles" | "daily",
+	kind: "tutorial" | "syukuran" | "mesin" | "rank_money" | "rank_tiles" | "daily",
 	key: string,
 	params: { any },
 }
@@ -51,6 +52,11 @@ function NextGoal.pick(attrs: Attrs): Goal
 	local step = attrs.tutorialStep
 	if type(step) == "string" and step ~= "" then
 		return { kind = "tutorial", key = "tutorial_" .. step, params = {} }
+	end
+
+	local due = attrs.syukuran
+	if type(due) == "string" and GameConfig.rankIndex[due] then
+		return { kind = "syukuran", key = "goal_syukuran", params = { "@rank_" .. due, GameConfig.syukuranCost(due) } }
 	end
 
 	local rank = attrs.rank or "gurem"

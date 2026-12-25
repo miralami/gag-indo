@@ -47,12 +47,28 @@ return function(t, Env, Fakes)
 				data.tilesOwned = Game.rankRequirements.juragan.tilesOwned - 1
 				RankService.refresh(player)
 				expect(data.rank):toBe("petani")
+				expect(RankService.due(data)):toBe(nil)
 				data.tilesOwned = Game.rankRequirements.juragan.tilesOwned
 				RankService.refresh(player)
-				expect(data.rank):toBe("juragan")
+				expect(RankService.due(data)):toBe("juragan")
 			end)
 
-			t:it("can promote several ranks in one refresh", function()
+			t:it("waits for the feast at juragan, and says so once", function()
+				data.lifetimeEarned = Game.rankRequirements.sultan.lifetimeEarned
+				data.tilesOwned = Game.rankRequirements.sultan.tilesOwned
+				RankService.refresh(player)
+				RankService.refresh(player)
+				expect(data.rank):toBe("petani")
+				expect(player:GetAttribute("SyukuranUntuk")):toBe("juragan")
+				local said = 0
+				for _, key in notify.keys(player) do
+					said += if key == "n_syukuran" then 1 else 0
+				end
+				expect(said):toBe(1)
+			end)
+
+			t:it("can promote several ranks in one refresh when feasts are off", function()
+				Game.syukuran.enabled = false
 				data.lifetimeEarned = Game.rankRequirements.juragan.lifetimeEarned
 				data.tilesOwned = Game.rankRequirements.juragan.tilesOwned
 				RankService.refresh(player)

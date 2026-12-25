@@ -7,13 +7,17 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Duduk = require(Shared.Duduk)
+local GameConfig = require(Shared.Config.Game)
+local Tenaga = require(Shared.Config.Tenaga)
 
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Notify = require(script.Parent.Parent.Net.Notify)
+local PlotService = require(script.Parent.Parent.Farm.PlotService)
 local Props = require(script.Parent.Props)
 
 local DudukService = {}
 
+local GROUND = 0.5 -- the top of the village's ground
 local THICK = 0.2
 local CHECK_SECONDS = 0.5
 
@@ -44,11 +48,14 @@ local function standUp(seat: Seat)
 	end
 end
 
-local function addSeat(model: Model, spot: Duduk.Spot)
+local function addSeat(model: Model, spot: Duduk.Spot, land: number?)
 	local scale = model:GetScale()
 	local top = Vector3.new(spot.at[1], spot.at[2], spot.at[3]) * scale
 	local seat = Instance.new("Seat")
 	seat.Name = "TempatDuduk"
+	-- how well one rests here (Farm/TenagaService)
+	seat:SetAttribute("Tempat", model.Name)
+	seat:SetAttribute("Lahan", land)
 	seat.Anchored = true
 	seat.Transparency = 1
 	seat.CastShadow = false
@@ -86,12 +93,44 @@ local function addSeat(model: Model, spot: Duduk.Spot)
 	seat.Parent = model
 end
 
+-- In a garden's own frame (Farm/PlotService): beside the yard's path, clear of where the owner appears, looking at the beds.
+local BENCH = { x = 36.5, z = 12 }
+
+-- One of the village's own benches in every yard, so there is a place to rest beside the work.
+local function addBenches(map: Instance): number
+	local source = map:FindFirstChild("bangku", true)
+	if not Tenaga.enabled or not Tenaga.bangkuLahan or not source or not source:IsA("Model") then
+		return 0
+	end
+	local box, size = source:GetBoundingBox()
+	local height = GROUND + source:GetPivot().Y - (box.Y - size.Y / 2) -- its feet on the ground
+	local count = 0
+	for index = 1, GameConfig.plotCount do
+		local plot = PlotService.getPlot(index)
+		if plot then
+			local bench = source:Clone()
+			for _, thing in bench:GetDescendants() do
+				if thing:IsA("Seat") then
+					thing:Destroy()
+				end
+			end
+			bench:PivotTo(plot.frame * CFrame.new(BENCH.x, height, BENCH.z) * CFrame.Angles(0, math.rad(-90), 0))
+			bench.Parent = plot.model
+			for _, spot in Duduk.SPOTS.bangku do
+				addSeat(bench, spot, index)
+				count += 1
+			end
+		end
+	end
+	return count
+end
+
 function DudukService.start()
 	local map = Workspace:FindFirstChild("JuraganMap") -- the greybox fallback has none of these models
 	if not Duduk.ENABLED or not map then
 		return
 	end
-	local count = 0
+	local count = addBenches(map)
 	for _, model in map:GetDescendants() do
 		local spots = model:IsA("Model") and Duduk.SPOTS[model.Name]
 		if spots then

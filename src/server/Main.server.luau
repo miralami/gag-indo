@@ -31,6 +31,8 @@ local KebunService = require(script.Parent.Farm.KebunService)
 local LahanService = require(script.Parent.Farm.LahanService)
 local JemuranService = require(script.Parent.Farm.JemuranService)
 local FarmService = require(script.Parent.Farm.FarmService)
+local TenagaService = require(script.Parent.Farm.TenagaService)
+local SyukuranService = require(script.Parent.Progression.SyukuranService)
 local SusService = require(script.Parent.Law.SusService)
 local CheatService = require(script.Parent.Law.CheatService)
 local EvidenceService = require(script.Parent.Law.EvidenceService)
@@ -93,6 +95,13 @@ DebtService.bindCollector({
 	end,
 })
 
+-- Nobody runs in the middle of a raid.
+TenagaService.bindRaid({
+	isBusy = function(player)
+		return RaidService.isBusy(player)
+	end,
+})
+
 MarketService.start() -- price board before anyone can sell
 EconomyService.start()
 ShopService.start() -- shelves must exist before State's first snapshot
@@ -112,7 +121,9 @@ KebunDunia.start() -- with KebunService: what a player owns, seen in the world
 KebunService.start() -- off unless Config/Kebun says so
 LahanService.start() -- off unless Config/Lahan says so (beyond MVP)
 JemuranService.start() -- off unless Config/Jemuran says so (beyond MVP)
+TenagaService.start() -- off unless Config/Tenaga says so (beyond MVP)
 RankService.start()
+SyukuranService.start() -- off unless Config/Game says so
 SusService.start()
 CheatService.start()
 EvidenceService.start()

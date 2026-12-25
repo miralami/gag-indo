@@ -12,6 +12,7 @@ local Crops = require(Shared.Config.Crops)
 local Lapak = require(Shared.Config.Lapak)
 local Makanan = require(Shared.Config.Makanan)
 local Mancing = require(Shared.Config.Mancing)
+local Tenaga = require(Shared.Config.Tenaga)
 local DayCycle = require(Shared.World.DayCycle)
 local Inventory = require(Shared.Inventory)
 local Nongkrong = require(Shared.Nongkrong)
@@ -160,6 +161,10 @@ local function bonusText(foodId: string): Text
 	end
 	local key = if #args > 2 then "lapak_bonus_2" else "lapak_bonus"
 	table.insert(args, math.floor(food.seconds / 60))
+	if Tenaga.enabled then
+		table.insert(args, 1, Tenaga.makanan[foodId] or 0)
+		key = if key == "lapak_bonus_2" then "lapak_tenaga_2" else "lapak_tenaga"
+	end
 	return { key = key, args = args }
 end
 

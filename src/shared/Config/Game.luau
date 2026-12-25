@@ -73,6 +73,16 @@ Game.rankRequirements = {
 	sultan = { lifetimeEarned = 6000000, tilesOwned = 120 },
 }
 
+-- From Juragan on a rank starts with a feast at Pak RT's, paid in cash of the game (Ragun, 2026-12-25): until then the rank and
+-- what it opens stay shut. A rank without a price here comes by itself. PLACEHOLDER prices. Off: every rank comes by itself.
+Game.syukuran = {
+	enabled = true,
+	cost = { juragan = 2500, tuanTanah = 100000, sultan = 750000 } :: { [string]: number },
+}
+function Game.syukuranCost(rank: string): number
+	return if Game.syukuran.enabled then Game.syukuran.cost[rank] or 0 else 0
+end
+
 Game.maxSeedBuy = 50 -- max seeds per purchase click
 
 -- What the carried sack holds before harvesting stops (v2 tools raise it).

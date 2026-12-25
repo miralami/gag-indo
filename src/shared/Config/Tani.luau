@@ -1,7 +1,7 @@
 --!strict
 -- Tani: what the hands do in the field (Ragun, 2026-12-25). Planting is one press and cannot go wrong. Harvesting is
 -- "Cabut!": press and hold a ripe plant, it shakes harder and harder, then stands still and "CABUT!!!" pops up; let go right then.
--- One pull per swing, whatever the swing reaches. A miss harvests all the same, at the quality of Auto.
+-- One pull per plant; the big sickle still takes the whole bed with one pull. A miss harvests all the same, at the quality of Auto.
 --
 -- Everything here is pure. Client: Minigames/Cabut and Feel/TaniFeel; server: Farm/FarmService.
 
@@ -11,7 +11,7 @@ local Tani = {}
 Tani.minigameLama = false
 
 Tani.mutuTanam = 1.15 -- quality of every plant set by hand. A GUESS; a plant's own quality is capped at 1 (FarmService)
-Tani.satuSatu = true -- one press plants one slot (Ragun); false: the whole ridge. The plough still does a whole bed
+Tani.satuSatu = true -- one press works one slot, planting and harvest (Ragun); false: the whole ridge. Machines do a whole bed
 Tani.jedaTanam = 0.5 -- seconds between two swings of planting
 
 Tani.cabut = {

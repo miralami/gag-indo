@@ -219,7 +219,7 @@ return function(t, Env, Fakes)
 			expect(fx.Produce.count(fx.data.produce)):toBe(fx.GameConfig.sackBaseCapacity)
 		end)
 
-		t:it("plants one slot per press and still harvests the whole ridge", function()
+		t:it("plants and harvests one slot per press", function()
 			local fx = makeFarmEnv()
 			fx.data.items.seed_padi = 2
 			expect(
@@ -235,7 +235,8 @@ return function(t, Env, Fakes)
 				fx.data.tiles[key].plantedAt = fx.env.wallTime - fx.data.tiles[key].growSeconds
 			end
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest", row = true }, 1)):toBe(true)
-			expect(next(fx.data.tiles) == nil):toBe(true)
+			expect(fx.data.tiles.t1):toBe(nil)
+			expect(fx.data.tiles.t2 ~= nil):toBe(true) -- ripe too, but not pulled
 		end)
 
 		t:it("works the whole bed in one go with the machines for it (Config/Mesin)", function()

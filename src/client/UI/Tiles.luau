@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 local TileLabel = require(Shared.TileLabel)
 local Patroli = require(Shared.Config.Patroli)
+local Tani = require(Shared.Config.Tani)
 local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
@@ -57,7 +58,7 @@ function Tiles.mount(_lang: string)
 				else player:GetAttribute("SelectedSeed") or "padi"
 			prompt.ActionText = t("prompt_plant", "@crop_" .. seed)
 		elseif state == "ready" then
-			prompt.ActionText = t("prompt_harvest")
+			prompt.ActionText = t(if Tani.minigameLama then "prompt_harvest" else "prompt_cabut")
 		elseif state == "growing" then
 			prompt.ActionText = t("prompt_growing")
 		elseif state == "buy" then

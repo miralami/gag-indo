@@ -170,16 +170,17 @@ end
 -- -----------------------------------------------------------------------------
 
 -- Spawns soil particle burst / tweens model scale with popScale, plays sound, slight camera nudge.
-function ActionFeel.onPlant(tilePart: BasePart?)
+-- `quiet`: one of the plants that follow the first in the same swing.
+function ActionFeel.onPlant(tilePart: BasePart?, quiet: boolean?)
 	local audio = getAudio()
-	if audio then
+	if audio and not quiet then
 		audio.play("ui_click")
 	end
 
 	-- Slight camera nudge
 	pcall(function()
 		local camera = workspace.CurrentCamera
-		if camera then
+		if camera and not quiet then
 			task.spawn(function()
 				local original = camera.CFrame
 				camera.CFrame = original * CFrame.Angles(math.rad(-0.4), 0, 0)
@@ -453,6 +454,8 @@ function ActionFeel.start(_langCode: string?)
 		remotes.Notify.OnClientEvent:Connect(function(key: string, params: { any }?)
 			if key == "n_rarity_reveal" and params and type(params[3]) == "string" then
 				ActionFeel.onHarvest(lastActionTile, params[3])
+			elseif key == "n_tier_up" and params and type(params[4]) == "string" then
+				ActionFeel.onHarvest(lastActionTile, params[4])
 			elseif key == "n_planted" then
 				ActionFeel.onPlant(lastActionTile)
 			end

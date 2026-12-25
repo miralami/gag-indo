@@ -82,6 +82,9 @@ This is the only record of project state: replace lines, do not append history. 
   `UI/Lapak`). Two of three daily buyers want one crop a day at +40%; a fruit shop takes only Bagus and up; seeds the Toko has not got; fish; farm, tool and clothes
   shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
   `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pasar-hidup/`. Save schema v8 (what was sold to whom today).
+- **Planting and harvesting by hand (2026-12-25, Ragun, branch `ragun/pertanian`):** planting is one press with an animation, no game. Harvesting is "Cabut!": hold the ripe
+  plant, it shakes, stands still for 0.4 s, let go then. A hit gives the full chance of one tier up (`handLift`), with a notice ("Langka jadi Sultan!"); a miss harvests like Auto.
+  `Config/Tani`, `Minigames/Cabut`, `Feel/TaniFeel`. `Tani.minigameLama = true` brings Mencangkul and Babat back. `LUNE-ONLY`.
 - **Food (D38):** ten dishes at the warkop, soto stall, angkringan, Bu Tini, warteg and carts; held in the hand for everybody to see. `SEEN-IN-STUDIO`. `Config/Makanan`.
 - **Fishing in the lobby's pond:** cast, wait, press when it bites; eight fish, two of them rare, and three jokes. Pays less than the smallest farm. `SEEN-IN-STUDIO`.
   `Config/Mancing`.
@@ -156,6 +159,8 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
   from 18:00. All in config.
+- **Planting by hand (Ragun, 2026-12-25):** every plant now has the fixed quality 1.15, but `FarmService.doPlant` caps a plant at 1. So the hoes' quality bonus does nothing for
+  hands any more, only for machines at 0.9. Lower the fixed number (0.9 like Auto) so a better hoe counts again, or give the hoe another use?
 - **Clothes (2026-12-25), prices:** Rp 250 (caping) to 500,000 (crown); suit 75,000. Remarks per thing in `Strings`, `cosmetic_note_*`.
 - **Vehicles (2026-12-25):** motorbike Rp 5,000 for 60 goods, pickup Rp 75,000 for 250; parts Rp 2,500 to 300,000; the dock pays +3 to +15%. Say so if a price or a joke on the pickup
   ("RESTU IBU", "JANGAN DIKLAKSON, LAGI MIKIR CICILAN") should change.

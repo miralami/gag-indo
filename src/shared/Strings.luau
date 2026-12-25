@@ -178,7 +178,7 @@ local S: { [string]: { id: string, en: string } } = {
 
 	-- tutorial (Config/Onboarding)
 	tutorial_plant = { id = "Tanam bibit padi di petakmu", en = "Plant a rice seed in your plot" },
-	tutorial_harvest = { id = "Tunggu tumbuh, lalu panen", en = "Wait for it to grow, then harvest" },
+	tutorial_harvest = { id = "Tunggu tumbuh, tahan buat cabut", en = "Wait for it to grow, then hold to pull" },
 	tutorial_sell = { id = "Bawa hasil panen ke Pasar", en = "Bring your harvest to the Market" },
 	tutorial_buy = {
 		id = "Buka HP → Toko Bibit, beli bibit baru",
@@ -189,6 +189,7 @@ local S: { [string]: { id: string, en: string } } = {
 	-- prompts
 	prompt_tile = { id = "Slot tanam", en = "Planting spot" },
 	prompt_plant = { id = "Tanam %s", en = "Plant %s" },
+	prompt_cabut = { id = "Tahan, lepas saat diam", en = "Hold, let go when still" },
 	prompt_harvest = { id = "Panen", en = "Harvest" },
 	prompt_growing = { id = "Sedang tumbuh…", en = "Growing…" },
 	prompt_buy_tile = { id = "Beli slot (Rp %s)", en = "Buy spot (Rp %s)" },
@@ -300,6 +301,7 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Lahan %s bersinar: ada %s Sultan!",
 		en = "%s's land is glowing: a Sultan %s!",
 	},
+	n_tier_up = { id = "%s: %s jadi %s!", en = "%s: from %s to %s!" },
 	n_rarity_reveal = { id = "%s %s! Langka banget, Juragan!", en = "%s %s! What a find, boss!" },
 	n_almanak_new = { id = "Almanak: %s %s baru!", en = "Almanak: new %s %s!" },
 	n_almanak_page = { id = "Halaman Almanak %s selesai! Hadiah: %s.", en = "Almanak page %s complete! Reward: %s." },

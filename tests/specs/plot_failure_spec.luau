@@ -56,6 +56,7 @@ return function(t, Env, Fakes)
 			part = function(props)
 				local part = newNode(props.Name, "BasePart")
 				part.CFrame = props.CFrame
+				part.Size = props.Size
 				part.Color = props.Color
 				part.Transparency = props.Transparency or 0
 				return part

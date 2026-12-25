@@ -1,6 +1,6 @@
 """Render the built vehicles to preview/<name>_<view>.jpg, wheels in place.
 
-    blender --background --factory-startup --python assets/kendaraan/render_preview.py -- [angkot] [motor]
+    blender --background --factory-startup --python assets/kendaraan/render_preview.py -- [angkot] [motor] [pikap]
 """
 
 import math
@@ -17,8 +17,8 @@ for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["angk
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, name + ".glb"))
     sc = bpy.context.scene
-    if name == "angkot":
-        w = next(o for o in bpy.data.objects if o.name.startswith("angkot_roda"))
+    if name != "motor":
+        w = next(o for o in bpy.data.objects if o.name.startswith(name + "_roda"))
         for x, y in ((3.05, -5.2), (3.05, 4.75), (-3.05, -5.2), (-3.05, 4.75)):
             c = w.copy()
             sc.collection.objects.link(c)
@@ -45,7 +45,7 @@ for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["angk
     sc.view_settings.view_transform = "Standard"
     sc.render.resolution_x, sc.render.resolution_y = 1000, 700
     sc.render.image_settings.file_format = "JPEG"
-    size, mid = (18, 4.4) if name == "angkot" else (8.2, 2.5)
+    size, mid = (18, 4.4) if name != "motor" else (8.2, 2.5)
     for view, d in VIEWS.items():
         d = Vector(d).normalized()
         cam.location = Vector((0, 0, mid)) + d * size * 1.95

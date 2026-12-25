@@ -1,6 +1,6 @@
 """Paint the vehicle atlases from the baked passes (position, normal, paint number, occlusion).
 
-    python assets/kendaraan/paint.py angkot passes.npz out.png
+    python assets/kendaraan/paint.py angkot passes.npz out.png [colour]
 
 build_kendaraan.py runs this with the system Python, which has Pillow. All places below are in studs:
 x = the vehicle's left, y = back, z = up.
@@ -203,12 +203,79 @@ def angkot(p, n, i, ao, names):
     return img
 
 
+# body colour: paint, seam, shine. The first one is what each vehicle is delivered in
+PAINTS = {
+    "biru": ("1b7ad6", "0d3f78", "96cdfa"), "hijau": ("2f8f4a", "14512a", "a5e3b0"), "kuning": ("f0b21e", "8f6208", "ffe9a0"),
+    "putih": ("ece9df", "8f8d86", "ffffff"), "ungu": ("8a45b8", "4a1f68", "d9b0f2"), "merah": ("d3141c", "7d0a10", "ff9a90"),
+}
+COLOUR = "merah"
+
+
+def pikap(p, n, i, ao, names):
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    nx, ny, nz = n[..., 0], n[..., 1], n[..., 2]
+    has = {name: i == k for k, name in enumerate(names)}
+    paint, seam, shine = PAINTS[COLOUR]
+    ink, gold = ("26262c", "c3231f") if COLOUR in ("putih", "kuning") else ("ffffff", "ffd23a")
+    img = base(i, names, {
+        "cat": paint, "karet": "1a1b1f", "gelap": "24252a", "krom": "c3cad0", "gril": "1d1e22", "lampu": "f4efda", "sein": "f39a1c",
+        "lampu_rem": "c3231f", "dalam": "6f716c", "jok": "3a3b42", "ban": "232327", "velg": "d6dade", "pelat": "1c1d21", "bumper": "2b2c31", "bak": "5d6166",
+    })
+    cat = has["cat"]
+    img = np.where(cat[..., None], img * (0.9 + 0.2 * smooth(1.2, 8.5, z))[..., None], img)
+    for sgn in (1, -1):
+        s = Sheet(-9, 9, 0, 10)
+
+        def q(*pts):
+            return [(a * sgn, b) for a, b in pts]
+
+        s.line(q((-8.4, 4.62), (-1.95, 4.62)), 0.05, seam)
+        s.line(q((-8.4, 4.55), (-1.95, 4.55)), 0.04, shine)
+        s.line(q((-8.4, 2.3), (-1.95, 2.3)), 0.045, seam)
+        s.line(q((-2.65, 1.5), (-2.65, 8.15), (-6.05, 8.15), (-7.35, 5.0), (-7.35, 3.6), (-7.0, 2.9)), 0.055, seam)
+        s.poly(q((-1.55, 3.45), (8.3, 3.45), (8.3, 3.62), (-1.55, 3.62)), gold)  # a line along the bed
+        s.text(3.4 * sgn, 4.22, "HASIL KEBUN SENDIRI", 0.5, ink, "impact.ttf")
+        s.over(img, y * sgn, z, cat & (nx * sgn > 0.6))
+    front = Sheet(-4.2, 4.2, 0, 10)
+    for v in (4.62, 3.8, 2.3):
+        front.line([(-3.4, v), (3.4, v)], 0.05, seam)
+    front.text(0, 4.2, "RESTU IBU", 0.46, ink, "BRUSHSCI.TTF")
+    front.over(img, x, z, cat & (ny < -0.6) & (y < -7))
+    back = Sheet(-4.2, 4.2, 0, 10)
+    back.text(0, 4.36, "JANGAN DIKLAKSON", 0.5, ink, "impact.ttf", width=5.4)
+    back.text(0, 3.68, "LAGI MIKIR CICILAN", 0.42, gold, "impact.ttf", width=4.7)
+    back.over(img, -x, z, cat & (ny > 0.6) & (y > 8))
+    for v in (1.7, 2.25):
+        im = Sheet(-1.2, 1.2, 0, 4)
+        im.line([(-0.88, v - 0.25), (0.88, v - 0.25), (0.88, v + 0.25), (-0.88, v + 0.25)], 0.035, "f1efe8", True)
+        im.text(0, v + 0.05, "N 1 JD", 0.27, "f1efe8", "impact.ttf", width=1.3)
+        im.text(0, v - 0.17, "CICILAN 3/48", 0.08, "f1efe8", "ariblk.ttf")
+        im.over(img, x if v < 2 else -x, z, has["pelat"] & ((ny < -0.6) if v < 2 else (ny > 0.6)))
+    m = has["lampu"]
+    img[m] *= (0.88 + 0.16 * (np.abs((x * 6) % 1 - 0.5) * 2))[m][:, None]
+    m = has["lampu_rem"]
+    img[m & (np.abs(x) > 3.25)] = rgb("f39a1c")
+    m = has["bak"] & (nz > 0.6)  # a ribbed, scratched floor
+    img[m] *= (0.82 + 0.3 * (np.abs((x * 1.2) % 1 - 0.5) < 0.32) + 0.25 * (noise(p, 2.4, 4) - 0.5))[m][:, None]
+    r = np.hypot(y, z)
+    m = has["velg"]
+    holes = (np.abs(r - 0.72) < 0.09) & (np.abs((np.arctan2(z, y) / np.pi * 4) % 1 - 0.5) < 0.27)
+    img[m & holes] = rgb("2a2b30")
+    img[has["ban"] & (np.abs(r - 1.13) < 0.035)] = rgb("4a4a50")
+    img = light(img, p, ao, 0.6)
+    body = cat | has["bumper"] | has["gelap"]
+    dust = (1 - smooth(1.1, 3.2, z)) * (0.35 + 0.65 * noise(p, 1.3, 2)) * 0.45
+    img = np.where((body & (z > 0.8))[..., None], mix(img, rgb("8f7758"), dust), img)
+    rust = smooth(0.7, 0.76, noise(p, 3.2, 8)) * (1 - smooth(1.6, 3.3, z)) * 0.6
+    return np.where(cat[..., None], mix(img, rgb("7a4326"), rust), img)
+
+
 def motor(p, n, i, ao, names):
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     nx, ny = n[..., 0], n[..., 1]
     has = {name: i == k for k, name in enumerate(names)}
     img = base(i, names, {
-        "hitam": "26262c", "merah": "d3141c", "panel": "26262c", "plastik": "303036", "abu": "2b2b30", "jok": "232226",
+        "hitam": "26262c", "merah": PAINTS[COLOUR][0], "panel": "26262c", "plastik": "303036", "abu": "2b2b30", "jok": "232226",
         "mesin": "6d7076", "besi": "8b9097", "krom": "c6ccd2", "knalpot": "3a3b40", "peredam": "b9bec4", "lampu": "eef3f2",
         "lampu_rem": "c9201d", "sein": "f39a1c", "karet": "1d1d20", "ban": "232327", "velg": "36373d", "cakram": "b4bac0",
         "kaca": "a9c8d8", "pelat": "f1efe8",
@@ -236,13 +303,14 @@ def MOTOR_STICKERS(img, x, y, z, nx, ny, has):
             return [(a * sgn, b) for a, b in pts]
 
         # the side panel climbs from (-0.95, 1.55) to (3.4, 3.25): red along the bottom, white flash above it
-        s.poly(q((-1.1, 1.3), (-1.1, 1.78), (0.2, 2.2), (1.5, 2.62), (2.55, 2.98), (1.7, 2.45), (0.9, 1.95), (0.2, 1.3)), "d3141c")
+        s.poly(q((-1.1, 1.3), (-1.1, 1.78), (0.2, 2.2), (1.5, 2.62), (2.55, 2.98), (1.7, 2.45), (0.9, 1.95), (0.2, 1.3)), PAINTS[COLOUR][0])
         s.poly(q((-1.1, 1.8), (0.2, 2.24), (1.5, 2.68), (2.75, 3.08), (3.3, 3.3), (1.4, 2.82), (0.1, 2.38), (-1.1, 1.94)), "f2f2ef")
-        s.text(0.75 * sgn, 2.13, "SUPRI-X", 0.21, "f2f2ef", "impact.ttf", angle=20 * sgn, slant=0.2)
+        s.text(0.75 * sgn, 2.13, "SUPRI-X", 0.21, "26262c" if COLOUR in ("putih", "kuning") else "f2f2ef", "impact.ttf", angle=20 * sgn, slant=0.2)
         s.over(img, y * sgn, z, has["panel"] & (nx * sgn > 0.05))
         t = Sheet(-4, 4, 0, 5)
-        t.poly(q((-1.75, 2.62), (-1.62, 2.62), (-1.02, 1.62), (-1.12, 1.45)), "f2f2ef")
-        t.text(-1.32 * sgn, 1.5, "125", 0.2, "f2f2ef", "impact.ttf", slant=0.2)
+        ink = "26262c" if COLOUR in ("putih", "kuning") else "f2f2ef"
+        t.poly(q((-1.75, 2.62), (-1.62, 2.62), (-1.02, 1.62), (-1.12, 1.45)), ink)
+        t.text(-1.32 * sgn, 1.5, "125", 0.2, ink, "impact.ttf", slant=0.2)
         t.over(img, y * sgn, z, has["merah"] & (nx * sgn > 0.3))
     plate = Sheet(-1.2, 1.2, 0, 5)
     for v, h in ((3.5, 0.15), (2.2, 0.22)):
@@ -252,9 +320,11 @@ def MOTOR_STICKERS(img, x, y, z, nx, ny, has):
 
 
 def main():
+    global COLOUR
     name, source, target = sys.argv[1:4]
+    COLOUR = sys.argv[4] if len(sys.argv) > 4 else COLOUR
     d = np.load(source)
-    img = {"angkot": angkot, "motor": motor}[name](d["p"], d["n"], d["i"], d["ao"], [str(s) for s in d["names"]])
+    img = {"angkot": angkot, "motor": motor, "pikap": pikap}[name](d["p"], d["n"], d["i"], d["ao"], [str(s) for s in d["names"]])
     img = np.clip(img[::-1], 0, 1)
     Image.fromarray((img * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(target)
 

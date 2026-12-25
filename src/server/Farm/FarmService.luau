@@ -435,7 +435,6 @@ local function refreshTile(player: Player, data, plot, index: number)
 			if forSale
 				then nil
 				elseif worn then (if wet then "keras_basah" else "keras")
-				elseif wet then "basah"
 				elseif parched then "kering"
 				else nil
 		)

@@ -81,14 +81,13 @@ end
 -- How a slot's ground looks, in plain parts over the ridges of the mesh, so nothing has to be uploaded for it:
 --   "keras"        wild or tired: a hard flat plate, cracked, with weeds, that hides the ridge until the hoe breaks it
 --   "keras_basah"  the same after watering
---   "kering"       hoed, but thirsty: the mound itself, pale, with cracks
---   "basah"        the mound dark with water
+--   "kering"       hoed, but thirsty: the same flat plate, paler, more cracks and no weeds
+-- Watered ground has no look of its own: the plate goes and the dark ridges are back.
 TileSoil.LOOK = "Tanah"
 TileSoil.colors = {
 	keras = Color3.fromRGB(171, 146, 112),
 	keras_basah = Color3.fromRGB(112, 86, 62),
-	kering = Color3.fromRGB(201, 174, 132),
-	basah = Color3.fromRGB(58, 37, 25),
+	kering = Color3.fromRGB(226, 200, 156),
 	retak = Color3.fromRGB(88, 66, 48),
 	gulma = Color3.fromRGB(124, 146, 62),
 }
@@ -107,56 +106,40 @@ end
 -- `top`: the middle of the slot, on the top of its tile.
 local function ground(top: CFrame, index: number, look: string): Part
 	local turn = index * 37 % 17 - 8 -- every slot a little different, always the same
-	local hard = look == "keras" or look == "keras_basah"
-	local cover: Part
-	if hard then
-		-- the slot's whole share of the bed, up to the grass: neighbours close to one flat floor
-		local bed, place = PetakLayout.bedOf(index)
-		local box: any = PetakLayout.beds[bed]
-		local at = box.slots[place]
-		local x, z = at[1] - box.x, at[2] - box.z
-		local left, right = math.max(-box.w / 2, x - 1.625), math.min(box.w / 2, x + 1.625)
-		local back, front = math.max(-box.d / 2, z - 2.585), math.min(box.d / 2, z + 2.585)
-		cover = piece(
-			TileSoil.LOOK,
-			Vector3.new(right - left, PLATE - FOOT, front - back),
-			top * CFrame.new((left + right) / 2 - x, (PLATE + FOOT) / 2, (back + front) / 2 - z),
-			TileSoil.colors[look],
-			Enum.Material.Ground
-		)
-	else
-		cover = piece(
-			TileSoil.LOOK,
-			Vector3.new(2.7, 1.4, 5.2),
-			top * CFrame.new(0, -0.31, 0),
-			TileSoil.colors[look],
-			Enum.Material.Ground
-		)
-		local round = Instance.new("SpecialMesh")
-		round.MeshType = Enum.MeshType.Sphere
-		round.Parent = cover
-	end
+	-- the slot's whole share of the bed, up to the grass: neighbours close to one flat floor
+	local bed, place = PetakLayout.bedOf(index)
+	local box: any = PetakLayout.beds[bed]
+	local at = box.slots[place]
+	local x, z = at[1] - box.x, at[2] - box.z
+	local left, right = math.max(-box.w / 2, x - 1.625), math.min(box.w / 2, x + 1.625)
+	local back, front = math.max(-box.d / 2, z - 2.585), math.min(box.d / 2, z + 2.585)
+	local cover = piece(
+		TileSoil.LOOK,
+		Vector3.new(right - left, PLATE - FOOT, front - back),
+		top * CFrame.new((left + right) / 2 - x, (PLATE + FOOT) / 2, (back + front) / 2 - z),
+		TileSoil.colors[look],
+		Enum.Material.Ground
+	)
 	cover:SetAttribute("Look", look)
-	if look ~= "basah" then
-		local spread = if hard then 1 else 0.5 -- on the round mound they stay near its top
-		for number, crack in { { 0.3, 0.85, 38 }, { -0.3, -0.75, -31 }, { 0.1, 0, 80 } } do
-			piece(
-				"Retak",
-				Vector3.new(0.09, 0.06, if hard then 1.6 else 0.9),
-				top
-					* CFrame.new(
-						crack[1] * spread,
-						PLATE - (if hard then 0.01 else 0.02) + 0.004 * number,
-						crack[2] * spread
-					)
-					* CFrame.Angles(0, math.rad(crack[3] + turn), 0),
-				TileSoil.colors.retak,
-				Enum.Material.Ground
-			).Parent =
-				cover
+	local cracks = { { 0.3, 0.85, 38 }, { -0.3, -0.75, -31 }, { 0.1, 0, 80 } }
+	if look == "kering" then
+		for _, more in { { -0.95, 1.5, -52 }, { 1, -1.7, 55 }, { -1, -1.9, 20 }, { 0.95, 2, -15 } } do
+			table.insert(cracks, more)
 		end
 	end
-	if hard then
+	for number, crack in cracks do
+		piece(
+			"Retak",
+			Vector3.new(0.09, 0.06, 1.6),
+			top
+				* CFrame.new(crack[1], PLATE - 0.01 + 0.004 * number, crack[2])
+				* CFrame.Angles(0, math.rad(crack[3] + turn), 0),
+			TileSoil.colors.retak,
+			Enum.Material.Ground
+		).Parent =
+			cover
+	end
+	if look ~= "kering" then
 		for number, blade in { { 0.9, -1.5, 14 }, { 1.05, -1.65, -16 }, { -0.9, 1.6, 10 } } do
 			piece(
 				"Gulma",

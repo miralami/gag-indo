@@ -104,30 +104,19 @@ local function piece(name: string, size: Vector3, at: CFrame, color: Color3, mat
 	return part
 end
 
-function TileSoil.look(tile: any, look: string?)
-	local current = tile:FindFirstChild(TileSoil.LOOK)
-	if current and current:GetAttribute("Look") == look then
-		return
-	end
-	if current then
-		current:Destroy()
-	end
-	if not look then
-		return
-	end
-	local top = tile.CFrame * CFrame.new(0, tile.Size.Y / 2, 0)
-	local index = tile:GetAttribute("TileIndex") or 1
+-- `top`: the middle of the slot, on the top of its tile.
+local function ground(top: CFrame, index: number, look: string): Part
 	local turn = index * 37 % 17 - 8 -- every slot a little different, always the same
 	local hard = look == "keras" or look == "keras_basah"
 	local cover: Part
 	if hard then
 		-- the slot's whole share of the bed, up to the grass: neighbours close to one flat floor
 		local bed, place = PetakLayout.bedOf(index)
-		local ground: any = PetakLayout.beds[bed]
-		local at = ground.slots[place]
-		local x, z = at[1] - ground.x, at[2] - ground.z
-		local left, right = math.max(-ground.w / 2, x - 1.625), math.min(ground.w / 2, x + 1.625)
-		local back, front = math.max(-ground.d / 2, z - 2.585), math.min(ground.d / 2, z + 2.585)
+		local box: any = PetakLayout.beds[bed]
+		local at = box.slots[place]
+		local x, z = at[1] - box.x, at[2] - box.z
+		local left, right = math.max(-box.w / 2, x - 1.625), math.min(box.w / 2, x + 1.625)
+		local back, front = math.max(-box.d / 2, z - 2.585), math.min(box.d / 2, z + 2.585)
 		cover = piece(
 			TileSoil.LOOK,
 			Vector3.new(right - left, PLATE - FOOT, front - back),
@@ -179,7 +168,40 @@ function TileSoil.look(tile: any, look: string?)
 				cover
 		end
 	end
-	cover.Parent = tile
+	return cover
+end
+
+function TileSoil.look(tile: any, look: string?)
+	local current = tile:FindFirstChild(TileSoil.LOOK)
+	if current and current:GetAttribute("Look") == look then
+		return
+	end
+	if current then
+		current:Destroy()
+	end
+	if look then
+		local top = tile.CFrame * CFrame.new(0, tile.Size.Y / 2, 0)
+		ground(top, tile:GetAttribute("TileIndex") or 1, look).Parent = tile
+	end
+end
+
+-- The slots of an opened bed that are not bought yet have no tile of their own: the slab wears their hard ground.
+-- `bought`: how many slots of this bed are the player's; the others are after them. nil: the bed is not open.
+function TileSoil.fallow(slab: any, bed: number, bought: number?)
+	local box: any = PetakLayout.beds[bed]
+	for place, at in box.slots do
+		local name = "Keras_" .. place
+		local current = slab:FindFirstChild(name)
+		local shown = bought ~= nil and place > bought
+		if current and not shown then
+			current:Destroy()
+		elseif shown and not current then
+			local top = slab.CFrame * CFrame.new(at[1] - box.x, slab.Size.Y / 2 + 0.05, at[2] - box.z)
+			local cover = ground(top, (bed - 1) * PetakLayout.PER_BED + place, "keras")
+			cover.Name = name
+			cover.Parent = slab
+		end
+	end
 end
 
 -- A sprinkler on a pole between the two middle ridges: a few drops the whole year, a real spray in the dry (`busy`).

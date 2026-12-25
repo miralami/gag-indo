@@ -396,6 +396,9 @@ local function refreshTile(player: Player, data, plot, index: number)
 	if place == 1 and plot.frame then
 		dressBed(data, plot, bed, owned)
 	end
+	if plot.frame and owned and (place == 1 or index == data.tilesOwned) then
+		PlotService.fallow(plot, bed, data.tilesOwned - (index - place))
+	end
 	if not owned and not forSale then
 		if plot.frame then
 			PlotService.dropSlot(plot, index)

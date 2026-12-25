@@ -57,7 +57,16 @@ function PlotService.dressBed(plot: Plot, index: number, tilled: boolean)
 		slab.Transparency = if TileSoil.dress(slab, index, tilled) then 1 else 0
 		if not tilled then
 			TileSoil.sprinkler(slab, false, false)
+			TileSoil.fallow(slab, index, nil)
 		end
+	end
+end
+
+-- Hard ground on the slots of an opened bed that are still to be bought.
+function PlotService.fallow(plot: Plot, index: number, bought: number)
+	local slab = plot.beds[index]
+	if slab then
+		TileSoil.fallow(slab, index, bought)
 	end
 end
 

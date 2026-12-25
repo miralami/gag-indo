@@ -344,6 +344,23 @@ return function(t, Env, Fakes)
 			expect(plot.tiles[14]):toBe(nil)
 		end)
 
+		t:it("ground still to be bought in an opened bed is hard, and only that", function()
+			local fx = makeWorld()
+			local player = fx.join(100000)
+			fx.PlotService.claim(player)
+			local bought: { [number]: number } = {} -- per bed: the slots after this many are hard
+			fx.PlotService.fallow = function(_, bed, count)
+				bought[bed] = count
+			end
+			fx.FarmService.refresh(player)
+			expect(bought[1]):toBe(12)
+			expect(bought[2]):toBeNil() -- not opened: weeds
+			fx.handler(player, 1, 13)
+			expect(bought[2]):toBe(1)
+			fx.handler(player, 1, 14)
+			expect(bought[2]):toBe(2)
+		end)
+
 		t:it("buying beyond maxTiles is refused even with plenty of cash", function()
 			local fx = makeWorld()
 			local player, data = fx.join(1000000000)

@@ -56,11 +56,8 @@ local seats: { [string]: { { at: { number }, yaw: number, floor: boolean? } } } 
 		{ at = { 0, 1.28, 0 }, yaw = 0, floor = true },
 	},
 	pos_ojek = {
-		{ at = { -5.4, 2.17, -1.5 }, yaw = 0 },
-		{ at = { -2.7, 2.17, -1.5 }, yaw = 0 },
 		{ at = { 0, 2.17, -1.5 }, yaw = 0 },
-		{ at = { 2.7, 2.17, -1.5 }, yaw = 0 },
-		{ at = { 5.4, 2.17, -1.5 }, yaw = 0 },
+		{ at = { 3, 2.17, -1.5 }, yaw = 0 },
 	},
 	batang_duduk = {
 		{ at = { -1.7, 2.12, 0 }, yaw = 0 },

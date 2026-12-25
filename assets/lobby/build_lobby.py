@@ -947,34 +947,31 @@ def gapura():
 
 
 def pos_ojek():
+    """Small on purpose, with a zinc lean-to: the gate beside it is the only thatched way in."""
     m, item = Mesh(), "pos_ojek"
-    for x in (-7.4, 0, 7.4):
-        for y in (-2.6, 2.6):
-            pole(m, (x, y, 0), (x, y, 9.0), 0.36)
-            solid(item, x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0, 9)
-    for y in (-2.6, 2.6):
-        pole(m, (-8.4, y, 8.7), (8.4, y, 8.7), 0.28)
-    rumbia(m, 9.8, 4.8, 8.3, 4.2, 5.8, 81)
-    m.box(-7.0, 7.0, 0.7, 2.4, 1.85, 2.15, OLDW, (7, 1.7))
-    for x in (-6.2, 0, 6.2):
+    for x in (-4.7, 4.7):
+        for y, h in ((-2.6, 9.4), (2.6, 8.0)):
+            pole(m, (x, y, 0), (x, y, h), 0.34)
+            solid(item, x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0, h)
+    tin(m, -5.7, 5.7, 3.7, 7.9, -4.1, 9.9, 5, 12, (SENG2, SENG, SENG2))
+    m.box(-4.4, 4.4, 0.7, 2.4, 1.85, 2.15, OLDW, (7, 1.7))
+    for x in (-3.8, 0, 3.8):
         m.box(x - 0.2, x + 0.2, 0.9, 2.2, 0, 1.85, DARKW, 4, skip="du")
-    solid(item, -7, 7, 0.7, 2.4, 0, 2.15)
-    for x in (-5.4, -2.7, 0, 2.7, 5.4):
+    solid(item, -4.4, 4.4, 0.7, 2.4, 0, 2.15)
+    for x in (0, 3.0):  # the driver sits at -3
         seat(item, x, 1.5, 2.17, 0)
     for z in (3.4, 4.6):
-        pole(m, (-7.4, 2.6, z), (7.4, 2.6, z), 0.18, 5)
-    m.box(-7.2, -2.2, 2.45, 2.6, 4.9, 7.9, OLDW, 5.0)  # route board
-    m.box(-6.9, -2.5, 2.38, 2.45, 5.15, 7.65, B_COAL, skip="b")
-    sign(item, -4.7, 2.36, 6.4, 4.2, 2.3)
-    for i, t in enumerate((RED, BLUE, B_GOLD, B_GREEN)):  # helmets on pegs
-        x = 1.2 + 1.65 * i
+        pole(m, (-4.7, 2.6, z), (4.7, 2.6, z), 0.18, 5)
+    m.box(-4.6, 0.4, 2.45, 2.6, 4.9, 7.9, OLDW, 5.0)  # route board
+    m.box(-4.3, 0.1, 2.38, 2.45, 5.15, 7.65, B_COAL, skip="b")
+    sign(item, -2.1, 2.36, 6.4, 4.2, 2.3)
+    for i, t in enumerate((RED, B_GOLD)):  # helmets on pegs
+        x = 1.7 + 1.7 * i
         m.beam((x, 2.6, 6.6), (x, 1.9, 6.7), 0.14, DARKW)
         m.lathe((x, 1.8, 5.75), [(0, 0.62), (0.4, 0.68), (0.8, 0.5), (1.02, 0.14)], t, 9)
         m.box(x - 0.42, x + 0.42, 1.05, 1.3, 5.85, 6.2, B_COAL)
-    board(m, item, 0, -5.5, 8.9, 9.0, 2.0)
-    for x in (-3.4, 3.4):
-        m.beam((x, -5.2, 9.5), (x, -3.8, 10.0), 0.18, DARKW)
-    bulb(m, item, 0, 0, 9.6, 1.6)
+    board(m, item, 0, -3.3, 8.2, 8.0, 1.9)
+    bulb(m, item, 0, 0, 8.8, 1.2)
     return [(item, m)]
 
 

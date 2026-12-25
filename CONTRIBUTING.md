@@ -53,9 +53,8 @@ Kalau mau mengubah file yang sedang dikerjakan orang lain, kabari dulu supaya ti
 
 1. Pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu jalankan `rokit install` di root repo.
    Ini memasang rojo, lune, selene, stylua dan luau-lsp dengan versi yang dikunci di `rokit.toml`.
-2. Kalau butuh paket Wally di `Packages/`, jalankan `wally install` (tes dan CI tidak memerlukannya).
-3. Jalankan `lune run tests/run.luau` sekali untuk memastikan semua lolos.
-4. Pasang plugin Rojo di Studio, lalu `rojo serve` dan connect.
+2. Jalankan `lune run tests/run.luau` sekali untuk memastikan semua lolos.
+3. Pasang plugin Rojo di Studio, lalu `rojo serve` dan connect.
 
 ## Dapat akses dan place (untuk anggota baru)
 

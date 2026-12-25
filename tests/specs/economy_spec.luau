@@ -343,6 +343,29 @@ return function(t, Env, Fakes)
 			end)
 		end)
 
+		t:describe("sellMatching (a stall that wants only some of it, Config/Lapak)", function()
+			local function padi(stack)
+				return stack.crop == "padi"
+			end
+			t:it("sells the best first, up to the limit, and leaves hot goods and other crops", function()
+				Economy.addHarvest(player, "padi", 1)
+				Economy.addHarvest(player, "padi", 1)
+				Economy.addHarvest(player, "padi", 1, { tier = "super" })
+				Economy.addHarvest(player, "padi", 1, { traits = { "oplosan" } })
+				Economy.addHarvest(player, "singkong", 1)
+				expect(Economy.countMatching(player, padi)):toBe(3)
+				local before = data.cash
+				local sold, value = Economy.sellMatching(player, padi, 2, 1.4, "lapak_sayur")
+				expect(sold):toBe(2)
+				expect(value > 2 * 18 * 1.4):toBe(true)
+				expect(data.cash):toBe(before + value)
+				expect(data.produce["padi|super|"]):toBe(nil)
+				expect((Economy.sellMatching(player, padi, 99, 1.4, "lapak_sayur"))):toBe(1)
+				expect((Economy.sellMatching(player, padi, 99, 1.4, "lapak_sayur"))):toBe(0)
+				expect((Economy.sellMatching(player, padi, 0 / 0, 1.4, "lapak_sayur"))):toBe(0)
+			end)
+		end)
+
 		t:describe("sellFromStore (the pickup, Config/Mesin)", function()
 			t:it("sells common clean goods up to its load, less the driver's cut, and leaves the rest", function()
 				local store = data.gudang.stacks

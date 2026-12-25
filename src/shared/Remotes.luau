@@ -16,6 +16,10 @@ local NAMES = {
 	"Mesin_Buy", -- (lineId: string) -- buy the next machine of one line (Config/Mesin)
 	"Pesanan_Send", -- (orderId: number) -- send goods on an order (Config/Pesanan)
 	"Pesanan_Reject", -- (orderId: number) -- take an untouched order off the board
+	"Lapak_Act", -- (stallId: string, rowId: string) -- press a row of a stall's panel (Config/Lapak)
+	"Mancing_Cast", -- () -- cast again from the same spot (Config/Mancing)
+	"Mancing_Pull", -- () -- the float went under
+	"Mancing_Stop", -- () -- put the rod away
 	"Mesin_Toggle", -- (lineId: string) -- switch an automatic machine on or off
 	"Worker_Hire", -- (job: "panen"|"tanam"|"angkut"?) -- hire a buruh tani for one shift (Config/Worker)
 	"Market_Sell", -- (cropId: "all", channel: "pasar"|"gelap")
@@ -44,6 +48,8 @@ local NAMES = {
 	"Quest_ClaimDaily", -- () -- claim login streak reward
 	"Quest_ClaimTask", -- (taskId: string) -- claim finished daily task
 	"Leaderboard_Data", -- (boards: table) -- server -> client: top lists
+	"Lapak_Show", -- (view: table) -- open or refresh a stall's panel
+	"Mancing_State", -- (phase: "wait"|"bite"|"idle"|"off", detail: any?)
 	"Raid_Start", -- (payload: table)
 	"Raid_End", -- (outcome: string)
 	"Jail_State", -- (secondsLeft: number)

@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 2,511 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 2,658 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -55,6 +55,14 @@ This is the only record of project state: replace lines, do not append history. 
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
   After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
   `ServerStorage.Backup_Taburan_2026-12-25` and `Backup_Lobby_2026-12-25`; delete both once the owner is happy.
+- **The Pasar works (2026-12-25, beyond MVP), after Ragun's plan (#13):** 24 stalls with a seller, a prompt and one panel (`Config/Lapak`, `Economy/LapakService`, client
+  `UI/Lapak`). Two of three daily buyers want one crop a day at +40%; a fruit shop takes only Bagus and up; seeds the Toko has not got; fish; farm, tool and clothes
+  shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
+  `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pasar-hidup/`. Save schema v8 (what was sold to whom today).
+- **Food (D38):** ten dishes at the warkop, soto stall, angkringan, Bu Tini, warteg and carts; held in the hand for everybody to see. `SEEN-IN-STUDIO`. `Config/Makanan`.
+- **Fishing in the lobby's pond:** cast, wait, press when it bites; eight fish, two of them rare, and three jokes. Pays less than the smallest farm. `SEEN-IN-STUDIO`.
+  `Config/Mancing`.
+- **Players and villagers are 0.85 of their size (D36):** `Config/Ukuran`, 1 turns it off. `SEEN-IN-STUDIO`: walking, sitting, getting on a motorbike; `UNVERIFIED`: tools in the hand.
 - **The lobby (D32, tidied 2026-12-25 for #39, beyond MVP):** POJOK SANTAI fills the ground behind the market: two food stalls, a banyan with a deck, an open-air
   cinema with village news, a koi pond with huts, an ojek that takes you to your land, 117 things (was 226), 17 villagers. Who has done the tutorial appears there on joining. In the map as
   `JuraganMap.Lobby`. `SEEN-IN-STUDIO`, a real phone and several players `UNVERIFIED`.
@@ -83,10 +91,8 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (D32), next: issue #39.** The first part, taking away, is done (blind judge, calm / appeal: 3 / 7 at the start, 7 / 8 now). Next: the owner picks the scale (D36), then food to buy at the
-   warkop (Ragun's Warung Bu Tini and warteg are ready as models), then fishing in the pond.
-0. **Beds half dry:** in some plots the Terrain water fills only part of a bed (4-stud cells against turned plots; older than the tidying of 2026-12-25). The bare bottom is
-   painted as earth for now; the real fix is in the water boxes of `village_build` (`plan.plot.water`).
+0. **The lobby (#39):** tidying, food and fishing are built. Next: the owner plays it and judges the size 0.85; then the other games (greased pole, sack race).
+0. **The Pasar (#13), next:** its prices are guesses and need a playtest (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
@@ -96,7 +102,7 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
    The diesel pump house (`rumah_pompa` in `VillageSet`) is a template only: an idea for an upgrade, its place in the yard is kept free.
    **Shops on the sides of the Pasar (#13, Ragun), `LUNE-ONLY`:** six shops 17 studs deep (`assets/ruko_samping/`) replace the flat painted sides, three open and
    three behind a rolling door, and one tiled roof with 13 lamps, on day and night, covers the whole market; under it a cement floor and tarp stalls (`assets/pasar_dalam/`). The front is four closed shops now, the gate the only way in (`assets/pasar_muka/`). Scenery, no prompts yet. Behind it a cement yard (`assets/halaman_pasar/`): loading dock with a vegetable truck, motorbike parking, rubbish bin. From 170 studs one light mesh stands in for it all (`assets/pasar_jauh/`, `client/World/MarketLod`). Import `ruko_samping.glb`, `pasar_dalam.glb`, `pasar_muka.glb`, `halaman_pasar.glb` and `pasar_jauh.glb`, then `rapikan()` and `pasar()`; without it the old sides stay.
-   Next: prompts for the three open shops, the daily order at the produce stalls. `docs/v2/evidence/2026-12-24-ruko-samping/`.
+  `docs/v2/evidence/2026-12-24-ruko-samping/`.
 2. **Rank-up:** on the option D map a bot at human pace reached Petani at 9:33 with Rp 750 (target 9:00), losing about 20 s per market trip to a path
    fault of its own. The curve is Willy's progression issue. Fresh runs: string attribute `FreshSaveStore` on `ServerStorage` before Play, cleared after.
 3. **Extra (D27): rideable motorbike and becak**, from Ragun, **on** (`Config/Motor`). `SEEN-IN-STUDIO` 2026-12-24: getting on, driving both,
@@ -121,7 +127,8 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 
 ## Waiting on the designer
 
-- **Player size (D36):** 1.0, 0.85 or 0.78? Side by side in `docs/v2/evidence/2026-12-25-rapikan/skala.jpg`. Villagers would shrink with the player.
+- **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
+- **Pasar and food defaults:** +40% for the daily order, bonuses of 2 to 40%, fish from Rp 8 to 650, night market from 18:00. All in config.
 - **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed
   places. The land behind the yard costs Rp 200,000 and 1,500,000 now (was 40,000 and 150,000). The guard is called Hansip Bejo; the truck says "DOA IBU".
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a

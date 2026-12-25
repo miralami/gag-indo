@@ -44,7 +44,7 @@ local LOOKS = {
 	},
 }
 -- Terrain's own slots, and ours. A slot knows what it was painted over, so that clear() can put it back.
-local GRASS, SAND, MUD, GROUND = 2, 6, 12, 14
+local GRASS, SAND, MUD, GROUND, PAVEMENT = 2, 6, 12, 14, 22
 local SLOTS = {
 	[23] = { "mown", GRASS },
 	[24] = { "yard", GRASS },
@@ -128,6 +128,9 @@ local function gaps(lines, x, z)
 	end
 	return asphalt, path
 end
+
+-- Middle of the look at a cell, 3.6 high. The market's cement floor lies low and counts too, or grass comes through it.
+local FROM = { building = 2.7, shop = 2.2, thing = 2.7 }
 
 -- What people use. Plants, animals, fences, lamps and what hangs in the air may stand in the grass.
 local WILD = {
@@ -218,7 +221,12 @@ end
 
 function P.paint(plan)
 	P.materials()
-	local lines, used = segments(plan), standing()
+	local lines, used, slabs = segments(plan), standing(), {}
+	for _, item in workspace.JuraganMap.Desa.RukoPasar:GetChildren() do
+		if item:IsA("BasePart") and string.find(item.Name, "Semen", 1, true) then
+			table.insert(slabs, item)
+		end
+	end
 	local was, want = {}, {} -- by column "i, k": the material on top, and the look it gets (nil: as it is)
 	local function key(i, k)
 		return i * 4096 + k
@@ -279,11 +287,27 @@ function P.paint(plan)
 					if want[id] then
 						continue
 					end
+					for _, slab in slabs do
+						if
+							math.abs(x - slab.Position.X) < slab.Size.X / 2 + 2
+							and math.abs(z - slab.Position.Z) < slab.Size.Z / 2 + 2
+						then
+							want[id] = "floor" -- under cement: a few blades still come up from a painted slot, none from pavement
+						end
+					end
+					if want[id] then
+						continue
+					end
 					for kind, q in used do
 						local r = STEP + P.REACH[kind] * 2
 						if
 							busy[kind]
-							and #workspace:GetPartBoundsInBox(CFrame.new(x, 2.7, z), Vector3.new(r, 3.6, r), q) > 0
+							and #workspace:GetPartBoundsInBox(
+									CFrame.new(x, FROM[kind], z),
+									Vector3.new(r, 3.6, r),
+									q
+								)
+								> 0
 						then
 							want[id] = "yard"
 						end
@@ -301,7 +325,7 @@ function P.paint(plan)
 	local seen, specks = {}, 0
 	for id, top in was do
 		if top == GRASS and not want[id] and not seen[id] then
-			local patch, h, round = { id }, 1, { yard = 0, mown = 0, path = 0 }
+			local patch, h, round = { id }, 1, { yard = 0, mown = 0, path = 0, floor = 0 }
 			seen[id] = true
 			while h <= #patch do
 				for _, d in { 4096, -4096, 1, -1 } do
@@ -342,7 +366,7 @@ function P.paint(plan)
 		want[id] = "mown"
 	end
 
-	local count = { yard = 0, path = 0, mown = 0 }
+	local count = { yard = 0, path = 0, mown = 0, floor = 0 }
 	for _, look in want do
 		count[look] += 1
 	end
@@ -355,7 +379,10 @@ function P.paint(plan)
 					local now = v.SolidMaterialIndex[i][j][k]
 					local base = origin(now)
 					if base == was[id] then
-						local new = if want[id] then slotFor(want[id], base) else base
+						local new = if want[id] == "floor"
+							then PAVEMENT
+							elseif want[id] then slotFor(want[id], base)
+							else base
 						if new ~= now then
 							v.SolidMaterialIndex[i][j][k], changed = new, true
 						end

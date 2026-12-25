@@ -21,6 +21,12 @@ function Fakes.player(env, options: { name: string?, position: any?, attributes:
 		FindFirstChild = function(self, name)
 			return self[name]
 		end,
+		GetScale = function()
+			return 1
+		end,
+		FindFirstChildOfClass = function(self, name)
+			return self[name]
+		end,
 	}
 	local player = {
 		Name = options.name or ("Player" .. nextUserId),

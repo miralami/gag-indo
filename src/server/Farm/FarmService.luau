@@ -11,6 +11,7 @@ local CropShapes = require(Shared.CropShapes)
 local Crops = require(Shared.Config.Crops)
 local Cheats = require(Shared.Config.Cheats)
 local GameConfig = require(Shared.Config.Game)
+local Makanan = require(Shared.Config.Makanan)
 local Lahan = require(Shared.Config.Lahan)
 local Mesin = require(Shared.Config.Mesin)
 local PetakLayout = require(Shared.PetakLayout)
@@ -536,7 +537,7 @@ local function doHarvest(
 	})
 	-- a plant from a save older than the secret tier is rolled now
 	local tier = if Tiers.exists(entry.fate) then entry.fate else RarityService.roll(plantedQuality)
-	tier = RarityService.lift(tier, harvestQuality)
+	tier = RarityService.lift(tier, harvestQuality, nil, Makanan.of(player, "hoki"))
 	tier = FirstSession.getHarvestTier(player, data, tier)
 	Analytics.track(player, "harvest", 1, { entry.crop, tier, destination or "sack" })
 

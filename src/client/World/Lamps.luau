@@ -20,6 +20,7 @@ local GLOW = {
 	window = Color3.fromRGB(214, 150, 72),
 	hall = Color3.fromRGB(255, 214, 150),
 	stall = Color3.fromRGB(255, 220, 160),
+	pasar = Color3.fromRGB(255, 220, 160),
 	glow = Color3.fromRGB(255, 200, 112),
 }
 local LIGHT = Color3.fromRGB(255, 196, 124)
@@ -94,6 +95,7 @@ local function collect()
 			local kind: LampPlan.Kind = if item:GetAttribute("Selalu")
 				then "hall"
 				elseif item:GetAttribute("Jenis") == "stall" then "stall"
+				elseif item:FindFirstAncestor("RukoPasar") then "pasar"
 				else "street"
 			add(kind, item.Position, item, item)
 		elseif item:IsA("BasePart") and (item.Name == "NyalaLampion" or item.Name == "NyalaKabel") then

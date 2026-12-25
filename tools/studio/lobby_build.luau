@@ -135,8 +135,8 @@ local TEXTS = {
 -- Villagers, in groups; only sellers stand alone.
 -- { rig, model they belong to, right, forward (studs in that model's frame), yaw, floor over its base, sits }
 local PEOPLE = {
-	{ "R7_pedagang", "lapak_rumbia", 0, 0.6, 0, 1.7 },
-	{ "R8_ibu_warung", "warkop", -2, 0.8, 0, 1.7 },
+	{ "R7_pedagang", "lapak_rumbia", 0, 0.6, 0, 2.4 },
+	{ "R8_ibu_warung", "warkop", -2, 0.8, 0, 2.4 },
 	{ "R7_pedagang", "angkringan", 0, -2.7, 0, 0 },
 	{ "R7_petani", "proyektor", 0, 3.6, 180, 0 },
 	{ "R8_bapak_ojek", "pos_ojek", -3, -1.5, 0, 2.17, true },

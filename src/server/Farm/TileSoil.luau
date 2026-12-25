@@ -33,6 +33,14 @@ local function put(parent: any, mesh: any, name: string, offset: CFrame)
 	part.CanTouch = false
 	part.CastShadow = false
 	part.CFrame = parent.CFrame * offset
+	-- the weeds are parts of their own under the mesh, and anchored: they do not follow it by themselves
+	for _, child in part:GetChildren() do
+		if child:IsA("BasePart") then
+			child.CFrame = part.CFrame * mesh.CFrame:ToObjectSpace(child.CFrame)
+			child.Anchored = true
+			child.CanCollide, child.CanQuery, child.CanTouch = false, false, false
+		end
+	end
 	part.Parent = parent
 	return part
 end

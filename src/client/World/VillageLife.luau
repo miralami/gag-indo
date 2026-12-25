@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PathLine = require(Shared.PathLine)
+local Ukuran = require(Shared.Config.Ukuran)
 
 local VillageLife = {}
 
@@ -149,9 +150,13 @@ local function build(route: Instance, templates: Instance, parent: Instance): Tr
 	end
 	local model = template:Clone()
 	model.Name = route.Name
+	local size = if kind == "drive" then 1 else Ukuran.PERSON
+	if size ~= 1 then
+		model:ScaleTo(model:GetScale() * size)
+	end
 	local height = if kind == "drive" then 0 else model:GetPivot().Position.Y - lowest(model)
 	if kind == "sit" then
-		height -= SIT_DROP
+		height -= SIT_DROP * size
 	end
 	local speed = tonumber(route:GetAttribute("Speed")) or 5
 	model.Parent = parent

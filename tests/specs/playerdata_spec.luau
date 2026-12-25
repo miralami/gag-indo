@@ -47,6 +47,17 @@ return function(t, Env)
 				expect(data.version):toBe(PlayerData.CURRENT_VERSION)
 			end)
 
+			t:it("gives a v7 save an empty book for the stalls and the pond and changes nothing else", function()
+				local old = { version = 7, cash = 321, items = { seed_padi = 4 }, mesin = { owned = { bajak = 2 }, off = {} } }
+				PlayerData.migrate(old)
+				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
+				expect(old.lapak):toEqual({ day = 0, sold = {} })
+				expect(old.mancing):toEqual({ caught = {} })
+				expect(old.cash):toBe(321)
+				expect(old.items.seed_padi):toBe(4)
+				expect(old.mesin.owned.bajak):toBe(2)
+			end)
+
 			t:it("gives a v3 save an empty drying floor and changes nothing else", function()
 				local old = { version = 3, cash = 321, produce = { ["padi|biasa|"] = { crop = "padi", count = 2 } } }
 				PlayerData.migrate(old)

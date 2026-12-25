@@ -36,8 +36,12 @@ return function(t, Env, Fakes)
 				village.registrations += 1
 				table.insert(village.handlers, handler)
 			end,
+			getPosition = function()
+				return env.Vector3.new(0, 0, 0)
+			end,
 		})
 
+		env:mock("server/Economy/LapakService", { show = function() end, place = function() end })
 		local WarungService = env:require("server/World/WarungService")
 		WarungService.start()
 

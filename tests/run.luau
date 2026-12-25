@@ -165,6 +165,7 @@ local specs = {
 	require("./specs/rocks_r9_bigger_spec"),
 	require("./specs/asset_blocklist_spec"),
 	require("./specs/smoke_play_spec"),
+	require("./specs/lapak_spec"),
 }
 
 -- `--timing` prints a full per-spec table; without it only the slowest rows print. The first

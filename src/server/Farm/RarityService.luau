@@ -54,9 +54,10 @@ function RarityService.roll(quality: number?, rng: (() -> number)?): string
 end
 
 -- The tier after a harvest of `quality`: only a hand that did better than Auto can lift it, one step at most.
-function RarityService.lift(tierId: string, quality: number?, rng: (() -> number)?): string
+-- `luck` multiplies the chance (Config/Makanan, "hoki").
+function RarityService.lift(tierId: string, quality: number?, rng: (() -> number)?, luck: number?): string
 	local over = (clampQuality(quality) - GameConfig.autoQuality) / (GameConfig.handLiftFull - GameConfig.autoQuality)
-	local chance = (GameConfig.handLift[tierId] or 0) * math.clamp(over, 0, 1)
+	local chance = (GameConfig.handLift[tierId] or 0) * math.clamp(over, 0, 1) * (luck or 1)
 	local position = table.find(Tiers.order, tierId)
 	if chance > 0 and position and (rng or math.random)() < chance then
 		return Tiers.order[position + 1] or tierId

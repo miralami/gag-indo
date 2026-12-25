@@ -49,6 +49,15 @@ function Phone.setLanguage(lang: string)
 end
 
 -- Opens the panel on one tab (the HUD seed button and the seed NPC open "toko").
+-- Opens the Toko on one of its pages ("bibit", "alat", "mesin", "dekor"): the shops of the Pasar (UI/Lapak).
+local tokoPageFn: ((string) -> ())? = nil
+function Phone.openToko(page: string)
+	Phone.openTab("toko")
+	if tokoPageFn then
+		tokoPageFn(page)
+	end
+end
+
 function Phone.openTab(tabId: string)
 	if openTabFn then
 		openTabFn(tabId)
@@ -746,6 +755,10 @@ local function buildDevice(ctx: any)
 
 	local refreshPage: (string, boolean?) -> ()
 	local tokoSub = "bibit"
+	tokoPageFn = function(page: string)
+		tokoSub = page
+		refreshPage("toko", true)
+	end
 
 	-- A paper sheet on the green field for list content (Alat, Dekor and the other tabs).
 	local function paperSheet(parent: Instance, order: number): Frame

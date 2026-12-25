@@ -65,6 +65,7 @@ local function applyVisual(player: Player)
 		return
 	end
 
+	local scale = character:GetScale() -- Config/Ukuran
 	if item.kind == "hat" then
 		local head = character:FindFirstChild("Head") :: BasePart?
 		if not head then
@@ -78,12 +79,14 @@ local function applyVisual(player: Player)
 		hat.BottomSurface = Enum.SurfaceType.Smooth
 		if itemId == "caping" then
 			hat.Shape = Enum.PartType.Cylinder
-			hat.Size = Vector3.new(0.22, 3.6, 3.6)
-			hat.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.12, 0) * CFrame.Angles(0, 0, math.rad(90))
+			hat.Size = Vector3.new(0.22, 3.6, 3.6) * scale
+			hat.CFrame = head.CFrame
+				* CFrame.new(0, head.Size.Y / 2 + 0.12 * scale, 0)
+				* CFrame.Angles(0, 0, math.rad(90))
 			hat.Material = Enum.Material.Wood
 		else
-			hat.Size = Vector3.new(1.7, 0.7, 1.7)
-			hat.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.3, 0)
+			hat.Size = Vector3.new(1.7, 0.7, 1.7) * scale
+			hat.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.3 * scale, 0)
 		end
 		weld(hat, head)
 	elseif item.kind == "shirt" then

@@ -82,7 +82,7 @@ return function(t, Env, Fakes)
 			local player = Fakes.player(w.env)
 			w.env.services.Players.PlayerAdded:Fire(player)
 
-			expect(data.version):toBe(7)
+			expect(data.version):toBe(8)
 			expect(finite(data.cash)):toBe(true)
 			expect(profile.reconciled):toBe(1) -- Reconcile ran before migrate
 			expect(profile.addedUsers[1]):toBe(player.UserId)

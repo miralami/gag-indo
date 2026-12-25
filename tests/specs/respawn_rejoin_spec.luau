@@ -150,6 +150,7 @@ return function(t, Env, Fakes)
 		local character = {
 			Parent = env.services.Players,
 			FindFirstChild = function(_, name) return children[name] end,
+			GetScale = function() return 1 end,
 		}
 		return character
 	end

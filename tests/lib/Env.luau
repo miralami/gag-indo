@@ -208,6 +208,21 @@ function Env.new()
 	-- Services. Unknown services fail loudly so a missing fake is obvious.
 	self.services.ReplicatedStorage = replicated
 	self.services.ServerScriptService = serverScripts
+	self.services.CollectionService = {
+		AddTag = function() end,
+		RemoveTag = function() end,
+		HasTag = function()
+			return false
+		end,
+		GetTagged = function()
+			return {}
+		end,
+	}
+	self.services.HttpService = {
+		JSONEncode = function()
+			return "{}"
+		end,
+	}
 	self.services.ServerStorage = newNode("ServerStorage", "Folder")
 	self.services.Players = {
 		PlayerAdded = newSignal(),

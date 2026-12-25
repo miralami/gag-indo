@@ -11,6 +11,7 @@
 --   v5  land bought behind the yard: landOwned = number of pieces (Config/Lahan).
 --   v6  a tile became one plant: tilesOwned counts slots (D31).
 --   v7  the farm as a tycoon (D33): mesin = machines, pesanan = the order board, a farm hand per job.
+--   v8  the stalls of the Pasar and the pond: lapak = what was sold to whom today, mancing = what was ever caught.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,7 +23,7 @@ local Law = require(Shared.Config.Law)
 local Produce = require(Shared.Produce)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 7
+local CURRENT_VERSION = 8
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -73,6 +74,10 @@ local TEMPLATE = {
 	mesin = { owned = {}, off = {} },
 	-- Order board (Config/Pesanan): open orders and when the next one comes.
 	pesanan = { list = {}, nextAt = 0, serial = 0 },
+	-- Stalls (Config/Lapak): the market day and how much each stall took or gave on it.
+	lapak = { day = 0, sold = {} },
+	-- Fishing (Config/Mancing): how often each thing was caught. The fish themselves are items.
+	mancing = { caught = {} },
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -300,6 +305,16 @@ local function migrate(data)
 		data.worker.tanamUntil = finiteNumber(data.worker.tanamUntil)
 		data.worker.angkutUntil = finiteNumber(data.worker.angkutUntil)
 		data.version = 7
+	end
+	if data.version < 8 then
+		-- v8 adds the stalls and the pond; nothing older is changed.
+		if type(data.lapak) ~= "table" then
+			data.lapak = { day = 0, sold = {} }
+		end
+		if type(data.mancing) ~= "table" then
+			data.mancing = { caught = {} }
+		end
+		data.version = 8
 	end
 end
 

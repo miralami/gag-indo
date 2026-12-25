@@ -26,6 +26,7 @@ local CabaiEvent = require(script.Parent.Parent.Events.CabaiEvent)
 local MarketService = require(script.Parent.MarketService)
 local MarketConfig = require(Shared.Config.Market)
 local Law = require(Shared.Config.Law)
+local Makanan = require(Shared.Config.Makanan)
 
 local EconomyService = {}
 
@@ -256,6 +257,71 @@ function EconomyService.sellFromStore(
 	return sold, value
 end
 
+-- What the sack holds for a stall that wants only some of it (Config/Lapak): clean goods for which `match` says yes.
+function EconomyService.countMatching(player: Player, match: (any) -> boolean): number
+	local data = PlayerData.get(player)
+	local count = 0
+	for _, stack in data and data.produce or {} do
+		if type(stack) == "table" and finiteCount(stack.count) and Crops.list[stack.crop] then
+			if not Produce.isHot(stack) and match(stack) then
+				count += math.floor(stack.count)
+			end
+		end
+	end
+	return count
+end
+
+-- Sells up to `limit` of them, the best first, for `pay` times their worth. The Pasar's price board does not notice.
+-- Returns how many were sold and for how much.
+function EconomyService.sellMatching(
+	player: Player,
+	match: (any) -> boolean,
+	limit: number,
+	pay: number,
+	sku: string
+): (number, number)
+	local data = PlayerData.get(player)
+	if not data or type(data.produce) ~= "table" or not finiteCount(limit) or not finiteCount(pay) then
+		return 0, 0
+	end
+	local sack, keys = data.produce, {}
+	for key, stack in sack do
+		if type(stack) == "table" and finiteCount(stack.count) and Crops.list[stack.crop] then
+			if not Produce.isHot(stack) and match(stack) then
+				table.insert(keys, key)
+			end
+		end
+	end
+	table.sort(keys, function(a, b)
+		local left, right = unitValue(sack[a]), unitValue(sack[b])
+		return if left ~= right then left > right else a < b
+	end)
+	local sold, value = 0, 0
+	for _, key in keys do
+		local stack = sack[key]
+		local amount = math.min(math.floor(stack.count), math.floor(limit) - sold)
+		if amount > 0 then
+			value += unitValue(stack) * amount * pay
+			stack.qualitySum -= stack.qualitySum / stack.count * amount
+			stack.count -= amount
+			if stack.count <= 0 then
+				sack[key] = nil
+			end
+			sold += amount
+		end
+	end
+	value = math.floor(math.min(value, EconomyService.MAX_CASH))
+	if sold > 0 then
+		EconomyService.addCash(player, value, true, { sku = sku })
+		State.touch(player, "produce")
+		OnboardingService.advance(player, "sell")
+		if saleHook then
+			saleHook(player, sold)
+		end
+	end
+	return sold, value
+end
+
 -- Sell the sack at the Pasar ("pasar") or the Tengkulak Gelap ("gelap").
 function EconomyService.sellAll(player: Player, channel: string)
 	if not RateLimit.allow(player, "Market_Sell", 2) then
@@ -327,7 +393,10 @@ function EconomyService.sellAll(player: Player, channel: string)
 	local namaBaikScale = (namaBaik - Law.namaBaikStart) / Law.namaBaikStart
 	local maxBonus = MarketConfig.namaBaikMaxBonus or 0.05
 	local namaBaikMultiplier = 1 + math.clamp(namaBaikScale * maxBonus, -maxBonus, maxBonus)
-	local total = math.min(marketValue * ordalMultiplier * namaBaikMultiplier, EconomyService.MAX_CASH)
+	local total = math.min(
+		marketValue * ordalMultiplier * namaBaikMultiplier * Makanan.of(player, "jual"),
+		EconomyService.MAX_CASH
+	)
 	-- Refuse before any produce is removed: a non-finite payout must never erase the sack.
 	if not isFiniteNumber(total) then
 		Notify.send(player, "n_nothing_to_sell")

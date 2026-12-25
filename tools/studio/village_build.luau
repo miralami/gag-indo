@@ -395,6 +395,8 @@ function Builder.new(plan)
 	local pond = plan.water.pond
 
 	-- Height, material and water level (nil = dry) of one column. `near` lists what can touch the chunk.
+	-- A cell is 4 studs and the ground slopes up to the next one, so the water reaches this far under the bunds of a bed.
+	local SOAK = 3.2
 	local function column(x, z, near)
 		local d = outsideDistance(x, z)
 		local h, mat, water = GROUND, M.Grass, nil
@@ -461,7 +463,7 @@ function Builder.new(plan)
 						end
 						-- the channel and the ditches between the ridges: real water, under the bunds of assets/kebun
 						for _, b in plan.plot and plan.plot.water or {} do
-							if q.X > b[1] and q.X < b[3] and q.Z > b[2] and q.Z < b[4] then
+							if q.X > b[1] - SOAK and q.X < b[3] + SOAK and q.Z > b[2] - SOAK and q.Z < b[4] + SOAK then
 								h, mat, water = GROUND + b[5] - 1.7, M.Mud, GROUND + b[5]
 							end
 						end

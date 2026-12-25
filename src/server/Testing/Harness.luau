@@ -35,6 +35,7 @@ local OnboardingService = require(script.Parent.Parent.Progression.OnboardingSer
 local Village = require(script.Parent.Parent.World.Village)
 local RaidService = require(script.Parent.Parent.Law.RaidService)
 local Gate = require(script.Parent.Gate)
+local DebtCollector = require(script.Parent.Parent.Economy.DebtCollector)
 local RaidTrigger = require(script.Parent.RaidTrigger)
 
 local Harness = {}
@@ -352,6 +353,15 @@ local handlers = {
 		return require(script.Parent.Parent.Farm.MesinService).step(player)
 	end,
 	-- The guard comes to this player's yard next, without his rest.
+	-- the debt collector comes, or goes when he is there
+	penagih = function(player)
+		if DebtCollector.isWaiting(player) then
+			DebtCollector.dismiss(player)
+		else
+			DebtCollector.summon(player)
+		end
+		return { action = "penagih", waiting = DebtCollector.isWaiting(player) }
+	end,
 	hansip = function(player)
 		require(script.Parent.Parent.Law.PatroliService).call(player)
 		return { called = true }

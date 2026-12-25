@@ -31,8 +31,6 @@ from icon_pixelate import BASE, INK, hex_rgb, to_lab  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "docs" / "v2" / "visual" / "art" / "icons"
-SRC = ICONS / "render_v1"
-OUT = ICONS / "vector_v1"
 WORK = 512  # trace size
 SIZE = 512
 OUTLINE = 9  # px at 512
@@ -115,22 +113,24 @@ def main() -> None:
     parser.add_argument("--tones", type=int, default=5, help="shades per palette colour")
     parser.add_argument("--smooth", type=int, default=3, help="median/majority filter size; 1 = off")
     parser.add_argument("--from-svg", action="store_true", help="keep hand-edited SVGs, re-render only")
+    parser.add_argument("--batch", default="v1", help="render_<batch> in, vector_<batch> out")
     args = parser.parse_args()
+    src_dir, out_dir = ICONS / f"render_{args.batch}", ICONS / f"vector_{args.batch}"
     palette = build_palette(args.tones)
-    (OUT / "svg").mkdir(parents=True, exist_ok=True)
-    (OUT / "png").mkdir(parents=True, exist_ok=True)
-    sources = sorted(p for p in SRC.glob("*.png") if not p.name.startswith("contact"))
+    (out_dir / "svg").mkdir(parents=True, exist_ok=True)
+    (out_dir / "png").mkdir(parents=True, exist_ok=True)
+    sources = sorted(p for p in src_dir.glob("*.png") if not p.name.startswith("contact"))
     if args.slots:
         sources = [p for p in sources if p.stem in args.slots]
     for src in sources:
-        svg_path = OUT / "svg" / f"{src.stem}.svg"
+        svg_path = out_dir / "svg" / f"{src.stem}.svg"
         if not (args.from_svg and svg_path.exists()):
             svg_path.write_text(trace(flatten(Image.open(src), palette, args.smooth), args.detail), encoding="utf-8")
-        render(svg_path.read_text(encoding="utf-8")).save(OUT / "png" / f"{src.stem}.png")
+        render(svg_path.read_text(encoding="utf-8")).save(out_dir / "png" / f"{src.stem}.png")
         print(f"{src.stem}: ok")
-    pngs = sorted((OUT / "png").glob("*.png"))
-    contact(pngs, OUT / "contact_vector.png")
-    print(f"{len(pngs)} icons -> {OUT.relative_to(ROOT).as_posix()}")
+    pngs = sorted((out_dir / "png").glob("*.png"))
+    contact(pngs, out_dir / "contact_vector.png")
+    print(f"{len(pngs)} icons -> {out_dir.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

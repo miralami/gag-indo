@@ -49,8 +49,9 @@ end
 
 -- Yields. `host` is anything exposing GetPivot()/PivotTo() (a Model or a Part).
 -- `isCancelled` is an optional callback; when it returns true the walk aborts without teleporting.
+-- `level` leaves out the hop of a stiff body: a rig with a walk animation has its own.
 -- Returns true on arrival or fallback, false when cancelled/unparented/unusable.
-function NpcWalk.walkTo(host, target, speed, isCancelled)
+function NpcWalk.walkTo(host, target, speed, isCancelled, level)
 	if type(host) ~= "table" and type(host) ~= "userdata" then
 		return false
 	end
@@ -87,7 +88,7 @@ function NpcWalk.walkTo(host, target, speed, isCancelled)
 			return false
 		end
 		local alpha = math.min(1, i / steps)
-		local bob = math.abs(math.sin(i * 0.9)) * 0.18
+		local bob = if level then 0 else math.abs(math.sin(i * 0.9)) * 0.18
 		host:PivotTo(goalCFrame(start.X + dx * alpha, gy + bob, start.Z + dz * alpha, face))
 		task.wait(STEP_SECONDS)
 

@@ -68,12 +68,22 @@ function Phone.openTab(tabId: string)
 	end
 end
 
+-- Opens the bag (UI/Tas, a window of its own) on one shelf.
+local closeFn: (() -> ())? = nil
+function Phone.openTas(which: string, box: string?)
+	if closeFn then
+		closeFn()
+	end
+	Tas.show(which, box)
+end
+
 local kebunPageFn: ((string) -> ())? = nil
 -- For the playtest driver, which cannot tap (docs/testing/HARNESS.md): "kebun:upgrade", "kebun:lahan:5", "tas:karung:<key>".
 local function openForTest(path: string)
 	local parts = string.split(path, ":")
 	if parts[1] == "tas" then
-		Tas.open(parts[2], parts[3])
+		Phone.openTas(parts[2], parts[3])
+		return
 	end
 	Phone.openTab(parts[1])
 	if parts[1] == "kebun" and kebunPageFn and parts[2] then
@@ -82,15 +92,8 @@ local function openForTest(path: string)
 	end
 end
 
--- Opens the bag on one shelf: "karung", "gudang", "bibit", "barang", "muatan" (UI/Tas).
-function Phone.openTas(which: string)
-	Tas.open(which)
-	Phone.openTab("tas")
-end
-
 local TABS = {
 	{ id = "kebun", icon = "garden", label = "phone_tab_kebun" },
-	{ id = "tas", icon = "sack", label = "phone_tab_tas" },
 	{ id = "toko", icon = "shop", label = "kit_tab_toko" },
 	{ id = "tugas", icon = "quest", label = "phone_tab_tugas" },
 	{ id = "uang", icon = "debt", label = "kit_tab_uang" },
@@ -642,6 +645,10 @@ local function buildDevice(ctx: any)
 		refresh = function()
 			refreshPage(currentTab, true)
 		end,
+		upgrades = function()
+			kebunSub = "upgrade"
+			refreshPage("kebun", true)
+		end,
 	}
 
 	local function kebunSignature(): string
@@ -771,11 +778,7 @@ local function buildDevice(ctx: any)
 	end
 
 	local function tokoSignature(): string
-		local sig = tostring(cash())
-			.. "|"
-			.. tostring(player:GetAttribute("Rank"))
-			.. "|"
-			.. tostring(player:GetAttribute("EquippedCosmetic"))
+		local sig = tostring(cash()) .. "|" .. tostring(player:GetAttribute("Rank")) .. "|"
 		for _, cropId in Crops.order do
 			sig ..= "|" .. tostring(stockOf(cropId))
 		end
@@ -788,6 +791,9 @@ local function buildDevice(ctx: any)
 		end
 		for itemId in CosmeticsConfig.list do
 			sig ..= "|" .. tostring(player:GetAttribute("Cosmetic_" .. itemId))
+		end
+		for _, slot in CosmeticsConfig.slots do
+			sig ..= "|" .. tostring(player:GetAttribute("Pakai_" .. slot))
 		end
 		local restockAt = player:GetAttribute("ShopRestockAt")
 		if type(restockAt) == "number" then
@@ -1102,14 +1108,16 @@ local function buildDevice(ctx: any)
 		else
 			local sheet = paperSheet(page, nextOrder())
 			Kit.section(sheet, t("phone_tab_dekor"), nextOrder(), "hat")
-			local equipped = player:GetAttribute("EquippedCosmetic")
 			for _, itemId in CosmeticsConfig.order do
 				local item = CosmeticsConfig.list[itemId]
 				local owned = player:GetAttribute("Cosmetic_" .. itemId) == true
+				local worn = player:GetAttribute("Pakai_" .. item.slot) == itemId
 				local action, subtitle
 				if not owned then
 					local short = item.price - money
-					subtitle = if short > 0 then t("kit_need_cash", Strings.formatNumber(short, activeLang)) else nil
+					subtitle = if short > 0
+						then t("kit_need_cash", Strings.formatNumber(short, activeLang))
+						else t("cosmetic_note_" .. itemId)
 					action = {
 						kind = if short > 0 then "disabled" else "primary",
 						text = t("kit_buy"),
@@ -1117,13 +1125,13 @@ local function buildDevice(ctx: any)
 							Remotes.Cosmetic_Buy:FireServer(itemId)
 						end,
 					}
-				elseif equipped == itemId then
+				elseif worn then
 					subtitle = t("kit_worn")
 					action = {
 						kind = "secondary",
 						text = t("phone_cosmetic_unequip"),
 						onClick = function()
-							Remotes.Cosmetic_Equip:FireServer(nil)
+							Remotes.Cosmetic_Equip:FireServer(itemId)
 						end,
 					}
 				else
@@ -1139,12 +1147,12 @@ local function buildDevice(ctx: any)
 				Kit.row({
 					parent = sheet,
 					order = nextOrder(),
-					icon = "hat",
+					icon = CosmeticsConfig.icon(itemId),
 					title = t("cosmetic_" .. itemId),
 					subtitle = subtitle,
 					value = if owned then nil else rp(item.price),
 					action = action,
-					stripe = if equipped == itemId then "owned" else nil,
+					stripe = if worn then "owned" else nil,
 				})
 			end
 		end
@@ -1634,12 +1642,6 @@ local function buildDevice(ctx: any)
 	local signatures: { [string]: string } = {}
 	local PAGES = {
 		kebun = { signature = kebunSignature, render = renderKebun },
-		tas = {
-			signature = Tas.signature,
-			render = function(page)
-				Tas.render(page, pageCtx)
-			end,
-		},
 		toko = { signature = tokoSignature, render = renderToko },
 		tugas = { signature = tugasSignature, render = renderTugas },
 		uang = { signature = uangSignature, render = renderUang },
@@ -1734,6 +1736,11 @@ local function buildDevice(ctx: any)
 	end
 
 	close.Activated:Connect(closePhone)
+	closeFn = function()
+		if root.Visible then
+			closePhone()
+		end
+	end
 	-- WORK_QUEUE item 21: B/Escape closes the phone; selecting it focuses the X button.
 	NavBridge.register("phone", {
 		root = root,
@@ -1958,11 +1965,22 @@ function Phone.mount(initialLang: string?)
 	player.AttributeChanged:Connect(paintBag)
 	toggle:GetPropertyChangedSignal("Visible"):Connect(paintBag)
 	paintBag()
+	Tas.onShown(function(shown)
+		toggle.Visible = not shown
+		local hudGui = gui.Parent and gui.Parent:FindFirstChild("Hud")
+		if hudGui and hudGui:IsA("ScreenGui") then
+			hudGui.Enabled = not shown
+		end
+	end)
 	bag.Activated:Connect(function()
 		Phone.openTas("karung")
 	end)
 	UserInputService.InputBegan:Connect(function(input, busy)
-		if not busy and input.KeyCode == Enum.KeyCode.B and toggle.Visible then
+		if busy or input.KeyCode ~= Enum.KeyCode.B then
+			return
+		elseif Tas.isOpen() then
+			Tas.hide()
+		elseif toggle.Visible then
 			Phone.openTas("karung")
 		end
 	end)

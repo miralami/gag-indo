@@ -192,7 +192,9 @@ local function paint(index: number, yard: Yard)
 		local rate = owner:GetAttribute("Pendapatan")
 		local rank = owner:GetAttribute("Rank")
 		yard.lines[1].Text = Strings.get("id", "papan_kebun_name", owner.DisplayName)
-		yard.lines[2].Text = Strings.get("id", "papan_kebun_rate", if type(rate) == "number" then rate else 0)
+		yard.lines[2].Text = if type(rate) == "number" and rate > 0
+			then Strings.get("id", "papan_kebun_rate", rate)
+			else Strings.get("id", "papan_kebun_idle")
 		yard.lines[3].Text = Strings.get(
 			"id",
 			"papan_kebun_rank",

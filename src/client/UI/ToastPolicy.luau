@@ -4,7 +4,7 @@
 
 local ToastPolicy = {}
 
-ToastPolicy.maxVisible = 2
+ToastPolicy.maxVisible = 3
 
 export type Toast = { text: string, count: number }
 

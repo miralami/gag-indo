@@ -59,6 +59,27 @@ return function(t, Env, Fakes)
 	end
 
 	t:describe("DebtCollector failure paths (T4)", function()
+		t:it("comes as a dressed villager where there is one, and goes away with his body", function()
+			local fx = makeCollectorEnv()
+			local model = { attrs = {}, destroyed = 0 }
+			function model:SetAttribute(k, v)
+				self.attrs[k] = v
+			end
+			function model:Destroy()
+				self.destroyed += 1
+			end
+			fx.DebtCollector.bindBody(function(config)
+				expect(config.template):toBe("R8_debt_collector")
+				return { model = model, walkTo = function() end, lookAt = function() end }
+			end)
+			fx.DebtCollector.summon(fx.player)
+			fx.DebtCollector.summon(fx.player)
+			expect(#fx.created):toBe(0) -- no dark block
+			expect(model.attrs.DebtCollectorFor):toBe(fx.player.UserId)
+			fx.DebtCollector.dismiss(fx.player)
+			expect(model.destroyed):toBe(1)
+		end)
+
 		t:it("summon without a plot creates nothing and emits nothing", function()
 			local fx = makeCollectorEnv({ hasPlot = false })
 			fx.DebtCollector.summon(fx.player)

@@ -30,6 +30,27 @@ return function(t, Env, Fakes)
 			expect(total):toBeNear(timeline.line.length, 1e-6)
 		end)
 
+		t:it("has few stops, far apart, and is quicker than a walk", function()
+			for _, leg in timeline.legs do
+				expect(leg.length > 200):toBe(true)
+			end
+			expect(Angkot.speed > 2 * 16):toBe(true)
+			expect(timeline.period / Angkot.cars < 45):toBe(true)
+		end)
+
+		t:it("lists every car once on the screen of a stop, the soonest first", function()
+			for _, stop in Angkot.stops do
+				local list, seen = Angkot.arrivals(timeline, stop.id, 321), {}
+				expect(#list):toBe(Angkot.cars)
+				for index, arrival in list do
+					seen[arrival.car] = true
+					expect(arrival.to ~= stop.id):toBe(true)
+					expect(index == 1 or arrival.seconds >= list[index - 1].seconds):toBe(true)
+				end
+				expect(#seen):toBe(Angkot.cars)
+			end
+		end)
+
 		t:it("never jumps and never speeds, round the whole village and over the start of a new round", function()
 			local last = Angkot.where(timeline, 1, 0)
 			for step = 1, math.ceil(timeline.period * 10) + 20 do

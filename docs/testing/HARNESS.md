@@ -132,7 +132,7 @@ On a fresh store, after `enable`:
   jumps to that farm. Lines and tiers are in `Config/Mesin`.
 - `{ action = "mesin" }` runs one pass of the machines and says what each did.
 - `{ action = "fate", value = { tile = 1, tier = "sultan" } }` decides what a planted tile will be; it shows from a third of the growing time.
-- `{ action = "hansip" }` sends the guard to your yard now.
+- `{ action = "hansip" }` sends the guard to your yard now; `{ action = "penagih" }` brings the debt collector, and sends him away again.
 
 ## 5. The prompt problem, and what this works around
 

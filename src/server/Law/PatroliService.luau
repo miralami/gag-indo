@@ -6,6 +6,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Cosmetics = require(Shared.Config.Cosmetics)
 local DayCycle = require(Shared.World.DayCycle)
 local Law = require(Shared.Config.Law)
 local Mesin = require(Shared.Config.Mesin)
@@ -227,9 +228,17 @@ function PatroliService.start()
 		return
 	end
 	local post = Village.getPosition("ronda")
-	npc = NpcFactory.build({
+	local feet = Vector3.new(post.X + 5, 0.5, post.Z - 7) -- on the ground before the pos ronda, not in its floor
+	npc = NpcFactory.villager({
 		name = "Hansip Bejo",
-		position = Vector3.new(post.X + 5, 0.5, post.Z + 5),
+		template = "R7_petani",
+		position = feet,
+		shirt = Cosmetics.hansip.badan,
+		trousers = Cosmetics.hansip.pinggang,
+		looks = { "topi_hansip", "kumis" },
+	}) or NpcFactory.build({
+		name = "Hansip Bejo",
+		position = feet,
 		shirt = Color3.fromRGB(74, 92, 58),
 		cap = Color3.fromRGB(54, 68, 42),
 		mustache = true,

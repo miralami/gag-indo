@@ -29,11 +29,12 @@ export type Ctx = {
 	rp: (number) -> string,
 	compact: boolean,
 	refresh: () -> (),
+	upgrades: () -> (), -- turn to the upgrades page
 }
 type Bed = { slots: number, empty: number, ready: number, grown: number, crop: string?, price: number? }
 
 local player = Players.LocalPlayer
-local SOIL, SOIL_DARK, GRASS = Theme.bambu, Theme.inkSoft, Theme.padi
+local SOIL = Theme.bambu
 local TOOL_ICONS = { cangkul = "tools", gembor = "garden", karung = "sack" }
 
 local picked = 1
@@ -148,7 +149,7 @@ function Kelola.signature(which: string): string
 		end
 		table.insert(parts, tostring(num("Pendapatan")))
 		for _, cropId in Crops.order do
-			table.insert(parts, tostring(num("Seed_" .. cropId)))
+			table.insert(parts, num("Seed_" .. cropId) .. "/" .. num("ShopStock_" .. cropId))
 		end
 	else
 		table.insert(parts, tostring(num("Cash")))
@@ -192,91 +193,141 @@ local function stat(parent: Instance, order: number, icon: string, value: string
 	})
 end
 
--- Beds first to last of the list, fitted into a box; `turn` lays the long side of the garden along the screen.
-local function drawBeds(ctx: Ctx, holder: Frame, first: number, last: number, beds: { [number]: Bed }, turn: boolean)
-	local function place(bed: PetakLayout.Bed): (number, number, number, number)
-		if turn then
-			return -bed.z, bed.x, bed.d, bed.w
-		end
-		return bed.x, bed.z, bed.w, bed.d
-	end
-	local x0, x1, y0, y1 = math.huge, -math.huge, math.huge, -math.huge
-	for index = first, last do
-		local x, y, w, h = place(PetakLayout.beds[index])
-		x0, x1 = math.min(x0, x - w / 2), math.max(x1, x + w / 2)
-		y0, y1 = math.min(y0, y - h / 2), math.max(y1, y + h / 2)
-	end
-	for index = first, last do
-		local x, y, w, h = place(PetakLayout.beds[index])
-		local bed = beds[index]
-		local mine = bed ~= nil and bed.slots > 0
-		local button = Instance.new("TextButton")
-		button.Name = "Bed_" .. index
-		button.AutoButtonColor = true
-		button.Text = ""
-		button.BorderSizePixel = 0
-		button.Position = UDim2.fromScale((x - w / 2 - x0) / (x1 - x0), (y - h / 2 - y0) / (y1 - y0))
-		button.Size = UDim2.new(w / (x1 - x0), -4, h / (y1 - y0), -4)
-		button.BackgroundColor3 = if mine then SOIL else SOIL_DARK
-		button.BackgroundTransparency = if mine then 0 else 0.45
-		button.Parent = holder
-		Kit.plainSelection(button)
-		Theme.corner(button, 10)
-		Theme.new("UIStroke", {
-			Color = if index == picked
-				then Kit.boldColor("take")
-				elseif bed and bed.ready > 0 then Kit.boldColor("up")
-				else Theme.ink,
-			Thickness = if index == picked then 5 elseif bed and bed.ready > 0 then 4 else 2,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+-- One big numbered tile per bed: what grows there, how many slots are planted, how far it is.
+local function drawTile(ctx: Ctx, grid: Instance, index: number, bed: Bed, order: number, size: number)
+	local plan = plans()[Kebun.bedKey(index)]
+	local crop = bed.crop or plan
+	local ready = bed.ready > 0
+	local button = Instance.new("TextButton")
+	button.Name = "Bed_" .. index
+	button.LayoutOrder = order
+	button.AutoButtonColor = true
+	button.Text = ""
+	button.BorderSizePixel = 0
+	button.BackgroundColor3 = if ready then Kit.color("buy") elseif crop then SOIL else SOIL:Lerp(Theme.paper, 0.45)
+	button.Parent = grid
+	Kit.plainSelection(button)
+	Theme.corner(button, 12)
+	Theme.new("UIStroke", {
+		Color = if index == picked then Kit.boldColor("take") else Theme.ink,
+		Thickness = if index == picked then 6 else 3,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = button,
+	})
+	Kit.outlined({
+		Position = UDim2.fromOffset(8, 3),
+		Size = UDim2.fromOffset(40, 24),
+		Text = tostring(index),
+		TextSize = 22,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 3,
+		Parent = button,
+	})
+	if crop then
+		Icons.make("crop_" .. crop, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 6, 0, 8),
+			Size = UDim2.fromOffset(size - 50, size - 50),
 			Parent = button,
 		})
-		local plan = plans()[Kebun.bedKey(index)]
-		local crop = if bed and bed.crop then bed.crop else plan
-		if mine and crop then
-			Icons.make("crop_" .. crop, {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, 0, 0.5, -4),
-				Size = UDim2.fromOffset(26, 26),
-				Parent = button,
-			})
-		elseif not mine then
-			Icons.make("lock", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(18, 18),
-				Parent = button,
-			})
-		end
-		if plan and mine then -- a planned bed carries a little flag
-			Icons.make(
-				"seed",
-				{ Position = UDim2.fromOffset(3, 3), Size = UDim2.fromOffset(16, 16), ZIndex = 3, Parent = button }
-			)
-		end
-		if bed and mine then
-			local track = Theme.new("Frame", {
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -4),
-				Size = UDim2.new(1, -10, 0, 7),
-				BackgroundColor3 = Theme.ink,
-				BorderSizePixel = 0,
-				ClipsDescendants = true,
-				Parent = button,
-			}, { Theme.corner(nil, 3) })
-			Theme.new("Frame", {
-				Size = UDim2.fromScale(math.clamp(bed.grown / bed.slots, 0, 1), 1),
-				BackgroundColor3 = if bed.ready > 0 then Kit.boldColor("up") else Kit.boldColor("take"),
-				BorderSizePixel = 0,
-				Parent = track,
-			})
-		end
-		button.Activated:Connect(function()
-			Audio.play("ui_click")
-			picked = index
-			ctx.refresh()
-		end)
 	end
+	local words = if ready
+		then ctx.t("kelola_tile_ready", bed.ready)
+		elseif bed.empty == bed.slots then ctx.t(if plan then "kelola_tile_plan" else "kelola_tile_empty")
+		else ctx.t("kelola_tile_planted", bed.slots - bed.empty, bed.slots)
+	local line = Kit.text("caption", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 4, 1, -12),
+		Size = UDim2.new(1, -8, 0, 18),
+		Text = words,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		ZIndex = 3,
+		Parent = button,
+	})
+	line.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+	local track = Theme.new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -5),
+		Size = UDim2.new(1, -14, 0, 6),
+		BackgroundColor3 = Theme.ink,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Parent = button,
+	}, { Theme.corner(nil, 3) })
+	Theme.new("Frame", {
+		Size = UDim2.fromScale(math.clamp(bed.grown / bed.slots, 0, 1), 1),
+		BackgroundColor3 = Kit.boldColor("take"),
+		BorderSizePixel = 0,
+		Parent = track,
+	})
+	button.Activated:Connect(function()
+		Audio.play("ui_click")
+		picked = index
+		ctx.refresh()
+	end)
+end
+
+-- What the empty slots still lack and the shop has: how many seeds, and what they cost.
+local function missingSeeds(beds: { [number]: Bed }): (number, number)
+	local wanted: { [string]: number } = {}
+	for index, bed in beds do
+		if bed.empty > 0 then
+			local cropId = plans()[Kebun.bedKey(index)] or player:GetAttribute("SelectedSeed") or "padi"
+			wanted[cropId] = (wanted[cropId] or 0) + bed.empty
+		end
+	end
+	local count, cost = 0, 0
+	for cropId, slots in wanted do
+		local lack =
+			math.clamp(slots - num("Seed_" .. cropId), 0, math.min(num("ShopStock_" .. cropId), Game.maxSeedBuy))
+		count += lack
+		cost += lack * Crops.list[cropId].seedCost
+	end
+	return count, cost
+end
+
+-- The foreman names the jam and, where one press helps, has the button for it.
+local function foreman(ctx: Ctx, page: Instance, order: number, jam: Kebun.Jam, beds: { [number]: Bed })
+	local text, act = nil, nil
+	if jam == "bibit" then
+		local count, cost = missingSeeds(beds)
+		if count > 0 then
+			text = ctx.t("kelola_do_bibit", count, ctx.rp(cost))
+			act = function()
+				Remotes.Kebun_Buy:FireServer("bibit")
+			end
+		end
+	elseif jam == "karung" then
+		text = ctx.t("tas_store_all")
+		act = function()
+			Remotes.Storage_Deposit:FireServer()
+		end
+	elseif jam == "lahan" or jam == "panen" then
+		text = ctx.t("kelola_do_upgrade")
+		act = ctx.upgrades
+	end
+	local row = Kit.speech(page, order, ctx.t("kelola_speaker"), ctx.t("kelola_jam_" .. jam), "mandor")
+	local bubble = row:FindFirstChild("Bubble", true)
+	local line = bubble and bubble:FindFirstChild("Line")
+	if not text or not act or not bubble or not line or not line:IsA("TextLabel") then
+		return
+	end
+	local width = if ctx.compact then 150 else 190
+	line.Size = UDim2.new(1, -(width + 32), 1, -10)
+	local _, button = Kit.button("primary", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.fromOffset(width, 48),
+		Text = text,
+		Parent = bubble,
+	})
+	for _, part in { button.Parent, button } do
+		(part :: GuiObject).ZIndex = 5
+	end
+	button.Activated:Connect(function()
+		Audio.play("ui_click")
+		act()
+	end)
 end
 
 local function drawChoice(ctx: Ctx, page: Instance, order: number, bed: Bed?)
@@ -284,7 +335,7 @@ local function drawChoice(ctx: Ctx, page: Instance, order: number, bed: Bed?)
 	local card = Theme.new("Frame", {
 		Name = "Bed",
 		LayoutOrder = order,
-		Size = UDim2.new(1, -6, 0, if mine then 108 else 62),
+		Size = UDim2.new(1, -6, 0, if mine then 132 else 62),
 		BackgroundColor3 = Kit.boldColor("cream"),
 		BorderSizePixel = 0,
 		Parent = page,
@@ -316,7 +367,7 @@ local function drawChoice(ctx: Ctx, page: Instance, order: number, bed: Bed?)
 	local row = Theme.new("ScrollingFrame", {
 		Name = "Crops",
 		Position = UDim2.fromOffset(10, 52),
-		Size = UDim2.new(1, -20, 0, 52),
+		Size = UDim2.new(1, -20, 0, 76),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 3,
@@ -338,7 +389,7 @@ local function drawChoice(ctx: Ctx, page: Instance, order: number, bed: Bed?)
 		local on = (plan or "") == cropId
 		local button = Instance.new("TextButton")
 		button.LayoutOrder = index
-		button.Size = UDim2.fromOffset(if cropId == "" then 74 else 44, 44)
+		button.Size = UDim2.fromOffset(78, 66)
 		button.BackgroundColor3 = if on then Kit.boldColor("take") else Kit.boldColor("paper")
 		button.Text = if cropId == "" then ctx.t("kelola_any") else ""
 		button.TextSize = 16
@@ -356,17 +407,16 @@ local function drawChoice(ctx: Ctx, page: Instance, order: number, bed: Bed?)
 		if cropId ~= "" then
 			Icons.make("crop_" .. cropId, {
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.42),
-				Size = UDim2.fromOffset(28, 28),
+				Position = UDim2.fromScale(0.5, 0.35),
+				Size = UDim2.fromOffset(38, 38),
 				Parent = button,
 			})
-			Kit.outlined({
-				AnchorPoint = Vector2.new(1, 1),
-				Position = UDim2.new(1, -3, 1, 0),
-				Size = UDim2.fromOffset(38, 16),
-				Text = tostring(num("Seed_" .. cropId)),
-				TextSize = 14,
-				TextXAlignment = Enum.TextXAlignment.Right,
+			Kit.text("caption", {
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 2, 1, -3),
+				Size = UDim2.new(1, -4, 0, 16),
+				Text = ctx.t("kelola_seed", "@crop_" .. cropId, num("Seed_" .. cropId)),
+				TextXAlignment = Enum.TextXAlignment.Center,
 				Parent = button,
 			})
 		end
@@ -403,30 +453,66 @@ function Kelola.renderLahan(page: Instance, ctx: Ctx, order: number)
 	stat(stats, 2, "slot", (farm.owned - farm.empty) .. "/" .. farm.owned, ctx.t("kelola_planted"))
 	stat(stats, 3, "sabit", tostring(farm.ready), ctx.t("kelola_ready"))
 	stat(stats, 4, "lumbung", farm.store .. "/" .. farm.storeMax, ctx.t("tas_gudang"))
-	local jam = Kebun.jam(farm)
-	Kit.speech(page, order + 4, ctx.t("kelola_speaker"), ctx.t("kelola_jam_" .. jam), "mandor")
+	foreman(ctx, page, order + 1, Kebun.jam(farm), beds)
 
-	local map = Theme.new("Frame", {
-		Name = "Map",
-		LayoutOrder = order + 2,
-		Size = UDim2.new(1, -6, 0, if ctx.compact then 190 else 216),
-		BackgroundColor3 = GRASS,
-		BorderSizePixel = 0,
-		Parent = page,
-	}, { Theme.corner(nil, 16), Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }) })
-	local function block(x: number, w: number, y: number, h: number): Frame
-		return Theme.new("Frame", {
-			Position = UDim2.new(x, 10, y, 10),
-			Size = UDim2.new(w, -16, h, -16),
-			BackgroundTransparency = 1,
-			Parent = map,
-		})
+	local owned = {}
+	for index = 1, #PetakLayout.beds do
+		if beds[index] and beds[index].slots > 0 then
+			table.insert(owned, index)
+		end
 	end
-	drawBeds(ctx, block(0, 0.64, 0, 1), 1, 16, beds, true)
-	drawBeds(ctx, block(0.64, 0.36, 0, 0.5), 17, 22, beds, false)
-	drawBeds(ctx, block(0.64, 0.36, 0.5, 0.5), 23, 28, beds, false)
-	drawChoice(ctx, page, order + 3, beds[picked])
-	Kit.hint(page, order + 5, ctx.t("kelola_hint"))
+	if not table.find(owned, picked) then
+		picked = owned[1] or 1
+	end
+	drawChoice(ctx, page, order + 2, beds[picked])
+	local size = if ctx.compact then 88 else 104
+	local grid = Theme.new("Frame", {
+		Name = "Beds",
+		LayoutOrder = order + 3,
+		Size = UDim2.new(1, -6, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = page,
+	}, {
+		Theme.new("UIGridLayout", {
+			CellSize = UDim2.fromOffset(size, size),
+			CellPadding = UDim2.fromOffset(10, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+		Theme.new(
+			"UIPadding",
+			{ PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 5), PaddingBottom = UDim.new(0, 6) }
+		),
+	})
+	for place, index in owned do
+		drawTile(ctx, grid, index, beds[index], place, size)
+	end
+	if #owned < #PetakLayout.beds then -- the way to the next one, not a field of locks
+		local more = Instance.new("TextButton")
+		more.Name = "More"
+		more.LayoutOrder = 99
+		more.BackgroundColor3 = Kit.boldColor("cream")
+		more.AutoButtonColor = true
+		more.Text = ctx.t("kelola_tile_more")
+		more.TextWrapped = true
+		more.TextSize = 16
+		more.TextColor3 = Theme.ink
+		more.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
+		more.Parent = grid
+		Kit.plainSelection(more)
+		Theme.corner(more, 12)
+		Theme.new("UIStroke", {
+			Color = Theme.inkSoft,
+			Thickness = 3,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Parent = more,
+		})
+		more.Activated:Connect(function()
+			Audio.play("ui_click")
+			ctx.upgrades()
+		end)
+	end
+	Kit.hint(page, order + 4, ctx.t("kelola_hint"))
 end
 
 -- Upgrades --------------------------------------------------------------------------------------------------------------
@@ -451,6 +537,7 @@ function Kelola.renderUpgrade(page: Instance, ctx: Ctx, start: number)
 	local cash = num("Cash")
 	local marked = false
 	Kit.speech(page, nextOrder(), ctx.t("kelola_speaker"), ctx.t("kelola_cure_" .. jam), "mandor")
+	local top = nextOrder() -- the marked upgrade stands right under the foreman, not somewhere down its group
 
 	-- is this the plainest upgrade that opens today's jam and can still be bought?
 	local cure: { string }? = nil
@@ -490,7 +577,7 @@ function Kelola.renderUpgrade(page: Instance, ctx: Ctx, start: number)
 		marked = marked or best
 		Kit.row({
 			parent = page,
-			order = nextOrder(),
+			order = if best then top else nextOrder(),
 			icon = props.icon,
 			title = props.title,
 			subtitle = if props.cost

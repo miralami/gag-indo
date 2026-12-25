@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 2,947 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 3,006 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -54,6 +54,24 @@ This is the only record of project state: replace lines, do not append history. 
   market price plus 3 to 15%. The machine tier "pikap" is now a hired driver (Rp 40,000) and needs the player's own pickup; save v9 gives one to whoever had him. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-25-bengkel-garasi/`. `Config/Garasi` (off switch, prices), `Vehicle/GarasiService`, `GarasiVisual`, `World/BengkelService`. `UNVERIFIED`: a full
   drive by hand from farm to dock, two players in the workshop, a real phone. The village's own bikes stay free and carry nothing.
+- **The inventory (2026-12-25, core):** a window of its own (bag button, key B, the barn door): shelves on the left, the player's own living character with six slots
+  round it (head, face, body, waist, hand, sack), dark slots with the empty ones, and what can be done with the chosen thing. Store, take, hold up, lock as before. `UI/Tas`,
+  `Farm/KebunService`, `World/KebunDunia`. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-tas-bejo-halte/` (also for the four points below). Built without a mockup, from the owner's references; icons are placeholders until batch v4 (`docs/WORKFLOWS.md`, "Menunggu owner").
+- **Clothes (2026-12-25):** ten things for four slots of the body, all worn together, seen by everybody (`Config/Cosmetics`, `shared/Pakaian`). Shirts and trousers are pictures
+  on the body; a player whose own body has clothes painted on gets the plain villager's body while wearing them. Save v11. The pictures are placeholders.
+- **Hansip Bejo and the debt collector are dressed villagers (2026-12-25)** with a walk (`NpcFactory.villager`); the box figures are only the fallback. In Edit the three hub NPCs
+  still show a box standing inside the dressed one: that is the marker, Play puts it away (`NpcDress`).
+- **Running the farm (2026-12-25, core):** the Kebun tab has a map of the 28 beds, a crop plan per bed (hand, farm hand, tractor and seed agent follow it), all upgrades of land,
+  tools, machines and vehicles on one page, income per minute, and a foreman who names today's jam and marks the upgrade that opens it (`Config/Kebun`). A board beside the path
+  shows name and income and opens it. Save v10. Buying a slot from the page `SEEN-IN-STUDIO`.
+  Rebuilt after the blind test, `LUNE-ONLY`: big numbered bed tiles, one button that does what the foreman says, his upgrade on top.
+- **The angkot takes passengers (2026-12-25, beyond MVP, #24, #48):** three cars, five stops at least 250 studs apart, 40 studs a second, a round of 100 s, so one every 33 s. A screen at
+  each stop shows the cars, where they go next, the seconds and a line of running text (`World/LayarHalte`). Getting on is free, getting off is not. Driven by the server's clock
+  alone. `Config/Angkot`, route from `tools/studio/angkot_route.luau`. Two riders `UNVERIFIED`.
+- **Greased pole and sack race in the lobby (2026-12-25, beyond MVP, #39):** press while the marker is on the green; company on the pole widens it, up to four race. `Config/Lomba`.
+  `SEEN-IN-STUDIO` alone; several players `UNVERIFIED`. Track in the map: `bengkel_build.luau`, `field()`.
+- **One place for every notice (2026-12-25, #50):** `UI/Kabar`, a column under the bag and the phone, urgent first, never cut off; what is dangerous now beats and colours the
+  edge of the screen red. `Config/Kabar` gives each notice a level. The guard in the yard (`PatroliMeter`) and a neighbour's raid (a news card) go there too.
 - **Prices weighed against the farm (2026-12-25):** `lune run tools/economy/harga.luau` (stalls, fish, food per rank) and `sim_tycoon.luau`, which now counts the trips to the
   market. Fish and food prices, and what daily buyers take and pay, follow the rank (`Lapak.rank`, `Makanan.rank`). Sultan comes at about minute 221 (was 245).
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
@@ -97,7 +115,7 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (#39):** tidying, food and fishing are built. Next: the owner plays it and judges the size 0.85; then the other games (greased pole, sack race).
+0. **The lobby (#39):** tidying, food, fishing, the greased pole and the sack race are built. Next: the owner plays it and judges the size 0.85.
 0. **The Pasar (#13), next:** its prices are computed, not played: a playtest is next (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
@@ -133,10 +151,14 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 
 ## Waiting on the designer
 
-- **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
+Pictures and picks that wait for the owner (icons, clothes, the bag's look) are in `docs/WORKFLOWS.md`, "Menunggu owner".
+
+- **Envelope against fine:** the fine stops at Rp 5,000 but the envelope is always 10% of the cash, so for a rich player it costs 40 times as much. Cap it too?
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
+- **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
   from 18:00. All in config.
+- **Clothes (2026-12-25), prices:** Rp 250 (caping) to 500,000 (crown); suit 75,000. Remarks per thing in `Strings`, `cosmetic_note_*`.
 - **Vehicles (2026-12-25):** motorbike Rp 5,000 for 60 goods, pickup Rp 75,000 for 250; parts Rp 2,500 to 300,000; the dock pays +3 to +15%. Say so if a price or a joke on the pickup
   ("RESTU IBU", "JANGAN DIKLAKSON, LAGI MIKIR CICILAN") should change.
 - **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed

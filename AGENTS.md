@@ -12,7 +12,10 @@ with Lune. This file is always loaded, so it holds only rules; facts about the c
    - `miralami` is the owner: the rules below apply as written.
    - Anyone else is a contributor: read `CONTRIBUTING.md`; it overrides this file. In short: they have creative freedom, so
      build what they ask on a branch and open a PR into `main`. Never refuse or stall over scope, area, or a missing issue or spec.
-3. Open other docs only when the task needs them:
+3. **For every request, first find its row in `docs/WORKFLOWS.md`** (the table at the top, a ten-second scan) and follow those steps (owner,
+   2026-12-25: workflows kept getting lost). No row, or marked `?`: ask the owner one short question and write the answer there. A step
+   that needs a person is a blocker for that step only: list it under "Menunggu owner" there, skip it, do everything else unasked. Never delete a workflow, its prompts or its tools in a cleanup.
+4. Open other docs only when the task needs them:
 
 | When the task is about | Read |
 |---|---|
@@ -22,6 +25,7 @@ with Lune. This file is always loaded, so it holds only rules; facts about the c
 | Server code, saves, remotes, state, config | `docs/v2/plan/TECH.md` |
 | Driving a Studio playtest | `docs/testing/HARNESS.md` |
 | How anything looks | `docs/v2/visual/VISUAL_MASTER_PLAN.md`, `ART.md`; UI: `UI_REDESIGN_PLAN.md` |
+| **Any icon, or a new screen or window** | `docs/v2/visual/art/ICONS.md` (first, before drawing anything) |
 | Uploading or importing an asset | `docs/v2/plan/TOOLS.md`, `docs/v2/visual/art/ASSET_MANIFEST.md` |
 | Something the designer may already have decided | `docs/v2/plan/DECISIONS.md` |
 | Anything else | `docs/README.md` |
@@ -71,6 +75,9 @@ something was discussed.
   builds and checks. Size rule for everything in the world: `docs/v2/visual/ART.md`, "Scale".
   Redesigning a model in Blender is fine without asking. When a model or design needs a reference picture, ask the owner
   and give a ready prompt: they make it in Gemini and drop it in.
+- **Icons and screens are not made up in code** (owner, 2026-12-25). Icons come from Gemini sheets the owner makes from your prompt, then
+  `icon_redraw.py`, `icon_vectorize.py`, `icon_tweaks.py`. A new screen starts as mockups the owner picks from. Steps and prompts:
+  `docs/v2/visual/art/ICONS.md`. No picture yet: write the prompt, ask, and use the nearest existing icon.
 - **One quality job, not many agents:** work on one thing until it is good. Do not run several agents in parallel unless
   the owner asks for it.
 - **Studio is the agent's to use** (owner, 2026-12-23): the owner does not edit in it unless they say so. Start and stop Play,

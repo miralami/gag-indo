@@ -7,6 +7,7 @@ current. **Snapshot** docs were true on their date: check them before relying on
 
 | File | What it answers |
 |---|---|
+| [WORKFLOWS.md](WORKFLOWS.md) | How each kind of thing is made here, who decides, which tool: read first |
 | [v2/plan/MASTER_PLAN.md](v2/plan/MASTER_PLAN.md) | Direction, MVP, quality bar, gates, definition of done |
 | [v2/plan/DECISIONS.md](v2/plan/DECISIONS.md) | What the designer has decided |
 | [v2/plan/CORE_LOOP.md](v2/plan/CORE_LOOP.md) | The farm as a tycoon (D33): what the owner fixed, options, questions for Ragun |
@@ -18,6 +19,7 @@ current. **Snapshot** docs were true on their date: check them before relying on
 | [v2/plan/TOOLS.md](v2/plan/TOOLS.md) | Asset pipeline, upload routes, licences |
 | [v2/plan/ANALYTICS.md](v2/plan/ANALYTICS.md) | Events and the questions they answer |
 | [v2/visual/VISUAL_MASTER_PLAN.md](v2/visual/VISUAL_MASTER_PLAN.md) | Look direction, the ten layers, budgets; wins over ART on look (D14) |
+| [v2/visual/art/ICONS.md](v2/visual/art/ICONS.md) | Icons: prompts, tools, what waits for the owner |
 | [v2/visual/ART.md](v2/visual/ART.md) | Palette, UI kit, NPC caricature rules |
 | [v2/visual/UI_REDESIGN_PLAN.md](v2/visual/UI_REDESIGN_PLAN.md) | UI redesign specs and work order (D20) |
 | [v2/visual/DAY_CYCLE.md](v2/visual/DAY_CYCLE.md) | The eight phases of the day (D19) |

@@ -4,7 +4,6 @@
 
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local ToastPolicy = require(script.Parent.ToastPolicy)
 local Visuals = require(Shared.Config.Visuals)
 
 local player = Players.LocalPlayer
@@ -368,106 +367,25 @@ function Theme.screenGui(name: string, displayOrder: number): ScreenGui
 end
 
 -- Toasts ------------------------------------------------------------------
--- A small column on the right, under the goal chip, so the middle of the screen stays free.
-local toastGui: ScreenGui? = nil
-local toastList: Frame? = nil
-local toastOrder = 0
-local toastTop = 84
-local toasts: { ToastPolicy.Toast } = {}
-local shown: { [ToastPolicy.Toast]: { label: TextLabel, token: number } } = {}
+-- UI/Kabar draws them, in its one column of notices; it hooks in here because every module already knows Theme.
+local toastSink: ((string, Color3?) -> ())? = nil
+local topSink: ((number) -> ())? = nil
 
-local function ensureToasts()
-	if toastGui and toastGui.Parent then
-		return
-	end
-	toastGui = Theme.screenGui("Toasts", 90)
-	pcall(function()
-		(toastGui :: any).ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- the HUD's own space
-	end)
-	local holder = Theme.new("Frame", {
-		Name = "Holder",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, toastTop),
-		Size = UDim2.new(0, 250, 0, 120),
-		BackgroundTransparency = 1,
-		Parent = toastGui,
-	}, {
-		Theme.new("UIListLayout", {
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Right,
-			Padding = UDim.new(0, 4),
-		}),
-	})
-	toastList = holder
-	toasts = {}
-	shown = {}
+function Theme.onToast(sink: (string, Color3?) -> (), top: (number) -> ())
+	toastSink, topSink = sink, top
 end
 
--- The HUD tells where its right column ends, so a toast never lies over the goal card or the phone button.
+-- The HUD tells where its right column ends, so a notice never lies over the goal card or the phone button.
 function Theme.setToastTop(y: number)
-	toastTop = y
-	if toastList then
-		toastList.Position = UDim2.new(1, -8, 0, y)
-	end
-end
-
-local function dropToast(toast: ToastPolicy.Toast)
-	local entry = shown[toast]
-	shown[toast] = nil
-	local index = table.find(toasts, toast)
-	if index then
-		table.remove(toasts, index)
-	end
-	if entry then
-		entry.label:Destroy()
+	if topSink then
+		topSink(y)
 	end
 end
 
 function Theme.toast(text: string, color: Color3?)
-	ensureToasts()
-	if not toastList then
-		return
+	if toastSink then
+		toastSink(text, color)
 	end
-	local previous = toasts
-	local toast
-	toasts, toast = ToastPolicy.push(toasts, text)
-	for _, old in previous do
-		if not table.find(toasts, old) then
-			dropToast(old)
-		end
-	end
-
-	local entry = shown[toast]
-	if not entry then
-		toastOrder += 1
-		local background = color or Theme.panel
-		local label = Theme.label({
-			LayoutOrder = toastOrder,
-			AutomaticSize = Enum.AutomaticSize.XY, -- a pill as wide as its words
-			Size = UDim2.new(0, 0, 0, 0),
-			BackgroundTransparency = 0,
-			BackgroundColor3 = background,
-			TextColor3 = Theme.contrastText(background),
-			TextScaled = false, -- a fixed size stays sharp and reads the same every time
-			TextSize = Visuals.type.body + 1,
-			TextWrapped = true,
-			Parent = toastList,
-		})
-		Theme.corner(label, Visuals.radius.button)
-		Theme.padding(label, Visuals.space.sm)
-		Theme.new("UISizeConstraint", { MaxSize = Vector2.new(250, math.huge), Parent = label })
-		entry = { label = label, token = 0 }
-		shown[toast] = entry
-	end
-	entry.label.Text = ToastPolicy.display(toast)
-	entry.token += 1
-	local token = entry.token
-
-	task.delay(2.6, function()
-		if shown[toast] == entry and entry.token == token then
-			dropToast(toast)
-		end
-	end)
 end
 
 return Theme

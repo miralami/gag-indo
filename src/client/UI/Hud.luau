@@ -10,6 +10,7 @@ local Law = require(Shared.Config.Law)
 local GameConfig = require(Shared.Config.Game)
 local Tiers = require(Shared.Config.Tiers)
 local Strings = require(Shared.Strings)
+local KabarConfig = require(Shared.Config.Kabar)
 local NextGoal = require(Shared.NextGoal)
 local Mesin = require(Shared.Config.Mesin)
 local Remotes = require(Shared.Remotes)
@@ -18,6 +19,7 @@ local Visuals = require(Shared.Config.Visuals)
 local Audio = require(script.Parent.Parent.Audio)
 local Icons = require(script.Parent.Icons)
 local Theme = require(script.Parent.Theme)
+local Kabar = require(script.Parent.Kabar)
 local Kit = require(script.Parent.Kit)
 local NavBridge = require(script.Parent.NavBridge)
 local ActionFeel = require(script.Parent.Parent.Feel.ActionFeel)
@@ -253,7 +255,7 @@ function Hud.mount(initialLang: string?)
 		namaBaikLabel.Text = tostring(player:GetAttribute("NamaBaik") or 50)
 		-- Only what says something is on screen: an empty sack, no suspicion and an untouched
 		-- reputation are noise (the phone panel still shows them).
-		sackChip.Visible = (player:GetAttribute("HarvestCount") or 0) > 0 and not player:GetAttribute("InJail")
+		sackChip.Visible = false -- the bag button beside the phone counts the sack now (UI/Phone)
 		susChip.Visible = sus > 0
 		namaBaikChip.Visible = (player:GetAttribute("NamaBaik") or Law.namaBaikStart) ~= Law.namaBaikStart
 	end
@@ -736,7 +738,11 @@ function Hud.mount(initialLang: string?)
 				recentSaleTime = os.clock()
 			end
 		end
-		Theme.toast(Strings.get(activeLang, key, table.unpack(params or {})), color)
+		Kabar.push(Strings.get(activeLang, key, table.unpack(params or {})), {
+			level = KabarConfig.level(key),
+			icon = KabarConfig.icon(key),
+			color = color,
+		})
 	end)
 
 	player:GetAttributeChangedSignal("Cash"):Connect(function()

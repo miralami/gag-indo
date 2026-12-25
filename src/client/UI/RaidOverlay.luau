@@ -13,6 +13,7 @@ local RaidCutscene = require(Shared.Config.RaidCutscene)
 
 local Audio = require(script.Parent.Parent.Audio)
 local Icons = require(script.Parent.Icons)
+local Kabar = require(script.Parent.Kabar)
 local Theme = require(script.Parent.Theme)
 local MomentGuard = require(script.Parent.Parent.Feel.MomentGuard)
 local CameraFeel = require(script.Parent.Parent.Feel.CameraFeel)
@@ -81,8 +82,14 @@ function RaidOverlay.mount(_lang: string)
 		Size = UDim2.fromScale(0.84, 0.5),
 		Parent = scrim,
 	}, {
-		Theme.new("UISizeConstraint", { MinSize = Vector2.new(300, 240), MaxSize = Vector2.new(520, 420) }),
+		Theme.new("UISizeConstraint", { MinSize = Vector2.new(300, 176), MaxSize = Vector2.new(520, 176) }),
 	})
+	-- As high as what is in the letter: the wait is three lines, the choice has two buttons.
+	local cardLimit = card:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
+	local function fitCard(choice: boolean)
+		local height = if choice then 270 else 176
+		cardLimit.MinSize, cardLimit.MaxSize = Vector2.new(300, height), Vector2.new(520, height)
+	end
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 14)
 	padding.PaddingRight = UDim.new(0, 14)
@@ -230,16 +237,6 @@ function RaidOverlay.mount(_lang: string)
 		Parent = lowerThird,
 	})
 	lowerThirdLabel.TextSize = 15
-	-- During the scene it is a news bar across the screen; while the officers walk, a slim strip under the money and the goal,
-	-- so the farm stays in view.
-	local lowerThirdLimit = lowerThird:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
-	local function slimBar(slim: boolean)
-		lowerThird.AnchorPoint = Vector2.new(0.5, if slim then 0 else 1)
-		lowerThird.Position = if slim then UDim2.new(0.5, 0, 0, 92) else UDim2.new(0.5, 0, 1, -72)
-		lowerThird.Size = if slim then UDim2.new(0.46, 0, 0, 30) else UDim2.new(0.92, 0, 0, 56)
-		lowerThirdLimit.MinSize = if slim then Vector2.new(240, 30) else Vector2.new(260, 56)
-		lowerThirdLabel.TextXAlignment = if slim then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
-	end
 	Language.bind(function()
 		breakingLabel.Text = t("raid_breaking")
 		bannerTitle.Text = t("raid_title")
@@ -491,7 +488,7 @@ function RaidOverlay.mount(_lang: string)
 		end
 	end
 
-	-- The officers are still walking: give the world back and keep one line saying they are on their way.
+	-- The officers are still walking: give the world back; the column of notices keeps the alarm (UI/Kabar).
 	local function showWalking()
 		pulseToken += 1
 		if pulseTween then
@@ -500,9 +497,8 @@ function RaidOverlay.mount(_lang: string)
 		scrim.BackgroundTransparency = 1
 		card.Visible = false
 		banner.Visible = false
-		slimBar(true)
-		lowerThirdLabel.Text = t("raid_wait")
-		lowerThird.Visible = true
+		lowerThird.Visible = false
+		Kabar.pin("razia", { level = "bahaya", icon = "sus", title = t("raid_title"), text = t("raid_walking") })
 	end
 
 	local function flushPendingChoosing()
@@ -538,7 +534,6 @@ function RaidOverlay.mount(_lang: string)
 			skippable = CutsceneSequencer.skippableAfter(seen),
 		})
 		sequence = seq
-		slimBar(false)
 		uiState = { lowerThird = false, letter = false }
 		scrim.BackgroundTransparency = 1
 		applyUi(uiState)
@@ -603,6 +598,7 @@ function RaidOverlay.mount(_lang: string)
 
 	local function hide()
 		raidMoment.finish()
+		Kabar.unpin("razia")
 		phase = "idle"
 		scrim.Visible = false
 		skipButton.Visible = false
@@ -612,9 +608,7 @@ function RaidOverlay.mount(_lang: string)
 	end
 
 	skipButton.Activated:Connect(function()
-		if phase == "spectating" then
-			hide()
-		elseif phase == "incoming" and sequence and sequence.isSkippable() then
+		if phase == "incoming" and sequence and sequence.isSkippable() then
 			sequence.skip()
 		end
 	end)
@@ -622,6 +616,7 @@ function RaidOverlay.mount(_lang: string)
 	applyChoosing = function(payload: any)
 		local isViral = payload.isViral == true
 		phase = "choosing"
+		Kabar.unpin("razia")
 		skipButton.Visible = false
 		if not card.Visible then -- the officers have just arrived: the letter lands again, now with the choice
 			applyUi(CutsceneState.endedUi())
@@ -636,6 +631,7 @@ function RaidOverlay.mount(_lang: string)
 		if not isViral then
 			subtitle.Text = t("raid_choose")
 		end
+		fitCard(true)
 		amplopButton.Visible = true
 		if isViral then
 			amplopButton.Text = t("raid_amplop_blocked")
@@ -658,29 +654,20 @@ function RaidOverlay.mount(_lang: string)
 		end
 		local phaseName = payload.phase
 		local isViral = payload.isViral == true
-		scrim.Visible = true
-		raidMoment.begin()
 		if phaseName == "spectate" then
-			-- The first-session beat: someone else's raid. Same scene, no buttons, gone by itself.
-			phase = "spectating"
-			pendingChoosing = nil
-			headline.Text = t("raid_title")
-			subtitle.Text = t("raid_spectate_subtitle")
-			lowerThirdLabel.Text = t("raid_spectate_lower_third")
-			waitLabel.Visible = false
-			countdown.Text = ""
-			fineButton.Visible = false
-			amplopButton.Visible = false
+			-- Somebody else's raid: the village television reports it while this player goes on farming.
 			Audio.play("sting_raid")
-			startCutscene()
-			skipButton.Visible = true
-			task.delay(14, function()
-				if phase == "spectating" then
-					hide()
-				end
-			end)
+			Kabar.news({
+				header = t("raid_breaking"),
+				live = t("raid_live"),
+				title = t("raid_spectate_title"),
+				text = t("raid_spectate_subtitle"),
+				line = t("raid_spectate_lower_third"),
+			}, 11)
 			return
 		end
+		scrim.Visible = true
+		raidMoment.begin()
 		headline.Text = if isViral then t("raid_viral_title") else t("raid_title")
 		lowerThirdLabel.Text = t("raid_lower_third")
 		subtitle.Text = if isViral then t("raid_viral_subtitle") else t("raid_subtitle")
@@ -689,6 +676,7 @@ function RaidOverlay.mount(_lang: string)
 		if phaseName == "incoming" then
 			phase = "incoming"
 			policeWalking = payload.walking == true
+			fitCard(false)
 			pendingChoosing = nil
 			waitLabel.Visible = true
 			waitLabel.Text = t("raid_wait")

@@ -4,8 +4,8 @@
 -- once in Main.server so DebtService never has to require PlotService (keeps the graph acyclic
 -- and lets tests inject a fake collector instead of building parts).
 --
--- The model is deliberately a greybox marker: the Week 5 art pass replaces it with a real model
--- while keeping the name and the "DebtCollectorFor" attribute.
+-- He is a dressed villager (World/NpcFactory.villager, handed over by Main.server); a plain dark block stands in where the place has
+-- no rigs. Both carry the "DebtCollectorFor" attribute.
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
@@ -17,7 +17,14 @@ local CutsceneHooks = require(script.Parent.Parent.Npc.CutsceneHooks)
 
 local DebtCollector = {}
 
-local parts: { [Player]: BasePart } = {}
+local SPAWN_HEIGHT = 3.5 -- studs from the ground to a plot's spawnCFrame
+
+local parts: { [Player]: Instance } = {}
+local makeBody: ((config: any) -> any?)? = nil
+
+function DebtCollector.bindBody(make: (config: any) -> any?)
+	makeBody = make
+end
 
 local function language(player: Player): string
 	local locale = (player :: any).LocaleId
@@ -27,16 +34,7 @@ local function language(player: Player): string
 	return "id"
 end
 
--- Idempotent: asking twice for the same player keeps the one collector.
-function DebtCollector.summon(player: Player)
-	if parts[player] then
-		return
-	end
-	local plot = PlotService.getPlotOf(player)
-	if not plot then
-		return
-	end
-
+local function block(player: Player, plot: any): BasePart
 	local part = Props.part({
 		Name = "DebtCollector",
 		Size = Vector3.new(2, 5, 2),
@@ -53,14 +51,44 @@ function DebtCollector.summon(player: Player)
 	})
 	label.Text = Strings.get(language(player), "debt_collector_tag")
 	part.Parent = game:GetService("Workspace")
-	parts[player] = part
+	return part
+end
+
+-- Idempotent: asking twice for the same player keeps the one collector.
+function DebtCollector.summon(player: Player)
+	if parts[player] then
+		return
+	end
+	local plot = PlotService.getPlotOf(player)
+	if not plot then
+		return
+	end
+
+	-- he comes across the yard and stops in front of where the player stands up, not on their head
+	local npc = makeBody
+		and makeBody({
+			name = Strings.get(language(player), "debt_collector_tag"),
+			template = "R8_debt_collector",
+			position = (plot.spawnCFrame * CFrame.new(14, -SPAWN_HEIGHT, 3)).Position,
+		})
+	if npc then
+		npc.model:SetAttribute("DebtCollectorFor", player.UserId)
+		parts[player] = npc.model
+	else
+		parts[player] = block(player, plot)
+	end
 	-- Walk the collector from its spawn offset to the plot so it visibly arrives (item 18). The
 	-- shared walker adds stuck/timeout detection with a teleport fallback, so the collector reaches
 	-- the plot for every plot position. Fake parts without a pivot API degrade to a no-op.
 	local target = plot.spawnCFrame and plot.spawnCFrame.Position
 	if target then
 		task.spawn(function()
-			NpcWalk.walkTo(part, target, 8)
+			if npc then
+				npc:walkTo((plot.spawnCFrame * CFrame.new(6, 0, 3)).Position, 8)
+				npc:lookAt(target)
+			else
+				NpcWalk.walkTo(parts[player], target, 8)
+			end
 		end)
 	end
 	CutsceneHooks.emitDebtCollector({ kind = "debt_collector", player = player, state = "summoned", waiting = true })

@@ -379,7 +379,9 @@ function RaidService.start(player: Player, isViral: boolean)
 		amplop = amplop,
 	})
 	CutsceneHooks.emitRaid({ kind = "raid", player = player, phase = "incoming", isViral = isViral })
-	Notify.send(player, if isViral then "n_viral" else "n_raid_came")
+	if isViral then -- the raid itself announces the rest (client UI/RaidOverlay)
+		Notify.send(player, "n_viral")
+	end
 	BadgeService.award(player, "first_raid")
 
 	-- The officers leave when their own close-up is over; sent off at once, the camera showed an empty porch.

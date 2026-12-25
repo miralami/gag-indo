@@ -76,7 +76,7 @@ local function build(model: Model, kind: ChickenWalk.Kind): Chicken
 	local chicken: Chicken
 	chicken = {
 		model = model,
-		body = ChickenBody.new(model),
+		body = ChickenBody.new(model, kind.stride),
 		bird = ChickenWalk.new(kind, pivot.X, pivot.Z, math.atan2(front.X, front.Z), roll),
 		floor = pivot.Y,
 		nextFloor = pivot.Y,
@@ -188,7 +188,9 @@ local function run(map: Instance)
 	params.FilterDescendantsInstances = ignored(map, models)
 	local chickens: { Chicken } = {}
 	for _, model in models do
-		table.insert(chickens, build(model :: Model, ChickenWalk.KINDS[model.Name]))
+		local chicken = build(model :: Model, ChickenWalk.KINDS[model.Name])
+		draw(chicken) -- its new pieces start at the world's origin, and a far chicken is not drawn again until it is near
+		table.insert(chickens, chicken)
 	end
 	for _, chick in chickens do
 		if chick.model.Name == "anak_ayam" then

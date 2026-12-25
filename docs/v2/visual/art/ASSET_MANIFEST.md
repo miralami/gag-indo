@@ -911,7 +911,7 @@ Made by script in `assets/`, uploaded to the owner's account with the Studio MCP
 | Market front as painted shop bays, and back wall (Ragun) | `assets/pasar_muka/` | 117867325759578 | 105497100884541 | original work | SEEN-IN-STUDIO |
 | Ridden motorbike and becak, without baked stand and pedals (Ragun) | `assets/motor_jalan/`, `assets/becak_kayuh/` | 85405112028271, 94419825176472 | those of the parked models | original work | SEEN-IN-STUDIO |
 | Village set 2: Bang Jago's den, rest huts, signposts, garden soil, market side walls, food cart, chickens, plants | `assets/village_set2/` | 97824381898284 | 118338135222318 (built), 138627666175591 (nature) | original work | SEEN-IN-STUDIO |
-| Walking chickens: body and one leg per kind (jago, betina, anak) | `assets/ayam_jalan/` | not uploaded yet | that of village set 2 (nature) | original work | UNVERIFIED |
+| Walking chickens: body and foot per kind (jago, betina, anak), one bone | `assets/ayam_jalan/` | not uploaded, drawn from `src/shared/ChickenMesh.luau` | that of village set 2 (nature) | original work | UNVERIFIED |
 | Village set 3: watch post with a cell, gate, market side shops, garden soil, cassava, torch, becak and yard props | `assets/village_set3/` | 73838422962833 | 98954536977249 | original work | SEEN-IN-STUDIO |
 | Angkot after an old Carry, body and wheel | `assets/kendaraan/` | 107482036040430 | 100230810467628 | original work | SEEN-IN-STUDIO |
 | Motor bebek, body and two wheels | `assets/kendaraan/` | 87521611599981 | 120663861809693 | shapes from the owner's file `ImageToStl.com_supra+x+125.fbx`, **licence unknown, owner to confirm before release**; paint and added parts original | SEEN-IN-STUDIO |

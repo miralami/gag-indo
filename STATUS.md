@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 2,658 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 2,660 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -74,8 +74,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **Drying floor (BEYOND MVP):** from Petani on, harvest dries in the yard in daylight without rain and sells for x1.25. `SEEN-IN-STUDIO`. Off switch:
   `Config/Jemuran`. Save schema v4.
 - **Walking chickens (2026-12-24):** the chickens placed in the map walk near their spot and peck, chicks follow the hen, on the client only.
-  `LUNE-ONLY`, not yet seen in Play. Off switch: `ChickenWalk.ENABLED`. Swinging legs need `assets/ayam_jalan/ayam_jalan.glb` imported into
-  `ReplicatedStorage` once (`UNVERIFIED`); until then the chickens only hop and waddle.
+  Off switch: `ChickenWalk.ENABLED`. The legs step and bend at the joint; their meshes are drawn by the client from `Shared.ChickenMesh`, so nothing is
+  imported (`UNVERIFIED` in Play). A published game needs "Allow Mesh / Image APIs" on, or `assets/ayam_jalan/ayam_jalan.glb` imported into
+  `ReplicatedStorage`; without either the chickens only hop and waddle.
   A rooster within 40 studs of the player crows (`UNVERIFIED`; `Config/Audio`, `rooster`).
 - **LookDev removed:** the candidate registry, its unused data maps and the old Studio review scripts are
   gone (`LUNE-ONLY`; world, water, sky and sounds not re-checked in Play). `LookDevAssetLoader` and
@@ -127,6 +128,7 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 
 ## Waiting on the designer
 
+- **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Pasar and food defaults:** +40% for the daily order, bonuses of 2 to 40%, fish from Rp 8 to 650, night market from 18:00. All in config.
 - **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed

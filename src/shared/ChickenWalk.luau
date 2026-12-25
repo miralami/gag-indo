@@ -19,9 +19,11 @@ export type Bird = {
 	pecked: number, -- seconds into this peck or crow
 	gait: number, -- 0 standing to 1 walking, so the legs come to rest instead of snapping
 }
--- swing: how far the right leg is ahead, in radians, the left as far behind; step: which leg is coming forward
--- through the air, 1 right to -1 left
-export type Pose = { lift: number, pitch: number, roll: number, swing: number, step: number }
+-- phase: where in its stride the chicken is, two steps to a turn; gait: 0 standing to 1 walking. Both are for ChickenWalk.leg.
+export type Pose = { lift: number, pitch: number, roll: number, phase: number, gait: number, bob: number }
+-- One leg, seen from the side: the foot ahead of the hip and above the ground, the droop of its toes, and how far forward
+-- the upper and lower bone point from straight down, in radians. The joint bends backwards, as a bird's does.
+export type Leg = { ahead: number, up: number, droop: number, upper: number, lower: number, bone: number }
 
 local ChickenWalk = {}
 
@@ -32,14 +34,16 @@ ChickenWalk.KINDS = {
 	ayam_jago = { radius = 8, speed = 2.6, waddle = 0.07, stride = 0.8 },
 	ayam_betina = { radius = 6, speed = 2.2, waddle = 0.08, stride = 0.55 },
 	-- one mesh with two chicks side by side: rolling it would lift one of them, so it only hops
-	anak_ayam = { radius = 2.5, speed = 3, waddle = 0, stride = 0.3 },
+	anak_ayam = { radius = 2.5, speed = 3, waddle = 0, stride = 0.16 },
 } :: { [string]: Kind }
 
 local TURN = 5 -- radians per second
 local FACING = 0.08 -- close enough to the heading to start walking
 local MIN_WALK = 1 -- a shorter walk looks like a twitch
 local TRIES = 6
-local SWING = 0.6 -- how far a leg swings, in radians
+local LONGER = 1.18 -- the two bones together, against the height of the hip: more is a deeper crouch
+local RAISE = 0.45 -- how high a foot is lifted, against the height of the hip
+local DROOP = 1.4
 local SETTLE = 6 -- share of the gait gained or lost per second
 local PECK_TIME = 0.55 -- one dip of the head
 local PECK_PITCH = 0.6
@@ -163,7 +167,7 @@ function ChickenWalk.crowed(voice: Voice, waits: Waits, random: () -> number)
 end
 
 -- The body on top of the position. Positive pitch puts the beak down. `lift` is for a chicken in one piece, which can only
--- hop; one with legs of its own (client World/ChickenBody) uses swing and step.
+-- hop; one with legs of its own (client World/ChickenBody) uses bob, phase and gait.
 function ChickenWalk.pose(bird: Bird): Pose
 	local phase = bird.stride / bird.kind.stride * math.pi
 	local swing = math.sin(phase) * bird.gait
@@ -175,13 +179,40 @@ function ChickenWalk.pose(bird: Bird): Pose
 	elseif bird.mode == "crow" then
 		pitch = CROW_PITCH * math.clamp(math.min(bird.pecked, bird.left) / CROW_EASE, 0, 1)
 	end
+	-- highest over the standing leg, nodding forward into each step
+	local beat = 2 * phase
+	pitch += 0.05 * math.sin(beat) * bird.gait
 	return {
 		lift = math.abs(swing) * 0.08,
 		pitch = pitch,
 		roll = swing * bird.kind.waddle,
-		swing = swing * SWING,
-		step = math.cos(phase) * bird.gait,
+		phase = phase,
+		gait = bird.gait,
+		bob = -math.cos(beat) * bird.gait,
 	}
+end
+
+-- `side` is 1 or -1, `hip` and `ankle` their heights and `stride` one step, all in studs. A foot on the ground moves back
+-- exactly as fast as the chicken moves forward, so it does not slide.
+function ChickenWalk.leg(phase: number, gait: number, side: number, hip: number, ankle: number, stride: number): Leg
+	local turn = (phase / (2 * math.pi) + (if side > 0 then 0.5 else 0)) % 1
+	local ahead, up, droop = 0, 0, 0
+	if turn < 0.5 then
+		ahead = stride * (0.5 - 2 * turn)
+	else
+		local through = 2 * turn - 1
+		local arc = math.sin(math.pi * through)
+		ahead = -stride * 0.5 * math.cos(math.pi * through)
+		up = arc * RAISE * hip * gait
+		droop = arc * (1 - through) * DROOP * gait
+	end
+	ahead *= gait
+	local tall = hip - ankle
+	local bone = tall * LONGER / 2
+	local down = tall - up
+	local aim = math.atan2(ahead, down)
+	local bend = math.acos(math.min(1, math.sqrt(ahead * ahead + down * down) / (2 * bone)))
+	return { ahead = ahead, up = up, droop = droop, upper = aim - bend, lower = aim + bend, bone = bone }
 end
 
 return ChickenWalk

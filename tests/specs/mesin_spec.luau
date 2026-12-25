@@ -39,7 +39,7 @@ return function(t, Env, Fakes)
 				local tiers = Mesin.list[lineId].tiers
 				for index = 2, #tiers do
 					for key in tiers[index - 1] do
-						if key ~= "run" then
+						if key ~= "run" and key ~= "vehicle" then
 							expect(tiers[index][key] ~= nil):toBe(true)
 						end
 					end
@@ -129,8 +129,8 @@ return function(t, Env, Fakes)
 				seedCount = function()
 					return 2
 				end,
-				emptySlots = function()
-					return 10
+				wantedSeeds = function()
+					return { padi = 10 }
 				end,
 				plantAuto = function(_, limit)
 					calls.planted = limit

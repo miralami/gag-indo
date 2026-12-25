@@ -26,6 +26,7 @@ local CabaiEvent = require(script.Parent.Parent.Events.CabaiEvent)
 local MarketService = require(script.Parent.MarketService)
 local MarketConfig = require(Shared.Config.Market)
 local Law = require(Shared.Config.Law)
+local Kebun = require(Shared.Config.Kebun)
 local Makanan = require(Shared.Config.Makanan)
 
 local EconomyService = {}
@@ -43,6 +44,13 @@ local saleHook: ((Player, number) -> ())? = nil
 
 function EconomyService.onSale(hook: (Player, number) -> ())
 	saleHook = hook
+end
+
+local earnHook: ((Player, number) -> ())? = nil
+
+-- Every rupiah of income, for the farm's own books (Farm/KebunService).
+function EconomyService.onEarn(hook: (Player, number) -> ())
+	earnHook = hook
 end
 
 local cheatSaleHandler: ((Player, string, number, Vector3) -> ())? = nil
@@ -75,6 +83,7 @@ function EconomyService.sync(player: Player)
 	player:SetAttribute("Cash", data.cash)
 	player:SetAttribute("LifetimeEarned", data.lifetimeEarned)
 	player:SetAttribute("TilesOwned", data.tilesOwned)
+	player:SetAttribute("LandOwned", data.landOwned)
 	player:SetAttribute("Item_amplopPremium", Inventory.get(data, "amplopPremium"))
 	player:SetAttribute("Item_jaminanKilat", Inventory.get(data, "jaminanKilat"))
 	for _, cropId in Crops.order do
@@ -99,6 +108,9 @@ function EconomyService.addCash(
 	data.cash = math.min(data.cash + amount, EconomyService.MAX_CASH)
 	if earned then
 		data.lifetimeEarned += amount
+		if earnHook then
+			earnHook(player, amount)
+		end
 		RankService.refresh(player)
 	end
 	EconomyService.sync(player)
@@ -222,6 +234,7 @@ function EconomyService.sellFromStore(
 			and Crops.list[stack.crop]
 			and not Produce.isHot(stack)
 			and not (keep and keep[stack.tier])
+			and not Kebun.locked(data, key)
 		then
 			table.insert(keys, key)
 		end
@@ -261,9 +274,9 @@ end
 function EconomyService.countMatching(player: Player, match: (any) -> boolean): number
 	local data = PlayerData.get(player)
 	local count = 0
-	for _, stack in data and data.produce or {} do
+	for key, stack in data and data.produce or {} do
 		if type(stack) == "table" and finiteCount(stack.count) and Crops.list[stack.crop] then
-			if not Produce.isHot(stack) and match(stack) then
+			if not Produce.isHot(stack) and not Kebun.locked(data, key) and match(stack) then
 				count += math.floor(stack.count)
 			end
 		end
@@ -287,7 +300,7 @@ function EconomyService.sellMatching(
 	local sack, keys = data.produce, {}
 	for key, stack in sack do
 		if type(stack) == "table" and finiteCount(stack.count) and Crops.list[stack.crop] then
-			if not Produce.isHot(stack) and match(stack) then
+			if not Produce.isHot(stack) and not Kebun.locked(data, key) and match(stack) then
 				table.insert(keys, key)
 			end
 		end
@@ -322,6 +335,55 @@ function EconomyService.sellMatching(
 	return sold, value
 end
 
+-- What the Pasar's price is multiplied by for this player: Ordal, Nama Baik and a good meal.
+local function standing(player: Player, data: any): number
+	local ordalMultiplier = if player:GetAttribute("Pass_Ordal") then ORDAL_SALE_BONUS else 1
+	-- Nama Baik bonus/penalty: 50 is baseline 1.0, 0 is 0.95, 100 is 1.05 (with the shipped 5%
+	-- config). Derive BOTH the scale and the clamp from the config so tuning namaBaikMaxBonus
+	-- actually changes the payout instead of being silently capped by a hardcoded +-0.05 (BUG-015).
+	local namaBaik = data.namaBaik or Law.namaBaikStart
+	local namaBaikScale = (namaBaik - Law.namaBaikStart) / Law.namaBaikStart
+	local maxBonus = MarketConfig.namaBaikMaxBonus or 0.05
+	local namaBaikMultiplier = 1 + math.clamp(namaBaikScale * maxBonus, -maxBonus, maxBonus)
+	return ordalMultiplier * namaBaikMultiplier * Makanan.of(player, "jual")
+end
+
+-- What a load brings at the loading dock (Config/Garasi) right now: how many clean items, and for how much.
+function EconomyService.loadValue(player: Player, stacks: any, pay: number): (number, number)
+	local data = PlayerData.get(player)
+	local count, value = 0, 0
+	for _, stack in if data and type(stacks) == "table" then stacks else {} do
+		if type(stack) == "table" and finiteCount(stack.count) and Crops.list[stack.crop] and not Produce.isHot(stack) then
+			count += stack.count
+			value += unitValue(stack) * stack.count * MarketService.multiplier(stack.crop)
+		end
+	end
+	if count > 0 then
+		value *= pay * standing(player, data)
+	end
+	return count, if isFiniteNumber(value) then math.floor(math.min(value, EconomyService.MAX_CASH)) else 0
+end
+
+-- Sells the whole load and empties `stacks`. `pressure` is the share of it that the Pasar's price notices.
+function EconomyService.sellLoad(player: Player, stacks: any, pay: number, pressure: number): (number, number)
+	local count, value = EconomyService.loadValue(player, stacks, pay)
+	if count <= 0 or value <= 0 then
+		return 0, 0
+	end
+	for key, stack in table.clone(stacks) do
+		if type(stack) == "table" and finiteCount(stack.count) and not Produce.isHot(stack) then
+			MarketService.recordSale(stack.crop, math.ceil(stack.count * pressure))
+			stacks[key] = nil
+		end
+	end
+	EconomyService.addCash(player, value, true, { sku = "bongkar_muat" })
+	OnboardingService.advance(player, "sell")
+	if saleHook then
+		saleHook(player, count)
+	end
+	return count, value
+end
+
 -- Sell the sack at the Pasar ("pasar") or the Tengkulak Gelap ("gelap").
 function EconomyService.sellAll(player: Player, channel: string)
 	if not RateLimit.allow(player, "Market_Sell", 2) then
@@ -343,9 +405,9 @@ function EconomyService.sellAll(player: Player, channel: string)
 	local hotValue = 0
 	local soldCleanCount = 0
 	local soldCounts = {}
-	for _, stack in data.produce or {} do
+	for key, stack in data.produce or {} do
 		local crop = Crops.list[stack.crop]
-		if crop and type(stack) == "table" and finiteCount(stack.count) then
+		if crop and type(stack) == "table" and finiteCount(stack.count) and not Kebun.locked(data, key) then
 			local unit = unitValue(stack)
 			if Produce.isHot(stack) then
 				hotValue += unit * stack.count
@@ -370,7 +432,11 @@ function EconomyService.sellAll(player: Player, channel: string)
 			return
 		end
 		local extra = total - (legalValue + hotValue)
-		data.produce = {}
+		for key in table.clone(data.produce) do
+			if not Kebun.locked(data, key) then
+				data.produce[key] = nil
+			end
+		end
 		EconomyService.addCash(player, total, true, { sku = "tengkulak_gelap" })
 		State.touch(player, "produce")
 		Notify.send(player, "n_sold_gelap", math.floor(total))
@@ -385,18 +451,7 @@ function EconomyService.sellAll(player: Player, channel: string)
 		Notify.send(player, if hotValue > 0 then "n_hot_pasar" else "n_nothing_to_sell")
 		return
 	end
-	local ordalMultiplier = if player:GetAttribute("Pass_Ordal") then ORDAL_SALE_BONUS else 1
-	-- Nama Baik bonus/penalty: 50 is baseline 1.0, 0 is 0.95, 100 is 1.05 (with the shipped 5%
-	-- config). Derive BOTH the scale and the clamp from the config so tuning namaBaikMaxBonus
-	-- actually changes the payout instead of being silently capped by a hardcoded +-0.05 (BUG-015).
-	local namaBaik = data.namaBaik or Law.namaBaikStart
-	local namaBaikScale = (namaBaik - Law.namaBaikStart) / Law.namaBaikStart
-	local maxBonus = MarketConfig.namaBaikMaxBonus or 0.05
-	local namaBaikMultiplier = 1 + math.clamp(namaBaikScale * maxBonus, -maxBonus, maxBonus)
-	local total = math.min(
-		marketValue * ordalMultiplier * namaBaikMultiplier * Makanan.of(player, "jual"),
-		EconomyService.MAX_CASH
-	)
+	local total = math.min(marketValue * standing(player, data), EconomyService.MAX_CASH)
 	-- Refuse before any produce is removed: a non-finite payout must never erase the sack.
 	if not isFiniteNumber(total) then
 		Notify.send(player, "n_nothing_to_sell")
@@ -404,7 +459,11 @@ function EconomyService.sellAll(player: Player, channel: string)
 	end
 
 	-- Clean produce sold; only the hot (oplosan) stacks stay in the sack.
-	Produce.removeClean(data.produce or {})
+	for key, stack in table.clone(data.produce) do
+		if not Kebun.locked(data, key) and not Produce.isHot(stack) then
+			data.produce[key] = nil
+		end
+	end
 	for cropId, count in soldCounts do
 		MarketService.recordSale(cropId, count)
 	end

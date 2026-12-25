@@ -17,10 +17,9 @@ return function(t, Env, Fakes)
 			env:mock("server/Net/Notify", notify)
 			env:mock("server/Analytics/Analytics", analytics)
 			env:mock("shared/Remotes", Fakes.remotes(env))
-			-- no season: these are the growing times of Config/Crops, whatever the month
 			env:mock("server/Season/SeasonService", {
-				growSeconds = function(base)
-					return base
+				growSeconds = function(seconds) -- an odd day speeds growth up, and which day it is was left to chance
+					return seconds
 				end,
 			})
 

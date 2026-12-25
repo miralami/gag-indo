@@ -57,6 +57,11 @@ something was discussed.
 - **Tracking:** when a task changes what is done, open or next, edit `STATUS.md` in the same commit.
   Replace stale lines instead of appending; git log is the history. If the task has a GitHub issue, close it with
   `Closes #N` in the commit. Check with the assignee before taking their issue.
+- **Not approved yet means an issue** (owner, 2026-12-25). The owner develops in bulk and often asks for the next thing without judging the last
+  one. That is not approval. Whatever is built without the owner's clear "acc" gets a GitHub issue in the commit round that brings it in, label `belum di-acc`: what it
+  is, what was checked, what was not, what the owner must decide. Look for an open one first and extend it. Close it only when the owner approves.
+- **Blind tests are the main way to judge** (owner, 2026-12-25), for looks and for play: a Sonnet agent that did not build it, given enough context to judge fairly (what the
+  game is, who plays, what the player wants at this moment, what the thing is for), never the answer you hope for. Write its scores in the evidence `REPORT.md`.
 - **Player text** lives in `src/shared/Strings.luau` with `id` and `en`. An en-us Studio client shows
   English by design.
 - **Designer choices** (balance, look, naming): take the safest reversible default, add it to "Waiting on

@@ -3,7 +3,8 @@
 --
 -- A parked bike is anchored. Its prompt seats the player on the server; the rider's client then drives it
 -- (client/Vehicle/MotorController), because the rider owns its physics as they own their character's. Getting off
--- parks it upright on the ground where it is. Bikes are shared, cost nothing and are not saved.
+-- parks it upright on the ground where it is. The village's own bikes are shared and cost nothing. A player's own one
+-- (GarasiService, which adds and removes it here) takes only its owner and stays where it was left.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -24,7 +25,9 @@ local MotorWheels = require(script.Parent.MotorWheels)
 
 local MotorService = {}
 
-type Bike = {
+export type Bike = {
+	owner: Player?,
+	locked: boolean, -- on the lift, or being moved
 	kind: Config.Kind,
 	model: Model,
 	root: BasePart,
@@ -81,7 +84,8 @@ local function stepAside(bike: Bike, player: Player)
 	params.FilterDescendantsInstances = { bike.model, character }
 	params.RespectCanCollide = true
 	for _, side in { 1, -1 } do
-		local step = bike.root.CFrame:VectorToWorldSpace(Vector3.new(side * 3.4, 0, 0))
+		local out = side * (bike.kind.body.size.X / 2 * bike.scale + 2.6)
+		local step = bike.root.CFrame:VectorToWorldSpace(Vector3.new(out, 0, 0))
 		if not workspace:Raycast(bike.root.Position, step * 1.4, params) then
 			-- a character looks along -Z, the bike along +Z
 			local facing = bike.root.CFrame.Rotation * CFrame.Angles(0, math.pi, 0)
@@ -179,6 +183,12 @@ local function mount(bike: Bike, player: Player)
 	if RaidService.isBusy(player) or (body.Position - bike.root.Position).Magnitude > Config.reach + 6 then
 		return
 	end
+	if bike.locked then
+		return
+	elseif bike.owner and bike.owner ~= player then
+		Notify.send(player, "n_garasi_not_yours")
+		return
+	end
 	bike.rider = player
 	bike.prompt.Enabled = false
 	bike.root.Anchored = false
@@ -211,11 +221,12 @@ local function onOccupant(bike: Bike)
 	if bike.tub then
 		MotorTub.showLoad(bike.tub, player)
 	end
+	bike.home = if bike.owner then bike.root.CFrame else bike.home -- where it goes if it falls off the map
 	Notify.send(player, bike.kind.notice)
 end
 
 -- Turn a parked model into a bike: one collider that carries everything else, a seat and a prompt.
-local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
+local function prepare(model: Model, kind: Config.Kind, template: MeshPart?, owner: Player?): Bike
 	local shape = kind.body
 	local moving = kind.mesh == nil or (template ~= nil and MotorMesh.swapMesh(model, template))
 	local pedals = if moving then kind.pedals else nil
@@ -256,7 +267,7 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	seat.Size = Vector3.new(1.1, 0.4, 1.4) * scale
 	-- a seat looks along -Z, the bike along +Z
 	seat.CFrame = base
-		* CFrame.new(0, shape.seatHeight * scale, -shape.seatBack * scale)
+		* CFrame.new((shape.seatSide or 0) * scale, shape.seatHeight * scale, -shape.seatBack * scale)
 		* CFrame.Angles(0, math.pi, 0)
 		* CFrame.Angles(-math.rad(shape.seatTilt), 0, 0)
 	seat.Parent = model
@@ -286,7 +297,7 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	for side, sign in { Left = 1, Right = -1 } do
 		local bar = Instance.new("Attachment")
 		bar.Name = "Setang" .. side
-		bar.Position = Vector3.new(grip.X * sign, grip.Y - shape.centreHeight, grip.Z) * scale
+		bar.Position = Vector3.new(grip.X * sign + (shape.seatSide or 0), grip.Y - shape.centreHeight, grip.Z) * scale
 		bar.Parent = root
 		if pedals then
 			local pedal = Instance.new("Attachment") -- client/Vehicle/MotorEffects moves it round
@@ -316,8 +327,12 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	-- a becak has a second prompt in front, so this one goes to the saddle
 	local saddle = Instance.new("Attachment")
 	saddle.Name = "NaikSadel"
-	saddle.Position = if kind.tub
-		then Vector3.new(0, shape.seatHeight - shape.centreHeight, -shape.seatBack) * scale
+	saddle.Position = if kind.tub or shape.seatSide
+		then Vector3.new(
+			math.sign(shape.seatSide or 0) * shape.size.X / 2, -- at the driver's door
+			shape.seatHeight - shape.centreHeight,
+			-shape.seatBack
+		) * scale
 		else Vector3.zero
 	saddle.Parent = root
 	local prompt = Props.prompt(saddle, kind.prompt.object, "Naik")
@@ -325,6 +340,8 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 	CollectionService:AddTag(prompt, kind.prompt.tag) -- client/UI/Tiles puts it in the player's language
 
 	local bike: Bike = {
+		owner = owner,
+		locked = false,
 		kind = kind,
 		model = model,
 		root = root,
@@ -356,6 +373,43 @@ local function prepare(model: Model, kind: Config.Kind, template: MeshPart?)
 		onOccupant(bike)
 	end)
 	table.insert(bikes, bike)
+	return bike
+end
+
+-- A player's own vehicle: a model already standing where it should, base on the ground.
+function MotorService.add(model: Model, kindName: string, owner: Player): Bike
+	return prepare(model, Config.kinds[kindName], nil, owner)
+end
+
+function MotorService.eject(bike: Bike)
+	eject(bike)
+end
+
+function MotorService.remove(bike: Bike)
+	eject(bike)
+	letGo(bike.rider)
+	bike.rider = nil
+	local index = table.find(bikes, bike)
+	if index then
+		table.remove(bikes, index)
+	end
+	bike.model:Destroy()
+end
+
+-- Stand it somewhere else; `base` is the middle of its base on the ground.
+function MotorService.place(bike: Bike, base: CFrame)
+	bike.home = base * CFrame.new(0, bike.kind.body.centreHeight * bike.scale, 0)
+	settle(bike, bike.home)
+end
+
+-- Is this ground taken by another vehicle?
+function MotorService.taken(position: Vector3, radius: number, but: Bike?): boolean
+	for _, bike in bikes do
+		if bike ~= but and (bike.root.Position - position).Magnitude < radius then
+			return true
+		end
+	end
+	return false
 end
 
 local function someoneNear(position: Vector3): boolean
@@ -380,7 +434,8 @@ local function tend(bike: Bike)
 			eject(bike)
 		end
 	elseif
-		(position - bike.home.Position).Magnitude > 6
+		not bike.owner
+		and (position - bike.home.Position).Magnitude > 6
 		and os.clock() - bike.leftAt > Config.returnAfter
 		and not (bike.tub and bike.tub.seat.Occupant)
 		and not someoneNear(position)
@@ -413,7 +468,7 @@ function MotorService.start()
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			for _, bike in bikes do
+			for _, bike in table.clone(bikes) do
 				tend(bike)
 			end
 		end

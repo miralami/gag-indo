@@ -1,13 +1,23 @@
 --!strict
--- What each machine of Config/Mesin looks like in the yard, as plain part data (the format of Shared/Bengkel), and where
+-- What each machine of Config/Mesin looks like in the yard, as plain part data (the format PartKit builds), and where
 -- it stands. First versions out of parts, to be replaced by real models: give the model the tier's id as its name in
 -- ServerStorage.MesinModels and it is used instead.
 -- Studs; front +Z, origin on the ground in the middle. Spots are in the yard's frame of tools/studio/village_lahan.py:
 -- x to the right, z towards the gate; `room` is the free ground they were given, x by z.
 
-local Bengkel = require(script.Parent.Bengkel)
-
-type PartDef = Bengkel.PartDef
+export type Shape = "Block" | "Cylinder" | "Wedge"
+export type PartDef = {
+	name: string,
+	shape: Shape,
+	size: { number },
+	at: { number },
+	rot: { number }, -- degrees, applied as CFrame.Angles
+	color: string,
+	material: string,
+	solid: boolean,
+	text: string?, -- painted on the front (+Z) face
+	textColor: string?,
+}
 
 local MesinModel = {}
 
@@ -31,7 +41,7 @@ MesinModel.spots = {
 local WOOD, DARKWOOD, STEEL, RUBBER, RED, BLUE = "8a5a34", "5f3c22", "a9aeae", "26262a", "b23a2e", "2f6f9f"
 local GREEN, YELLOW, CREAM, SEED, BRICK, SLIME = "3f7a3f", "e0a92e", "ecdfc0", "7fb04a", "9c5a3c", "8fd14a"
 
-type Add = (string, Bengkel.Shape, { number }, { number }, string, { number }?, string?, boolean?) -> PartDef
+type Add = (string, Shape, { number }, { number }, string, { number }?, string?, boolean?) -> PartDef
 
 local function wheel(add: Add, x: number, z: number, radius: number, wide: number)
 	-- a cylinder's axis is X

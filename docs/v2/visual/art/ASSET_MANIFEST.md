@@ -1051,4 +1051,29 @@ texture.halaman_rapi_rough,image,assets/terrain/build_terrain.py,assets/terrain/
 texture.ground_flat_unused,image,first flat try: do not use,,original work,,76712177278590 93204960026586 102631097981802,miralami,UNVERIFIED
 model.lobby_v1,model,before the small ojek post: do not use,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,120158310437019,miralami,SEEN-IN-STUDIO
 model.lobby_unused,model,earlier upload of the same file: do not use,assets/lobby/lobby.glb,original work,,132552019936475,miralami,UNVERIFIED
+model.bengkel,model,assets/bengkel/build_bengkel.py,assets/bengkel/bengkel.glb,original work,,95802007754483,miralami,SEEN-IN-STUDIO
+model.pikap,model,assets/kendaraan/build_kendaraan.py,assets/kendaraan/pikap.glb,original work,,117502043229340,miralami,SEEN-IN-STUDIO
+texture.pikap_biru,image,assets/kendaraan/paint.py,assets/kendaraan/textures/pikap_biru.png,original work,,115944586489731,miralami,UNVERIFIED
+texture.pikap_hijau,image,assets/kendaraan/paint.py,assets/kendaraan/textures/pikap_hijau.png,original work,,91130025376120,miralami,UNVERIFIED
+texture.pikap_kuning,image,assets/kendaraan/paint.py,assets/kendaraan/textures/pikap_kuning.png,original work,,109557159774731,miralami,SEEN-IN-STUDIO
+texture.pikap_putih,image,assets/kendaraan/paint.py,assets/kendaraan/textures/pikap_putih.png,original work,,89176470320331,miralami,UNVERIFIED
+texture.pikap_ungu,image,assets/kendaraan/paint.py,assets/kendaraan/textures/pikap_ungu.png,original work,,125054928800030,miralami,UNVERIFIED
+texture.motor_biru,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_biru.png,original work,,88414968106140,miralami,SEEN-IN-STUDIO
+texture.motor_hijau,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_hijau.png,original work,,106078639876919,miralami,UNVERIFIED
+texture.motor_kuning,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_kuning.png,original work,,136959239397899,miralami,UNVERIFIED
+texture.motor_putih,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_putih.png,original work,,131104959416996,miralami,UNVERIFIED
+texture.motor_ungu,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_ungu.png,original work,,86807222024766,miralami,UNVERIFIED
+icon.ikan,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/ikan.png,original work,,77971552778692,miralami,UNVERIFIED
+icon.slot,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/slot.png,original work,,80260048258275,miralami,UNVERIFIED
+icon.tanah,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/tanah.png,original work,,74920723566047,miralami,UNVERIFIED
+icon.lumbung,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/lumbung.png,original work,,108093191888364,miralami,UNVERIFIED
+icon.traktor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/traktor.png,original work,,125843738097534,miralami,UNVERIFIED
+icon.sabit,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/sabit.png,original work,,75164320486824,miralami,UNVERIFIED
+icon.air,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/air.png,original work,,139485062048200,miralami,UNVERIFIED
+icon.gerobak,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/gerobak.png,original work,,117050996362326,miralami,UNVERIFIED
+icon.dapur,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/dapur.png,original work,,133445198437482,miralami,UNVERIFIED
+icon.semprot,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/semprot.png,original work,,122399469320252,miralami,UNVERIFIED
+icon.motor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/motor.png,original work,,88506679000386,miralami,UNVERIFIED
+icon.pikap,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/pikap.png,original work,,77504706193679,miralami,UNVERIFIED
+icon.mandor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/mandor.png,original work,,77415820667566,miralami,UNVERIFIED
 ```

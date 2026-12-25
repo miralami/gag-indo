@@ -35,7 +35,10 @@ local function dressPrompt(prompt: Instance)
 	local lang = Language.current()
 	prompt.ObjectText = Strings.get(lang, tostring(prompt:GetAttribute("Objek")))
 	prompt.ActionText = Strings.get(lang, tostring(prompt:GetAttribute("Aksi")))
-	prompt.Enabled = prompt:GetAttribute("Buka") == true and player:GetAttribute("TutorialStep") == ""
+	local owner = prompt:GetAttribute("Pemilik") -- the load of somebody's own vehicle is nobody else's business
+	prompt.Enabled = prompt:GetAttribute("Buka") == true
+		and player:GetAttribute("TutorialStep") == ""
+		and (owner == nil or owner == player.UserId)
 end
 
 local function dressAll()
@@ -47,9 +50,22 @@ end
 local function watchPrompts()
 	local function added(prompt: Instance)
 		dressPrompt(prompt)
-		prompt:GetAttributeChangedSignal("Buka"):Connect(function()
-			dressPrompt(prompt)
-		end)
+		local page = prompt:GetAttribute("Halaman") -- a board or a barn: it opens a page of the phone
+		if prompt:IsA("ProximityPrompt") and type(page) == "string" then
+			prompt.Triggered:Connect(function()
+				local Phone = require(script.Parent.Phone)
+				if page == "kebun" then
+					Phone.openTab("kebun")
+				else
+					Phone.openTas(page)
+				end
+			end)
+		end
+		for _, name in { "Buka", "Pemilik" } do
+			prompt:GetAttributeChangedSignal(name):Connect(function()
+				dressPrompt(prompt)
+			end)
+		end
 	end
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(added)
 	for _, prompt in CollectionService:GetTagged(TAG) do

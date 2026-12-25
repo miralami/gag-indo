@@ -39,6 +39,7 @@ function LahanService.buy(player: Player, data): Lahan.Parcel?
 		return nil
 	end
 	data.landOwned = owned + 1
+	EconomyService.sync(player)
 	FarmService.refreshBeds(player, parcel.first, parcel.last)
 	Notify.send(player, "n_lahan_bought", parcel.last - parcel.first + 1)
 	return parcel

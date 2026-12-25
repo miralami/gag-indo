@@ -51,7 +51,10 @@ function Tiles.mount(_lang: string)
 		local state = tile:GetAttribute("State")
 		prompt.ObjectText = t("prompt_tile")
 		if state == "empty" then
-			local seed = player:GetAttribute("SelectedSeed") or "padi"
+			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
+			local seed = if type(plan) == "string" and (player:GetAttribute("Seed_" .. plan) or 0) > 0
+				then plan
+				else player:GetAttribute("SelectedSeed") or "padi"
 			prompt.ActionText = t("prompt_plant", "@crop_" .. seed)
 		elseif state == "ready" then
 			prompt.ActionText = t("prompt_harvest")
@@ -127,6 +130,7 @@ function Tiles.mount(_lang: string)
 		WarungPrompt = { objectKey = "prompt_warung", actionKey = "prompt_warung_chat" },
 		MotorPrompt = { objectKey = "prompt_motor", actionKey = "prompt_motor_ride" },
 		BecakPrompt = { objectKey = "prompt_becak", actionKey = "prompt_motor_ride" },
+		PikapPrompt = { objectKey = "garasi_pikap", actionKey = "prompt_motor_ride" },
 		JemuranPrompt = { objectKey = "prompt_jemuran", actionKey = "prompt_jemuran_empty" },
 		LahanPrompt = { objectKey = "prompt_lahan", actionKey = "prompt_lahan_buy" },
 		BecakSitPrompt = { objectKey = "prompt_becak", actionKey = "prompt_becak_sit" },

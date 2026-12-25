@@ -1,6 +1,6 @@
-"""Build the angkot (old Carry style minibus) and the motor bebek, after the owner's reference photos in refs/.
+"""Build the angkot (old Carry style minibus), the pickup and the motor bebek, after the owner's reference photos in refs/.
 
-    blender --background --factory-startup --python assets/kendaraan/build_kendaraan.py -- [angkot] [motor]
+    blender --background --factory-startup --python assets/kendaraan/build_kendaraan.py -- [angkot] [motor] [pikap]
 
 Per vehicle: one body mesh and separate wheel meshes, sharing one painted 1024 px atlas. Writes <name>.glb,
 textures/<name>.png and parts.json (where every mesh's middle is, for tools/studio/kendaraan_install.luau).
@@ -165,14 +165,20 @@ def rounded(points, r, seg=3):
 
 
 def cut(ob, cutters):
-    for c in cutters:
-        m = ob.modifiers.new("cut", "BOOLEAN")
-        m.operation, m.object, m.solver = "DIFFERENCE", c, "EXACT"
-        m.material_mode = "TRANSFER"
-        bpy.context.view_layer.objects.active = ob
-        before = len(ob.data.polygons)
-        bpy.ops.object.modifier_apply(modifier=m.name)
-        assert len(ob.data.polygons) > before * 0.6, "a cut ate the body"
+    for number, c in enumerate(cutters):
+        keep, before = ob.data.copy(), len(ob.data.polygons)
+        for attempt in range(6):  # faces that almost touch can make the solver give up: nudge the cutter and try again
+            m = ob.modifiers.new("cut", "BOOLEAN")
+            m.operation, m.object, m.solver = "DIFFERENCE", c, "EXACT" if attempt < 4 else "MANIFOLD"
+            m.material_mode = "TRANSFER"
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.modifier_apply(modifier=m.name)
+            if len(ob.data.polygons) > before * 0.6:
+                break
+            ob.data = keep.copy()
+            for v in c.data.vertices:
+                v.co += V((0.007, 0.011, 0.005))
+        assert len(ob.data.polygons) > before * 0.6, f"cut {number} ate the body"
         bpy.data.objects.remove(c)
 
 
@@ -300,6 +306,111 @@ def angkot():
     body = k.join("badan", "angkot_badan")
     boost = {"kaca_depan": 1.5, "pelat": 2.6, "gelap": 0.5, "dalam": 0.6, "jok": 0.6, "krom": 0.7}
     finish("angkot", k, [body, wheel], boost)
+
+
+# ============================================================================================= pickup
+PIKAP = ["cat", "karet", "gelap", "krom", "gril", "lampu", "sein", "lampu_rem", "dalam", "jok", "ban", "velg", "pelat", "bumper", "bak"]
+
+
+def pikap():
+    """The angkot's little brother: a cab one can look into, and an open bed with drop sides."""
+    k = Kit(PIKAP)
+    outline = rounded(
+        [(-8.32, 1.25), (-8.22, 4.75), (-6.45, 8.45), (-5.6, 8.85), (-2.45, 8.85), (-1.95, 8.4), (-1.95, 1.25)],
+        [0.6, 0.6, 0.7, 0.6, 0.6, 0.5, 0.3],
+    )
+    bm = bmesh.new()
+    a = [bm.verts.new((-1, y, z)) for y, z in outline]
+    b = [bm.verts.new((1, y, z)) for y, z in outline]
+    n = len(a)
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    for i in range(n):
+        bm.faces.new((a[i], b[i], b[(i + 1) % n], a[(i + 1) % n]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 4.7), plane_no=(0, 0, 1))
+    for v in bm.verts:
+        v.co.x *= half_width(v.co.z)
+    rim = [e for e in bm.edges if e.verts[0].co.x * e.verts[1].co.x > 0 and len({f.normal.x > 0.7 or f.normal.x < -0.7 for f in e.link_faces}) == 2]
+    bmesh.ops.bevel(bm, geom=rim, offset=0.34, segments=4, profile=0.5, affect="EDGES")
+    bm.normal_update()
+    for f in bm.faces:
+        f.material_index = PIKAP.index("gelap" if f.normal.z < -0.8 else "cat")
+    body = k.add(bm)
+
+    cutters = []
+    # the room first, then openings into it: no glass, so the driver can be seen
+    cutters.append(k.prism([(-7.75, 3.0), (-7.75, 4.9), (-6.25, 8.3), (-5.6, 8.55), (-2.5, 8.55), (-2.3, 8.3), (-2.3, 3.0)], -3.15, 3.15, "dalam"))
+    for side in (-1, 1):
+        cutters.append(k.prism(rounded([(-7.15, 5.0), (-5.95, 7.95), (-2.95, 7.95), (-2.95, 5.0)], 0.28), side * 2.6, side * 4.6, "karet"))
+        ring = [(AXLES[0] + math.cos(t) * 1.82, WHEEL_R + math.sin(t) * 1.45) for t in [math.tau * i / 24 for i in range(24)]]
+        cutters.insert(0, k.prism(ring, side * 2.2, side * 4.5, "gelap"))
+    cutters.append(k.prism(rounded([(-3.05, 5.15), (-2.8, 8.0), (2.8, 8.0), (3.05, 5.15)], 0.4), -9.5, -5.9, "karet", axis="y"))
+    cutters.append(k.prism(rounded([(-2.5, 5.6), (-2.4, 7.8), (2.4, 7.8), (2.5, 5.6)], 0.3), -2.6, -1.0, "karet", axis="y"))
+    cutters.append(k.prism(rounded([(-3.2, 2.5), (-3.2, 3.65), (3.2, 3.65), (3.2, 2.5)], 0.15), -8.12, -10, "krom", "gril", axis="y"))
+    cut(body, cutters)
+
+    # inside: bench, dashboard, wheel
+    k.box((0, -3.55, 3.35), (6.0, 2.0, 0.7), "jok", 0.15)
+    k.box((0, -2.65, 4.75), (6.0, 0.5, 2.3), "jok", 0.15)
+    k.box((0, -7.1, 4.3), (6.2, 1.0, 0.9), "gelap", 0.15)
+    ring = [V((-1.55 + math.cos(t) * 0.75, -6.05 + math.sin(t) * 0.35, 5.0 + math.sin(t) * 0.62)) for t in [math.tau * i / 14 for i in range(15)]]
+    k.path(ring, 0.09, "karet", 5)
+    k.rod((-1.55, -6.05, 5.0), (-1.55, -6.8, 4.5), 0.1, "gelap", 5)
+    for side in (-1, 1):
+        k.box((side * 2.5, -8.2, 3.07), (1.2, 0.3, 0.92), "lampu", 0.1)
+        k.box((side * 1.82, -8.22, 3.07), (0.1, 0.26, 1.05), "krom")
+        k.box((side * 2.75, -8.7, 1.72), (0.95, 0.2, 0.34), "sein", 0.06)
+        k.rod((side * 3.6, -7.2, 5.2), (side * 4.25, -7.55, 5.75), 0.08, "gelap", 5)
+        k.box((side * 4.32, -7.6, 6.0), (0.62, 0.28, 0.95), "gelap", 0.12)
+        k.box((side * 3.74, -3.2, 4.35), (0.14, 0.6, 0.18), "krom", 0.05)
+        arc = [math.radians(a) for a in range(-2, 183, 23)]
+        k.path([(side * (half_width(2) + 0.02), AXLES[0] + math.cos(t) * 1.9, WHEEL_R + math.sin(t) * 1.53) for t in arc], 0.15, "cat", 6)
+        k.box((side * 3.05, 8.5, 2.35), (0.95, 0.2, 0.55), "lampu_rem", 0.08)
+        k.box((side * 3.05, AXLES[1] + 2.0, 1.4), (1.1, 0.08, 1.3), "gelap")  # mud flaps
+        k.box((side * 1.5, 3.2, 2.35), (0.45, 10.6, 0.6), "gelap")  # frame rails
+    for i in range(4):
+        k.box((0, -8.2, 2.68 + 0.26 * i), (3.5, 0.18, 0.1), "krom")
+    k.box((0, -8.24, 3.07), (0.62, 0.2, 0.5), "krom", 0.12)
+    k.box((0, -8.45, 1.68), (7.35, 0.55, 0.78), "bumper", 0.16)
+    k.box((0, -8.76, 1.7), (1.9, 0.08, 0.62), "pelat")
+    k.box((0, 8.5, 1.55), (6.9, 0.3, 0.5), "bumper", 0.1)
+    k.box((0, 8.7, 2.25), (1.9, 0.08, 0.62), "pelat")
+    k.rod((0, AXLES[1], WHEEL_R), (2.7, AXLES[1], WHEEL_R), 0.24, "gelap", 6)
+    k.rod((0, AXLES[1], WHEEL_R), (-2.7, AXLES[1], WHEEL_R), 0.24, "gelap", 6)
+    k.rod((-1.0, 0, 1.75), (-1.0, 8.75, 1.7), 0.17, "krom", 8)
+    for x in (-1.9, 0.4):
+        k.rod((x, -8.16, 5.02), (x + 1.6, -7.9, 5.45), 0.055, "gelap", 4)
+
+    # the bed: floor, two sides and the tail that fold down, a rack against the cab
+    y0, y1, floor, top = -1.6, 8.35, 3.0, 4.95
+    k.box((0, (y0 + y1) / 2, floor), (7.3, y1 - y0, 0.3), "bak", 0.05)
+    for side in (-1, 1):
+        x = side * 3.6
+        k.box((x, (y0 + y1) / 2, (floor + top) / 2), (0.24, y1 - y0, top - floor), "cat", 0.07)
+        k.box((x, (y0 + y1) / 2, top + 0.02), (0.36, y1 - y0 + 0.1, 0.2), "cat", 0.08)
+        for i in range(6):  # pressed ribs
+            k.box((side * 3.76, y0 + 0.8 + i * 1.68, (floor + top) / 2), (0.14, 0.26, 1.4), "cat", 0.05)
+        for y in (1.6, 5.2):
+            k.box((side * 3.78, y, floor + 0.12), (0.18, 0.5, 0.3), "krom", 0.04)
+            k.box((side * 3.78, y - 1.75, top - 0.1), (0.14, 0.2, 0.42), "krom", 0.04)
+    k.box((0, y1, (floor + top) / 2), (7.3, 0.24, top - floor), "cat", 0.07)
+    k.box((0, y1, top + 0.02), (7.4, 0.36, 0.2), "cat", 0.08)
+    k.box((0, y0, (floor + top) / 2), (7.3, 0.22, top - floor), "cat", 0.06)
+    k.path([(-3.4, y0, top), (-3.4, y0, 8.3), (-3.1, y0, 8.75), (3.1, y0, 8.75), (3.4, y0, 8.3), (3.4, y0, top)], 0.13, "krom", 7)
+    k.path([(-3.4, y0, 6.8), (3.4, y0, 6.8)], 0.1, "krom", 6)
+
+    r = WHEEL_R
+    k.lathe(
+        (0, 0, 0),
+        [(-0.45, 0, "gelap"), (-0.45, r * 0.62, "ban"), (-0.45, r * 0.9, "ban"), (-0.3, r, "ban"), (0.3, r, "ban"), (0.45, r * 0.9, "ban"),
+         (0.42, r * 0.66, "velg"), (0.34, r * 0.6, "velg"), (0.2, r * 0.5, "velg"), (0.3, r * 0.34, "velg"), (0.38, r * 0.2, "krom"), (0.5, r * 0.15, "krom"), (0.52, 0, "krom")],
+        20, "roda",
+    )
+    wheel = k.join("roda", "pikap_roda")
+    body = k.join("badan", "pikap_badan")
+    boost = {"pelat": 2.6, "gelap": 0.5, "dalam": 0.6, "jok": 0.6, "krom": 0.7, "bak": 0.7}
+    finish("pikap", k, [body, wheel], boost)
 
 
 # ============================================================================================= motorbike
@@ -472,7 +583,7 @@ def finish(name, kit, objects, boost):
         uv = ob.data.uv_layers[0].data
         for f in ob.data.polygons:
             s = boost.get(kit.names[f.material_index], 1)
-            if name == "angkot" and kit.names[f.material_index] == "cat" and f.normal.y < -0.9:
+            if name != "motor" and kit.names[f.material_index] == "cat" and f.normal.y < -0.9:
                 s = 1.4
             for i in f.loop_indices:
                 uv[i].uv = uv[i].uv * s  # islands never mix paints here except where the scale is equal enough
@@ -503,7 +614,7 @@ def finish(name, kit, objects, boost):
         ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
         ao.only_local = True
         ao.samples = 16
-        ao.inputs["Distance"].default_value = 1.6 if name == "angkot" else 0.7
+        ao.inputs["Distance"].default_value = 1.6 if name != "motor" else 0.7
         nt.links.new(ao.outputs["AO"], em.inputs[0])
 
     sc.cycles.samples = 1
@@ -515,7 +626,9 @@ def finish(name, kit, objects, boost):
     passes = os.path.join(os.environ.get("KENDARAAN_PASSES") or tempfile.gettempdir(), f"kendaraan_{name}.npz")
     np.savez(passes, p=p, n=n, i=i, ao=ao, names=kit.names)
     file = os.path.join(HERE, "textures", name + ".png")
-    subprocess.run(["python", os.path.join(HERE, "paint.py"), name, passes, file], check=True)
+    for colour in [None, "biru", "hijau", "kuning", "putih", "ungu"] if name != "angkot" else [None]:  # Config/Garasi, `cat`
+        target = file if colour is None else file.replace(".png", f"_{colour}.png")
+        subprocess.run(["python", os.path.join(HERE, "paint.py"), name, passes, target] + ([colour] if colour else []), check=True)
 
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -550,4 +663,4 @@ if __name__ == "__main__":
     wanted = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["angkot", "motor"]
     for name in wanted:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        {"angkot": angkot, "motor": motor}[name]()
+        {"angkot": angkot, "motor": motor, "pikap": pikap}[name]()

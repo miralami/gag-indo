@@ -459,9 +459,10 @@ function Kit.row(props: RowProps): (Frame, TextButton?, TextButton?)
 	middle.Size = UDim2.new(1, -(left + right), 1, 0)
 	middle.Parent = row
 	local hasSecond = props.subtitle ~= nil or props.progress ~= nil
+	local both = props.subtitle ~= nil and props.progress ~= nil -- the words under the title, the bar along the foot
 	Kit.text("rowTitle", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, if hasSecond then 0.52 else 1, 0),
+		Size = UDim2.new(1, 0, if both then 0.44 elseif hasSecond then 0.52 else 1, 0),
 		Text = props.title,
 		TextYAlignment = if hasSecond then Enum.TextYAlignment.Bottom else Enum.TextYAlignment.Center,
 		Parent = middle,
@@ -470,15 +471,16 @@ function Kit.row(props: RowProps): (Frame, TextButton?, TextButton?)
 		Kit.progress({
 			value = props.progress.value,
 			max = props.progress.max,
-			Position = UDim2.new(0, 0, 0.62, 0),
+			Position = if both then UDim2.new(0, 0, 1, -11) else UDim2.new(0, 0, 0.62, 0),
 			Size = UDim2.new(1, -8, 0, 6),
 			Parent = middle,
 		})
-	elseif props.subtitle then
+	end
+	if props.subtitle then
 		Kit.text("caption", {
 			Name = "Subtitle",
-			Position = UDim2.fromScale(0, 0.56),
-			Size = UDim2.new(1, 0, 0.44, 0),
+			Position = UDim2.fromScale(0, if both then 0.44 else 0.56),
+			Size = UDim2.new(1, 0, if both then 0.34 else 0.44, 0),
 			Text = props.subtitle,
 			TextColor3 = props.subtitleColor or Theme.inkSoft,
 			TextYAlignment = Enum.TextYAlignment.Top,

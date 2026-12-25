@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Motor)
+local Garasi = require(Shared.Config.Garasi)
 local MotorRide = require(Shared.MotorRide)
 
 local MotorEffects = {}
@@ -15,6 +16,7 @@ local JUMP = 20 -- moved further than this in one frame: put somewhere else, not
 
 type Look = {
 	kind: Config.Kind,
+	model: Model,
 	root: BasePart,
 	wheels: { { weld: Weld, home: CFrame, radius: number, angle: number } },
 	feet: { { spot: Attachment, home: Vector3, side: number } },
@@ -74,6 +76,7 @@ local function gather(model: Model): Look?
 	end
 	return {
 		kind = kind,
+		model = model,
 		root = root,
 		wheels = wheels,
 		feet = feet,
@@ -111,7 +114,15 @@ local function wanted(look: Look, ridden: boolean): (number, number)
 	local full, engine = look.kind.sound.volume, look.kind.engine
 	if engine then
 		if ridden then
-			return full, MotorRide.enginePitch(look.speed, engine)
+			local faster = look.model:GetAttribute("Laju")
+			if type(faster) == "number" then
+				engine = MotorRide.gearing(engine, faster)
+			end
+			local pitch = MotorRide.enginePitch(look.speed, engine)
+			if look.model:GetAttribute("Brong") then
+				return full * Garasi.brong.volume, pitch * Garasi.brong.pitch
+			end
+			return full, pitch
 		end
 		return 0, engine.idle * 0.6
 	end

@@ -78,7 +78,7 @@ function MakanService.eat(player: Player, id: string): boolean
 		Notify.send(player, "n_makan_no_fish")
 		return false
 	end
-	if not EconomyService.trySpend(player, food.price, { sku = "makan_" .. id }) then
+	if not EconomyService.trySpend(player, Makanan.price(id, data.rank), { sku = "makan_" .. id }) then
 		return false
 	end
 	if fish then

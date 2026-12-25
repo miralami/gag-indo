@@ -68,6 +68,20 @@ IconMap.hud = {
 	warehouse = { id = 70834864112642, slot = "warehouse", fallback = "GD", token = "bambu" },
 	worker = { id = 86651381358643, slot = "worker", fallback = "W", token = "bambu" },
 	price = { id = 97136045671279, slot = "price", fallback = "Rp", token = "kunyit" },
+	-- The farm page and the bag, drawn by tools/icon_draw_farm.py (2026-12-25).
+	ikan = { id = 77971552778692, slot = "ikan", fallback = "Ik", token = "kunyit" },
+	slot = { id = 80260048258275, slot = "slot", fallback = "Sl", token = "daun" },
+	tanah = { id = 74920723566047, slot = "tanah", fallback = "Ta", token = "padi" },
+	lumbung = { id = 108093191888364, slot = "lumbung", fallback = "Lu", token = "bambu" },
+	traktor = { id = 125843738097534, slot = "traktor", fallback = "Tr", token = "genteng" },
+	sabit = { id = 75164320486824, slot = "sabit", fallback = "Sa", token = "tinta_lembut" },
+	air = { id = 139485062048200, slot = "air", fallback = "Ai", token = "malam" },
+	gerobak = { id = 117050996362326, slot = "gerobak", fallback = "Ge", token = "bambu" },
+	dapur = { id = 133445198437482, slot = "dapur", fallback = "Da", token = "kunyit" },
+	semprot = { id = 122399469320252, slot = "semprot", fallback = "Se", token = "daun" },
+	motor = { id = 88506679000386, slot = "motor", fallback = "Mo", token = "genteng" },
+	pikap = { id = 77504706193679, slot = "pikap", fallback = "Pi", token = "genteng" },
+	mandor = { id = 77415820667566, slot = "mandor", fallback = "Ma", token = "bambu" },
 }
 
 local function syncEntry(icons: { [string]: any }, slot: string, entry: { [string]: any })

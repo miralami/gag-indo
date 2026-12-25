@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AngkotConfig = require(Shared.Config.Angkot)
 local PathLine = require(Shared.PathLine)
 local Ukuran = require(Shared.Config.Ukuran)
 
@@ -237,6 +238,9 @@ function VillageLife.start()
 		parent.Parent = workspace
 		local travellers: { Traveller } = {}
 		for _, route in routes:GetChildren() do
+			if AngkotConfig.enabled and route:GetAttribute("Kind") == "drive" then
+				continue -- client/World/Angkot drives them
+			end
 			local ok, traveller = pcall(build, route, templates, parent)
 			if ok and traveller then
 				table.insert(travellers, traveller)

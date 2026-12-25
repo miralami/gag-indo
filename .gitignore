@@ -34,3 +34,4 @@ assets/kendaraan/motor.glb
 tools/studio/alam_desa.rbxm
 tools/studio/lobby_data.luau
 src/server/World/Lobby*Tool.luau
+tools/studio/bengkel_data.luau

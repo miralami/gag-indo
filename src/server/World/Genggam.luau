@@ -2,11 +2,18 @@
 -- Genggam: things a player is seen holding for a while (food, a fishing rod), welded to the right hand on the server so that
 -- everybody sees them. Looks only: no Tool, no collision, gone with the character.
 
+local CollectionService = game:GetService("CollectionService")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Crops = require(Shared.Config.Crops)
+local Tiers = require(Shared.Config.Tiers)
+local Visuals = require(Shared.Config.Visuals)
 
 local Genggam = {}
 
 local NAME = "Genggam"
+local HELD = 2.4 -- studs, the longest side of a plant in the hand
 local WHITE = Color3.fromRGB(240, 236, 226)
 
 local tracks: { [Model]: AnimationTrack } = {}
@@ -62,6 +69,9 @@ local LOOKS: { [string]: (Model, Color3) -> () } = {
 		for i = 0, 2 do
 			part(model, Enum.PartType.Ball, Vector3.one * 0.36, CFrame.new(0, 0.6 + i * 0.3, 0), color)
 		end
+	end,
+	panen = function(model, _color)
+		part(model, nil, Vector3.one * 0.2, CFrame.new(), WHITE).Transparency = 1
 	end,
 	joran = function(model, _color)
 		part(
@@ -133,6 +143,55 @@ function Genggam.hold(character: Model?, look: string, color: string, seconds: n
 			end
 		end)
 	end
+	return model
+end
+
+-- A ripe plant held up for everybody, in the colour of what it is: the client hangs its name over it (UI/Tas).
+function Genggam.crop(character: Model?, cropId: string, tierId: string): Model?
+	local crop = Crops.list[cropId]
+	if not crop then
+		return nil
+	end
+	local model = Genggam.hold(character, "panen", "ffffff", nil)
+	local grip = model and model:FindFirstChildOfClass("Part")
+	local folder = ServerStorage:FindFirstChild("CropModels")
+	local template = folder and folder:FindFirstChild(cropId)
+	if not model or not grip then
+		return nil
+	end
+	local plant: BasePart
+	if template and template:IsA("MeshPart") then
+		plant = template:Clone()
+		plant.Size *= HELD / math.max(plant.Size.X, plant.Size.Y, plant.Size.Z)
+	else
+		plant = Instance.new("Part");
+		(plant :: Part).Shape = Enum.PartType.Ball
+		plant.Size = Vector3.one * 1.1
+		plant.Color = crop.color
+	end
+	plant.Name = "Panen"
+	plant.Anchored = false
+	plant.CanCollide, plant.CanQuery, plant.CanTouch, plant.Massless = false, false, false, true
+	plant.CFrame = grip.CFrame * CFrame.new(0, plant.Size.Y / 2, 0)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = grip, plant
+	weld.Parent = plant
+	plant.Parent = model
+	model:SetAttribute("Crop", cropId)
+	model:SetAttribute("Tier", tierId)
+	if Tiers.isRare(tierId) then
+		local glow = Instance.new("PointLight")
+		glow.Color = Color3.fromHex(Visuals.palette[Visuals.rarity[tierId].token])
+		glow.Range, glow.Brightness = 10, 1.2
+		glow.Parent = plant
+		local outline = Instance.new("Highlight")
+		outline.Adornee = plant
+		outline.FillTransparency = 0.75
+		outline.FillColor, outline.OutlineColor = glow.Color, glow.Color
+		outline.DepthMode = Enum.HighlightDepthMode.Occluded
+		outline.Parent = plant
+	end
+	CollectionService:AddTag(model, "Dipegang")
 	return model
 end
 

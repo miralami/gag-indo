@@ -23,6 +23,9 @@ empty and the seed count never moved. See "The prompt problem" below.
 
 ## 1. What the harness is
 
+The phone can be opened without a tap, on the client: `LocalPlayer:SetAttribute("UjiHalaman", "kebun:upgrade")`; also `"kebun:lahan:5"`
+(bed 5), `"tas:karung"`, `"tas:gudang:padi|biasa|"`, `"toko"`. Set it to `""` first to open the same page again.
+
 Test-only server hooks in `src/server/Testing/`, started from one line in
 `src/server/Main.server.luau`. The driver sends `Harness_Command` and reads `Harness_Result`
 (both appended in `src/shared/Remotes.luau`). Nothing in the loop needs key input.

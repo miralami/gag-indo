@@ -25,6 +25,7 @@ export type Kind = {
 		seatTilt: number,
 		grip: Vector3,
 		wheel: number,
+		seatSide: number?, -- to the left of the middle; a driver on the right sits at a negative one
 	},
 	wheels: { Wheel },
 	look: { rim: number, spokes: number, spoke: number, hub: Color3 },
@@ -180,6 +181,54 @@ kinds.becak = {
 			Vector3.new(-0.58, 3.12, 1.95),
 		},
 	},
+}
+
+-- The pickup (assets/kendaraan): only a player's own (Config/Garasi), never parked in the village by itself.
+kinds.pikap = {
+	prompt = { tag = "PikapPrompt", object = "Pikap" },
+	notice = "n_pikap_ride",
+	drive = {
+		maxSpeed = 38,
+		reverseSpeed = 12,
+		acceleration = 15,
+		braking = 42,
+		coasting = 9,
+		turnRate = 78,
+		turnFullAt = 14,
+		turnAtMax = 0.6,
+	},
+	balance = {
+		leanGravity = -420, -- the body rolls out of a corner
+		maxLean = 4,
+		leanStiffness = 80,
+		leanDamping = 10,
+		dive = 0.09,
+		maxDive = 3,
+		diveStiffness = 100,
+		diveDamping = 11,
+	},
+	body = {
+		size = Vector3.new(7, 5.6, 16.6),
+		centreHeight = 4,
+		seatHeight = 3.75,
+		seatBack = -3.5, -- in the cab, ahead of the middle
+		seatTilt = 0,
+		seatSide = -1.55,
+		grip = Vector3.new(0.6, 5.1, 5.9),
+		wheel = 5,
+	},
+	wheels = {
+		{ x = 3.05, z = 5.2, radius = 1.42, width = 0.9, part = "RodaDepanKiri" },
+		{ x = -3.05, z = 5.2, radius = 1.42, width = 0.9, part = "RodaDepanKanan" },
+		{ x = 3.05, z = -4.75, radius = 1.42, width = 0.9, part = "RodaBelakangKiri" },
+		{ x = -3.05, z = -4.75, radius = 1.42, width = 0.9, part = "RodaBelakangKanan" },
+	},
+	look = { rim = 0.66, spokes = 5, spoke = 0.06, hub = Color3.fromRGB(176, 188, 202) },
+	sound = {
+		id = 9112787430, -- the motorbike's engine, turned lower
+		volume = 0.55,
+	},
+	engine = { idle = 0.4, low = 0.52, high = 0.9, gears = { 9, 20, 38 } },
 }
 
 Motor.itemsPerBasket = 10 -- a full first sack (Game.sackBaseCapacity) fills four of the six

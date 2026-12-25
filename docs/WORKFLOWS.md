@@ -40,6 +40,7 @@ memakai pengganti sementara yang ditandai, lalu lanjut ke pekerjaan berikutnya. 
 | Baju baru di Tas, seragam Bejo | Pilih: baju katalog Roblox, atau gambar dari Gemini | Gambaran skrip (`tools/clothes_draw.py`) |
 | Jendela Tas | Setuju dengan bentuknya, atau minta mockup lain | Sudah dibuat tanpa mockup, dari gambar acuan owner |
 | Baju penagih utang | Pilih baju baru: tes buta tidak mengenalinya (2 dari 10) | Baju pilihan November |
+| Lobby ditukar dengan rumah di seberang pasar | Pilih A (timur) atau B (barat) di `docs/v2/visual/mockups/denah_tukar_lobby.jpg`, dan buka Studio | Lobby masih di belakang pasar |
 | Thumbnail dan ikon game | Ceritakan alat dan promptnya (nomor 14) | - |
 
 ## 1. Ikon `OK`

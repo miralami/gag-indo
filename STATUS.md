@@ -127,6 +127,8 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
+0. **Swap the lobby with the houses across the ring road (owner, 2026-12-26), drawn, nothing moved yet:** `docs/v2/visual/mockups/denah_tukar_lobby.jpg`, east (A) or west (B). Places that move with
+   it: `lobby_build.luau`, `Nongkrong`, `LobbySeats`, `Lomba`, `Mancing`, `Lapak` (food), the angkot stop, houses in `village_plan_d`. `BLOCKED` on the owner's pick.
 0. **The lobby (#39):** tidying, food, fishing, the greased pole and the sack race are built. Next: the owner plays it and judges the size 0.85.
 0. **The Pasar (#13), next:** its prices are computed, not played: a playtest is next (Ragun). Ragun's Warung Bu Tini (`ragun/warung-bu-tini`) is not merged: the map has another one.
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room

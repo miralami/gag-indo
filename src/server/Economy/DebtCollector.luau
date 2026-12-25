@@ -64,12 +64,12 @@ function DebtCollector.summon(player: Player)
 		return
 	end
 
-	-- he comes from the gate's side and stops in front of where the player stands up, not on their head
+	-- he comes across the yard and stops in front of where the player stands up, not on their head
 	local npc = makeBody
 		and makeBody({
 			name = Strings.get(language(player), "debt_collector_tag"),
 			template = "R8_debt_collector",
-			position = (plot.spawnCFrame * CFrame.new(-20, -SPAWN_HEIGHT, 0)).Position,
+			position = (plot.spawnCFrame * CFrame.new(14, -SPAWN_HEIGHT, 3)).Position,
 		})
 	if npc then
 		npc.model:SetAttribute("DebtCollectorFor", player.UserId)
@@ -84,7 +84,7 @@ function DebtCollector.summon(player: Player)
 	if target then
 		task.spawn(function()
 			if npc then
-				npc:walkTo((plot.spawnCFrame * CFrame.new(-6, 0, 0)).Position, 8)
+				npc:walkTo((plot.spawnCFrame * CFrame.new(6, 0, 3)).Position, 8)
 				npc:lookAt(target)
 			else
 				NpcWalk.walkTo(parts[player], target, 8)

@@ -1,15 +1,15 @@
 """Cut AI-generated icon sheets into the IconMap slots and clean them up.
 
-Input: docs/v2/visual/art/icons/raw_v1/sheet1..3 (.png/.jpeg) made from
-docs/v2/visual/art/icons/PROMPTS_V1.md: icons on a flat magenta (#FF00FF) background in an even grid.
-Output: docs/v2/visual/art/icons/render_v1/<slot>.png (512x512, transparent) and contact_v1.png.
+Input: docs/v2/visual/art/icons/raw_<batch>/sheet1..n (.png/.jpeg) made from the prompts in
+docs/v2/visual/art/ICONS.md: icons on a flat magenta (#FF00FF) background in an even grid.
+Output: docs/v2/visual/art/icons/render_<batch>/<slot>.png (512x512, transparent) and a contact sheet.
 
 Steps per cell: key out the magenta background connected to the cell border (so magenta-ish
 pixels inside an object survive), remove magenta spill on the edge, crop to the object, pad it to
 a square with a fixed margin, resize to 512 and soften the alpha edge by one pixel.
 No upload happens here; see tools/icon_upload.py.
 
-    python tools/icon_redraw.py
+    python tools/icon_redraw.py --batch v4
 """
 
 import argparse
@@ -22,8 +22,6 @@ from scipy.spatial import ConvexHull
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "docs" / "v2" / "visual" / "art" / "icons"
-RAW = ICONS / "raw_v1"
-OUT = ICONS / "render_v1"
 SIZE = 512
 MARGIN = 0.08  # empty border around the object, share of the side
 STRONG_KEY = 0.5  # keyness above which an enclosed pixel is background too
@@ -31,8 +29,8 @@ STRONG_KEY = 0.5  # keyness above which an enclosed pixel is background too
 # background for these, and holes inside the object are filled.
 KEEP_INTERIOR = {"tier_langka"}
 
-# Sheet name -> (columns, rows, slots in reading order; None = empty cell)
-SHEETS = {
+# Batch -> sheet name -> (columns, rows, slots in reading order; None = empty cell)
+BATCHES = {"v1": {
     "sheet1": (4, 3, [
         "crop_padi", "crop_singkong", "crop_jagung", "crop_bawang",
         "crop_cabai", "crop_tembakau", "crop_kopi", "crop_tebu",
@@ -46,12 +44,28 @@ SHEETS = {
         "phone", "garden", "debt", "quest",
         "cheat", "shop", "trophy", None,
     ]),
-}
+}, "v4": {  # the farm page and the bag; replaces the script-drawn drawn_v2 and drawn_v3
+    "sheet1": (4, 3, [
+        "ikan_mujair", "ikan_nila", "ikan_gurame", "ikan_patin",
+        "ikan_koi", "ikan_arwana", "ikan_lele", "ikan_belut",
+        "hadiah_panci", "hadiah_ember", "hadiah_kipas", "hadiah_setrika",
+    ]),
+    "sheet2": (4, 3, [
+        "baju_caping", "baju_peci", "baju_blangkon", "baju_proyek",
+        "baju_mahkota", "baju_kacamata", "baju_kaos", "baju_batik",
+        "baju_jas", "baju_sarung", "hadiah_sepeda", "tangan",
+    ]),
+    "sheet3": (4, 3, [
+        "slot", "tanah", "lumbung", "traktor",
+        "sabit", "air", "gerobak", "dapur",
+        "semprot", "motor", "pikap", "mandor",
+    ]),
+}}
 
 
-def find_sheet(name: str) -> Path | None:
+def find_sheet(raw: Path, name: str) -> Path | None:
     for ext in (".png", ".jpeg", ".jpg", ".webp"):
-        p = RAW / f"{name}{ext}"
+        p = raw / f"{name}{ext}"
         if p.exists():
             return p
     return None
@@ -137,13 +151,15 @@ def contact_sheet(paths: list[Path], target: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tol", type=float, default=0.25, help="magenta key tolerance (0-1)")
+    parser.add_argument("--batch", default="v1", choices=sorted(BATCHES))
     args = parser.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    raw, out = ICONS / f"raw_{args.batch}", ICONS / f"render_{args.batch}"
+    out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    for name, (cols, rows, slots) in SHEETS.items():
-        src = find_sheet(name)
+    for name, (cols, rows, slots) in BATCHES[args.batch].items():
+        src = find_sheet(raw, name)
         if not src:
-            print(f"{name}: missing in {RAW}")
+            print(f"{name}: missing in {raw}")
             continue
         sheet = Image.open(src).convert("RGB")
         w, h = sheet.size
@@ -156,13 +172,13 @@ def main() -> None:
             if icon is None:
                 print(f"{slot}: EMPTY cell in {name} ({c},{r})")
                 continue
-            target = OUT / f"{slot}.png"
+            target = out / f"{slot}.png"
             icon.save(target)
             written.append(target)
             print(f"{slot}: ok")
     if written:
-        contact_sheet(written, OUT / "contact_v1.png")
-        print(f"{len(written)} icons -> {OUT.relative_to(ROOT).as_posix()}, contact_v1.png")
+        contact_sheet(written, out / f"contact_{args.batch}.png")
+        print(f"{len(written)} icons -> {out.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

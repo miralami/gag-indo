@@ -2,6 +2,7 @@
 
     python tools/icon_tweaks.py            # apply TWEAKS to vector_v1/png -> final_v1/
     python tools/icon_tweaks.py debt cash  # only these slots
+    python tools/icon_tweaks.py --batch v4 # another batch
 
 Every edit lives in TWEAKS below so it can be re-run, changed or removed. Operations:
   ("light", factor)                       brightness of the whole icon (1.0 = unchanged)
@@ -25,8 +26,6 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "docs" / "v2" / "visual" / "art" / "icons"
-SRC = ICONS / "vector_v1" / "png"
-OUT = ICONS / "final_v1"
 INK = (0x2B, 0x21, 0x18)
 
 TWEAKS: dict[str, list[tuple]] = {
@@ -114,14 +113,21 @@ def apply(img: Image.Image, ops: list[tuple]) -> Image.Image:
 
 
 def main() -> None:
-    only = set(sys.argv[1:])
-    OUT.mkdir(parents=True, exist_ok=True)
-    for src in sorted(SRC.glob("*.png")):
+    args = sys.argv[1:]
+    batch = "v1"
+    if "--batch" in args:
+        at = args.index("--batch")
+        batch = args[at + 1]
+        del args[at : at + 2]
+    only = set(args)
+    out = ICONS / f"final_{batch}"
+    out.mkdir(parents=True, exist_ok=True)
+    for src in sorted((ICONS / f"vector_{batch}" / "png").glob("*.png")):
         if only and src.stem not in only:
             continue
         img = Image.open(src).convert("RGBA")
         ops = TWEAKS.get(src.stem, [])
-        apply(img, ops).save(OUT / src.name)
+        apply(img, ops).save(out / src.name)
         print(f"{src.stem}: {len(ops)} tweak(s)")
 
 

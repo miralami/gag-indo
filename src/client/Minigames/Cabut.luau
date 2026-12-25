@@ -101,6 +101,66 @@ local function plant(tile: BasePart)
 	end
 end
 
+-- Hoe and bucket ------------------------------------------------------------------------------------------------------
+
+local DROPS = ColorSequence.new(Color3.fromRGB(150, 205, 240))
+local swungAt = -math.huge
+
+local function splash(tile: BasePart)
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "Air"
+	attachment.Position = Vector3.new(0, tile.Size.Y / 2 + 2.2, 0)
+	attachment.Parent = tile
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emitter.Color = DROPS
+	emitter.Size = NumberSequence.new(0.45, 0.2)
+	emitter.Speed = NumberRange.new(2, 5)
+	emitter.SpreadAngle = Vector2.new(75, 75)
+	emitter.Acceleration = Vector3.new(0, -26, 0)
+	emitter.Lifetime = NumberRange.new(0.4, 0.6)
+	emitter.Rate = 0
+	emitter.Parent = attachment
+	emitter:Emit(22)
+	task.delay(1, function()
+		attachment:Destroy()
+	end)
+end
+
+-- One swing over the ridge, or the bed for a hoe with the plough. The server decides what it did; this is only the look.
+local function swing(tile: BasePart, action: string)
+	local index = tile:GetAttribute("TileIndex")
+	local plot = tile.Parent
+	if type(index) ~= "number" or not plot or player:GetAttribute("Capek") or os.clock() - swungAt < Tani.jedaTanam then
+		return
+	end
+	swungAt = os.clock()
+	face(tile)
+	TaniFeel.play(player.Character, action)
+	local wide = action == "hoe" and player:GetAttribute("Mesin_tanam") ~= nil
+	local mark = if action == "hoe" then "Lelah" else "Haus"
+	local reached: { BasePart } = {}
+	for _, other in if wide then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index) do
+		local neighbour = plot:FindFirstChild("Tile_" .. other)
+		if neighbour and neighbour:IsA("BasePart") and neighbour:GetAttribute(mark) then
+			table.insert(reached, neighbour)
+		end
+	end
+	local seconds = if action == "hoe" then TaniFeel.HOE_SECONDS else TaniFeel.WATER_SECONDS
+	task.delay(seconds * TaniFeel.HIT, function()
+		for order, slot in reached do
+			if action == "hoe" then
+				ActionFeel.onPlant(slot, order > 1)
+			else
+				splash(slot)
+			end
+		end
+		if action == "water" then
+			Audio.play("ui_click")
+		end
+	end)
+end
+
 -- Harvest ------------------------------------------------------------------------------------------------------------
 
 -- Leans the plant about its foot. Answers with what puts it back.
@@ -269,8 +329,14 @@ function Cabut.mount()
 		if current or not plot or plot:GetAttribute("OwnerUserId") ~= player.UserId then
 			return
 		end
+		if prompt.Name == "Cangkul" then
+			swing(tile, "hoe")
+			return
+		end
 		local state = tile:GetAttribute("State")
-		if state == "empty" and mayPlant(tile) then
+		if state == "growing" and tile:GetAttribute("Haus") then
+			swing(tile, "water")
+		elseif state == "empty" and mayPlant(tile) then
 			plant(tile)
 		elseif state == "ready" and not sackFull() then
 			pull(tile)

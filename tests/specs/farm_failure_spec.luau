@@ -80,9 +80,10 @@ return function(t, Env, Fakes)
 		env:mock("server/Net/Notify", notify)
 		env:mock("server/Net/RateLimit", rateLimit)
 		env:mock("server/Net/State", { touch = function() end })
+		local runtime = { musim = "kemarau", anomali = "none", cuaca = "cerah" }
 		env:mock("server/Live/LiveConfig", {
 			getRuntime = function()
-				return { musim = "kemarau", anomali = "none", cuaca = "cerah" }
+				return runtime
 			end,
 		})
 		env:mock("server/Analytics/Analytics", {
@@ -152,6 +153,7 @@ return function(t, Env, Fakes)
 
 		return {
 			env = env,
+			runtime = runtime,
 			player = player,
 			data = data,
 			plot = plot,
@@ -169,6 +171,150 @@ return function(t, Env, Fakes)
 			end,
 		}
 	end
+
+	t:describe("Tanah in the field (Config/Tanah)", function()
+		local fx, Tanah
+		local function press(index, action)
+			fx.env:advance(2) -- the hands are free again
+			fx.getTilePrompt()(fx.player, 1, index, action)
+		end
+		t:beforeEach(function()
+			fx = makeFarmEnv()
+			fx.env.globals.task.spawn = function() end
+			fx.FarmService.start()
+			fx.player.CharacterAdded = fx.env.newSignal()
+			fx.playerData.fireLoaded(fx.player, fx.data)
+			Tanah = fx.env:require("shared/Config/Tanah")
+			fx.data.stats.harvests = 50
+			fx.data.items.seed_padi = 50
+			fx.data.tenaga = { isi = 100, capek = false, saat = 0 }
+		end)
+
+		local function ripe(index, crop)
+			fx.data.tiles["t" .. index] = {
+				crop = crop or "padi",
+				plantedAt = fx.env.wallTime - 60,
+				growSeconds = 5,
+				quality = 1,
+				fate = "biasa",
+			}
+		end
+
+		t:it("gets tired after five harvests of the ridge, and one swing puts the whole ridge right", function()
+			fx.runtime.musim = "pancaroba"
+			for round = 1, Tanah.cangkul.tiapPanen * 3 do
+				expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBeNil()
+				ripe(1)
+				fx.data.produce = {}
+				expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, 1)):toBe(true)
+			end
+			expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBe(true)
+			expect(fx.plot.tiles[2]:GetAttribute("Lelah")):toBe(true)
+			local told = 0
+			for _, note in fx.notify.sent do
+				told += if note.key == "n_tanah_lelah" then 1 else 0
+			end
+			expect(told):toBe(1)
+
+			press(1, nil) -- planting still works
+			expect(fx.data.tiles.t1.crop):toBe("padi")
+			local before = fx.data.tenaga.isi
+			press(2, "hoe")
+			expect(before - fx.data.tenaga.isi):toBe(3)
+			expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBeNil()
+			expect(next(fx.data.tanah)):toBeNil()
+			expect(fx.data.tiles.t1.crop):toBe("padi") -- nothing on it was hurt
+			press(2, "hoe") -- good ground costs nothing
+			expect(before - fx.data.tenaga.isi):toBe(3)
+		end)
+
+		t:it("is refused when worn out, too often, or for somebody else's plot", function()
+			Tanah.buka(fx.data, 1)
+			fx.data.tenaga = { isi = 0, capek = true, saat = 0 }
+			press(1, "hoe")
+			expect(Tanah.panen(fx.data, 1)):toBe(Tanah.BARU)
+			fx.data.tenaga = { isi = 100, capek = false, saat = 0 }
+			fx.plot.owner = nil
+			press(1, "hoe")
+			expect(Tanah.panen(fx.data, 1)):toBe(Tanah.BARU)
+			fx.plot.owner = fx.player
+			press(1, "hoe")
+			fx.getTilePrompt()(fx.player, 1, 4, "hoe")
+			expect(Tanah.panen(fx.data, 1)):toBe(0)
+		end)
+
+		t:it("wants the hoe on a newly bought bed; the plough hoes before it plants", function()
+			fx.data.tilesOwned = 12
+			fx.data.cash = 1e9
+			fx.plot.tiles[13] = fx.plot.tiles[1]
+			fx.FarmService.buyNextSlot(fx.player)
+			expect(fx.data.tilesOwned):toBe(13)
+			expect(Tanah.lelah(fx.data, 13, 1)):toBe(true)
+			expect(Tanah.lelah(fx.data, 1, 3)):toBe(false)
+			fx.data.mesin = { owned = { tanam = "bajak" }, off = {} }
+			fx.FarmService.commitAttempt(fx.player, { tile = 13, action = "plant", cropId = "padi" }, 1)
+			expect(Tanah.lelah(fx.data, 13, 1)):toBe(false)
+		end)
+
+		t:it("lets the farm hand do whole ridges only, up to what he may", function()
+			fx.data.tilesOwned = 12
+			Tanah.buka(fx.data, 1)
+			expect(fx.FarmService.hoeAuto(fx.player, 2)):toBe(0)
+			expect(fx.FarmService.hoeAuto(fx.player, 7)):toBe(6)
+			expect(fx.FarmService.hoeAuto(fx.player, 100)):toBe(6)
+			expect(fx.FarmService.hoeAuto(fx.player, 100)):toBe(0)
+		end)
+
+		t:it("slows an unwatered plant in the dry by the season's own penalty, once; one bucket lifts it", function()
+			fx.runtime.musim = "pancaroba"
+			press(1, nil)
+			local normal = fx.data.tiles.t1.growSeconds
+			fx.data.tiles = {}
+			fx.runtime.musim = "kemarau"
+			press(1, nil)
+			press(2, nil)
+			local entry = fx.data.tiles.t1
+			expect(entry.growSeconds):toBe(math.floor(normal / 0.75 + 0.5))
+			expect(fx.plot.tiles[1]:GetAttribute("Haus")):toBe(true)
+			local before = fx.data.tenaga.isi
+			press(1, nil)
+			expect(before - fx.data.tenaga.isi):toBe(2)
+			expect(entry.haus):toBeNil()
+			expect(fx.data.tiles.t2.haus):toBeNil() -- the same bucket
+			expect(entry.growSeconds < normal / 0.75):toBe(true)
+			expect(entry.growSeconds >= normal):toBe(true)
+			press(1, nil) -- nothing left to water
+			expect(before - fx.data.tenaga.isi):toBe(2)
+		end)
+
+		t:it("needs no bucket with a sprinkler or a pump, in the first session, or once the rain is back", function()
+			press(1, nil)
+			expect(fx.data.tiles.t1.haus ~= nil):toBe(true)
+			fx.FarmService.tick()
+			fx.data.tools.gembor = "sprinkler" -- bought while it grows
+			fx.FarmService.tick()
+			expect(fx.data.tiles.t1.haus):toBeNil()
+			press(2, nil)
+			expect(fx.data.tiles.t2.haus):toBeNil()
+
+			fx.data.tools, fx.data.tiles = {}, {}
+			fx.data.mesin = { owned = { air = "pompa" }, off = {} }
+			press(1, nil)
+			expect(fx.data.tiles.t1.haus):toBeNil()
+
+			fx.data.mesin, fx.data.tiles = { owned = {}, off = {} }, {}
+			fx.data.stats.harvests = 1
+			press(1, nil)
+			expect(fx.data.tiles.t1.haus):toBeNil()
+
+			fx.data.stats.harvests, fx.data.tiles = 50, {}
+			press(1, nil)
+			fx.FarmService.tick()
+			fx.runtime.musim = "hujan"
+			fx.FarmService.tick()
+			expect(fx.data.tiles.t1.haus):toBeNil()
+		end)
+	end)
 
 	t:describe("Farm failure paths (T3)", function()
 		t:it("rejects invalid seed selection and invalid complete payloads", function()

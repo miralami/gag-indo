@@ -47,7 +47,7 @@ end
 
 local plots: { Plot } = {}
 local plotOf: { [Player]: Plot } = {}
-local tilePromptHandler: ((Player, number, number) -> ())? = nil
+local tilePromptHandler: ((Player, number, number, string?) -> ())? = nil
 
 -- Tilled ridges or weeds on one bed.
 function PlotService.dressBed(plot: Plot, index: number, tilled: boolean)
@@ -55,6 +55,17 @@ function PlotService.dressBed(plot: Plot, index: number, tilled: boolean)
 	if slab then
 		slab.Color = if tilled then TILLED_COLOR else WILD_COLOR
 		slab.Transparency = if TileSoil.dress(slab, index, tilled) then 1 else 0
+		if not tilled then
+			TileSoil.sprinkler(slab, false, false)
+		end
+	end
+end
+
+-- The sprinkler in the middle of a bed; `busy` in the dry season, when it waters.
+function PlotService.sprinkler(plot: Plot, index: number, shown: boolean, busy: boolean)
+	local slab = plot.beds[index]
+	if slab then
+		TileSoil.sprinkler(slab, shown, busy)
 	end
 end
 
@@ -91,6 +102,18 @@ function PlotService.slot(plot: Plot, index: number): BasePart?
 	prompt.Triggered:Connect(function(player)
 		if tilePromptHandler then
 			tilePromptHandler(player, plot.index, index)
+		end
+	end)
+	-- The hoe has a button of its own: tired ground can be planted as it is
+	local hoe = Props.prompt(tile, "Slot tanam", "Cangkul")
+	hoe.Name = "Cangkul"
+	hoe.KeyboardKeyCode, hoe.GamepadKeyCode = Enum.KeyCode.F, Enum.KeyCode.ButtonY
+	hoe.UIOffset = Vector2.new(0, -84)
+	hoe.MaxActivationDistance = PROMPT_DISTANCE
+	hoe.Enabled = false
+	hoe.Triggered:Connect(function(player)
+		if tilePromptHandler then
+			tilePromptHandler(player, plot.index, index, "hoe")
 		end
 	end)
 	Props.billboard(tile, 4, Vector2.new(140, 40), { name = "Status", maxDistance = 70 })
@@ -240,7 +263,7 @@ function PlotService.build()
 	end
 end
 
-function PlotService.onTilePrompt(handler: (Player, number, number) -> ())
+function PlotService.onTilePrompt(handler: (Player, number, number, string?) -> ())
 	tilePromptHandler = handler
 end
 

@@ -49,9 +49,17 @@ Mesin.list = {
 		label = "mesin_tanam",
 		icon = "traktor",
 		tiers = {
-			{ id = "bajak", cost = 1500, rank = "petani", plantBed = true },
-			{ id = "traktor", cost = 70000, rank = "juragan", plantBed = true, plantAuto = 6, run = 2 },
-			{ id = "traktor_besar", cost = 600000, rank = "tuanTanah", plantBed = true, plantAuto = 24, run = 2 },
+			{ id = "bajak", cost = 1500, rank = "petani", plantBed = true, hoe = true },
+			{ id = "traktor", cost = 70000, rank = "juragan", plantBed = true, hoe = true, plantAuto = 6, run = 2 },
+			{
+				id = "traktor_besar",
+				cost = 600000,
+				rank = "tuanTanah",
+				plantBed = true,
+				hoe = true,
+				plantAuto = 24,
+				run = 2,
+			},
 		},
 	},
 	panen = {
@@ -75,7 +83,15 @@ Mesin.list = {
 		icon = "air",
 		tiers = {
 			{ id = "pintu_air", cost = 3000, rank = "petani", grow = 1.1, noFlood = true },
-			{ id = "pompa", cost = 150000, rank = "juragan", grow = 1.3, noFlood = true, noDrought = true },
+			{
+				id = "pompa",
+				cost = 150000,
+				rank = "juragan",
+				grow = 1.3,
+				noFlood = true,
+				noDrought = true,
+				siram = true,
+			},
 		},
 	},
 	bibit = {

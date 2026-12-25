@@ -45,6 +45,12 @@ function Tiles.mount(_lang: string)
 		end
 		-- Hide other players' prompts locally by shrinking their range to 0.
 		-- (We don't touch Enabled: the server owns it, and a local override would stick.)
+		local hoe = tile:FindFirstChild("Cangkul") :: ProximityPrompt?
+		if hoe then
+			hoe.MaxActivationDistance = if isMine(tile) then PROMPT_DISTANCE else 0
+			hoe.ObjectText = t("prompt_tile")
+			hoe.ActionText = t(if player:GetAttribute("Capek") then "prompt_capek" else "prompt_cangkul")
+		end
 		if not isMine(tile) then
 			prompt.MaxActivationDistance = 0
 			return
@@ -52,7 +58,8 @@ function Tiles.mount(_lang: string)
 		prompt.MaxActivationDistance = PROMPT_DISTANCE
 		local state = tile:GetAttribute("State")
 		prompt.ObjectText = t("prompt_tile")
-		if player:GetAttribute("Capek") and (state == "empty" or state == "ready") then
+		local thirsty = state == "growing" and tile:GetAttribute("Haus") == true
+		if player:GetAttribute("Capek") and (state == "empty" or state == "ready" or thirsty) then
 			prompt.ActionText = t("prompt_capek")
 		elseif state == "empty" then
 			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
@@ -62,6 +69,8 @@ function Tiles.mount(_lang: string)
 			prompt.ActionText = t("prompt_plant", "@crop_" .. seed)
 		elseif state == "ready" then
 			prompt.ActionText = t(if Tani.minigameLama then "prompt_harvest" else "prompt_cabut")
+		elseif thirsty then
+			prompt.ActionText = t("prompt_siram")
 		elseif state == "growing" then
 			prompt.ActionText = t("prompt_growing")
 		elseif state == "buy" then
@@ -84,7 +93,7 @@ function Tiles.mount(_lang: string)
 		table.insert(
 			connections,
 			tile.ChildAdded:Connect(function(child)
-				if child.Name == "Prompt" then
+				if child.Name == "Prompt" or child.Name == "Cangkul" then
 					applyPrompt(tile)
 				end
 			end)
@@ -308,6 +317,9 @@ function Tiles.mount(_lang: string)
 						local tier = tile:GetAttribute("Tier")
 						if near and type(tier) == "string" then
 							text = t("tier_" .. tier) .. " " .. text -- a rare plant says so while it grows
+						end
+						if near and tile:GetAttribute("Haus") == true then
+							text = t("tile_haus", text)
 						end
 						textLabel.Text = if hot and near then t("tile_hot", text) else text
 						textLabel.TextColor3 = if hot then Theme.padi else Theme.paper

@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local FirstSessionConfig = require(Shared.Config.FirstSession)
 local Crops = require(Shared.Config.Crops)
 local OnboardingConfig = require(Shared.Config.Onboarding)
+local Tanah = require(Shared.Config.Tanah)
 
 local PlayerData = require(script.Parent.Parent.Data.PlayerData)
 local Notify = require(script.Parent.Parent.Net.Notify)
@@ -31,7 +32,13 @@ local function isFinished(data): boolean
 	return step > OnboardingConfig.total
 end
 
-function FirstSession.getGrowSeconds(player: Player?, cropId: string, data: any?, toolService: any?): number
+function FirstSession.getGrowSeconds(
+	player: Player?,
+	cropId: string,
+	data: any?,
+	toolService: any?,
+	watered: boolean?
+): number
 	data = getData(player, data)
 	local harvests = if data and data.stats and data.stats.harvests then data.stats.harvests else 0
 	if not isFinished(data) and cropId == "padi" and harvests == 0 then
@@ -48,7 +55,7 @@ function FirstSession.getGrowSeconds(player: Player?, cropId: string, data: any?
 		end
 	end
 	if ts and type(ts.growSeconds) == "function" and crop then
-		return ts.growSeconds(crop.growSeconds, crop.family, data)
+		return ts.growSeconds(crop.growSeconds, crop.family, data, watered)
 	end
 	return if crop then crop.growSeconds else 60
 end
@@ -63,6 +70,16 @@ function FirstSession.isProtectedHarvest(player: Player?, data: any?): boolean
 	end
 	local next = ((data.stats and tonumber(data.stats.harvests)) or 0) + 1
 	return FirstSessionConfig.guaranteedTiers[next] ~= nil
+end
+
+-- The first session knows no dry season and no tired ground (Config/Tanah). Who never finishes the tutorial gets them in the end.
+function FirstSession.isNew(player: Player?, data: any?): boolean
+	data = getData(player, data)
+	if not data then
+		return false
+	end
+	local harvests = (data.stats and tonumber(data.stats.harvests)) or 0
+	return FirstSession.isProtectedHarvest(player, data) or (not isFinished(data) and harvests < Tanah.sesiPertama)
 end
 
 function FirstSession.getHarvestTier(player: Player?, data: any?, rolledTier: string): string

@@ -2,7 +2,7 @@
 -- Tools (v2 PLAN §3.4). Permanent, bought with cash, one tier per line at a time.
 --
 --   cangkul  planting quality bonus (better rarity rolls)
---   gembor   growth speed multiplier
+--   gembor   growth speed multiplier; `siram`: waters by itself in the dry season (Config/Tanah)
 --   karung   +sack capacity
 --   (traktor, row planting, is not sold until the game can plant a row: BUG-039)
 --
@@ -27,7 +27,7 @@ Tools.list = {
 		rank = "petani",
 		tiers = {
 			{ id = "gembor", cost = 150, grow = 1.10 },
-			{ id = "sprinkler", cost = 600, grow = 1.25 },
+			{ id = "sprinkler", cost = 600, grow = 1.25, siram = true },
 		},
 	},
 	karung = {

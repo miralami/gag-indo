@@ -16,6 +16,7 @@
 --   v10 kebun = what grows on which bed (the plan) and the goods the player has locked.
 --   v11 equipped = one thing worn per slot of the body, was a single `cosmetic`.
 --   v12 tenaga = how much strength is left, whether the player is worn out, and when that was (Config/Tenaga).
+--   v13 tanah = harvests per ridge since it was hoed (Config/Tanah), and a farm hand who hoes.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -29,7 +30,7 @@ local Produce = require(Shared.Produce)
 local Tenaga = require(Shared.Config.Tenaga)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 12
+local CURRENT_VERSION = 13
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -72,7 +73,7 @@ local TEMPLATE = {
 	-- Toko Bibit shelves (v2 PLAN §3.4): deterministic per restock cycle, per player.
 	shop = { cycle = 0, restockAt = 0, musim = "", stock = {} },
 	-- Hired buruh tani (v2 PLAN §3.4): unix time the shift ends, one per job (Config/Worker).
-	worker = { hiredUntil = 0, tanamUntil = 0, angkutUntil = 0 },
+	worker = { hiredUntil = 0, tanamUntil = 0, angkutUntil = 0, bajakUntil = 0 },
 	gudang = { capacity = GameConfig.gudangBaseCapacity, stacks = {} },
 	-- Drying floor (Config/Jemuran): produce stacks and the seconds of sun they have had.
 	jemuran = { stacks = {}, sun = 0 },
@@ -90,6 +91,8 @@ local TEMPLATE = {
 	kebun = { rencana = {}, kunci = {} },
 	-- Strength (Config/Tenaga): how much is left, worn out or not, and the unix time of that.
 	tenaga = { isi = Tenaga.max("gurem"), capek = false, saat = 0 },
+	-- Tired ground (Config/Tanah): ["b3"] = { ["2"] = plants harvested on that ridge }. Key absent = freshly hoed.
+	tanah = {},
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -361,6 +364,15 @@ local function migrate(data)
 		-- v12 adds tenaga. Reconcile has already put a beginner's bar here, so everybody starts with a full one of their rank.
 		data.tenaga = { isi = Tenaga.max(data.rank), capek = false, saat = 0 }
 		data.version = 12
+	end
+	if data.version < 13 then
+		-- v13 adds the state of the ground. Nothing written is hoed ground, so nobody's farm is tired overnight.
+		data.tanah = {}
+		if type(data.worker) ~= "table" then
+			data.worker = { hiredUntil = 0 }
+		end
+		data.worker.bajakUntil = finiteNumber(data.worker.bajakUntil)
+		data.version = 13
 	end
 end
 

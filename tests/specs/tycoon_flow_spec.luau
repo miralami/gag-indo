@@ -90,6 +90,9 @@ return function(t, Env, Fakes)
 			growSeconds = function(seconds)
 				return seconds
 			end,
+			dry = function()
+				return false
+			end,
 		})
 		env:mock("server/Progression/BadgeService", { award = function() end })
 		env:mock("server/Progression/OnboardingService", { advance = function() end })
@@ -187,10 +190,11 @@ return function(t, Env, Fakes)
 			expect(farm.Mesin.step(farm.player).planted):toBe(6)
 		end)
 
-		t:it("three farm hands do the round without a machine", function()
+		t:it("four farm hands do the round without a machine", function()
 			local farm = makeFarm(12)
 			farm.data.items.seed_padi, farm.data.cash = 60, 2000
-			for _, job in { "panen", "tanam", "angkut" } do
+			farm.data.tanah = { b1 = { ["1"] = -1 } }
+			for _, job in { "panen", "bajak", "tanam", "angkut" } do
 				expect(farm.Worker.hire(farm.player, job)):toBe(true)
 			end
 			for _ = 1, 14 do
@@ -200,6 +204,7 @@ return function(t, Env, Fakes)
 			end
 			expect(farm.Storage.used(farm.data) > 12):toBe(true)
 			expect(farm.data.items.seed_padi < 60 - 12):toBe(true)
+			expect(farm.data.tanah.b1 == nil or farm.data.tanah.b1["1"] ~= -1):toBe(true)
 		end)
 
 		t:it("an order can be filled from what the machines put in the barn", function()

@@ -45,8 +45,10 @@ end
 function WorkerService.publish(player: Player, data)
 	player:SetAttribute("WorkerUntil", WorkerService.endsAt(data))
 	player:SetAttribute("WorkerActive", WorkerService.active(data, nil, player))
-	for _, job in { "tanam", "angkut" } do
-		player:SetAttribute("WorkerUntil_" .. job, WorkerService.endsAt(data, job))
+	for _, job in Worker.jobOrder do
+		if job ~= "panen" then
+			player:SetAttribute("WorkerUntil_" .. job, WorkerService.endsAt(data, job))
+		end
 	end
 end
 
@@ -88,12 +90,12 @@ function WorkerService.hire(player: Player, job: any?): boolean
 	return true
 end
 
--- One pass of the planter and the carrier. They work for the same wage and wait when there is nothing to do; without
+-- One pass of the hoer, the planter and the carrier, in that order: seeds go into good ground. They work for the same wage and wait when there is nothing to do; without
 -- money they stay idle until their shift ends. Returns how many items each worked.
-function WorkerService.tickHelpers(player: Player): (number, number)
+function WorkerService.tickHelpers(player: Player): (number, number, number)
 	local data = PlayerData.get(player)
 	if not data then
-		return 0, 0
+		return 0, 0, 0
 	end
 	local function work(job: string, run: (number) -> number): number
 		if WorkerService.endsAt(data, job) <= os.time() then
@@ -107,13 +109,16 @@ function WorkerService.tickHelpers(player: Player): (number, number)
 		end
 		return done
 	end
+	local hoed = work("bajak", function(limit)
+		return FarmService.hoeAuto(player, limit)
+	end)
 	local planted = work("tanam", function(limit)
 		return FarmService.plantAuto(player, limit)
 	end)
 	local hauled = work("angkut", function(limit)
 		return StorageService.haul(player, limit)
 	end)
-	return planted, hauled
+	return planted, hauled, hoed
 end
 
 -- One pass for one player. Returns how many items the buruh harvested.

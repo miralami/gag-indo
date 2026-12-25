@@ -521,7 +521,8 @@ local function toolInfo(ctx: Ctx, tier: any): string
 	if tier.plantBonus then
 		return ctx.t("kit_tool_plant", ctx.t("tool_tier_" .. tier.id), math.floor(tier.plantBonus * 100 + 0.5))
 	elseif tier.grow then
-		return ctx.t("kit_tool_grow", ctx.t("tool_tier_" .. tier.id), math.floor((tier.grow - 1) * 100 + 0.5))
+		local key = if tier.siram then "kit_tool_siram" else "kit_tool_grow"
+		return ctx.t(key, ctx.t("tool_tier_" .. tier.id), math.floor((tier.grow - 1) * 100 + 0.5))
 	end
 	return ctx.t("kit_tool_sack", ctx.t("tool_tier_" .. tier.id), tier.sack or 0)
 end

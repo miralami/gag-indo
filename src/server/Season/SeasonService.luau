@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
 local Seasons = require(Shared.Config.Seasons)
+local Tanah = require(Shared.Config.Tanah)
 local DayCycle = require(Shared.World.DayCycle)
 
 local LiveConfig = require(script.Parent.Parent.Live.LiveConfig)
@@ -43,21 +44,31 @@ function SeasonService.dayElapsed(): number
 	return math.max(0, Workspace:GetServerTimeNow() - start)
 end
 
--- Growth multiplier for one family today (season + anomaly).
-function SeasonService.growth(family: string?): number
+-- Do the plants need watering now (Config/Tanah)?
+function SeasonService.dry(): boolean
 	local runtime = SeasonService.runtime()
-	return Seasons.growth(runtime.musim, family, runtime.anomali)
+	return Tanah.kering(runtime.musim, runtime.anomali)
+end
+
+local function growthIn(runtime: any, family: string?, watered: boolean?): number
+	local season = Seasons.growth(runtime.musim, family, runtime.anomali)
+	return if Tanah.kering(runtime.musim, runtime.anomali) then Tanah.tumbuh(season, watered == true) else season
+end
+
+-- Growth multiplier for one family today (season + anomaly); `watered` only matters in the dry.
+function SeasonService.growth(family: string?, watered: boolean?): number
+	return growthIn(SeasonService.runtime(), family, watered)
 end
 
 -- Real growing time for a crop: the config seconds divided by today's growth multiplier.
 -- Never below 5 s, so a stacked buff can't make crops instant.
-function SeasonService.growSeconds(baseSeconds: number, family: string?): number
-	return math.max(5, math.floor(baseSeconds / SeasonService.growth(family) + 0.5))
+function SeasonService.growSeconds(baseSeconds: number, family: string?, watered: boolean?): number
+	return math.max(5, math.floor(baseSeconds / SeasonService.growth(family, watered) + 0.5))
 end
 
 local function publish(runtime)
 	for _, familyId in Crops.familyOrder do
-		ReplicatedStorage:SetAttribute("Growth_" .. familyId, Seasons.growth(runtime.musim, familyId, runtime.anomali))
+		ReplicatedStorage:SetAttribute("Growth_" .. familyId, growthIn(runtime, familyId))
 	end
 end
 

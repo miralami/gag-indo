@@ -75,9 +75,19 @@ function ToolService.sackCapacity(data): number
 	return GameConfig.sackBaseCapacity + bonus
 end
 
+-- Does something of the player's water the beds by itself: the sprinkler, or the diesel pump?
+function ToolService.sprinkler(data): boolean
+	local tier = ToolService.tier(data, "gembor")
+	return tier ~= nil and tier.siram == true
+end
+
+function ToolService.autoWater(data): boolean
+	return ToolService.sprinkler(data) or Mesin.value(data, "siram") == true
+end
+
 -- Season growth, then the tool speed-up, never below 5 s.
-function ToolService.growSeconds(baseSeconds: number, family: string?, data): number
-	local seasonSeconds = SeasonService.growSeconds(baseSeconds, family)
+function ToolService.growSeconds(baseSeconds: number, family: string?, data, watered: boolean?): number
+	local seasonSeconds = SeasonService.growSeconds(baseSeconds, family, watered)
 	return math.max(5, math.floor(seasonSeconds / ToolService.growMultiplier(data) + 0.5))
 end
 

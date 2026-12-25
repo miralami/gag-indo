@@ -135,6 +135,7 @@ return function(t, Env, Fakes)
 			SeasonService = SeasonService,
 			Crops = Crops,
 			Seasons = Seasons,
+			Tanah = env:require("shared/Config/Tanah"),
 		}
 	end
 
@@ -142,11 +143,16 @@ return function(t, Env, Fakes)
 		return fx.env.services.ReplicatedStorage:GetAttribute("Growth_" .. familyId)
 	end
 
-	-- Every published Growth_ attribute equals the pure Seasons.growth for the live runtime.
+	-- Every published Growth_ attribute equals the pure Seasons.growth for the live runtime; in the dry, that of an
+	-- unwatered plant (Config/Tanah).
 	local function expectGrowthMatchesRuntime(fx)
 		local runtime = fx.LiveConfig.getRuntime()
 		for _, familyId in fx.Crops.familyOrder do
-			expect(attrOf(fx, familyId)):toBe(fx.Seasons.growth(runtime.musim, familyId, runtime.anomali))
+			local growth = fx.Seasons.growth(runtime.musim, familyId, runtime.anomali)
+			if fx.Tanah.kering(runtime.musim, runtime.anomali) then
+				growth = fx.Tanah.tumbuh(growth, false)
+			end
+			expect(attrOf(fx, familyId)):toBe(growth)
 		end
 	end
 

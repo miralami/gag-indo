@@ -37,6 +37,7 @@ local specs = {
 	require("./specs/liveconfig_spec"),
 	require("./specs/rarity_spec"),
 	require("./specs/tani_spec"),
+	require("./specs/tanah_spec"),
 	require("./specs/traits_spec"),
 	require("./specs/almanak_spec"),
 	require("./specs/ratelimit_spec"),

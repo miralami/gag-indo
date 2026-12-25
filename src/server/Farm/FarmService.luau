@@ -42,6 +42,8 @@ local LobbyArrival = require(script.Parent.Parent.World.LobbyArrival)
 local CropModels = require(script.Parent.CropModels)
 local TileSoil = require(script.Parent.TileSoil)
 local TenagaService = require(script.Parent.TenagaService)
+local SeasonService = require(script.Parent.Parent.Season.SeasonService)
+local Tanah = require(Shared.Config.Tanah)
 local SeasonsConfig = require(Shared.Config.Seasons)
 local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
@@ -100,6 +102,8 @@ local pending: { [Player]: Pending } = {}
 local plantedLast: { [Player]: number } = {}
 -- Tiles still growing, so the ready-check loop doesn't scan everything: [player][tile] = readyAt
 local growing: { [Player]: { [number]: number } } = {}
+-- What the weather and the water works were when the whole garden was last drawn; a change draws it again.
+local waterState: { [Player]: string } = {}
 
 local function tileKey(index: number): string
 	return "t" .. index
@@ -327,6 +331,42 @@ local function slotPart(plot, index: number): any?
 	return plot.tiles[index] or (plot.frame and PlotService.slot(plot, index)) or nil
 end
 
+-- How many slots of the ridge of `index` are the player's.
+local function ridgeSize(data, index: number): number
+	local count = 0
+	for _, other in PetakLayout.rowOf(index) do
+		count += if ownsTile(data, other) then 1 else 0
+	end
+	return count
+end
+
+local function tired(data, index: number): boolean
+	return Tanah.lelah(data, index, ridgeSize(data, index))
+end
+
+-- What planting on this ground does to the rare tiers.
+local function rareChance(data, index: number): number
+	return if tired(data, index) then Tanah.cangkul.langka else 1
+end
+
+-- What a plant that starts now lacks: how fast it grows without water, as a share of with it. nil: it lacks nothing.
+local function thirst(player: Player, data, family: string?): number?
+	if not SeasonService.dry() or FirstSession.isNew(player, data) or ToolService.autoWater(data) then
+		return nil
+	end
+	return SeasonService.growth(family, false) / SeasonService.growth(family, true)
+end
+
+local function giveWater(entry)
+	local elapsed = os.time() - finiteOr(entry.plantedAt, 0)
+	entry.growSeconds = Tanah.disiram(finiteOr(entry.growSeconds, 0), elapsed, entry.haus)
+	entry.haus = nil
+end
+
+local function waterStateOf(data): string
+	return `{SeasonService.dry()} {ToolService.autoWater(data)} {ToolService.sprinkler(data)}`
+end
+
 -- Push one slot's save data into the world (attributes, prompt, visuals). A slot nobody can use has no part at all.
 local function refreshTile(player: Player, data, plot, index: number)
 	local owned = ownsTile(data, index)
@@ -334,6 +374,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local bed, place = PetakLayout.bedOf(index)
 	if place == 1 and plot.frame then
 		PlotService.dressBed(plot, bed, owned)
+		PlotService.sprinkler(plot, bed, owned and ToolService.sprinkler(data), SeasonService.dry())
 	end
 	if not owned and not forSale then
 		if plot.frame then
@@ -350,6 +391,22 @@ local function refreshTile(player: Player, data, plot, index: number)
 	end
 	local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
 	local entry = data.tiles[tileKey(index)]
+	local dry = SeasonService.dry()
+	if entry and entry.haus ~= nil and (not dry or ToolService.autoWater(data)) then
+		giveWater(entry) -- the season turned, or the player bought a sprinkler
+	end
+	local worn = owned and tired(data, index)
+	local thirsty = entry ~= nil and entry.haus ~= nil and os.time() < tileReadyAt(entry)
+	local hoePrompt = tile:FindFirstChild("Cangkul")
+	if hoePrompt then
+		hoePrompt.Enabled = worn
+	end
+	tile:SetAttribute("Lelah", if worn then true else nil)
+	tile:SetAttribute("Haus", if thirsty then true else nil)
+	if plot.frame then
+		local wet = dry and entry ~= nil and not thirsty
+		TileSoil.look(tile, if worn then (if wet then "lelah_basah" else "lelah") elseif wet then "basah" else nil)
+	end
 	local visualTier = entry and shownTier(player, data, entry)
 	tile:SetAttribute("Tier", visualTier)
 	tile:SetAttribute("Price", nil)
@@ -406,6 +463,7 @@ local function refreshAll(player: Player)
 	if not data or not plot then
 		return
 	end
+	waterState[player] = waterStateOf(data)
 	for index = 1, GameConfig.tilesBuilt do
 		refreshTile(player, data, plot, index)
 	end
@@ -436,15 +494,59 @@ local function sackFull(player: Player, data): boolean
 	return true
 end
 
+-- Hoes the ridge of `index`. Answers with how many slots of the player's that were; 0 when it was not tired.
+local function hoeRidge(player: Player, data, plot, index: number): number
+	if not tired(data, index) then
+		return 0
+	end
+	Tanah.gemburkan(data, index)
+	local slots = 0
+	for _, other in PetakLayout.rowOf(index) do
+		if ownsTile(data, other) then
+			slots += 1
+			refreshTile(player, data, plot, other)
+		end
+	end
+	return slots
+end
+
+-- One plant left this ridge. Says so the first time some ground gets tired, not for every ridge of a big farm.
+local function wear(player: Player, data, plot, index: number)
+	if FirstSession.isNew(player, data) or tired(data, index) then
+		return
+	end
+	Tanah.catat(data, index)
+	if not tired(data, index) then
+		return
+	end
+	for _, other in PetakLayout.rowOf(index) do
+		if other ~= index and ownsTile(data, other) then
+			refreshTile(player, data, plot, other)
+		end
+	end
+	local here = PetakLayout.rowOf(index)[1]
+	for first = 1, GameConfig.tilesBuilt, PetakLayout.PER_ROW do
+		if first ~= here and ownsTile(data, first) and tired(data, first) then
+			return
+		end
+	end
+	Notify.send(player, "n_tanah_lelah")
+end
+
 local function doPlant(player: Player, data, plot, index: number, cropId: string, quality: number, quiet: boolean?)
 	Inventory.takeSeed(data, cropId, 1)
+	if Mesin.value(data, "hoe") then
+		hoeRidge(player, data, plot, index) -- the plough goes first
+	end
 	local planted = roundQuality(math.clamp(quality + ToolService.plantBonus(data), 0, 1))
+	local haus = thirst(player, data, Crops.list[cropId].family)
 	data.tiles[tileKey(index)] = {
 		crop = cropId,
 		plantedAt = os.time(),
-		growSeconds = FirstSession.getGrowSeconds(player, cropId, data),
+		growSeconds = FirstSession.getGrowSeconds(player, cropId, data, nil, haus == nil),
+		haus = haus,
 		quality = planted,
-		fate = RarityService.roll(planted),
+		fate = RarityService.roll(planted, nil, rareChance(data, index)),
 		hot = false,
 		harvests = 0,
 		fertilised = false,
@@ -583,14 +685,18 @@ local function doHarvest(
 	end
 	local discovery = AlmanakService.record(player, entry.crop, tier, traits)
 
+	wear(player, data, plot, index)
+
 	-- Kebun and perkebunan re-harvest from the same plant until it is spent.
 	local harvests = finiteOr(entry.harvests, 0) + 1
 	if crop.regrowSeconds and harvests < (crop.maxHarvests or 1) then
+		local haus = thirst(player, data, crop.family)
 		entry.harvests = harvests
 		entry.plantedAt = os.time()
-		entry.growSeconds = ToolService.growSeconds(crop.regrowSeconds, crop.family, data)
+		entry.growSeconds = ToolService.growSeconds(crop.regrowSeconds, crop.family, data, haus == nil)
+		entry.haus = haus
 		entry.quality = roundQuality(math.clamp(harvestQuality, 0, 1))
-		entry.fate = RarityService.roll(entry.quality)
+		entry.fate = RarityService.roll(entry.quality, nil, rareChance(data, index))
 		entry.hot = false
 		entry.fertilised = false
 		entry.certified = nil
@@ -617,6 +723,10 @@ local function buyTile(player: Player, data, plot, index: number)
 		return
 	end
 	data.tilesOwned += 1
+	local bed, place = PetakLayout.bedOf(index)
+	if place == 1 and not FirstSession.isNew(player, data) then
+		Tanah.buka(data, bed)
+	end
 	EconomyService.refreshRank(player) -- Juragan needs a number of slots
 	refreshTile(player, data, plot, index)
 	refreshTile(player, data, plot, index + 1)
@@ -643,7 +753,52 @@ local function showWork(player: Player, action: string)
 	player:SetAttribute("Tani", `{action} {math.floor(os.clock() * 100)}`)
 end
 
-local function onTilePrompt(player: Player, plotIndex: number, index: number)
+-- One swing of the hoe: this ridge, or the whole bed for who has the plough (the same reach as planting).
+local function swingHoe(player: Player, data, plot, index: number)
+	local reach = if Mesin.value(data, "plantBed") then PetakLayout.slotsOf(index) else { index }
+	local done = 0
+	for _, other in reach do
+		if ownsTile(data, other) then
+			done += hoeRidge(player, data, plot, other)
+		end
+	end
+	if done > 0 then
+		showWork(player, "hoe")
+		TenagaService.swing(player, "hoe")
+	end
+end
+
+-- One bucket: every thirsty plant on this ridge.
+local function swingBucket(player: Player, data, plot, index: number)
+	local done = 0
+	for _, other in PetakLayout.rowOf(index) do
+		local entry = data.tiles[tileKey(other)]
+		if entry and entry.haus ~= nil and os.time() < tileReadyAt(entry) then
+			giveWater(entry)
+			refreshTile(player, data, plot, other)
+			done += 1
+		end
+	end
+	if done > 0 then
+		showWork(player, "water")
+		TenagaService.swing(player, "water")
+	end
+end
+
+-- The hands are busy for a moment after each press (Tani.jedaTanam); worn out they do nothing.
+local function mayWork(player: Player): boolean
+	if TenagaService.blocked(player) then
+		return false
+	end
+	local now = os.clock()
+	if now - (plantedLast[player] or -math.huge) < Tani.jedaTanam then
+		return false
+	end
+	plantedLast[player] = now
+	return true
+end
+
+local function onTilePrompt(player: Player, plotIndex: number, index: number, action: string?)
 	if not RateLimit.allow(player, "tile", 6, 6) then
 		return
 	end
@@ -666,6 +821,13 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 
 	if not ownsTile(data, index) then
 		buyTile(player, data, plot, index)
+		return
+	end
+
+	if action == "hoe" then
+		if tired(data, index) and mayWork(player) then
+			swingHoe(player, data, plot, index)
+		end
 		return
 	end
 
@@ -705,6 +867,10 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 			showWork(player, "harvest")
 		end
 		Remotes.Minigame_Start:FireClient(player, "harvest", index, entry.crop)
+	elseif entry.haus ~= nil then
+		if mayWork(player) then
+			swingBucket(player, data, plot, index)
+		end
 	else
 		Notify.send(player, "n_still_growing")
 	end
@@ -1010,11 +1176,14 @@ function FarmService.confiscateHotTiles(player: Player): number
 	return count
 end
 
--- LahanService sold a piece of land: its beds are ready to plant.
+-- LahanService sold a piece of land: its beds are there to plant, and want the hoe first.
 function FarmService.refreshBeds(player: Player, first: number, last: number)
 	local data = PlayerData.get(player)
 	local plot = PlotService.getPlotOf(player)
 	if data and plot then
+		for bed = (PetakLayout.bedOf(first)), (PetakLayout.bedOf(last)) do
+			Tanah.buka(data, bed)
+		end
 		for index = first, last do
 			refreshTile(player, data, plot, index)
 		end
@@ -1128,6 +1297,25 @@ function FarmService.plantAuto(player: Player, limit: number): number
 	return planted
 end
 
+-- The farm hand with the hoe: tired ridges, whole ones only, up to `limit` slots. Returns how many slots he did.
+function FarmService.hoeAuto(player: Player, limit: number): number
+	local data = PlayerData.get(player)
+	local plot = PlotService.getPlotOf(player)
+	if not data or not plot then
+		return 0
+	end
+	local done = 0
+	for index = 1, GameConfig.tilesBuilt, PetakLayout.PER_ROW do
+		if done >= limit then
+			break
+		end
+		if ownsTile(data, index) and done + ridgeSize(data, index) <= limit then
+			done += hoeRidge(player, data, plot, index)
+		end
+	end
+	return done
+end
+
 -- The seed a machine uses next: the selected one, else the dearest one in the bag.
 function FarmService.seedToPlant(player: Player, data): string?
 	local function usable(cropId: string): boolean
@@ -1192,6 +1380,9 @@ function FarmService.tick()
 					end
 				end
 			end
+			if waterState[player] ~= waterStateOf(data) then
+				refreshAll(player)
+			end
 			checkSeedFloor(player)
 		end
 	end
@@ -1250,6 +1441,7 @@ Players.PlayerRemoving:Connect(function(player)
 	pending[player] = nil
 	plantedLast[player] = nil
 	growing[player] = nil
+	waterState[player] = nil
 end)
 
 return FarmService

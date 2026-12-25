@@ -200,6 +200,8 @@ local S: { [string]: { id: string, en: string } } = {
 	prompt_harvest = { id = "Panen", en = "Harvest" },
 	prompt_capek = { id = "Capek, istirahat dulu", en = "Worn out, rest first" },
 	prompt_syukuran = { id = "Syukuran jadi %s (Rp %s)", en = "Rank feast: %s (Rp %s)" },
+	prompt_cangkul = { id = "Cangkul", en = "Hoe" },
+	prompt_siram = { id = "Siram", en = "Water" },
 	prompt_growing = { id = "Sedang tumbuh…", en = "Growing…" },
 	prompt_buy_tile = { id = "Beli slot (Rp %s)", en = "Buy spot (Rp %s)" },
 	prompt_pasar = { id = "Pasar", en = "Market" },
@@ -297,6 +299,7 @@ local S: { [string]: { id: string, en: string } } = {
 	tile_ready = { id = "Siap panen!", en = "Ready!" },
 	tile_ready_short = { id = "Siap!", en = "Ready!" },
 	tile_ready_many = { id = "Siap! x%s", en = "Ready! x%s" },
+	tile_haus = { id = "Haus %s", en = "Thirsty %s" },
 	tile_hot = { id = "Laris %s", en = "Hot %s" },
 
 	-- notifications
@@ -378,6 +381,10 @@ local S: { [string]: { id: string, en: string } } = {
 	n_capek = { id = "Capek, makan atau istirahat dulu", en = "Worn out: eat or rest first" },
 	tenaga_bar = { id = "Tenaga %s/%s", en = "Energy %s/%s" },
 	tenaga_lari = { id = "LARI", en = "RUN" },
+	n_tanah_lelah = {
+		id = "Tanahnya lelah, bibit langka jadi jarang. Cangkul dulu.",
+		en = "The soil is tired, rare plants get rarer. Hoe it first.",
+	},
 	n_makan_jeda = {
 		id = "Kunyah dulu, Pak. Yang tadi belum turun.",
 		en = "Chew first. The last one is still on its way down.",
@@ -591,13 +598,19 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_price_sub_up = { id = "Lagi mahal, bagus untuk jual", en = "High today, good time to sell" },
 	kit_price_sub_down = { id = "Lagi murah, tahan dulu", en = "Low today, better to wait" },
 	buruh_panen = { id = "Buruh Panen", en = "Harvester" },
+	buruh_bajak = { id = "Buruh Bajak", en = "Hoer" },
 	buruh_tanam = { id = "Buruh Tanam", en = "Planter" },
 	buruh_angkut = { id = "Buruh Angkut", en = "Carrier" },
 	kit_worker_panen = { id = "Memanen ke gudang selama 5 menit", en = "Harvests to the barn for 5 min" },
+	kit_worker_bajak = { id = "Mencangkul tanah lelah selama 5 menit", en = "Hoes tired soil for 5 min" },
 	kit_worker_tanam = { id = "Menanam bibitmu selama 5 menit", en = "Plants your seeds for 5 min" },
 	kit_worker_angkut = { id = "Mengosongkan karung ke gudang", en = "Empties your sack into the barn" },
 	kit_tool_plant = { id = "%s: kualitas tanam +%s%%", en = "%s: +%s%% planting quality" },
 	kit_tool_grow = { id = "%s: tumbuh %s%% lebih cepat", en = "%s: grows %s%% faster" },
+	kit_tool_siram = {
+		id = "%s: tumbuh %s%% lebih cepat, menyiram saat kemarau",
+		en = "%s: grows %s%% faster, waters in the dry season",
+	},
 	kit_tool_sack = { id = "%s: karung +%s", en = "%s: sack +%s" },
 	kit_tool_row = { id = "%s: tanam satu baris sekaligus", en = "%s: plants a whole row" },
 	kit_worn = { id = "Sedang dipakai", en = "Wearing" },
@@ -774,8 +787,14 @@ local S: { [string]: { id: string, en: string } } = {
 	mesin_info_lumbung_kayu = { id = "Gudang muat 40 lebih banyak", en = "Stores 40 more" },
 	mesin_info_lumbung_besar = { id = "Gudang muat 140 lebih banyak", en = "Stores 140 more" },
 	mesin_info_gudang_beras = { id = "Gudang muat 400 lebih banyak", en = "Stores 400 more" },
-	mesin_info_bajak = { id = "Sekali ayun, satu petak tertanam", en = "One swing plants a whole bed" },
-	mesin_info_traktor = { id = "Menanam sendiri, pakai solar", en = "Plants by itself, burns diesel" },
+	mesin_info_bajak = {
+		id = "Sekali ayun, satu petak tercangkul dan tertanam",
+		en = "One swing hoes and plants a whole bed",
+	},
+	mesin_info_traktor = {
+		id = "Mencangkul dan menanam sendiri, pakai solar",
+		en = "Hoes and plants by itself, burns diesel",
+	},
 	mesin_info_traktor_besar = { id = "Menanam sendiri, 4x lebih cepat", en = "Plants by itself, 4x faster" },
 	mesin_info_sabit_besar = { id = "Sekali babat, satu petak terpanen", en = "One cut harvests a whole bed" },
 	mesin_info_mesin_panen = {
@@ -787,7 +806,10 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Tumbuh lebih cepat sepersepuluh, kebal banjir",
 		en = "Grows a tenth faster, no more floods",
 	},
-	mesin_info_pompa = { id = "Tumbuh jauh lebih cepat, kebal kemarau", en = "Grows much faster, no more drought" },
+	mesin_info_pompa = {
+		id = "Tumbuh jauh lebih cepat, menyiram saat kemarau",
+		en = "Grows much faster, waters in the dry season",
+	},
 	mesin_info_langganan = { id = "Stok bibit 3x lipat", en = "3x more seeds in stock" },
 	mesin_info_agen_bibit = {
 		id = "Stok 8x; bibit traktor dibeli otomatis",

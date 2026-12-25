@@ -1064,7 +1064,11 @@ local function buildDevice(ctx: any)
 					if nextTier.plantBonus then
 						subtitle = t("kit_tool_plant", name, math.floor(nextTier.plantBonus * 100 + 0.5))
 					elseif nextTier.grow then
-						subtitle = t("kit_tool_grow", name, math.floor((nextTier.grow - 1) * 100 + 0.5))
+						subtitle = t(
+							if nextTier.siram then "kit_tool_siram" else "kit_tool_grow",
+							name,
+							math.floor((nextTier.grow - 1) * 100 + 0.5)
+						)
 					elseif nextTier.sack then
 						subtitle = t("kit_tool_sack", name, nextTier.sack)
 					else

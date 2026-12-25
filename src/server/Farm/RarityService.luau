@@ -1,7 +1,7 @@
 -- RarityService: the server-side rarity roll on harvest (v2 PLAN §3.2).
 --
 -- Pure and rng-injected so tests can pin the boundaries:
---   RarityService.roll(quality, rng) -> tierId
+--   RarityService.roll(quality, rng, rare) -> tierId   `rare` multiplies the weight of Super and up (tired ground)
 --
 -- Base weights come from Config/Tiers. Minigame quality does not multiply the price directly;
 -- it nudges the roll by adding weight to the rare tiers (super and up), roughly doubling them
@@ -21,7 +21,7 @@ local function clampQuality(quality: any): number
 end
 
 -- One tier's weight for a given quality. Exposed so the balance sheet can print the odds.
-function RarityService.weight(tierId: string, quality: number?): number
+function RarityService.weight(tierId: string, quality: number?, rare: number?): number
 	local tier = Tiers.list[tierId]
 	if not tier then
 		return 0
@@ -29,16 +29,17 @@ function RarityService.weight(tierId: string, quality: number?): number
 	local weight = tier.chance
 	if Tiers.isRare(tierId) then
 		weight *= 1 + clampQuality(quality) * GameConfig.rarityQualityBoost
+		weight *= rare or 1
 	end
 	return weight
 end
 
-function RarityService.roll(quality: number?, rng: (() -> number)?): string
+function RarityService.roll(quality: number?, rng: (() -> number)?, rare: number?): string
 	local random = rng or math.random
 	local weights = {}
 	local total = 0
 	for index, tierId in Tiers.order do
-		local weight = RarityService.weight(tierId, quality)
+		local weight = RarityService.weight(tierId, quality, rare)
 		weights[index] = weight
 		total += weight
 	end

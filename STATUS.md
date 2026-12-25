@@ -83,7 +83,7 @@ This is the only record of project state: replace lines, do not append history. 
   shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
   `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pasar-hidup/`. Save schema v8 (what was sold to whom today).
 - **Tenaga (2026-12-25, Ragun, beyond MVP, branch `ragun/stamina`, no PR yet):** a day's strength. A swing costs 2, running 1 a second; at 0 no farming or running until
-  50 again. Rest (standing, a bench in every yard, warung, angkringan, pos ronda) and food fill it. Run with Shift or a button. Save v12. From Juragan on a rank is paid for at
+  50 again. Rest (standing, a bench in every yard, warung, angkringan, pos ronda) and food fill it. Run with Shift or a button. Walking is 13 for everybody (was 16), running 20. Save v12. From Juragan on a rank is paid for at
   Pak RT's (`Config/Game`, `syukuran`): **this changes the core progression**. `LUNE-ONLY`: bar, button, bench place and prompts not yet seen in Studio. `Config/Tenaga`,
   `Farm/TenagaService`, `Progression/SyukuranService`; `lune run tools/economy/sim_tenaga.luau`. `sim_tycoon` does not count tenaga or the feasts.
 - **Food (D38):** ten dishes at the warkop, soto stall, angkringan, Bu Tini, warteg and carts; held in the hand for everybody to see. `SEEN-IN-STUDIO`. `Config/Makanan`.

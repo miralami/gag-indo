@@ -232,7 +232,7 @@ return function(t, Env, Fakes)
 			player.Character.Humanoid = humanoid
 			expect(Stalls.act(player, "warkop", "kopi")):toBe(true)
 			expect(data.cash):toBe(1000 - Makanan.list.kopi.price)
-			expect(humanoid.WalkSpeed):toBe(16 * 1.15)
+			expect(humanoid.WalkSpeed):toBe(env:require("shared/Config/Tenaga").jalan * 1.15)
 			humanoid.WalkSpeed = 0 -- in jail: coffee does not break anybody out
 			Meals.tick(env.wallTime)
 			expect(humanoid.WalkSpeed):toBe(0)
@@ -246,7 +246,7 @@ return function(t, Env, Fakes)
 			Meals.tick(env.wallTime + Makanan.list.mi.seconds + 1)
 			expect(Makanan.of(player, "jual")):toBe(1)
 			expect(Meals.current(player)):toBe(nil)
-			expect(humanoid.WalkSpeed):toBe(16)
+			expect(humanoid.WalkSpeed):toBe(env:require("shared/Config/Tenaga").jalan)
 		end)
 
 		t:it("does not trust a bonus that is too big", function()

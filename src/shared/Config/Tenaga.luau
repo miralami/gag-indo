@@ -46,7 +46,7 @@ Tenaga.makanan = {
 } :: { [string]: number }
 
 Tenaga.lari = { enabled = true, speed = 20, biaya = 1 } -- studs per second, and tenaga per second
-Tenaga.jalan = 16
+Tenaga.jalan = 13 -- everybody's walk, also with `enabled = false` (Roblox's own is 16)
 
 -- Ragun's proposals, not decided yet: each has its own switch.
 Tenaga.simpan = true -- kept in the save; time away counts as standing still. Off: every visit starts full

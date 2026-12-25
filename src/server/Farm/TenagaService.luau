@@ -254,6 +254,7 @@ function TenagaService.onLoaded(player: Player)
 end
 
 function TenagaService.start()
+	game:GetService("StarterPlayer").CharacterWalkSpeed = Tenaga.jalan -- every new character
 	if not Tenaga.enabled then
 		return
 	end
@@ -261,6 +262,7 @@ function TenagaService.start()
 		-- holding Shift is running; Roblox's own shift lock would turn the camera with it
 		player.DevEnableMouseLock = false
 		TenagaService.onLoaded(player)
+		pace(player) -- a character that was there before the line above
 		player.CharacterAdded:Connect(function()
 			liveOf(player).at = nil
 			if Tenaga.resetMengisi then

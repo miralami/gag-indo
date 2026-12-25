@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Law = require(Shared.Config.Law)
 local RaidCutscene = require(Shared.Config.RaidCutscene)
+local Tenaga = require(Shared.Config.Tenaga)
 
 -- The client plays the raid cutscene during "incoming"; choosing starts when it ends so the
 -- 20 s choice window is never eaten by the cutscene. Floor of 3 s keeps the old minimum.
@@ -200,7 +201,7 @@ function RaidService.releaseFromJail(player: Player): boolean
 	if character then
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
-			humanoid.WalkSpeed = 16
+			humanoid.WalkSpeed = Tenaga.jalan
 		end
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and raid.returnCFrame then

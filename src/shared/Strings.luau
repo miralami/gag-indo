@@ -180,6 +180,7 @@ local S: { [string]: { id: string, en: string } } = {
 	tool_tier_traktor = { id = "Traktor Tangan", en = "Hand tractor" },
 
 	-- tutorial (Config/Onboarding)
+	tutorial_hoe = { id = "Cangkul bedengmu dulu", en = "Hoe your bed first" },
 	tutorial_plant = { id = "Tanam bibit padi di petakmu", en = "Plant a rice seed in your plot" },
 	tutorial_harvest = {
 		id = "Tunggu tumbuh, tahan, lepas pas CABUT!!!",

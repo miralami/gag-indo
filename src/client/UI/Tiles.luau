@@ -61,6 +61,8 @@ function Tiles.mount(_lang: string)
 		local thirsty = state == "growing" and tile:GetAttribute("Haus") == true
 		if player:GetAttribute("Capek") and (state == "empty" or state == "ready" or thirsty) then
 			prompt.ActionText = t("prompt_capek")
+		elseif state == "empty" and tile:GetAttribute("Mentah") then
+			prompt.ActionText = t("prompt_cangkul")
 		elseif state == "empty" then
 			local plan = tile:GetAttribute("Rencana") -- the bed's own crop, while there is seed for it
 			local seed = if type(plan) == "string" and (player:GetAttribute("Seed_" .. plan) or 0) > 0

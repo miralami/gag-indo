@@ -185,6 +185,8 @@ return function(t, Env, Fakes)
 			fx.player.CharacterAdded = fx.env.newSignal()
 			fx.playerData.fireLoaded(fx.player, fx.data)
 			Tanah = fx.env:require("shared/Config/Tanah")
+			fx.data.tanah = {} -- hoed; the first bed has a test of its own
+			fx.FarmService.refresh(fx.player)
 			fx.data.stats.harvests = 50
 			fx.data.items.seed_padi = 50
 			fx.data.tenaga = { isi = 100, capek = false, saat = 0 }
@@ -226,6 +228,29 @@ return function(t, Env, Fakes)
 			expect(fx.data.tiles.t1.crop):toBe("padi") -- nothing on it was hurt
 			press(2, "hoe") -- good ground costs nothing
 			expect(before - fx.data.tenaga.isi):toBe(3)
+		end)
+
+		t:it("gives a newcomer one whole wild bed that takes no seed before the hoe", function()
+			fx.data.tanah, fx.data.tanahAwal, fx.data.stats.harvests = {}, false, 0
+			fx.playerData.fireLoaded(fx.player, fx.data)
+			expect(fx.data.tilesOwned):toBe(12)
+			expect(Tanah.liar(fx.data, 1)):toBe(true)
+			expect(fx.plot.tiles[1]:GetAttribute("Mentah")):toBe(true)
+			local plant = { tile = 1, action = "plant", cropId = "padi" }
+			expect(fx.FarmService.commitAttempt(fx.player, plant, 1)):toBe(false)
+			expect(fx.FarmService.plantAuto(fx.player, 12)):toBe(0)
+			press(1, nil) -- the main button is the hoe here
+			expect(fx.data.tiles.t1):toBeNil()
+			expect(fx.plot.tiles[1]:GetAttribute("Mentah")):toBeNil()
+			expect(Tanah.mentah(fx.data, 4)):toBe(true) -- the next ridge still waits
+			press(1, nil)
+			expect(fx.data.tiles.t1.crop):toBe("padi")
+
+			for slot = 4, 10, 3 do
+				Tanah.gemburkan(fx.data, slot)
+			end
+			fx.playerData.fireLoaded(fx.player, fx.data) -- the next visit
+			expect(Tanah.liar(fx.data, 1) or Tanah.mentah(fx.data, 1)):toBe(false)
 		end)
 
 		t:it("is refused when worn out, too often, or for somebody else's plot", function()
@@ -419,6 +444,7 @@ return function(t, Env, Fakes)
 		t:it("keeps the tier secret until the plant has sprouted, then shows only a rare one", function()
 			local fx = makeFarmEnv()
 			fx.data.stats.harvests = 9
+			fx.data.tanah = {}
 			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
 			local entry, tile = fx.data.tiles.t1, fx.plot.tiles[1]
 			expect(type(entry.fate)):toBe("string")
@@ -444,6 +470,7 @@ return function(t, Env, Fakes)
 			fx.player.CharacterAdded = fx.env.newSignal()
 			fx.playerData.fireLoaded(fx.player, fx.data)
 			fx.data.stats.harvests = 9
+			fx.data.tanah = {}
 			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi" }, 1)
 			local entry = fx.data.tiles.t1
 			entry.fate = "sultan"

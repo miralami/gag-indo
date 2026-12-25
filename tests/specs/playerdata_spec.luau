@@ -48,7 +48,8 @@ return function(t, Env)
 			end)
 
 			t:it("gives a v7 save an empty book for the stalls and the pond and changes nothing else", function()
-				local old = { version = 7, cash = 321, items = { seed_padi = 4 }, mesin = { owned = { bajak = 2 }, off = {} } }
+				local old =
+					{ version = 7, cash = 321, items = { seed_padi = 4 }, mesin = { owned = { bajak = 2 }, off = {} } }
 				PlayerData.migrate(old)
 				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
 				expect(old.lapak):toEqual({ day = 0, sold = {} })
@@ -73,7 +74,8 @@ return function(t, Env)
 			end)
 
 			t:it("gives a v9 save an empty plan and no locks", function()
-				local old = { version = 9, cash = 321, garasi = { punya = { motor = {} }, pakai = "motor", muatan = {} } }
+				local old =
+					{ version = 9, cash = 321, garasi = { punya = { motor = {} }, pakai = "motor", muatan = {} } }
 				PlayerData.migrate(old)
 				expect(old.kebun):toEqual({ rencana = {}, kunci = {} })
 				expect(old.garasi.pakai):toBe("motor")
@@ -331,7 +333,7 @@ return function(t, Env)
 				expect(type(data.almanak)):toBe("table")
 				expect(type(data.story)):toBe("table")
 				expect(type(data.tutorial)):toBe("table")
-				expect(data.tutorial.step):toBe(1)
+				expect(data.tutorial.step):toBe(2) -- its ground counts as hoed (v13)
 				expect(type(data.tutorial.done)):toBe("table")
 				expect(type(data.housing)):toBe("table")
 				expect(type(data.prestige)):toBe("table")

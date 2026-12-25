@@ -344,6 +344,16 @@ local function tired(data, index: number): boolean
 	return Tanah.lelah(data, index, ridgeSize(data, index))
 end
 
+-- Wild ground takes no seed before the hoe; the plough hoes as it plants.
+local function needsHoe(data, index: number): boolean
+	return Tanah.mentah(data, index) and not Mesin.value(data, "hoe")
+end
+
+local function dressBed(data, plot, bed: number, owned: boolean)
+	PlotService.dressBed(plot, bed, owned and not Tanah.liar(data, bed))
+	PlotService.sprinkler(plot, bed, owned and ToolService.sprinkler(data), SeasonService.dry())
+end
+
 -- What planting on this ground does to the rare tiers.
 local function rareChance(data, index: number): number
 	return if tired(data, index) then Tanah.cangkul.langka else 1
@@ -373,8 +383,7 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local forSale = not owned and index == data.tilesOwned + 1 and index <= maxTilesFor(player)
 	local bed, place = PetakLayout.bedOf(index)
 	if place == 1 and plot.frame then
-		PlotService.dressBed(plot, bed, owned)
-		PlotService.sprinkler(plot, bed, owned and ToolService.sprinkler(data), SeasonService.dry())
+		dressBed(data, plot, bed, owned)
 	end
 	if not owned and not forSale then
 		if plot.frame then
@@ -399,13 +408,18 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local thirsty = entry ~= nil and entry.haus ~= nil and os.time() < tileReadyAt(entry)
 	local hoePrompt = tile:FindFirstChild("Cangkul")
 	if hoePrompt then
-		hoePrompt.Enabled = worn
+		hoePrompt.Enabled = worn and not (entry == nil and needsHoe(data, index)) -- there the main button is the hoe
 	end
 	tile:SetAttribute("Lelah", if worn then true else nil)
+	tile:SetAttribute("Mentah", if owned and entry == nil and needsHoe(data, index) then true else nil)
 	tile:SetAttribute("Haus", if thirsty then true else nil)
 	if plot.frame then
 		local wet = dry and entry ~= nil and not thirsty
-		TileSoil.look(tile, if worn then (if wet then "lelah_basah" else "lelah") elseif wet then "basah" else nil)
+		local wild = Tanah.liar(data, bed) -- its weeds say enough
+		TileSoil.look(
+			tile,
+			if wild then nil elseif worn then (if wet then "lelah_basah" else "lelah") elseif wet then "basah" else nil
+		)
 	end
 	local visualTier = entry and shownTier(player, data, entry)
 	tile:SetAttribute("Tier", visualTier)
@@ -500,6 +514,10 @@ local function hoeRidge(player: Player, data, plot, index: number): number
 		return 0
 	end
 	Tanah.gemburkan(data, index)
+	if plot.frame then
+		dressBed(data, plot, (PetakLayout.bedOf(index)), true)
+	end
+	OnboardingService.advance(player, "hoe")
 	local slots = 0
 	for _, other in PetakLayout.rowOf(index) do
 		if ownsTile(data, other) then
@@ -556,6 +574,7 @@ local function doPlant(player: Player, data, plot, index: number, cropId: string
 	if not quiet then
 		Notify.send(player, "n_planted", "@crop_" .. cropId)
 	end
+	OnboardingService.advance(player, "hoe") -- ground that takes a seed is good ground, also with the hoe switched off
 	OnboardingService.advance(player, "plant")
 	QuestService.progress(player, "plant", 1, cropId)
 end
@@ -724,7 +743,7 @@ local function buyTile(player: Player, data, plot, index: number)
 	end
 	data.tilesOwned += 1
 	local bed, place = PetakLayout.bedOf(index)
-	if place == 1 and not FirstSession.isNew(player, data) then
+	if place == 1 then
 		Tanah.buka(data, bed)
 	end
 	EconomyService.refreshRank(player) -- Juragan needs a number of slots
@@ -824,7 +843,7 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number, ac
 		return
 	end
 
-	if action == "hoe" then
+	if action == "hoe" or (data.tiles[tileKey(index)] == nil and needsHoe(data, index)) then
 		if tired(data, index) and mayWork(player) then
 			swingHoe(player, data, plot, index)
 		end
@@ -906,7 +925,7 @@ end
 
 local function plantRow(player: Player, data, plot, index: number, cropId: string, quality: number)
 	local rest = restOfRow(data, index, "plantBed", function(other)
-		return data.tiles[tileKey(other)] == nil
+		return data.tiles[tileKey(other)] == nil and not needsHoe(data, other)
 	end)
 	for _, other in rest do
 		if Inventory.getSeed(data, cropId) < 1 then
@@ -954,7 +973,7 @@ function finish(player: Player, quality: number, score: number?): boolean
 		return false
 	end
 	if attempt.action == "plant" then
-		if data.tiles[tileKey(index)] ~= nil then
+		if data.tiles[tileKey(index)] ~= nil or needsHoe(data, index) then
 			pending[player] = nil
 			return false
 		end
@@ -1282,7 +1301,7 @@ function FarmService.plantAuto(player: Player, limit: number): number
 		if planted >= limit then
 			break
 		end
-		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil then
+		if ownsTile(data, index) and data.tiles[tileKey(index)] == nil and not needsHoe(data, index) then
 			-- a bed with a plan waits for its own seed; the others take what there is
 			local plan = Kebun.plan(data, (PetakLayout.bedOf(index)))
 			local cropId = if plan
@@ -1393,11 +1412,15 @@ function FarmService.checkSeedFloor(player: Player): boolean
 	return checkSeedFloor(player)
 end
 
-local function onLoaded(player: Player, _data)
+local function onLoaded(player: Player, data)
 	local plot = PlotService.claim(player)
 	if not plot then
 		player:Kick("Server penuh. / Server is full.")
 		return
+	end
+	if data.tanahAwal ~= true then
+		data.tanahAwal = true
+		Tanah.buka(data, 1) -- a newcomer starts with one wild bed, and hoes it
 	end
 	growing[player] = {}
 	selectedSeed[player] = "padi"

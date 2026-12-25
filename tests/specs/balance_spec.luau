@@ -29,9 +29,9 @@ return function(t, Env)
 				local cyclesNeeded = math.ceil(targetEarned / incomePerCycle)
 				local totalSeconds = cyclesNeeded * cycleTime
 
-				-- 1000 / (6 * 18 = 108) = 10 cycles * 65s = 650s (~10.8 minutes)
+				-- 750 / (12 * 18 = 216) = 4 cycles * 65s = 260s, without hoeing, walking and buying seed
 				expect(totalSeconds <= 12 * 60):toBe(true)
-				expect(totalSeconds >= 5 * 60):toBe(true) -- Not trivial instant clicker
+				expect(totalSeconds >= 4 * 60):toBe(true) -- Not trivial instant clicker
 			end)
 
 			t:it("simulates Petani to Juragan tile and cash requirement consistency", function()

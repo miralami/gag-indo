@@ -165,6 +165,7 @@ local function plant(player: Player, value: any): (any?, string?)
 		return nil, `tile {index} is not owned`
 	end
 
+	FarmService.hoeAuto(player, GameConfig.startTiles) -- wild ground takes no seed
 	local planted = FarmService.commitAttempt(
 		player,
 		{ tile = index, action = "plant", cropId = cropId },

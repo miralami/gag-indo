@@ -37,7 +37,7 @@ return function(t, Env, Fakes)
 			expect(FirstSession.getGrowSeconds(player, "padi", data)):toBe(60)
 
 			data.stats.harvests = 0
-			data.tutorial.step = 5
+			data.tutorial.step = 6
 			expect(FirstSession.getGrowSeconds(player, "padi", data)):toBe(60)
 		end)
 
@@ -94,7 +94,7 @@ return function(t, Env, Fakes)
 			-- Test onboarding finished path
 			local player2 = Fakes.player(env)
 			local data2 = playerData.set(player2, Fakes.newData(env))
-			data2.tutorial.step = 5
+			data2.tutorial.step = 6
 			FirstSession.tick(player2, 10)
 			expect(data2.story.flags["beat_bayarlater"]):toBe(true)
 			expect(notify.keys(player2)):toContain("bayarlater_offer")

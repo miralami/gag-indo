@@ -1,7 +1,8 @@
 --!strict
 -- Tanah: the ground wants work too (Ragun, 2026-12-25, D34). BEYOND MVP: `enabled = false` switches both halves off, and
 -- each has its own switch; what is in the save stays there.
---   CANGKUL  a newly opened bed, and every ridge after five harvests, is tired: planting still works, the rare tiers are rarer.
+--   CANGKUL  a newly opened bed is wild: nothing grows there before the hoe, also in the first minute (Ragun). After five harvests
+--            a ridge is tired: planting still works, the rare tiers are rarer.
 --   SIRAM    in the dry season or an El Nino a plant grows slowly until it is watered. Nothing ever dies of either.
 --
 -- The dry season already slows plants down (Config/Seasons). That is the same penalty, not a second one: an unwatered plant
@@ -31,7 +32,7 @@ Tanah.siram = {
 	kering = 0.75, -- an unwatered plant grows at most this fast in the dry, whatever its family; Seasons may be slower still
 }
 
-Tanah.sesiPertama = 20 -- harvests; until then a player who is still in the tutorial has no dry season and no tired ground
+Tanah.sesiPertama = 20 -- harvests; until then a player who is still in the tutorial has no dry season and no ground that gets tired
 
 Tanah.BARU = -1
 
@@ -75,6 +76,22 @@ function Tanah.lelah(data: any, slot: number, slots: number): boolean
 	end
 	local count = Tanah.panen(data, slot)
 	return count < 0 or count >= Tanah.cangkul.tiapPanen * math.max(1, slots)
+end
+
+-- Never hoed: nothing can be planted here yet.
+function Tanah.mentah(data: any, slot: number): boolean
+	return Tanah.enabled and Tanah.cangkul.enabled and Tanah.panen(data, slot) < 0
+end
+
+-- Not one ridge of this bed was ever hoed: it still lies under weeds.
+function Tanah.liar(data: any, bed: number): boolean
+	local first = (bed - 1) * PetakLayout.PER_BED
+	for place = 1, PetakLayout.PER_BED, PetakLayout.PER_ROW do
+		if not Tanah.mentah(data, first + place) then
+			return false
+		end
+	end
+	return true
 end
 
 -- One plant was harvested here. A ridge that was never hoed stays that way.

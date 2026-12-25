@@ -8,6 +8,7 @@
 local Onboarding = {}
 
 Onboarding.steps = {
+	{ id = "hoe", labelKey = "tutorial_hoe" },
 	{ id = "plant", labelKey = "tutorial_plant" },
 	{ id = "harvest", labelKey = "tutorial_harvest" },
 	-- `target` is the prompt tag the client draws a guide line to.

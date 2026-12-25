@@ -334,7 +334,9 @@ function Cabut.mount()
 			return
 		end
 		local state = tile:GetAttribute("State")
-		if state == "growing" and tile:GetAttribute("Haus") then
+		if state == "empty" and tile:GetAttribute("Mentah") then
+			swing(tile, "hoe")
+		elseif state == "growing" and tile:GetAttribute("Haus") then
 			swing(tile, "water")
 		elseif state == "empty" and mayPlant(tile) then
 			plant(tile)

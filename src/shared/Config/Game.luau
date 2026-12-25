@@ -6,7 +6,7 @@ local Game = {}
 Game.startCash = 50
 Game.startSeeds = { padi = 8 }
 -- A "tile" is one slot: one plant (D31, owner 2026-12-24). A bed holds 12 of them (shared/PetakLayout).
-Game.startTiles = 8
+Game.startTiles = 12
 Game.maxTiles = 144 -- 12 beds, without the Extra Plot pass
 Game.maxTilesWithPass = 192 -- all 16 beds of the garden
 Game.tilesBuilt = 336 -- the garden plus the land for sale (Config/Lahan); a slot exists in the world once it can be used

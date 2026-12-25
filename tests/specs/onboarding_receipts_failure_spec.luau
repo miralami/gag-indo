@@ -194,14 +194,15 @@ return function(t, Env, Fakes)
 		end)
 
 		t:it("repeating a completed step does nothing the second time", function()
-			expect(OnboardingService.advance(player, "plant")):toBe(true)
-			expect(OnboardingService.advance(player, "plant")):toBe(false)
+			expect(OnboardingService.advance(player, "hoe")):toBe(true)
+			expect(OnboardingService.advance(player, "hoe")):toBe(false)
 			expect(data.tutorial.step):toBe(2)
 			expect(countKey(notify.keys(player), "n_tutorial_step")):toBe(1)
 			expect(#analytics.funnelSteps):toBe(1)
 		end)
 
 		t:it("rewards each step and the finish exactly once, even when called again after completion", function()
+			OnboardingService.advance(player, "hoe")
 			OnboardingService.advance(player, "plant")
 			OnboardingService.advance(player, "harvest")
 			OnboardingService.advance(player, "sell")
@@ -233,26 +234,29 @@ return function(t, Env, Fakes)
 		t:it("a missing or non-table tutorial is rebuilt and the first step still works", function()
 			for _, damaged in { "junk", 7, true } do
 				data.tutorial = damaged
-				expect(OnboardingService.advance(player, "plant")):toBe(true)
-				expect(data.tutorial.done.plant):toBe(true)
+				expect(OnboardingService.advance(player, "hoe")):toBe(true)
+				expect(data.tutorial.done.hoe):toBe(true)
 				expect(data.tutorial.step):toBe(2)
 			end
 
 			data.tutorial = nil
 			expect(OnboardingService.ensure(data).step):toBe(1)
-			expect(OnboardingService.advance(player, "plant")):toBe(true)
+			expect(OnboardingService.advance(player, "hoe")):toBe(true)
 		end)
 
-		t:it("a damaged step (NaN, infinite, negative, fractional, text) is repaired and keeps completed steps", function()
-			local bad = { 0 / 0, math.huge, -math.huge, -3, 2.5, "x" }
-			for _, value in bad do
-				data.tutorial = { step = value, done = { plant = true } }
-				local tutorial = OnboardingService.ensure(data)
-				expect(tutorial.step == tutorial.step):toBe(true)
-				expect(tutorial.step >= 1 and tutorial.step <= Onboarding.total + 1):toBe(true)
-				expect(tutorial.done.plant):toBe(true)
+		t:it(
+			"a damaged step (NaN, infinite, negative, fractional, text) is repaired and keeps completed steps",
+			function()
+				local bad = { 0 / 0, math.huge, -math.huge, -3, 2.5, "x" }
+				for _, value in bad do
+					data.tutorial = { step = value, done = { plant = true } }
+					local tutorial = OnboardingService.ensure(data)
+					expect(tutorial.step == tutorial.step):toBe(true)
+					expect(tutorial.step >= 1 and tutorial.step <= Onboarding.total + 1):toBe(true)
+					expect(tutorial.done.plant):toBe(true)
+				end
 			end
-		end)
+		)
 
 		t:it("a departed player (no live data) is refused without error or toast", function()
 			playerData.get = function()
@@ -271,7 +275,7 @@ return function(t, Env, Fakes)
 			playerData.fireLoaded(player, data)
 			expect(type(data.tutorial.done)):toBe("table")
 			expect(data.tutorial.step):toBe(1)
-			expect(player:GetAttribute("TutorialStep")):toBe("plant")
+			expect(player:GetAttribute("TutorialStep")):toBe("hoe")
 		end)
 	end)
 end

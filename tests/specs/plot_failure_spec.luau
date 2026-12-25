@@ -17,7 +17,7 @@ return function(t, Env, Fakes)
 		local player = Fakes.player(env)
 		player.DisplayName = name or player.Name
 		return player
-		end
+	end
 
 	local function isFinite(n)
 		return type(n) == "number" and n == n and n > -math.huge and n < math.huge
@@ -31,26 +31,68 @@ return function(t, Env, Fakes)
 		local rateLimit = Fakes.rateLimit(options.allow ~= false)
 		local economy = { near = true, spent = {} }
 
-		local cf = setmetatable({}, { __mul = function(a) return a end })
+		local cf = setmetatable({}, {
+			__mul = function(a)
+				return a
+			end,
+		})
 		local function newNode(name, className)
-			local node = { Name = name, ClassName = className, Position = env.Vector3.new(0, 0, 0), _children = {}, _attributes = {}, Transparency = 0 }
-			function node:SetAttribute(k, v) self._attributes[k] = v end
-			function node:GetAttribute(k) return self._attributes[k] end
-			function node:FindFirstChild(n) return self._children[n] end
+			local node = {
+				Name = name,
+				ClassName = className,
+				Position = env.Vector3.new(0, 0, 0),
+				_children = {},
+				_attributes = {},
+				Transparency = 0,
+			}
+			function node:SetAttribute(k, v)
+				self._attributes[k] = v
+			end
+			function node:GetAttribute(k)
+				return self._attributes[k]
+			end
+			function node:FindFirstChild(n)
+				return self._children[n]
+			end
 			function node:Destroy() end
-			function node:IsA(cls) return cls == self.ClassName end
+			function node:IsA(cls)
+				return cls == self.ClassName
+			end
 			return node
 		end
 
 		env.globals.CFrame = {
-			new = function() return cf end,
-			lookAt = function() return cf end,
-			Angles = function() return cf end,
+			new = function()
+				return cf
+			end,
+			lookAt = function()
+				return cf
+			end,
+			Angles = function()
+				return cf
+			end,
 		}
-		env.globals.Instance = { new = function(className) return newNode(className, className) end }
-		env.globals.workspace = { FindFirstChild = function() return nil end }
-		env.globals.Vector2 = { new = function(x, y) return { X = x, Y = y } end }
-		env.services.CollectionService = { AddTag = function() end, GetTagged = function() return {} end }
+		env.globals.Instance = {
+			new = function(className)
+				return newNode(className, className)
+			end,
+		}
+		env.globals.workspace = {
+			FindFirstChild = function()
+				return nil
+			end,
+		}
+		env.globals.Vector2 = {
+			new = function(x, y)
+				return { X = x, Y = y }
+			end,
+		}
+		env.services.CollectionService = {
+			AddTag = function() end,
+			GetTagged = function()
+				return {}
+			end,
+		}
 
 		env:mock("server/World/Props", {
 			part = function(props)
@@ -66,21 +108,35 @@ return function(t, Env, Fakes)
 				parent._children.Prompt = prompt
 				return prompt
 			end,
-			billboard = function() return { Text = "" } end,
-			palette = function() return {} end,
+			billboard = function()
+				return { Text = "" }
+			end,
+			palette = function()
+				return {}
+			end,
 		})
 		env:mock("server/World/Map", {
 			TAGS = { World = "VillageWorld", PlotAnchor = "PlotAnchor", Tile = "Tile" },
-			first = function() return nil end,
-			all = function() return {} end,
-			has = function() return false end,
+			first = function()
+				return nil
+			end,
+			all = function()
+				return {}
+			end,
+			has = function()
+				return false
+			end,
 		})
 		env:mock("shared/Remotes", Fakes.remotes(env))
 		env:mock("server/Data/PlayerData", playerData)
 		env:mock("server/Net/Notify", notify)
 		env:mock("server/Net/RateLimit", rateLimit)
 		env:mock("server/Net/State", { touch = function() end })
-		env:mock("server/Live/LiveConfig", { getRuntime = function() return { musim = "kemarau", anomali = "none", cuaca = "cerah" } end })
+		env:mock("server/Live/LiveConfig", {
+			getRuntime = function()
+				return { musim = "kemarau", anomali = "none", cuaca = "cerah" }
+			end,
+		})
 		env:mock("server/Analytics/Analytics", Fakes.analytics())
 		env:mock("server/Economy/EconomyService", {
 			trySpend = function(player, amount)
@@ -97,8 +153,12 @@ return function(t, Env, Fakes)
 				table.insert(economy.spent, amount)
 				return true
 			end,
-			near = function() return economy.near end,
-			hasRank = function() return true end,
+			near = function()
+				return economy.near
+			end,
+			hasRank = function()
+				return true
+			end,
 			sync = function() end,
 			refreshRank = function() end,
 			addCash = function() end,
@@ -115,7 +175,9 @@ return function(t, Env, Fakes)
 
 		-- Capture the tile-prompt handler FarmService registers, so bad indexes can be sent directly.
 		local tileHandler
-		PlotService.onTilePrompt = function(cb) tileHandler = cb end
+		PlotService.onTilePrompt = function(cb)
+			tileHandler = cb
+		end
 		env.globals.task.spawn = function() end
 		PlotService.build()
 		FarmService.start()
@@ -129,7 +191,9 @@ return function(t, Env, Fakes)
 			notify = notify,
 			rateLimit = rateLimit,
 			economy = economy,
-			handler = function(...) return tileHandler(...) end,
+			handler = function(...)
+				return tileHandler(...)
+			end,
 		}
 
 		-- Join a player: fresh save (optionally with cash), no plot yet.
@@ -246,21 +310,21 @@ return function(t, Env, Fakes)
 			local fx = makeWorld()
 			local player, data = fx.join(Env.new():require("shared/Config/Game").tilePriceFirst - 1)
 			fx.PlotService.claim(player)
-			fx.handler(player, 1, 9)
+			fx.handler(player, 1, 13)
 			expect(data.tilesOwned):toBe(fx.Game.startTiles)
 			expect(data.cash):toBe(fx.Game.tilePriceFirst - 1)
 			expect(#fx.economy.spent):toBe(0)
-			expect(data.tiles.t9):toBe(nil)
+			expect(data.tiles.t13):toBe(nil)
 		end)
 
 		t:it("buying with exact cash ends at zero and a further unaffordable buy keeps cash at zero", function()
 			local fx = makeWorld()
 			local player, data = fx.join(fx.Game.tilePriceFirst)
 			fx.PlotService.claim(player)
-			fx.handler(player, 1, 9)
+			fx.handler(player, 1, 13)
 			expect(data.tilesOwned):toBe(fx.Game.startTiles + 1)
 			expect(data.cash):toBe(0)
-			fx.handler(player, 1, 10)
+			fx.handler(player, 1, 14)
 			expect(data.tilesOwned):toBe(fx.Game.startTiles + 1)
 			expect(data.cash):toBe(0)
 		end)
@@ -269,15 +333,15 @@ return function(t, Env, Fakes)
 			local fx = makeWorld()
 			local player, data = fx.join(100000)
 			local plot = fx.PlotService.claim(player)
-			expect(plot.tiles[9] ~= nil):toBe(true)
-			expect(plot.tiles[10]):toBe(nil)
-			fx.handler(player, 1, 9)
-			expect(data.tilesOwned):toBe(9)
-			expect(plot.tiles[10] ~= nil):toBe(true)
-			expect(plot.tiles[11]):toBe(nil)
+			expect(plot.tiles[13] ~= nil):toBe(true)
+			expect(plot.tiles[14]):toBe(nil)
+			fx.handler(player, 1, 13)
+			expect(data.tilesOwned):toBe(13)
+			expect(plot.tiles[14] ~= nil):toBe(true)
+			expect(plot.tiles[15]):toBe(nil)
 			fx.PlotService.release(player)
-			expect(plot.tiles[9] ~= nil):toBe(true)
-			expect(plot.tiles[10]):toBe(nil)
+			expect(plot.tiles[13] ~= nil):toBe(true)
+			expect(plot.tiles[14]):toBe(nil)
 		end)
 
 		t:it("buying beyond maxTiles is refused even with plenty of cash", function()

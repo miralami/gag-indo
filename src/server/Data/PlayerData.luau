@@ -93,6 +93,8 @@ local TEMPLATE = {
 	tenaga = { isi = Tenaga.max("gurem"), capek = false, saat = 0 },
 	-- Tired ground (Config/Tanah): ["b3"] = { ["2"] = plants harvested on that ridge }. Key absent = freshly hoed.
 	tanah = {},
+	-- false until FarmService has given a newcomer their one wild bed. Not in `tanah`: Reconcile would fill it in again.
+	tanahAwal = false,
 	debt = { active = false, principal = 0, owed = 0, takenAt = 0, dueAt = 0 },
 	quests = { daily = {}, loginStreak = 0, lastLoginDay = 0 },
 	almanak = {},
@@ -296,7 +298,7 @@ local function migrate(data)
 		-- v6: one bed of 6 x 6 studs became one plant. Who bought beds keeps their worth: six slots for each, on top of
 		-- the new start. Crops keep their number; those on ground that is no longer theirs go.
 		local old = finiteNumber(data.tilesOwned)
-		data.tilesOwned = GameConfig.startTiles + math.clamp(math.floor(old) - 6, 0, 10) * 6
+		data.tilesOwned = 8 + math.clamp(math.floor(old) - 6, 0, 10) * 6
 		if type(data.tiles) == "table" then
 			for key in data.tiles do
 				local index = tonumber(string.match(tostring(key), "^t(%d+)$"))
@@ -368,6 +370,18 @@ local function migrate(data)
 	if data.version < 13 then
 		-- v13 adds the state of the ground. Nothing written is hoed ground, so nobody's farm is tired overnight.
 		data.tanah = {}
+		data.tanahAwal = true
+		-- everybody has at least the whole bed a newcomer gets now
+		if type(data.tilesOwned) == "number" and data.tilesOwned < GameConfig.startTiles then
+			data.tilesOwned = GameConfig.startTiles
+		end
+		-- the tutorial got a step in front, which hoed ground has behind it
+		if type(data.tutorial) == "table" then
+			data.tutorial.step = math.max(1, math.floor(finiteNumber(data.tutorial.step))) + 1
+			if type(data.tutorial.done) == "table" then
+				data.tutorial.done.hoe = true
+			end
+		end
 		if type(data.worker) ~= "table" then
 			data.worker = { hiredUntil = 0 }
 		end

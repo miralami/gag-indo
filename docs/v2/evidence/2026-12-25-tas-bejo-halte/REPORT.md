@@ -11,7 +11,7 @@
 Blind test, one Sonnet agent with context, twelve photos: inventory clear 7, feels like an inventory 8, designed 7. Notices urgency 7, tidy 5, readable 4.
 Farm page clear 5, makes you want to upgrade 6, designed 6. Bejo recognisable 9, finished 7, fits 8. Collector 2, 3, 2. Stop screen clear 8, readable 5, fits 5.
 
-Changed after it, `LUNE-ONLY`: bigger notice text and cards, alarms that say what to do, the double raid notice gone, a small picture per trait on a slot, "75% chance"
-on the envelope, the collector stops by the gate, bigger letters on the stop screens.
+Changed after it and seen in Play: bigger notice text and cards, an alarm that says what to do, a small picture per trait on a slot (`tas_karung.jpg`), the
+collector stands on the ground in the yard. `LUNE-ONLY`: no double raid notice, "75% chance" on the envelope, bigger letters on the stop screens.
 Left for the owner: the collector's clothes (picked by the owner in November), the farm page's small text, the envelope costing 40 times the fine for a rich player.
 `UNVERIFIED`: a real phone, two players.

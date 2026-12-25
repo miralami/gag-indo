@@ -408,7 +408,7 @@ function Builder.new(plan)
 			if terrace then
 				h = terrace
 				-- the outer lip of each step is a grassy bund, the rest is wet mud under the rice
-				mat = M.Grass
+				mat = M.Grass -- grass_paint.luau decides afterwards where blades grow
 			else
 				h += flankAt(x, z)
 				for _, a in near.areas do

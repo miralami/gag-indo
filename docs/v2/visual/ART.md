@@ -107,7 +107,9 @@ sized as if the player were a little shorter than they are. Big enough, not gian
 done, and by how much, is open in issue #39; the table below still holds the sizes in use now.
 
 **Nothing sprinkled (D37, owner 2026-12-25).** No tufts, bushes, flower beds, jars or crates spread over the grass to fill it. A small thing needs a
-reason to stand where it does: a wall, a bench, a bigger tree. One lawn material, no mixed patches.
+reason to stand where it does: a wall, a bench, a bigger tree. 
+**Ground (D37).** Three textures of our own with full relief (`assets/terrain/build_terrain.py`): brown yard earth, pale path earth, short grass.
+Flat painted colour next to Roblox's materials looks cheap: every ground texture needs a normal and a roughness map.
 
 | Thing | Target (studs) |
 |---|---|

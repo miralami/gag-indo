@@ -31,6 +31,7 @@ function LobbyArrival.arrive(player: Player): boolean
 	end)
 	if character.Parent then
 		character:PivotTo(CFrame.lookAt(at, Vector3.new(look.x, at.Y, look.z)))
+		player:SetAttribute(Nongkrong.ARRIVED, true) -- client World/Arrival turns the camera
 	end
 	return true
 end

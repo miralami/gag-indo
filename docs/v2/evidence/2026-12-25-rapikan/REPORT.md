@@ -1,15 +1,16 @@
 # Tidying the lobby (#39) and the whole village (D37), 2026-12-25
 
-`SEEN-IN-STUDIO` in Play on the dev place, no script errors. The village-wide photos are from Edit.
+`SEEN-IN-STUDIO` in Play on the dev place, no script errors, 60 fps on the owner's PC. `cat_tanah.jpg` and `tekstur_tanah.jpg` are from Edit.
 
-- **Lobby:** 117 things (was 226), 17 villagers (was 35), 2 strings of bulbs (was 13), no pennants. Food, screen and banyan are in the first view.
-  The food stalls are the brightest thing at night: they now come first when the few real lights are shared out (`LampPlan.weigh`).
-  Walking routes from the gate to food, market, screen, pier, fire, games, ojek and tengkulak were computed in Play before the last cuts.
-- **Road:** palms, a stall and a jar stood on the ring road. `check()` in `lobby_build.luau` finds such things; none are left, also not elsewhere.
-- **Village:** 460 tufts, 228 bushes, weeds and flower beds, 35 loose trees and props, 34 short fences and 8 specks of bare earth went away.
-- **Blind judges** (fresh Sonnet agents, photos only, shuffled letters):
-  - Village, calm: before 5, plain lawn 8, Roblox grass at its shortest 3 (`rumput_tiga_pilihan.jpg`).
-  - Lobby, calm by day: before 3, first round 6 (night 7), after the last cuts 7. Appeal went down with it, 7 to 5: the middle now feels empty and the stalls small.
+- **Lobby:** 117 things (was 226), 17 villagers (was 35). The player arrives nearer; banyan, food and the whole screen are in the first view.
+  Stalls 1.2 times their size and lit first at night (`LampPlan.weigh`). The camera now always looks at the lobby (client `World/Arrival`).
+  A walking route exists from the arrival to food, market, screen, pier, fire, games, ojek and tengkulak.
+- **Road:** palms, a stall and a jar stood on the ring road; `check()` in `lobby_build.luau` finds such things and none are left.
+- **Village:** 460 tufts, 228 bushes, weeds and flower beds, 35 loose trees and props, 34 short fences went away (`desa_dari_atas.jpg`).
+- **Ground:** Roblox grass only where nobody walks. Earth follows the footprint of what stands there; yard and path earth differ.
+  The first textures were flat paint; the ones in use have relief and roughness (`tekstur_tanah.jpg`).
+- **Blind judges** (fresh Sonnet agents, photos only). First view, calm / appeal: the start 3 / 7, after the first tidying 7 / 6, now 7 / 8 (focus 8). After that
+  test the yard earth was made less red and the camera turned a little, as the judge asked.
 - `skala.jpg`: the player at 1.0, 0.85 and 0.78. Not decided; nothing of it is in the game.
 
-`UNVERIFIED`: a real phone and its fps, several players, the ojek ride and the seats after the move, rebuilding the whole map from the changed scripts.
+`UNVERIFIED`: a real phone and its fps with grass on, several players, the ojek ride and the seats after the move, rebuilding the whole map.

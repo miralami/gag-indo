@@ -18,8 +18,8 @@ local EARTH = M.Ground -- the village's own bare earth, where people stand about
 local PATH = M.Sand
 local HALF = CFrame.Angles(0, math.pi, 0)
 
-local SCREEN = Vector3.new(92, 0, 121)
-local HUB = Vector3.new(92, 0, 111) -- middle of the curved rows
+local SCREEN = Vector3.new(106, 0, 121)
+local HUB = Vector3.new(106, 0, 111) -- middle of the curved rows
 local POND = { x = 112, z = 190, rx = 31, rz = 21 }
 local TREE = Vector3.new(-6, 0, 151)
 local PEN = { x0 = -17, x1 = 7, z0 = 202, z1 = 218 }
@@ -34,14 +34,14 @@ end
 -- Kept calm on purpose (#39): from the gate the banyan, the food and the screen are in view with nothing in between, and small
 -- things stand together in four places: food, fire, games, ojek. Before adding something here, take something away.
 local PLACES = {
-	{ "lapak_rumbia", 27, 134, 4, 0, 1.15 },
-	{ "warkop", 49.5, 138, -12, 0, 1.15 },
+	{ "lapak_rumbia", 28.7, 143, 4, 0, 1.2 },
+	{ "warkop", 51.5, 147, -12, 0, 1.2 },
 	{ "angkringan", 45, 201, 119 },
 	{ "beringin_lobby", TREE.X, TREE.Z, 28 },
 	{ "dek_beringin", TREE.X, TREE.Z, 0 },
 	{ "layar_tancap", SCREEN.X, SCREEN.Z, 0, 3 },
-	{ "proyektor", 82, 167, 0 },
-	{ "tikar_besar", 92, 136, 0 },
+	{ "proyektor", 95, 166, 0 },
+	{ "tikar_besar", 106, 136, 0 },
 	{ "gapura_lobby", 24, 214, 0 },
 	{ "pos_ojek", 70, 213, 0 },
 	{ "panjat_pinang", -47, 204, 15 },
@@ -87,11 +87,9 @@ local BORROWED = {
 	{ "anak_ayam", -26, 211, 10 },
 	{ "pisang_b", 137, 174, 80 },
 	{ "pisang_c", 147, 182, 0 },
-	{ "kelapa_b", 128, 128, 100 },
 	{ "kelapa", 141, 160, 160 },
 	{ "kelapa", 142, 136, 30 },
 	{ "mangga_b", 137, 146, 40 },
-	{ "semak_a", 124, 118, 0 },
 	{ "batu_kecil", 92, 210, 130 },
 	{ "batu_besar", 140, 178, 60 },
 	{ "obor", 10, 220, 0 },
@@ -99,14 +97,15 @@ local BORROWED = {
 }
 
 -- Long tables with stools: x, z, yaw, the stools somebody sits on (three on each side: 1 to 3 in front, 4 to 6 behind)
-local TABLES = { { 25, 152, 4, { 4, 5 } }, { 52, 158, -12, { 4, 5 } } }
+local TABLES = { { 26, 162, 4, { 4, 5 } }, { 55, 167, -12, { 4, 5 } } }
 
 -- Poles, and strings of bulbs between points { x, height, z }: over the front of the food stands and nowhere else
-local POLES = { { 16.5, 145 }, { 38, 147 }, { 61.5, 137.5 } }
+local POLES = { { 17.5, 155 }, { 39.5, 157 }, { 63.5, 151.5 } }
 local function top(i)
 	return { POLES[i][1], 16.6, POLES[i][2] }
 end
 local BULBS = { { top(1), top(2) }, { top(2), top(3) } }
+local FLAGS = { { { 17.5, 18, 155 }, { 39.5, 18, 157 } }, { { 39.5, 18, 157 }, { 63.5, 18, 151.5 } } } -- pennants, above the signs
 
 -- Lanterns in the banyan: angle, distance from the trunk, height of the rope's top
 local LANTERNS = {
@@ -259,21 +258,19 @@ end
 
 -- Trodden earth: rounds { x, z, radius }. Paths across it: { x0, z0, x1, z1, half width }; both have a ragged edge.
 local ROUNDS = {
-	{ TREE.X, TREE.Z, 23 },
-	{ 40, 152, 17 },
-	{ 26, 147, 11 },
-	{ 53, 151, 12 },
-	{ 24, 212, 11 },
-	{ FIRE.X, FIRE.Z, 18 },
-	{ 47, 200, 8 },
-	{ -46, 203, 15 },
-	{ 70, 214, 11 },
-	{ -5, 210, 14 },
+	{ TREE.X, TREE.Z, 21 },
+	{ 40, 158, 13 },
+	{ 28, 157, 8 },
+	{ 53, 161, 9 },
+	{ FIRE.X, FIRE.Z, 13 },
+	{ -46, 203, 8 },
+	{ -10, 210, 8 },
+	{ 0, 210, 8 },
 }
 local PATHS = {
 	{ 24, 230, 22, 180, 7 }, -- in from the road
 	{ 22, 180, -4, 173, 4.5 }, -- the banyan's steps
-	{ 22, 180, 36, 164, 5 }, -- food
+	{ 22, 180, 38, 170, 5 }, -- food
 	{ 22, 180, 17, 162, 4.5 }, -- the market
 	{ 17, 162, 11, 136, 4 },
 	{ 11, 136, 8, 100, 4 },
@@ -281,8 +278,8 @@ local PATHS = {
 	{ 46, 177, 70, 177, 4 },
 	{ 70, 177, 80, 191, 4 },
 	{ 46, 177, 62, 163, 4 }, -- the cinema, up its aisle
-	{ 62, 163, 92, 162, 4 },
-	{ 92, 162, 92, 144, 3 },
+	{ 62, 163, 106, 161, 4 },
+	{ 106, 161, 106, 144, 3 },
 	{ 22, 182, -32, 196, 4 }, -- games
 	{ -32, 196, -38, 162, 3.5 }, -- the tengkulak
 	{ -38, 162, -44, 146, 3.5 },
@@ -317,7 +314,7 @@ end
 local function inLobby(x, z)
 	return z > 104
 		and roadGap(x, z) > 9.5
-		and (reach(x, z) > -5 or pondShare(x, z) < 1.55 or (x > 52 and x < 132 and z > 113 and z < 168))
+		and (reach(x, z) > -5 or pondShare(x, z) < 1.55 or (x > 66 and x < 146 and z > 113 and z < 168))
 end
 
 -- Steps -------------------------------------------------------------------------------------------------------------
@@ -495,6 +492,7 @@ function L.ground()
 	local T = workspace.Terrain
 	local X0, X1, Z0, Z1, Y0, ROWS = -100, 156, 104, 232, -12, 6
 	local region = Region3.new(Vector3.new(X0, Y0, Z0), Vector3.new(X1, Y0 + ROWS * 4, Z1))
+	T:ReplaceMaterial(region, 4, M.LeafyGrass, M.Grass) -- the ground that undo() put back
 	local mats, occ = T:ReadVoxels(region, 4)
 	local n = 0
 	local function column(i, k, height, mat)
@@ -675,6 +673,9 @@ function L.models()
 	end
 	for _, s in BULBS do
 		span(lobby, set, "kabel_lampu", s[1], s[2])
+	end
+	for _, s in FLAGS do
+		span(lobby, set, "umbul", s[1], s[2])
 	end
 	return #lobby:GetChildren()
 end

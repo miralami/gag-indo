@@ -51,8 +51,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **UBENGKEL, the motorbike workshop (2026-12-24, beyond MVP):** scenery on the ground the option D plan keeps for "Bengkel motor" (-300, -105), built from parts when
   Play starts, with a copy of the map's motor bebek on the lift. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-ubengkel/`. `UNVERIFIED`: walking in, phone size, night.
   Parts, place and off switch: `src/shared/Bengkel.luau`. No function yet.
-- **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; one lawn material; nothing stands on a
-  road. Blind judge: calm 5 before, 8 after. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
+- **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
+  The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
+  After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
   `ServerStorage.Backup_Taburan_2026-12-25` and `Backup_Lobby_2026-12-25`; delete both once the owner is happy.
 - **The lobby (D32, tidied 2026-12-25 for #39, beyond MVP):** POJOK SANTAI fills the ground behind the market: two food stalls, a banyan with a deck, an open-air
   cinema with village news, a koi pond with huts, an ojek that takes you to your land, 117 things (was 226), 17 villagers. Who has done the tutorial appears there on joining. In the map as
@@ -82,8 +83,10 @@ with upgrading and managing the land, automation, and tech that opens new mechan
 details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A first version is built so there is something to judge; change any of it. It touches Willy's progression issue (#25).
 
 0. **Playtest the tycoon (D33): issue #38, Ragun.** The whole checklist is there: does it work, and is it fun. Bugs found go there or straight into a PR.
-0. **The lobby (D32), next: issue #39.** The first part, taking away, is done (blind judge: calm 3 before, 7 now; appeal 7 before, 5 now: the middle feels empty, the stalls small). Next: the owner looks at it and picks the scale (D36), then food to buy at the
+0. **The lobby (D32), next: issue #39.** The first part, taking away, is done (blind judge, calm / appeal: 3 / 7 at the start, 7 / 8 now). Next: the owner picks the scale (D36), then food to buy at the
    warkop (Ragun's Warung Bu Tini and warteg are ready as models), then fishing in the pond.
+0. **Beds half dry:** in some plots the Terrain water fills only part of a bed (4-stud cells against turned plots; older than the tidying of 2026-12-25). The bare bottom is
+   painted as earth for now; the real fix is in the water boxes of `village_build` (`plan.plot.water`).
 1. **Map, next stages:** the named places per corner, riding the angkot. Their ground is kept free (`keep` in the plan); four of them found no room
    beside the big plots (rice mill, shared drying floor, shared cow pen, volleyball field). To rebuild: copy
    `tools/studio/village_{plan_d,build,horizon,sawah,install}.luau` to `src/server/World/Village{Plan,Build,Horizon,Sawah,Install}Tool.luau`, run the
@@ -119,7 +122,6 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 ## Waiting on the designer
 
 - **Player size (D36):** 1.0, 0.85 or 0.78? Side by side in `docs/v2/evidence/2026-12-25-rapikan/skala.jpg`. Villagers would shrink with the player.
-- **Roblox grass:** off (D37). Three lawns side by side: `rumput_tiga_pilihan.jpg` in the same folder. To turn it on: Workspace.Terrain > Decoration in Studio.
 - **Tycoon defaults (D33), all easy to turn round:** the layers on top are the guard and visible rarity (the agent's pick; Ragun may choose others). Machines have fixed
   places. The land behind the yard costs Rp 200,000 and 1,500,000 now (was 40,000 and 150,000). The guard is called Hansip Bejo; the truck says "DOA IBU".
 - **New angkot and motor bebek (2026-12-24):** in the map (`SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-24-kendaraan/`), place not saved as a

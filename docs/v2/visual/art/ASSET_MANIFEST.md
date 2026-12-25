@@ -1039,6 +1039,16 @@ model.pohon_variasi,model,assets/pohon_variasi/build_pohon_variasi.py,assets/poh
 model.sawah,model,assets/sawah/build_sawah.py,assets/sawah/sawah.glb,original work,,90641171862101,miralami,SEEN-IN-STUDIO
 model.halaman,model,assets/halaman/build_halaman.py,assets/halaman/halaman.glb,original work,,76727740002964,miralami,SEEN-IN-STUDIO
 model.lobby,model,assets/lobby/build_lobby.py,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,82553059142820,miralami,SEEN-IN-STUDIO
+texture.tanah_halaman,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman.png,original work,,135180986328945,miralami,SEEN-IN-STUDIO
+texture.tanah_halaman_normal,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_normal.png,original work,,126565505299605,miralami,SEEN-IN-STUDIO
+texture.tanah_halaman_rough,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_rough.png,original work,,81643897578900,miralami,SEEN-IN-STUDIO
+texture.tanah_jalan,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan.png,original work,,104342476291659,miralami,SEEN-IN-STUDIO
+texture.tanah_jalan_normal,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan_normal.png,original work,,71429359759172,miralami,SEEN-IN-STUDIO
+texture.tanah_jalan_rough,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan_rough.png,original work,,76835413273623,miralami,SEEN-IN-STUDIO
+texture.halaman_rapi,image,assets/terrain/build_terrain.py,assets/terrain/halaman_rapi.png,original work,,118480236204685,miralami,SEEN-IN-STUDIO
+texture.halaman_rapi_normal,image,assets/terrain/build_terrain.py,assets/terrain/halaman_rapi_normal.png,original work,,105611683345737,miralami,SEEN-IN-STUDIO
+texture.halaman_rapi_rough,image,assets/terrain/build_terrain.py,assets/terrain/halaman_rapi_rough.png,original work,,107022542664955,miralami,SEEN-IN-STUDIO
+texture.ground_flat_unused,image,first flat try: do not use,,original work,,76712177278590 93204960026586 102631097981802,miralami,UNVERIFIED
 model.lobby_v1,model,before the small ojek post: do not use,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,120158310437019,miralami,SEEN-IN-STUDIO
 model.lobby_unused,model,earlier upload of the same file: do not use,assets/lobby/lobby.glb,original work,,132552019936475,miralami,UNVERIFIED
 ```

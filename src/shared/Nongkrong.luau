@@ -11,8 +11,9 @@ Nongkrong.FOLDER = "Lobby"
 -- Who appears here on joining: "tutorial" = everybody whose tutorial is done, "all" = also a new player, "off" = nobody.
 -- After that a respawn goes to the player's own land as before.
 Nongkrong.ARRIVE = "tutorial"
-Nongkrong.ARRIVAL = { x = 24, z = 192, spread = 3 } -- far enough in that the camera clears the gate
-Nongkrong.LOOK = { x = 28, z = 150 }
+Nongkrong.ARRIVAL = { x = 26, z = 183, spread = 2 } -- far enough in that the camera clears the gate
+Nongkrong.ARRIVED = "LobbyArrived" -- player attribute: they were put there this visit
+Nongkrong.LOOK = { x = 35, z = 150 }
 
 Nongkrong.OJEK = "pos_ojek" -- the model whose driver takes players to their land
 

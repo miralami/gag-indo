@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 3,076 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-25 · suite 3,077 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -48,7 +48,7 @@ This is the only record of project state: replace lines, do not append history. 
 - **Raid choice opens when the police are near the plot** (owner, 2026-12-24); until then a strip says they are coming. `SEEN-IN-STUDIO`.
 - **Village football (2026-12-24):** run into the ball on the field to kick it; it bounces, the goals have posts and a net, and 1.2 s after leaving the
   chalk lines it drops back over the centre spot. `LUNE-ONLY`; the physics and the feel are not yet seen in Play. Numbers and off switch: `src/shared/Football.luau`.
-- **UBENGKEL and own vehicles (2026-12-25, beyond MVP, #24):** a new textured workshop on the west garden road (`assets/bengkel`, `tools/studio/bengkel_build.luau`). A
+- **UBENGKEL and own vehicles (2026-12-25, beyond MVP, #24):** a new textured workshop on the ring road south of the polsek, at (92, -134), set back so that waiting vehicles stand off the asphalt (moved 2026-12-25; the move seen in Edit only, `docs/v2/evidence/2026-12-25-ubengkel-pindah/`) (`assets/bengkel`, `tools/studio/bengkel_build.luau`). A
   player buys a motorbike (petani) or a pickup (juragan) there, and engine, tyres, baskets or stake bed, paint and a loud exhaust that raises Sus; the vehicle goes on the
   lift for 5 seconds. It waits outside the gate of the farm (prompt "Garasi"), is loaded from the gudang or the sack, driven to the bay behind the Pasar and sold there by the load:
   market price plus 3 to 15%. The machine tier "pikap" is now a hired driver (Rp 40,000) and needs the player's own pickup; save v9 gives one to whoever had him. `SEEN-IN-STUDIO`,
@@ -75,7 +75,7 @@ This is the only record of project state: replace lines, do not append history. 
 - **Prices weighed against the farm (2026-12-25):** `lune run tools/economy/harga.luau` (stalls, fish, food per rank) and `sim_tycoon.luau`, which now counts the trips to the
   market. Fish and food prices, and what daily buyers take and pay, follow the rank (`Lapak.rank`, `Makanan.rank`). Sultan comes at about minute 221 (was 245).
 - **Old tin workshop (Willy, 2026-12-25, beyond MVP):** a shed of second-hand tin under a blue tarpaulin for the kampung (-300, -105), built from parts when Play starts, but
-  **not visible yet**: UBENGKEL stands on that ground, and the shed waits until it is 40 studs away. `LUNE-ONLY`, pictures in `assets/bengkel/preview/jadul_*.jpg`. `src/shared/BengkelJadul.luau`.
+  not yet seen in Play. `LUNE-ONLY`, pictures in `assets/bengkel/preview/jadul_*.jpg`. `src/shared/BengkelJadul.luau`.
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
   After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
@@ -166,8 +166,6 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 Pictures and picks that wait for the owner (icons, clothes, the bag's look) are in `docs/WORKFLOWS.md`, "Menunggu owner".
 
 - **Envelope against fine:** the fine stops at Rp 5,000 but the envelope is always 10% of the cash, so for a rich player it costs 40 times as much. Cap it too?
-- **Where does UBENGKEL go (Willy's PR 41)?** Willy wants it on the ring road at (109.8, -112) and the tin shed in its old place. Left where Studio has it: at the new spot the bay and the
-  waiting place for vehicles are 3 to 4 studs from the middle of that road, where the angkot drives. Set it further back, turn it, or give the shed another place?
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market

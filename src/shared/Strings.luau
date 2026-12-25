@@ -1130,8 +1130,8 @@ local S: { [string]: { id: string, en: string } } = {
 	},
 	garasi_talk_parkir = { id = "Mau pakai yang mana hari ini?", en = "Which one today?" },
 	garasi_talk_empty = {
-		id = "Garasinya masih angin. Beli motor dulu di UBENGKEL, di jalan barat.",
-		en = "Nothing but air in here. Buy a motorbike at UBENGKEL first, on the west road.",
+		id = "Garasinya masih angin. Beli motor dulu di UBENGKEL, sebelah selatan polsek.",
+		en = "Nothing but air in here. Buy a motorbike at UBENGKEL first, south of the police post.",
 	},
 	garasi_call = { id = "Panggil %s ke depan", en = "Bring the %s out front" },
 	garasi_call_sub = { id = "Diantar montir, gratis", en = "The mechanic fetches it, free" },

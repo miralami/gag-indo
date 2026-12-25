@@ -3,6 +3,7 @@
 
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
+local Plan = require("../../tools/studio/village_plan_d")
 
 -- Names that exist in Enum.Material; any other name errors in Studio and stops the server while it starts.
 local MATERIALS = {
@@ -57,6 +58,36 @@ return function(t, Env)
 			local size = Motor.kinds.pikap.body.size
 			expect(hits(Bengkel.BAY, size, 0)):toBe(false)
 			expect(hits(Bengkel.OUT, size, 0)):toBe(false)
+		end)
+
+		t:it("keeps the vehicles in front off the ring road", function()
+			local spot, size = Bengkel.SPOT, Motor.kinds.pikap.body.size
+			local yaw = math.rad(spot.yaw)
+			for _, place in { Bengkel.BAY, Bengkel.OUT } do
+				local turned = math.abs(math.sin(math.rad(place.yaw))) > 0.7
+				local w, d = if turned then size.Z else size.X, if turned then size.X else size.Z
+				for _, cx in { -0.5, 0.5 } do
+					for _, cz in { -0.5, 0.5 } do
+						local lx, lz = place.x + cx * w, place.z + cz * d
+						local x = spot.x + lx * math.cos(yaw) + lz * math.sin(yaw)
+						local z = spot.z - lx * math.sin(yaw) + lz * math.cos(yaw)
+						for _, road in Plan.roads do
+							local points = road.points
+							for i = 1, #points - 1 do
+								local a, b = points[i], points[i + 1]
+								local dx, dz = b[1] - a[1], b[2] - a[2]
+								local t01 = math.clamp(
+									((x - a[1]) * dx + (z - a[2]) * dz) / math.max(1e-6, dx * dx + dz * dz),
+									0,
+									1
+								)
+								local gap = math.sqrt((x - a[1] - dx * t01) ^ 2 + (z - a[2] - dz * t01) ^ 2)
+								expect(gap > road.width / 2 + 1):toBe(true)
+							end
+						end
+					end
+				end
+			end
 		end)
 
 		t:it("puts the prompt at the counter and nobody inside a wall", function()
@@ -124,8 +155,8 @@ return function(t, Env)
 
 		t:it("waits while UBENGKEL stands on its ground, and not once that has moved", function()
 			local spot = Env.new():require("shared/Bengkel").SPOT
-			expect(shop.free(spot.x, spot.z)):toBe(false)
-			expect(shop.free(109.8, -112)):toBe(true)
+			expect(shop.free(-300, -105)):toBe(false) -- its old place
+			expect(shop.free(spot.x, spot.z)):toBe(true)
 		end)
 	end)
 end

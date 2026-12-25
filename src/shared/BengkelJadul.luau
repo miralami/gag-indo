@@ -18,7 +18,7 @@ BengkelJadul.WIDTH, BengkelJadul.DEPTH = 18, 18
 BengkelJadul.MAX_SLOPE = 3
 BengkelJadul.BIKE = { template = "motor_bebek", name = "MotorServis", scale = 1.1, at = { -3.4, 0.2, -1.6 }, yaw = 38 }
 
--- UBENGKEL still stands on this ground (Shared/Bengkel.SPOT), so the shed waits: it is built once UBENGKEL is this far away.
+-- UBENGKEL used to stand on this ground. In a map where it still does the shed waits: it is built once UBENGKEL is this far away.
 BengkelJadul.APART = 40
 
 function BengkelJadul.free(x: number, z: number): boolean

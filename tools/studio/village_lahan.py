@@ -39,7 +39,8 @@ NEIGHBOURS = [[2, 3, 4], [1, 3, 10], [1, 2], [1, 10], [6, 7], [5, 7, 8], [5, 6, 
 # houses of option D that stood where a plot or a road is now: index -> x, z, yaw
 HOUSES = {6: (-262, 129, 180), 7: (-316, 130, 182), 8: (-212, 129, 178), 9: (-257.5, -96, 182), 10: (-128, -266, 14),
           13: (324, 113, 180), 14: (212, 113, -178), 15: (268, 111, -182), 16: (292, 212, -96)}
-BENGKEL = (-300, -105, -70.19)  # src/shared/Bengkel.luau stands there already
+BENGKEL = (-300, -105, -70.19)  # the old tin shed, src/shared/BengkelJadul.luau
+UBENGKEL = (92, -134, 93)  # src/shared/Bengkel.luau
 
 
 def warp(x, z=0):
@@ -127,8 +128,8 @@ def main():
         plan["houses"][i].update(x=x, z=z, yaw=yaw)
     workshop = {"name": "Bengkel motor", "w": 28, "d": 22, "colour": "#5d6b78", "x": BENGKEL[0], "z": BENGKEL[1], "yaw": BENGKEL[2]}
     ground = D.Ground
-    solid = C.rect(workshop["x"], workshop["z"], 28, 22, workshop["yaw"])
-    D.Ground = lambda p, fixed, drives: ground(p, fixed + [solid], drives)
+    solid = [C.rect(x, z, 28, 22, yaw) for x, z, yaw in (BENGKEL, UBENGKEL)]
+    D.Ground = lambda p, fixed, drives: ground(p, fixed + solid, drives)
     stop_list, gate_walk = D.stops(plan)
     taken, places, sawah, houses, missed = D.enrich(plan)
     plan["places"], plan["sawah_petak"], plan["stops"] = [workshop] + places, sawah, stop_list

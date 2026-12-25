@@ -13,7 +13,7 @@ local B = {}
 
 B.ASSETS = { bengkel = 95802007754483, pikap = 117502043229340 }
 local HALF = CFrame.Angles(0, math.pi, 0) -- an imported mesh lies half a circle against its data
-local SPOT = { x = -300, z = -105, yaw = -70.19 }
+local SPOT = { x = 92, z = -134, yaw = 93 }
 local WHEEL = 1.42
 local WORDS = {
 	{ "UBENGKEL", Color3.fromRGB(255, 205, 60) },
@@ -169,7 +169,7 @@ function B.build()
 	end
 	local apron = Instance.new("Model")
 	apron.Name = "ParkirBengkel"
-	for _, a in { { -3, 21, 26, 17 }, { -3, 38, 11, 20 } } do
+	for _, a in { { -3, 21, 26, 17 }, { -3, 31, 11, 8 } } do
 		local part = Instance.new("Part")
 		part.Name = "Alas"
 		part.Anchored, part.Transparency, part.CanCollide, part.CanTouch, part.CastShadow = true, 1, false, false, false

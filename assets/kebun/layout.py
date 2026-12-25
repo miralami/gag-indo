@@ -1,4 +1,5 @@
-"""The shape of a player's garden: curved beds in terraces beside a winding channel (refs/petak_melengkung.jpg).
+"""The shape of a player's garden: straight beds, all of one size, on both sides of a straight
+channel (Ragun, 2026-12-25; the curved beds before it are in git: 7f7c6ed).
 
 Pure numbers, shared by build_kebun.py (the meshes) and the game: running this file writes src/shared/PetakLayout.luau.
 Studs in the garden's own frame: u to the right (towards the yard's path), v towards the gate, y up from the ground.
@@ -11,50 +12,31 @@ OUT = os.path.join(HERE, "..", "..", "src", "shared", "PetakLayout.luau")
 W, D = 66, 84  # the zone "kebun" in tools/studio/village_lahan.py
 SIDE = 8  # points per side of a bed
 STEP = 0.35  # studs between two terraces: small, because real water slopes a little where its level changes
-WATER, SOIL, GRASS = -0.1, 0.75, 1.0  # of a terrace: still water between the ridges (its waves add 0.4), the ridges, the bunds
-ROWS, PER_ROW = 4, 3  # a bed has four ridges with three plants on each: one plant is one slot of the game
+WATER, SOIL, GRASS = -0.1, 0.75, 1.0  # of a terrace: the channel's water (its waves add 0.4), the ridges, the bunds
+FURROW = 0.42  # between two ridges: above the waves of the channel next to it
+ROWS, PER_ROW = 4, 3  # a bed has four ridges, running towards the gate, with three plants on each: one plant is one slot of the game
+BED = (13.0, 15.5)  # every bed's soil, u and v
 CANAL_V = -39.4  # the feeder along the back
 TOP = -36.2  # where the beds begin
 HALF = 2.5  # half the channel with its walls
 
 
 def channel_u(v):
-    """The winding channel's middle."""
-    return -0.5 + 4.6 * math.sin((v + 30) / 13.5)
-
-
-def bend(u, v, k):
-    """The rows sag and swell, so no bund is ruler straight; the outer edge stays straight along the fence."""
-    return v + (1.7 * math.sin(u / 10.5 + k * 1.9) if 0 < k < 4 else 0)
+    """The channel's middle: straight."""
+    return 0.0
 
 
 def cell(section, row, col):
-    """The four corners' functions of a bed with its bund: left(t), right(t), top(s), bottom(s) as a point p(s, t)."""
+    """The ground of one bed with its bund: (middle u, middle v, half width, half depth). Cells touch, beds do not."""
     if section == "utama":
-        rows = [TOP + (D / 2 - TOP) * k / 4 for k in range(5)]
-
-        def p(s, t):
-            v = rows[row] + (rows[row + 1] - rows[row]) * t
-            mid = channel_u(v)
-            wave = 1.0 * math.sin(v / 8 + row * 2.1)
-            edges = ([-W / 2, (-W / 2 + mid - HALF) / 2 + wave, mid - HALF] if col < 2
-                     else [mid + HALF, (W / 2 + mid + HALF) / 2 + wave, W / 2])
-            c = col % 2
-            u = edges[c] + (edges[c + 1] - edges[c]) * s
-            a, b = bend(u, rows[row], row), bend(u, rows[row + 1], row + 1)
-            return u, a + (b - a) * t
-        return p
+        deep = (D / 2 - TOP) / 4
+        wide = (W / 2 - HALF) / 2
+        side = -W / 2 if col < 2 else HALF
+        return side + wide * (col % 2 + .5), TOP + deep * (row + .5), wide / 2, deep / 2
     wide, deep = SECTIONS[section]["size"]
-    mid_v = lambda u: 1.8 * math.sin(u / 11)
-
-    def p(s, t):
-        u0 = -wide / 2 + wide * col / 3
-        lean = 1.6 * math.sin(row * 2 + col) if 0 < col else 0
-        lean2 = 1.6 * math.sin(row * 2 + col + 1) if col < 2 else 0
-        u = u0 + lean * (t - .5) * 2 + (wide / 3 + (lean2 - lean) * (t - .5) * 2) * s
-        a, b = (-deep / 2, mid_v(u) - 1.6) if row == 0 else (mid_v(u) + 1.6, deep / 2)
-        return u, a + (b - a) * t
-    return p
+    ditch = 1.6
+    half = (deep / 2 - ditch) / 2
+    return -wide / 2 + wide / 3 * (col + .5), (half + ditch) * (-1 if row == 0 else 1), wide / 6, half
 
 
 # `at`: the middle of the section in the frame of the main garden
@@ -66,27 +48,20 @@ SECTIONS = {
 
 
 def outline(p, inset):
-    """Points round a bed. `inset` studs in from the bund's outer edge, with soft corners."""
+    """Points round a bed. `inset` studs in from the bund's outer edge."""
     params = ([(i / SIDE, 0) for i in range(SIDE)] + [(1, i / SIDE) for i in range(SIDE)]
               + [(1 - i / SIDE, 1) for i in range(SIDE)] + [(0, 1 - i / SIDE) for i in range(SIDE)])
     return [point(p, s, t, inset) for s, t in params]
 
 
 def point(p, s, t, inset):
-    """A point of the bed, 0 to 1 both ways, `inset` studs in from the bund's outer edge."""
-    if not inset:
-        return p(s, t)
-    return p(*soft(s, t, inset / math.dist(p(0, .5), p(1, .5)), inset / math.dist(p(.5, 0), p(.5, 1))))
+    """A point of the bed, 0 to 1 both ways. `inset`: 0 the bund's outer edge, INSET the edge of the soil, more is further in."""
+    k = min(1, inset / INSET)
+    half = [c + (b / 2 - c) * k - max(0, inset - INSET) for c, b in zip(p[2:], BED)]
+    return p[0] + (s * 2 - 1) * half[0], p[1] + (t * 2 - 1) * half[1]
 
 
-def soft(s, t, ins, int_):
-    a, b = s * 2 - 1, t * 2 - 1
-    k = 0.3
-    a, b = a * math.sqrt(1 - b ** 4 * k), b * math.sqrt(1 - a ** 4 * k)
-    return .5 + a * (.5 - ins), .5 + b * (.5 - int_)
-
-
-INSET = 1.5
+INSET = 1.5  # a scale for `point`, about a bund's half width in studs
 
 
 def beds():
@@ -113,19 +88,20 @@ def beds():
 
 
 def slots(b):
-    """The planting spots of a bed, ridge by ridge from the gate side, on each ridge from the path."""
-    return [point(b["p"], (c + .5) / PER_ROW, (r + .5) / ROWS, INSET) for r in reversed(range(ROWS)) for c in reversed(range(PER_ROW))]
+    """The planting spots of a bed, ridge by ridge from the path, on each ridge from the gate side."""
+    return [point(b["p"], (r + .5) / ROWS, (c + .5) / PER_ROW, INSET) for r in reversed(range(ROWS)) for c in reversed(range(PER_ROW))]
 
 
 def water_areas():
-    """Where the ground is dug out and filled with real water: (section, u0, v0, u1, v1, level). The meshes cover the edges."""
-    edge, out = 3.2, []
-    lines = [-D / 2 + edge] + [TOP + (D / 2 - TOP) * k / 4 for k in (1, 2, 3)] + [D / 2 - 4]
-    for k in range(4):
-        out.append(("utama", -W / 2 + edge, lines[k], W / 2 - edge, lines[k + 1], STEP * (3 - k) + WATER))
+    """The middle of the channels, dug out and filled with real water: (section, u0, v0, u1, v1, level). The map digs 3.2
+    studs further on every side (SOAK in village_build.luau), under the walls and bunds; the beds stay dry."""
+    edge, half = 3.2, 2
+    lines = [CANAL_V + .6] + [TOP + (D / 2 - TOP) * k / 4 for k in (1, 2, 3)] + [D / 2 - 4]
+    out = [("utama", -W / 2 + edge, CANAL_V + .6, half, CANAL_V + 1, STEP * 3 + WATER)]
+    out += [("utama", -half, lines[k], half, lines[k + 1], STEP * (3 - k) + WATER) for k in range(4)]
     for name in ("perluasan_1", "perluasan_2"):
-        w, d = SECTIONS[name]["size"]
-        out.append((name, -w / 2 + edge, -d / 2 + edge, w / 2 - edge, d / 2 - edge, WATER))
+        w = SECTIONS[name]["size"][0]
+        out.append((name, -w / 2 + edge, -1, w / 2 - edge, 1, WATER))
     return out
 
 
@@ -177,7 +153,7 @@ function PetakLayout.bedOf(slot: number): (number, number)
 	return (slot - 1) // PetakLayout.PER_BED + 1, (slot - 1) % PetakLayout.PER_BED + 1
 end
 
--- The slots on the same ridge as this one, from the path inwards.
+-- The slots on the same ridge as this one, from the gate inwards.
 function PetakLayout.rowOf(slot: number): {{ number }}
 	local first = (slot - 1) // PetakLayout.PER_ROW * PetakLayout.PER_ROW
 	local out = {{}}

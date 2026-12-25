@@ -53,6 +53,19 @@ return function(t, Env, Fakes)
 			end
 		end)
 
+		t:it("makes every bed the same box, with ridges that run towards the gate", function()
+			local first = Layout.beds[1]
+			for _, bed in Layout.beds do
+				expect(bed.w):toBe(first.w)
+				expect(bed.d):toBe(first.d)
+				for ridge = 0, 3 do
+					local a, b, c = bed.slots[ridge * 3 + 1], bed.slots[ridge * 3 + 2], bed.slots[ridge * 3 + 3]
+					expect(a[1] == b[1] and b[1] == c[1]):toBe(true)
+					expect(a[2] > b[2] and b[2] > c[2]):toBe(true)
+				end
+			end
+		end)
+
 		t:it("knows the bed and the ridge of a slot", function()
 			expect({ Layout.bedOf(1) }):toEqual({ 1, 1 })
 			expect({ Layout.bedOf(12) }):toEqual({ 1, 12 })

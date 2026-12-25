@@ -19,6 +19,9 @@ docs/v2/visual/refs/mood/
 
 # Blender backup saves
 *.blend1
+
+# Textures that Studio or Blender unpacks from an FBX; the originals are in textures/ and inside the FBX
+*.fbm/
 assets/audio/reaper/Backups/
 assets/audio/render/
 tools/audio/recipe.lua

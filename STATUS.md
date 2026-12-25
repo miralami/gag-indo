@@ -95,7 +95,7 @@ This is the only record of project state: replace lines, do not append history. 
   Everything goes slot by slot, a bed at once with the plough. After five harvests a slot is tired: still plantable, half the chance of Super and up (hoe on F). In kemarau or an El Nino
   hoed soil is pale and takes no seed by hand before the watering can (`Tanah.siram.dulu`); helpers and machines plant it dry, and such a plant grows slowly, by the season's own penalty, until watered.
   Farm hand "Buruh Bajak", plough and tractors hoe; sprinkler and diesel pump water. No dry season or tiring in the first session (except when F2 sets the season in Studio). Old saves start hoed, save v13.
-  An opened bed is a dark floor with twelve patches, one per slot: the bed's own meshes made small, flat and weedy, pale furrows, or dark furrows. Hoe or can is in the hand while the slot in reach asks for it.
+  An opened bed is a dark floor with twelve patches, one per slot, that run on into each other without a gap: the bed's own meshes made small, flat and weedy, pale furrows, or dark furrows. Hoe or can is in the hand while the slot in reach asks for it.
   `Config/Tanah` (off switches), `Farm/FarmService`, `Farm/TileSoil`, `Feel/AlatTangan`. `LUNE-ONLY`: patches and can were looked at in Blender only; Ragun plays it in Studio.
 - **Square beds (2026-12-25, Ragun):** all 28 beds are one box of 13 x 15.5 studs, ridges run towards the gate, the channel is straight and the only place with
   water. Slot numbers and saves unchanged. `assets/kebun`, `LUNE-ONLY`: the map needs `tools/studio/village_petak.luau` (import `kebun.glb`, `cek()`, `pasang()`) in the same

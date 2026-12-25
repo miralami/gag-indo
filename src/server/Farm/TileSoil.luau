@@ -28,7 +28,10 @@ TileSoil.colors = {
 	kering = Color3.fromRGB(198, 164, 118),
 	gembur = Color3.fromRGB(84, 58, 44), -- only without the mesh and its picture
 }
-local PATCH = Vector3.new(3, 0.62, 4.75) -- slots are 3.25 and 5.17 studs apart
+-- Slots are 3.25 and 5.17 studs apart. The meshes slope down at their rims, so patches reach over their neighbours until
+-- the slopes meet: furrows run on from slot to slot without a gap.
+local FURROWS = Vector3.new(3.3, 0.62, 6.2)
+local FLAT = Vector3.new(3.9, 0.5, 6.2)
 local FLOOR = -0.32 -- of a bed, from the top of a tile
 local SKIRT = 1 -- the floor goes on under the grass around the bed
 
@@ -122,7 +125,7 @@ end
 local function patch(top: CFrame, index: number, look: string): any
 	local hard = look == "keras" or look == "keras_basah"
 	local bed = PetakLayout.bedOf(index)
-	local size = Vector3.new(PATCH.X, if hard then PATCH.Y * 0.8 else PATCH.Y, PATCH.Z)
+	local size = if hard then FLAT else FURROWS
 	-- every other one turned round, so they are not all the same
 	local at = top
 		* CFrame.new(0, FLOOR + size.Y / 2 - 0.02, 0)

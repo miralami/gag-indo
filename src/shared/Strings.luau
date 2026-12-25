@@ -66,6 +66,9 @@ local S: { [string]: { id: string, en: string } } = {
 	admin_anomaly = { id = "Anomali", en = "Anomaly" },
 	admin_inspect = { id = "Periksa", en = "Inspect" },
 	admin_grant = { id = "Beri", en = "Grant" },
+	admin_skip = { id = "Lompat waktu tanaman (punyamu)", en = "Skip time for your plants" },
+	admin_skip_minutes = { id = "+%s mnt", en = "+%s min" },
+	admin_skip_ready = { id = "Siap panen", en = "All ripe" },
 	admin_close = { id = "Tutup", en = "Close" },
 	admin_idle = { id = "Belum ada aksi.", en = "No actions yet." },
 	admin_offline = { id = "Pemain tidak online.", en = "Player is not online." },
@@ -178,7 +181,10 @@ local S: { [string]: { id: string, en: string } } = {
 
 	-- tutorial (Config/Onboarding)
 	tutorial_plant = { id = "Tanam bibit padi di petakmu", en = "Plant a rice seed in your plot" },
-	tutorial_harvest = { id = "Tunggu tumbuh, lalu panen", en = "Wait for it to grow, then harvest" },
+	tutorial_harvest = {
+		id = "Tunggu tumbuh, tahan, lepas pas CABUT!!!",
+		en = "Wait for it to grow, hold, let go at PULL!!!",
+	},
 	tutorial_sell = { id = "Bawa hasil panen ke Pasar", en = "Bring your harvest to the Market" },
 	tutorial_buy = {
 		id = "Buka HP → Toko Bibit, beli bibit baru",
@@ -189,6 +195,8 @@ local S: { [string]: { id: string, en: string } } = {
 	-- prompts
 	prompt_tile = { id = "Slot tanam", en = "Planting spot" },
 	prompt_plant = { id = "Tanam %s", en = "Plant %s" },
+	prompt_cabut = { id = "Tahan, lepas pas CABUT!!!", en = "Hold, let go at PULL!!!" },
+	cabut_now = { id = "CABUT!!!", en = "PULL!!!" }, -- over the plant, the moment to let go
 	prompt_harvest = { id = "Panen", en = "Harvest" },
 	prompt_capek = { id = "Capek, istirahat dulu", en = "Worn out, rest first" },
 	prompt_syukuran = { id = "Syukuran jadi %s (Rp %s)", en = "Rank feast: %s (Rp %s)" },
@@ -302,6 +310,7 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Lahan %s bersinar: ada %s Sultan!",
 		en = "%s's land is glowing: a Sultan %s!",
 	},
+	n_tier_up = { id = "%s: %s jadi %s!", en = "%s: from %s to %s!" },
 	n_rarity_reveal = { id = "%s %s! Langka banget, Juragan!", en = "%s %s! What a find, boss!" },
 	n_almanak_new = { id = "Almanak: %s %s baru!", en = "Almanak: new %s %s!" },
 	n_almanak_page = { id = "Halaman Almanak %s selesai! Hadiah: %s.", en = "Almanak page %s complete! Reward: %s." },

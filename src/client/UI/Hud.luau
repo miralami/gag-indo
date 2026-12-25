@@ -705,8 +705,11 @@ function Hud.mount(initialLang: string?)
 			return
 		end
 		local color: Color3? = nil
-		if key == "n_rarity_reveal" and params and type(params[3]) == "string" then
-			local tierName = params[3]
+		local tierName = if key == "n_rarity_reveal" and params
+			then params[3]
+			elseif key == "n_tier_up" and params then params[4]
+			else nil
+		if type(tierName) == "string" then
 			local tier = Tiers.list[tierName]
 			if tier then
 				color = tier.color

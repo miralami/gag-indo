@@ -219,22 +219,40 @@ return function(t, Env, Fakes)
 			expect(fx.Produce.count(fx.data.produce)):toBe(fx.GameConfig.sackBaseCapacity)
 		end)
 
-		t:it("works the whole ridge in one go, as far as slots and seeds reach", function()
+		t:it("plants and harvests one slot per press", function()
 			local fx = makeFarmEnv()
 			fx.data.items.seed_padi = 2
 			expect(
 				fx.FarmService.commitAttempt(fx.player, { tile = 2, action = "plant", cropId = "padi", row = true }, 1)
 			):toBe(true)
-			expect(fx.data.tiles.t2 ~= nil and fx.data.tiles.t1 ~= nil):toBe(true)
-			expect(fx.data.tiles.t3):toBe(nil) -- no third seed
-			expect(fx.data.tiles.t4):toBe(nil) -- another ridge
+			expect(fx.data.tiles.t2 ~= nil):toBe(true)
+			expect(fx.data.tiles.t1 == nil and fx.data.tiles.t3 == nil):toBe(true) -- only the slot that was pressed
+			expect(fx.data.items.seed_padi):toBe(1)
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi", row = true }, 1)
 			expect(fx.data.items.seed_padi):toBe(0)
 			fx.data.stats.harvests = 9 -- past the promised first harvests
 			for _, key in { "t1", "t2" } do
 				fx.data.tiles[key].plantedAt = fx.env.wallTime - fx.data.tiles[key].growSeconds
 			end
 			expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest", row = true }, 1)):toBe(true)
-			expect(next(fx.data.tiles) == nil):toBe(true)
+			expect(fx.data.tiles.t1):toBe(nil)
+			expect(fx.data.tiles.t2 ~= nil):toBe(true) -- ripe too, but not pulled
+		end)
+
+		t:it("skips time for growing plants only, never past ripe", function()
+			local fx = makeFarmEnv()
+			fx.data.items.seed_padi = 2
+			for tile = 1, 2 do
+				fx.FarmService.commitAttempt(fx.player, { tile = tile, action = "plant", cropId = "padi" }, 1)
+			end
+			local a, b, now = fx.data.tiles.t1, fx.data.tiles.t2, fx.env.wallTime
+			b.plantedAt = now - b.growSeconds - 50 -- ripe already
+			expect(fx.FarmService.skipTime(fx.player, 5)):toBe(1)
+			expect(a.plantedAt):toBe(now - 5)
+			expect(b.plantedAt):toBe(now - b.growSeconds - 50)
+			expect(fx.FarmService.skipTime(fx.player, math.huge)):toBe(1)
+			expect(a.plantedAt + a.growSeconds):toBe(now)
+			expect(fx.FarmService.skipTime(fx.player, 60)):toBe(0)
 		end)
 
 		t:it("works the whole bed in one go with the machines for it (Config/Mesin)", function()
@@ -651,10 +669,68 @@ return function(t, Env, Fakes)
 			local fx = makeFarmEnv()
 			fx.env.globals.task.spawn = function() end
 			fx.FarmService.start()
-			fx.getTilePrompt()(fx.player, 1, 1) -- sets pending plant
+			fx.data.tiles.t1 = { crop = "padi", plantedAt = fx.env.wallTime - 900, growSeconds = 60, quality = 1 }
+			fx.getTilePrompt()(fx.player, 1, 1) -- sets pending harvest
 			fx.env.services.Players.PlayerRemoving:Fire(fx.player)
+			fx.env:advance(1)
 			fx.remotes.Farm_Complete.OnServerEvent:Fire(fx.player, 1)
+			expect(fx.data.tiles.t1 ~= nil):toBe(true)
+		end)
+
+		local function press(old)
+			local fx = makeFarmEnv()
+			fx.env.globals.task.spawn = function() end
+			fx.Tani = fx.env:require("shared/Config/Tani")
+			fx.Tani.minigameLama = old == true
+			fx.starts = {}
+			fx.remotes.Minigame_Start.FireClient = function(_, _, action)
+				table.insert(fx.starts, action)
+			end
+			fx.FarmService.start()
+			fx.press = fx.getTilePrompt()
+			fx.ripe = function()
+				fx.data.tiles.t1 =
+					{ crop = "padi", plantedAt = fx.env.wallTime - 900, growSeconds = 60, quality = 1, fate = "biasa" }
+			end
+			fx.letGo = function(score, after)
+				fx.env:advance(after)
+				fx.remotes.Farm_Complete.OnServerEvent:Fire(fx.player, score)
+			end
+			return fx
+		end
+
+		t:it("Cabut: one press plants, with nothing to fail, but not twice in a breath", function()
+			local fx = press()
+			fx.press(fx.player, 1, 1)
+			expect(fx.data.tiles.t1 ~= nil):toBe(true)
+			expect(#fx.starts):toBe(0)
+			fx.data.tiles = {}
+			fx.press(fx.player, 1, 1)
+			expect(next(fx.data.tiles)):toBe(nil)
+			fx.env:advance(fx.Tani.jedaTanam + 0.1)
+			fx.press(fx.player, 1, 1)
+			expect(fx.data.tiles.t1 ~= nil):toBe(true)
+		end)
+
+		t:it("Cabut: every pull harvests, but only a believable perfect one can lift", function()
+			for _, case in { { 1, 0.8, true }, { 0, 0.8, false }, { 1, 0.05, false }, { 1, 20, false } } do
+				local fx = press()
+				fx.GameConfig.handLift = { biasa = 1 } -- the lift itself is certain
+				fx.ripe()
+				fx.press(fx.player, 1, 1)
+				fx.letGo(case[1], case[2])
+				expect(fx.data.tiles.t1):toBe(nil)
+				expect(table.find(fx.notify.keys(fx.player), "n_tier_up") ~= nil):toBe(case[3])
+			end
+		end)
+
+		t:it("Cabut: the switch brings the old minigames back", function()
+			local fx = press(true)
+			fx.press(fx.player, 1, 1)
 			expect(fx.data.tiles.t1):toBe(nil)
+			expect(fx.starts[1]):toBe("plant")
+			fx.letGo(1, 1)
+			expect(fx.data.tiles.t1 ~= nil):toBe(true)
 		end)
 
 		t:it("Worker tick/hire handle missing data and inactive states", function()

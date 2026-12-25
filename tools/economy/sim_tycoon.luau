@@ -22,7 +22,7 @@ local Tiers = env:require("shared/Config/Tiers")
 local Tools = env:require("shared/Config/Tools")
 local Traits = env:require("shared/Config/Traits")
 
-local SWING = 5 -- seconds for one swing with its walk to the next ridge
+local SWING = 5 -- seconds for three plants by hand, one after another (a guess), or one swing of a machine
 -- seconds to sell once, there and back: on foot with the sack, on an own motorbike, in an own pickup (Config/Garasi)
 local TRIP = { sack = 80, motor = 45, pikap = 55 }
 local MOST = 0.6 -- of the working time goes into selling; what does not fit is left in the barn

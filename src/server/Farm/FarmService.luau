@@ -14,6 +14,7 @@ local GameConfig = require(Shared.Config.Game)
 local Makanan = require(Shared.Config.Makanan)
 local Kebun = require(Shared.Config.Kebun)
 local Lahan = require(Shared.Config.Lahan)
+local Tani = require(Shared.Config.Tani)
 local Mesin = require(Shared.Config.Mesin)
 local PetakLayout = require(Shared.PetakLayout)
 local Tiers = require(Shared.Config.Tiers)
@@ -96,6 +97,7 @@ type Pending = {
 
 local selectedSeed: { [Player]: string } = {}
 local pending: { [Player]: Pending } = {}
+local plantedLast: { [Player]: number } = {}
 -- Tiles still growing, so the ready-check loop doesn't scan everything: [player][tile] = readyAt
 local growing: { [Player]: { [number]: number } } = {}
 
@@ -456,9 +458,25 @@ local function doPlant(player: Player, data, plot, index: number, cropId: string
 	QuestService.progress(player, "plant", 1, cropId)
 end
 
+-- A plant the hand lifted one tier (RarityService.lift).
+type Lifted = { crop: string, from: string, to: string }
+
+local function sayLifted(player: Player, lifted: Lifted)
+	Notify.send(player, "n_tier_up", "@crop_" .. lifted.crop, "@tier_" .. lifted.from, "@tier_" .. lifted.to, lifted.to)
+end
+
 -- `quiet`: one of several plants cut in one go; only what is special about it is said.
-local function revealHarvest(player: Player, cropId: string, tier: string, discovery: any?, quiet: boolean?)
-	if Tiers.isRare(tier) then
+local function revealHarvest(
+	player: Player,
+	cropId: string,
+	tier: string,
+	discovery: any?,
+	quiet: boolean?,
+	lifted: Lifted?
+)
+	if lifted and Tiers.isRare(tier) then
+		sayLifted(player, lifted)
+	elseif Tiers.isRare(tier) then
 		-- The "wow" harvest: the client tints this toast with the tier colour.
 		Notify.send(player, "n_rarity_reveal", "@crop_" .. cropId, "@tier_" .. tier, tier)
 	elseif discovery and (discovery.newTier or #discovery.newTraits > 0) then
@@ -471,6 +489,7 @@ local function revealHarvest(player: Player, cropId: string, tier: string, disco
 	end
 end
 
+-- Answers with the lift when there was one that has not been told yet: a rare one is told here.
 local function doHarvest(
 	player: Player,
 	data,
@@ -479,7 +498,7 @@ local function doHarvest(
 	harvestQuality: number,
 	destination: string?,
 	quiet: boolean?
-)
+): Lifted?
 	local entry = data.tiles[tileKey(index)]
 	if not entry then
 		return
@@ -544,8 +563,13 @@ local function doHarvest(
 	})
 	-- a plant from a save older than the secret tier is rolled now
 	local tier = if Tiers.exists(entry.fate) then entry.fate else RarityService.roll(plantedQuality)
-	tier = RarityService.lift(tier, harvestQuality, nil, Makanan.of(player, "hoki"))
-	tier = FirstSession.getHarvestTier(player, data, tier)
+	local before = tier
+	local raised = RarityService.lift(tier, harvestQuality, nil, Makanan.of(player, "hoki"))
+	tier = FirstSession.getHarvestTier(player, data, raised)
+	-- a promised first harvest keeps its own surprise
+	local lifted: Lifted? = if raised ~= before and tier == raised
+		then { crop = entry.crop, from = before, to = tier }
+		else nil
 	Analytics.track(player, "harvest", 1, { entry.crop, tier, destination or "sack" })
 
 	if destination == "gudang" then
@@ -576,12 +600,13 @@ local function doHarvest(
 
 	refreshTile(player, data, plot, index)
 	checkSeedFloor(player)
-	revealHarvest(player, entry.crop, tier, discovery, quiet)
+	revealHarvest(player, entry.crop, tier, discovery, quiet, lifted)
 	OnboardingService.advance(player, "harvest")
 	QuestService.progress(player, "harvest", 1, entry.crop)
 	if tier == "sultan" then
 		BadgeService.award(player, "first_sultan")
 	end
+	return if Tiers.isRare(tier) then nil else lifted
 end
 
 local function buyTile(player: Player, data, plot, index: number)
@@ -609,6 +634,13 @@ local function isOwnedAndNear(player: Player, _data, plot, index: number): boole
 		return false
 	end
 	return true
+end
+
+local finish: (Player, number, number?) -> boolean
+
+-- Everybody else sees the hands move too (client Feel/TaniFeel): the action and a number that changes each time.
+local function showWork(player: Player, action: string)
+	player:SetAttribute("Tani", `{action} {math.floor(os.clock() * 100)}`)
 end
 
 local function onTilePrompt(player: Player, plotIndex: number, index: number)
@@ -647,8 +679,18 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 		if TenagaService.blocked(player) then
 			return
 		end
+		local now = os.clock()
+		if not Tani.minigameLama and now - (plantedLast[player] or -math.huge) < Tani.jedaTanam then
+			return
+		end
 		TenagaService.working(player)
-		pending[player] = { tile = index, action = "plant", cropId = cropId, startedAt = os.clock(), row = true }
+		pending[player] = { tile = index, action = "plant", cropId = cropId, startedAt = now, row = true }
+		if not Tani.minigameLama then
+			plantedLast[player] = now
+			showWork(player, "plant")
+			finish(player, Tani.mutuTanam)
+			return
+		end
 		Remotes.Minigame_Start:FireClient(player, "plant", index, cropId)
 	elseif os.time() >= tileReadyAt(entry) then
 		if sackFull(player, data) then
@@ -659,17 +701,24 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 		end
 		TenagaService.working(player)
 		pending[player] = { tile = index, action = "harvest", startedAt = os.clock(), row = true }
+		if not Tani.minigameLama then
+			showWork(player, "harvest")
+		end
 		Remotes.Minigame_Start:FireClient(player, "harvest", index, entry.crop)
 	else
 		Notify.send(player, "n_still_growing")
 	end
 end
 
--- One swing works the whole ridge, or the whole bed with the right machine (`effect`, Config/Mesin): the other slots
--- beside `index` that are ready for the same job.
+-- By hand one press works one slot (Tani.satuSatu; else the whole ridge), with the right machine the whole bed (`effect`,
+-- Config/Mesin): the other slots beside `index` that are ready for the same job.
 local function restOfRow(data, index: number, effect: string, fits: (number) -> boolean): { number }
 	local out = {}
-	local reach = if Mesin.value(data, effect) then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index)
+	local bed = Mesin.value(data, effect)
+	if Tani.satuSatu and not bed then
+		return out
+	end
+	local reach = if bed then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index)
 	for _, other in reach do
 		if other ~= index and ownsTile(data, other) and fits(other) then
 			table.insert(out, other)
@@ -701,7 +750,8 @@ local function plantRow(player: Player, data, plot, index: number, cropId: strin
 	end
 end
 
-local function harvestRow(player: Player, data, plot, index: number, quality: number)
+local function harvestRow(player: Player, data, plot, index: number, quality: number): Lifted?
+	local lifted: Lifted? = nil
 	local rest = restOfRow(data, index, "harvestBed", function(other)
 		local entry = data.tiles[tileKey(other)]
 		return entry ~= nil and os.time() >= tileReadyAt(entry)
@@ -712,15 +762,16 @@ local function harvestRow(player: Player, data, plot, index: number, quality: nu
 			FirstSession.isProtectedHarvest(player, data)
 			or Produce.count(data.produce or {}) >= ToolService.sackCapacity(data)
 		then
-			return
+			break
 		end
-		doHarvest(player, data, plot, other, quality, nil, true)
+		lifted = doHarvest(player, data, plot, other, quality, nil, true) or lifted
 	end
+	return lifted
 end
 
 -- Re-validate the pending attempt, then apply it with the minigame's quality. One swing costs tenaga once, whatever it
--- reaches, and only when it worked; `score` is the minigame's, nil for Auto.
-local function finish(player: Player, quality: number, score: number?): boolean
+-- reaches, and only when it worked; `score` is the minigame's, nil for Auto and for planting by one press.
+function finish(player: Player, quality: number, score: number?): boolean
 	local attempt = pending[player]
 	if not attempt then
 		return false
@@ -766,9 +817,12 @@ local function finish(player: Player, quality: number, score: number?): boolean
 		if sackFull(player, data) or TenagaService.blocked(player) then
 			return false
 		end
-		doHarvest(player, data, plot, index, quality)
+		local lifted = doHarvest(player, data, plot, index, quality)
 		if attempt.row then
-			harvestRow(player, data, plot, index, quality)
+			lifted = harvestRow(player, data, plot, index, quality) or lifted
+		end
+		if lifted then
+			sayLifted(player, lifted) -- once per swing, however many went up to Bagus
 		end
 		TenagaService.swing(player, "harvest", score)
 		return true
@@ -813,6 +867,14 @@ local function onComplete(player: Player, score: any)
 		return
 	end
 	local elapsed = os.clock() - attempt.startedAt
+	if not Tani.minigameLama then
+		-- never thrown away for its timing: a pull the server does not believe is a miss, and a miss harvests
+		if attempt.action == "harvest" and elapsed <= GameConfig.minigameMaxSeconds then
+			local believed = Tani.percaya(score, elapsed)
+			finish(player, Tani.mutuPanen(believed, GameConfig.autoQuality, GameConfig.handLiftFull), believed)
+		end
+		return
+	end
 	if elapsed < GameConfig.minigameMinSeconds or elapsed > GameConfig.minigameMaxSeconds then
 		return
 	end
@@ -846,6 +908,24 @@ local function onSelectSeed(player: Player, cropId: any)
 	end
 	selectedSeed[player] = cropId
 	player:SetAttribute("SelectedSeed", cropId)
+end
+
+-- Testing (the admin panel's time skip): every growing plant of this player is `seconds` older. Returns how many.
+function FarmService.skipTime(player: Player, seconds: number): number
+	local data = PlayerData.get(player)
+	if not data or type(data.tiles) ~= "table" or seconds ~= seconds then
+		return 0
+	end
+	local now, moved = os.time(), 0
+	for _, entry in data.tiles do
+		local left = tileReadyAt(entry) - now
+		if left > 0 then
+			entry.plantedAt -= math.clamp(seconds, 0, left)
+			moved += 1
+		end
+	end
+	refreshAll(player)
+	return moved
 end
 
 -- Cheat support (called by CheatService; FarmService still owns the growth numbers).
@@ -1168,6 +1248,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	selectedSeed[player] = nil
 	pending[player] = nil
+	plantedLast[player] = nil
 	growing[player] = nil
 end)
 

@@ -1,4 +1,5 @@
 """Garden beds, channel and yard buildings for the big plots, after the owner's pictures in refs/ (without solar panels).
+Beds straight and alike since 2026-12-25 (Ragun).
 
 python assets/kebun/paint.py first, then:
 blender --background --python assets/kebun/build_kebun.py            builds, writes the data files, exports kebun.glb
@@ -289,27 +290,27 @@ def garden():
         p, base = b["p"], b["base"]
         rng = random.Random(i)
         at = lambda s, t, inset=L.INSET: L.point(p, s, t, inset)
-        # tilled: four crumbling ridges that stand in the real water of the map, with a small mound for every plant
+        # tilled: four crumbling ridges towards the gate, dry earth between them, with a small mound for every plant
         m, segs, v = Model(f"petak_{i:02d}"), 12, []
-        shape = (-.95, .5, .75, .5)  # from the terrace; the water stands at L.WATER
+        shape = (L.FURROW, .64, .82, .64)  # from the terrace; the soil closes over the water of the map
         rows = L.ROWS * 4 + 1
         for r in range(rows):
             for q in range(segs + 1):
                 edge = min(q, segs - q, r, rows - 1 - r) == 0
-                x, z = at(q / segs, r / (rows - 1) + (0 if edge else .007 * math.sin(q * 1.3 + (r // 4) * 2)), L.INSET - .25)
+                x, z = at(r / (rows - 1) + (0 if edge else .005 * math.sin(q * 1.3 + (r // 4) * 2)), q / segs, L.INSET - .25)
                 high = shape[r % 4]
                 if edge:
-                    high = -.95
-                elif high > 0:
+                    high = L.FURROW - .1
+                elif r % 4:
                     ends = min(1, .5 + .5 * min(q, segs - q) / 1.5)
                     mound = max(0, math.cos((q / segs * L.PER_ROW - .5) * math.tau)) ** 2 * (.22 if r % 4 == 2 else .08)
-                    high = high * ends + mound + rng.uniform(-.05, .07)
+                    high = L.FURROW + (high - L.FURROW) * ends + mound + rng.uniform(-.04, .05)
                 v.append((x, base + high, z))
         w = segs + 1
         cells = [(r, q) for r in range(rows - 1) for q in range(segs)]
-        long = b["size"][0] / segs / SCALE["galur"]
-        m.mesh("galur", v, [(r * w + q, (r + 1) * w + q, (r + 1) * w + q + 1, r * w + q + 1) for r, q in cells],
-               [[(q * long + r // 4 * .37, 1 - r % 4 / 4), (q * long + r // 4 * .37, .75 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, .75 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, 1 - r % 4 / 4)] for r, q in cells])
+        long = b["size"][1] / segs / SCALE["galur"]
+        m.mesh("galur", v, [(r * w + q, r * w + q + 1, (r + 1) * w + q + 1, (r + 1) * w + q) for r, q in cells],
+               [[(q * long + r // 4 * .37, 1 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, 1 - r % 4 / 4), ((q + 1) * long + r // 4 * .37, .75 - r % 4 / 4), (q * long + r // 4 * .37, .75 - r % 4 / 4)] for r, q in cells])
         # wild: a bumpy lawn with weeds
         m, g, v = Model(f"liar_{i:02d}"), 6, []
         for r in range(g + 1):
@@ -392,7 +393,7 @@ def garden():
     m.tube("kayu", [(head - 1.5, gy + 7.2, gz + .2), (head + 1.5, gy + 7.6, gz + .2)], .24, 6)
     for name in ("perluasan_1", "perluasan_2"):
         m, wide = Model("kebun_" + name), L.SECTIONS[name]["size"][0]
-        line = [(-wide / 2 + i * wide / 16, 1.8 * math.sin((-wide / 2 + i * wide / 16) / 11), 0) for i in range(17)]
+        line = [(-wide / 2 + i * wide / 16, 0, 0) for i in range(17)]
         stones(m, line, 1.45, L.GRASS - .1, wide=.8, long=2.6)
         deep = L.SECTIONS[name]["size"][1]
         m.solid((wide, 2.4, deep, 0, L.SOIL - 1.2, 0))
@@ -859,14 +860,16 @@ def stage():
     floor.materials.append(bpy.data.materials.new("lantai"))
     floor.materials[0].use_nodes = True
     next(n for n in floor.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.36, .27, .17, 1)
-    scene.collection.objects.link(bpy.data.objects.new("lantai", floor))
+    floor = bpy.data.objects.new("lantai", floor)
+    floor.location.z = -1.6  # below the water of the lowest terrace
+    scene.collection.objects.link(floor)
 
 
 def shot(path, eye, at, names, lens=35):
     scene = bpy.context.scene
     for o in scene.objects:
         if o.type == "MESH":
-            o.hide_render = o.name != "lantai" and o.name.split("__")[0] not in names
+            o.hide_render = o.name != "lantai" and o.name.split("__")[0].split(".")[0] not in names
     cam = scene.camera or bpy.data.objects.new("kamera", bpy.data.cameras.new("kamera"))
     if not scene.camera:
         scene.collection.objects.link(cam)
@@ -883,6 +886,7 @@ def shot(path, eye, at, names, lens=35):
 
 def main():
     garden()
+    rnd.seed(20261224)  # the yard does not change with the garden
     for f in (dapur, lumbung, parkir, meja, kompos, kandang, kambing, jemuran, pagar, gerbang, pompa):
         f()
     centres, tris = make()
@@ -896,8 +900,7 @@ def main():
         P = lambda n: os.path.join(HERE, "preview", n)
         wild = tuple(range(3, 17))
         names = {"kebun_utama"} | {f"{'liar' if i in wild else 'petak'}_{i:02d}" for i in range(1, 17)} | {"_air"}
-        for k in range(4):  # stands in for the map's own water
-            a = L.water_areas()[k]
+        for a in (q for q in L.water_areas() if q[0] == "utama"):  # stands in for the map's own water
             sheet = bpy.data.meshes.new("_air")
             sheet.from_pydata([(a[1], -a[2], a[5]), (a[3], -a[2], a[5]), (a[3], -a[4], a[5]), (a[1], -a[4], a[5])], [], [(3, 2, 1, 0)])
             sheet.uv_layers.new(name="UVMap")
@@ -905,6 +908,7 @@ def main():
             bpy.context.scene.collection.objects.link(bpy.data.objects.new("_air", sheet))
         shot(P("kebun.jpg"), (56, 58, 74), (1, 0, 3), names)
         shot(P("kebun_dekat.jpg"), (34, 14, 50), (16, 0, 26), names)
+        shot(P("kebun_atas.jpg"), (0, 105, 12), (0, 0, 2), names)
         spots = {"dapur": (-36, 0), "lumbung": (-4, 0), "atap_parkir": (24, 0), "meja_kemas": (46, 4), "kompos": (-38, 34), "rumah_pompa": (-10, 32),
                  "kandang_besar": (42, 44), "kambing": (40, 48), "pagar_lahan": (-56, 40), "pintu_lahan": (-58, 20), "lantai_jemur": (-26, 58)}
         for o in bpy.context.scene.objects:

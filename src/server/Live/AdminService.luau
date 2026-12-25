@@ -6,6 +6,7 @@
 --   setAnomaly { value }                        -> none | elNino | laNina
 --   setEvent   { event, mode }                  -> cabai on | off | auto
 --   grantItem  { userId, itemId, amount }       -> testing only
+--   skipTime   { value }                        -> own plants grow on by 1..86400 s, or "ready"
 --   getConfig  {}                               -> current LiveConfig + runtime
 --   refresh    {}                               -> re-read the DataStore now
 --   q6Capture  {}                               -> print Q6_BEFORE_JSON (read-only, works published)
@@ -47,6 +48,7 @@ local ACTIONS = {
 	setEvent = true,
 	grantItem = true,
 	grantCash = true,
+	skipTime = true,
 	getConfig = true,
 	refresh = true,
 	q6Capture = true,
@@ -173,6 +175,20 @@ local function grantCash(player: Player, value: any)
 	reply(player, { ok = true, message = `Gave Rp {amount} to {target.Name}` })
 end
 
+-- Only the admin's own plants: whoever else is on the server keeps their time.
+local function skipTime(player: Player, value: any)
+	local seconds = if value == "ready" then math.huge else value
+	if type(seconds) ~= "number" or (value ~= "ready" and not (seconds >= 1 and seconds <= 86_400)) then
+		fail(player, "Time must be 1..86400 seconds or ready.")
+		return
+	end
+	-- required here, so the panel does not pull the whole farm in at startup
+	local FarmService = require(script.Parent.Parent.Farm.FarmService)
+	local moved = FarmService.skipTime(player, seconds)
+	local what = if value == "ready" then "ready" else `+{seconds} s`
+	reply(player, { ok = true, message = `Time skip {what}: {moved} plants` })
+end
+
 local function getConfig(player)
 	reply(player, {
 		ok = true,
@@ -216,6 +232,7 @@ local handlers = {
 	setEvent = setEvent,
 	grantItem = grantItem,
 	grantCash = grantCash,
+	skipTime = skipTime,
 	getConfig = function(player)
 		getConfig(player)
 	end,

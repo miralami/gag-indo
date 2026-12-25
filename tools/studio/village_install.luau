@@ -342,7 +342,8 @@ function Install.kebun(data)
 		if look == "air" or look == "basah" then
 			p.Transparency, p.Reflectance = 0.15, 0.08
 		end
-		p.CFrame = CFrame.new(c[1], c[2], c[3]) * HALF
+		p.CFrame = CFrame.new(c[1], c[2], c[3]) * (p:GetAttribute("Putar") or HALF)
+		p:SetAttribute("Putar", nil)
 		if base:find("^petak_") or base:find("^liar_") or base:find("^basah_") then
 			bedParts[base] = bedParts[base] or {}
 			bedParts[base][look] = p

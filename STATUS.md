@@ -9,7 +9,7 @@ This is the only record of project state: replace lines, do not append history. 
 
 - **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
-  v7, F2 admin panel. Covered by specs.
+  v7, F2 admin panel (with a time skip for your own plants). Covered by specs.
 - **The farm as a tycoon (D33, 2026-12-25, beyond MVP), all `LUNE-ONLY`, nothing of it seen in Play yet.** Each part has its own switch:
   - Machines (`Config/Mesin`, `Farm/MesinService`): eight lines, 19 tiers, bought in HP > Toko > Mesin from Petani on. Bed-wide swings, a tractor and a harvester that work by
     themselves for fuel, water works against flood and drought, seed supply, cart to truck, kitchen (3 goods become 1), barn, and a drum that doses a whole bed with oplosan.
@@ -30,7 +30,7 @@ This is the only record of project state: replace lines, do not append history. 
   `village_build.luau`. Hubs, ring road, pond and football field did not move. The old map: `ServerStorage.Backup_PetaLama_2026-12-24`.
   The map is in the Team Create place; the last saved version, 669, is still older. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
 - **One plant, one slot (D31, 2026-12-24):** a bed is four ridges with three slots each, in real Terrain water. A player starts with 8 slots and buys
-  them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one swing works a whole ridge. `SEEN-IN-STUDIO`,
+  them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one press plants or harvests one slot (Ragun, 2026-12-25, `Tani.satuSatu`), machines do a whole bed. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-24-slot-sawah/`. A slot has a part in the world only once it can be used. Save schema v6 turns old beds into slots.
 - **Land for sale (BEYOND MVP):** two pieces behind the yard with 72 slots each, from Petani, `SEEN-IN-STUDIO`. Prices and off switch: `Config/Lahan`.
 - **Pasar (#13, Ragun):** the new market stands in the dev place (step `pasar`, by Ragun); not checked in Play.
@@ -82,10 +82,16 @@ This is the only record of project state: replace lines, do not append history. 
   `UI/Lapak`). Two of three daily buyers want one crop a day at +40%; a fruit shop takes only Bagus and up; seeds the Toko has not got; fish; farm, tool and clothes
   shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
   `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-pasar-hidup/`. Save schema v8 (what was sold to whom today).
-- **Tenaga (2026-12-25, Ragun, beyond MVP, branch `ragun/stamina`, no PR yet):** a day's strength. A swing costs 2, running 1 a second; at 0 no farming or running until
+- **Tenaga (2026-12-25, Ragun, beyond MVP, merged):** a day's strength. A swing costs 2, running 1 a second; at 0 no farming or running until
   50 again. Rest (standing, a bench in every yard, warung, angkringan, pos ronda) and food fill it. Run with Shift or a button. Walking is 13 for everybody (was 16), running 20. Save v12. From Juragan on a rank is paid for at
   Pak RT's (`Config/Game`, `syukuran`): **this changes the core progression**. `LUNE-ONLY`: bar, button, bench place and prompts not yet seen in Studio. `Config/Tenaga`,
   `Farm/TenagaService`, `Progression/SyukuranService`; `lune run tools/economy/sim_tenaga.luau`. `sim_tycoon` does not count tenaga or the feasts.
+- **Planting and harvesting by hand (2026-12-25, Ragun):** planting is one press with an animation, no game. Harvesting is "Cabut!": hold the ripe
+  plant, it shakes, stands still for 0.4 s under the word "CABUT!!!", let go then. A hit gives the full chance of one tier up (`handLift`), with a notice ("Langka jadi Sultan!"); a miss harvests like Auto.
+  `Config/Tani`, `Minigames/Cabut`, `Feel/TaniFeel`. `Tani.minigameLama = true` brings Mencangkul and Babat back. `LUNE-ONLY`.
+- **Square beds (2026-12-25, Ragun):** all 28 beds are one box of 13 x 15.5 studs, ridges run towards the gate, the channel is straight and the only place with
+  water. Slot numbers and saves unchanged. `assets/kebun`, `LUNE-ONLY`: the map needs `tools/studio/village_petak.luau` (import `kebun.glb`, `cek()`, `pasang()`) in the same
+  step as this code, because `PetakLayout` and the meshes belong together. The uploaded `ImportKebun` file still holds the curved beds.
 - **Food (D38):** ten dishes at the warkop, soto stall, angkringan, Bu Tini, warteg and carts; held in the hand for everybody to see. `SEEN-IN-STUDIO`. `Config/Makanan`.
 - **Fishing in the lobby's pond:** cast, wait, press when it bites; eight fish, two of them rare, and three jokes. Pays less than the smallest farm. `SEEN-IN-STUDIO`.
   `Config/Mancing`.
@@ -162,6 +168,8 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
   from 18:00. All in config.
 - **Tenaga (Ragun, 2026-12-25), each a switch in `Config/Tenaga`:** saved with time away as standing still; a perfect swing costs half; a reset does not fill it; 5 s between meals; sitting
   on a vehicle counts as standing. By the model a day of farming takes 72% of the bar for Gurem but 27% for Sultan (target 80%): raise the cost with the rank? It also changes D38.
+- **Planting by hand (Ragun, 2026-12-25):** every plant now has the fixed quality 1.15, but `FarmService.doPlant` caps a plant at 1. So the hoes' quality bonus does nothing for
+  hands any more, only for machines at 0.9. Lower the fixed number (0.9 like Auto) so a better hoe counts again, or give the hoe another use?
 - **Clothes (2026-12-25), prices:** Rp 250 (caping) to 500,000 (crown); suit 75,000. Remarks per thing in `Strings`, `cosmetic_note_*`.
 - **Vehicles (2026-12-25):** motorbike Rp 5,000 for 60 goods, pickup Rp 75,000 for 250; parts Rp 2,500 to 300,000; the dock pays +3 to +15%. Say so if a price or a joke on the pickup
   ("RESTU IBU", "JANGAN DIKLAKSON, LAGI MIKIR CICILAN") should change.

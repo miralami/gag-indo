@@ -123,6 +123,20 @@ return function(t, Env)
 			expect(mx + 40 > zones.jalan[1] and mx + 40 < zones.jalan[3]):toBe(true)
 		end)
 
+		t:it("keeps the water of a garden out of its beds", function()
+			local Layout = env:require("shared/PetakLayout")
+			local kebun = plan.plot.zones.kebun
+			local mx, mz = (kebun[1] + kebun[3]) / 2, (kebun[2] + kebun[4]) / 2
+			for _, bed in Layout.beds do
+				for _, slot in bed.slots do
+					local x, z = mx + slot[1], mz + slot[2]
+					for _, b in plan.plot.water do
+						expect(x > b[1] and x < b[3] and z > b[2] and z < b[4]):toBe(false)
+					end
+				end
+			end
+		end)
+
 		t:it("puts a shelter within three seconds' walk of every gate", function()
 			for _, p in plan.plots do
 				local a = math.rad(p.yaw)

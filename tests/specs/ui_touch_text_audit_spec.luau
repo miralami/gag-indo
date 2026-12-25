@@ -215,7 +215,7 @@ return function(t, Env, Fakes)
 			end
 			expect(has("src/client/UI/Admin.luau", "CellSize = UDim2.new(0.5, -2, 0, 30)")):toBeTruthy()
 			-- Half a 340 px panel is 170 px wide: the axis that meets the touch target.
-			expect(has("src/client/UI/Admin.luau", "Size = UDim2.fromOffset(340, 690)")):toBeTruthy()
+			expect(has("src/client/UI/Admin.luau", "Size = UDim2.fromOffset(340, 752)")):toBeTruthy()
 		end)
 
 		t:it("the phone panel text never drops below the 12 px kit floor (mutation guard)", function()

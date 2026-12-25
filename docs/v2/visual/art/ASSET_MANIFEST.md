@@ -1032,7 +1032,7 @@ icon_v2.tools,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icon
 icon_v2.warning,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/warning.png,original work,,127067149935488,miralami,UNVERIFIED
 icon_v2.settings,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/settings.png,original work,,73532064293349,miralami,UNVERIFIED
 icon_v2.clock,image,hand-drawn SVG by tools/icon_draw.py,docs/v2/visual/art/icons/drawn_v1/clock.png,original work,,77327399428578,miralami,UNVERIFIED
-model.kebun,model,assets/kebun/build_kebun.py,assets/kebun/kebun.glb,original work,,84502319447505,miralami,SEEN-IN-STUDIO
+model.kebun,model,assets/kebun/build_kebun.py (this upload: curved beds of 7f7c6ed; the square ones are imported by hand with tools/studio/village_petak.luau),assets/kebun/kebun.glb,original work,,84502319447505,miralami,SEEN-IN-STUDIO
 model.kebun_unused,model,earlier uploads of the same file: do not use,assets/kebun/kebun.glb,original work,,131977546358268 106470466420672 96391161881430 96103657521855,miralami,UNVERIFIED
 model.alam_desa,model,assets/alam_desa/build_alam_desa.py,assets/alam_desa/alam_desa.glb,original work,,134334281586308,miralami,SEEN-IN-STUDIO
 model.pohon_variasi,model,assets/pohon_variasi/build_pohon_variasi.py,assets/pohon_variasi/pohon_variasi.glb,original work,,88861883108522,miralami,SEEN-IN-STUDIO

@@ -215,7 +215,16 @@ return function(t, Env, Fakes)
 			for _, bad in { "elnino", "kiamat", 1, {} } do
 				fx.send(fx.admin, { action = "setAnomaly", value = bad })
 			end
-			for _, bad in { "cabai", {}, { event = "pupuk", mode = "on" }, { event = "cabai", mode = "maybe" }, { event = "cabai", mode = 1 }, { event = "cabai" } } do
+			for _, bad in
+				{
+					"cabai",
+					{},
+					{ event = "pupuk", mode = "on" },
+					{ event = "cabai", mode = "maybe" },
+					{ event = "cabai", mode = 1 },
+					{ event = "cabai" },
+				}
+			do
 				fx.send(fx.admin, { action = "setEvent", value = bad })
 			end
 			expect(#fx.config.updates):toBe(0)
@@ -246,8 +255,14 @@ return function(t, Env, Fakes)
 			expect(fx.grants.synced):toBe(0)
 			expect(lastReplyTo(fx, fx.admin).ok):toBe(false)
 
-			fx.send(fx.admin, { action = "grantItem", value = { userId = fx.target.UserId, itemId = "seed_padi", amount = 1 } })
-			fx.send(fx.admin, { action = "grantItem", value = { userId = fx.target.UserId, itemId = "seed_padi", amount = 1000 } })
+			fx.send(
+				fx.admin,
+				{ action = "grantItem", value = { userId = fx.target.UserId, itemId = "seed_padi", amount = 1 } }
+			)
+			fx.send(
+				fx.admin,
+				{ action = "grantItem", value = { userId = fx.target.UserId, itemId = "seed_padi", amount = 1000 } }
+			)
 			expect(fx.inventory.get(fx.targetData, "seed_padi")):toBe(base + 1001)
 			expect(fx.grants.synced):toBe(2)
 		end)
@@ -300,6 +315,29 @@ return function(t, Env, Fakes)
 			expect(fx.grants.cash[1].sku):toBe("admin_grant")
 		end)
 
+		t:it("skipTime moves only the admin's own plants and refuses odd amounts", function()
+			local fx = makeAdmin()
+			local calls = {}
+			fx.env:mock("server/Farm/FarmService", {
+				skipTime = function(who, seconds)
+					table.insert(calls, { who = who, seconds = seconds })
+					return 3
+				end,
+			})
+			for _, value in { 0, -5, 0 / 0, math.huge, 86_401, "60", {} } do
+				fx.send(fx.admin, { action = "skipTime", value = value })
+				expect(lastReplyTo(fx, fx.admin).ok):toBe(false)
+			end
+			fx.send(fx.attacker, { action = "skipTime", value = 60 })
+			expect(#calls):toBe(0)
+			fx.send(fx.admin, { action = "skipTime", value = 60 })
+			fx.send(fx.admin, { action = "skipTime", value = "ready" })
+			expect(#calls):toBe(2)
+			expect(calls[1].who == fx.admin and calls[1].seconds == 60):toBe(true)
+			expect(calls[2].seconds):toBe(math.huge)
+			expect(lastReplyTo(fx, fx.admin).ok):toBe(true)
+		end)
+
 		t:it("a rate-limited admin command is dropped silently and runs nothing", function()
 			local fx = makeAdmin({ allow = false })
 			fx.send(fx.admin, { action = "setSeason", value = "kemarau" })
@@ -325,21 +363,24 @@ return function(t, Env, Fakes)
 			expect(lastReplyTo(fx, fx.target)):toBeNil()
 		end)
 
-		t:it("inspect of an offline or non-numeric userId is refused, and getConfig and refresh still answer", function()
-			local fx = makeAdmin()
-			fx.send(fx.admin, { action = "inspect", value = { userId = 123456789 } })
-			fx.send(fx.admin, { action = "inspect", value = { userId = "1000" } })
-			fx.send(fx.admin, { action = "inspect", value = nil })
-			expect(#fx.replies):toBe(3)
-			for _, reply in fx.replies do
-				expect(reply.payload.ok):toBe(false)
-				expect(reply.payload.data):toBeNil()
+		t:it(
+			"inspect of an offline or non-numeric userId is refused, and getConfig and refresh still answer",
+			function()
+				local fx = makeAdmin()
+				fx.send(fx.admin, { action = "inspect", value = { userId = 123456789 } })
+				fx.send(fx.admin, { action = "inspect", value = { userId = "1000" } })
+				fx.send(fx.admin, { action = "inspect", value = nil })
+				expect(#fx.replies):toBe(3)
+				for _, reply in fx.replies do
+					expect(reply.payload.ok):toBe(false)
+					expect(reply.payload.data):toBeNil()
+				end
+				fx.send(fx.admin, { action = "getConfig" })
+				expect(lastReplyTo(fx, fx.admin).ok):toBe(true)
+				fx.send(fx.admin, { action = "refresh" })
+				expect(fx.config.refreshes):toBe(1)
 			end
-			fx.send(fx.admin, { action = "getConfig" })
-			expect(lastReplyTo(fx, fx.admin).ok):toBe(true)
-			fx.send(fx.admin, { action = "refresh" })
-			expect(fx.config.refreshes):toBe(1)
-		end)
+		)
 	end)
 
 	t:describe("SeasonService failure paths", function()
@@ -444,19 +485,22 @@ return function(t, Env, Fakes)
 			end
 		end)
 
-		t:it("growth stays within 0.5..2 for every season and anomaly, and unknown families use the season base", function()
-			local fx = makeSeason({ wallTime = 1_700_000_000 })
-			for _, musim in fx.Seasons.musimOrder do
-				for _, anomali in fx.Seasons.anomaliOrder do
-					for _, familyId in fx.Crops.familyOrder do
-						local growth = fx.Seasons.growth(musim, familyId, anomali)
-						expect(growth >= 0.5 and growth <= 2):toBe(true)
+		t:it(
+			"growth stays within 0.5..2 for every season and anomaly, and unknown families use the season base",
+			function()
+				local fx = makeSeason({ wallTime = 1_700_000_000 })
+				for _, musim in fx.Seasons.musimOrder do
+					for _, anomali in fx.Seasons.anomaliOrder do
+						for _, familyId in fx.Crops.familyOrder do
+							local growth = fx.Seasons.growth(musim, familyId, anomali)
+							expect(growth >= 0.5 and growth <= 2):toBe(true)
+						end
+						local unknown = fx.Seasons.growth(musim, "no_such_family", anomali)
+						expect(isFinite(unknown)):toBe(true)
 					end
-					local unknown = fx.Seasons.growth(musim, "no_such_family", anomali)
-					expect(isFinite(unknown)):toBe(true)
 				end
+				expect(fx.Seasons.growth("nonsense", nil, nil)):toBe(fx.Seasons.growth("pancaroba", nil, nil))
 			end
-			expect(fx.Seasons.growth("nonsense", nil, nil)):toBe(fx.Seasons.growth("pancaroba", nil, nil))
-		end)
+		)
 	end)
 end

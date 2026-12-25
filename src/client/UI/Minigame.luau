@@ -1,3 +1,4 @@
+-- The old minigames, only with `Tani.minigameLama` (Config/Tani); now the plant itself is the game (Minigames/Cabut).
 -- Minigame overlay: one card, one big tap area (GDD §10). Picks Mencangkul for planting
 -- and Babat for harvesting, and can be skipped with Auto (flat quality 0.9).
 
@@ -5,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Strings = require(Shared.Strings)
 local Remotes = require(Shared.Remotes)
 local GameConfig = require(Shared.Config.Game)
+local Tani = require(Shared.Config.Tani)
 
 local Theme = require(script.Parent.Theme)
 local Mencangkul = require(script.Parent.Parent.Minigames.Mencangkul)
@@ -23,6 +25,9 @@ type Attempt = {
 }
 
 function Minigame.mount(_lang: string)
+	if not Tani.minigameLama then
+		return
+	end
 	local t = function(key: string, ...: any): string
 		return Strings.get(Language.current(), key, ...)
 	end

@@ -1,7 +1,7 @@
 --!strict
 -- What a garden bed is made of: four tilled ridges once a slot in it is yours, weeds before that; and a price stake on
--- the slot you can buy next. Every bed has its own shape: ServerStorage.CropModels holds "petak_01" and "liar_01" up to 28
--- (assets/kebun, tools/studio/village_install.luau). The water between the ridges is real Terrain water, part of the map.
+-- the slot you can buy next. All beds are the same box (Ragun, 2026-12-25), each with its own clods: ServerStorage.CropModels holds "petak_01" and "liar_01" up to 28
+-- (assets/kebun, tools/studio/village_install.luau). Water stands only in the stone channel, as Terrain of the map.
 -- Without the meshes a bed keeps its plain coloured slab, so a fresh place still plays.
 
 local PetakLayout = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").PetakLayout)

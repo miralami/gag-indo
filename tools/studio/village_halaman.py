@@ -24,8 +24,7 @@ PACKS = {
     "jemuran": {"size": (12, 7), "items": [
         {"model": "jemuran_baju", "x": 0, "z": -1.4, "yaw": 0, "fallback": "R5_jemuran"}, {"model": "bangku", "x": 1.5, "z": 2.3, "yaw": 0}]},
     "pisang": {"size": (12, 7), "items": [
-        {"model": "pisang_c", "x": -2.8, "z": -0.6, "yaw": 40, "fallback": "pisang2", "h": 8.5}, {"model": "drum_biru", "x": 3, "z": 0.4, "yaw": 0},
-        {"model": "rumput_liar", "x": 4.6, "z": -2, "yaw": 0}]},
+        {"model": "pisang_c", "x": -2.8, "z": -0.6, "yaw": 40, "fallback": "pisang2", "h": 8.5}, {"model": "drum_biru", "x": 3, "z": 0.4, "yaw": 0}]},
     "ayam": {"size": (12, 7), "items": [
         {"model": "kandang", "x": -2.4, "z": -0.8, "yaw": 0}, {"model": "ayam_betina", "x": 3.2, "z": 0.6, "yaw": 60},
         {"model": "anak_ayam", "x": 4.6, "z": 2, "yaw": 30}]},
@@ -42,8 +41,7 @@ PACKS = {
     "rumpun": {"size": (12, 7), "items": [
         {"model": "pisang_c", "x": -1.6, "z": -0.6, "yaw": 40, "fallback": "pisang2", "h": 8.5}, {"model": "semak_a", "x": 3.6, "z": 0.6, "yaw": 70}]},
     "teduh": {"size": (12, 7), "items": [
-        {"model": "pohon_kamboja_b", "x": -2.6, "z": -1, "yaw": 25, "fallback": "pohon_kamboja", "h": 8}, {"model": "bangku", "x": 2.6, "z": 1.4, "yaw": 0},
-        {"model": "rumput_liar", "x": 4.4, "z": -1.6, "yaw": 90}]},
+        {"model": "pohon_kamboja_b", "x": -2.6, "z": -1, "yaw": 25, "fallback": "pohon_kamboja", "h": 8}, {"model": "bangku", "x": 2.6, "z": 1.4, "yaw": 0}]},
 }
 YARD_TURN = ("jemuran", "pot", "kebun", "ayam", "pisang")  # yards, one after another
 ROAD_TURN = ("liar", "semak", "liar", "rumpun", "bunga", "liar", "semak", "teduh")  # nothing planted or owned away from a house (2026-12-24)

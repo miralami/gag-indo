@@ -96,8 +96,6 @@ local BORROWED = {
 	{ "semak_a", 124, 118, 0 },
 	{ "batu_kecil", 92, 210, 130 },
 	{ "batu_besar", 140, 178, 60 },
-	{ "rumput_liar", 130, 208, 60 },
-	{ "rumput_liar", 126, 160, 200 },
 	{ "obor", 10, 220, 0 },
 	{ "obor", 38, 219.5, 0 },
 }
@@ -511,7 +509,7 @@ function L.ground()
 				if mat and Y0 + j * 4 >= -4 then
 					mats[i][j][k] = mat
 				elseif mats[i][j][k] == M.Air or mats[i][j][k] == M.Water then
-					mats[i][j][k] = mat or M.LeafyGrass
+					mats[i][j][k] = mat or M.Grass
 				end
 			end
 		end
@@ -535,7 +533,7 @@ function L.ground()
 			elseif kind then
 				column(i, k, GROUND + up, kind)
 			elseif up > 0.03 then
-				column(i, k, GROUND + up, M.LeafyGrass)
+				column(i, k, GROUND + up, M.Grass)
 			end
 		end
 	end

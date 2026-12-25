@@ -400,27 +400,17 @@ function Builder.new(plan)
 		local h, mat, water = GROUND, M.Grass, nil
 		if d > 0 then
 			h = hillAt(x, z)
-			local patch = math.noise(x / 60, z / 60, 9.1)
-			if (h > 14 and patch > -0.15) or land.wood(x, z) > 0.4 then
-				mat = M.LeafyGrass
-			end
-			if h > 235 + patch * 60 then
+			if h > 235 + math.noise(x / 60, z / 60, 9.1) * 60 then
 				mat = M.Rock
-			elseif h > 175 + patch * 60 then
-				mat = M.LeafyGrass
 			end
 		else
 			local terrace, _, _, along = terraceAt(x, z)
 			if terrace then
 				h = terrace
 				-- the outer lip of each step is a grassy bund, the rest is wet mud under the rice
-				mat = (along and along < 4.5) and M.Grass or M.LeafyGrass
+				mat = M.Grass
 			else
 				h += flankAt(x, z)
-				-- longer, darker grass in patches, so a lawn is not one flat colour
-				if math.noise(x / 34, z / 34, 12.6) > 0.16 then
-					mat = M.LeafyGrass
-				end
 				for _, a in near.areas do
 					if inside(a.points, x, z) then
 						if a.kind == "alun_rumput" then
@@ -532,7 +522,6 @@ function Builder.new(plan)
 	-- Drawn surface = cell floor + 2 + 4 * occupancy (measured 2026-12-23), so occupancy = (h - 2 - floor) / 4.
 	function steps.terrain(from, to)
 		T:SetMaterialColor(M.Grass, Color3.fromRGB(112, 150, 76))
-		T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(90, 132, 62))
 		T:SetMaterialColor(M.Ground, Color3.fromRGB(150, 110, 72))
 		T:SetMaterialColor(M.Mud, Color3.fromRGB(98, 76, 48))
 		T:SetMaterialColor(M.Rock, Color3.fromRGB(112, 116, 118))
@@ -1533,9 +1522,6 @@ function Builder.new(plan)
 			for _, q in KITS[h.kit] or {} do
 				local p = cf * Vector3.new(q[2], 0, q[3])
 				place(tpl(q[1]), g, p.X, p.Z, h.yaw + q[4], q[5])
-			end
-			for _, s in { -13, 13 } do
-				fencePanel(g, cf * CFrame.new(s, 0, 23.5))
 			end
 			local function put(name, x, z, yaw)
 				local p = cf * Vector3.new(x, 0, z)

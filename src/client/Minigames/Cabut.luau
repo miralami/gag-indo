@@ -85,8 +85,13 @@ local function plant(tile: BasePart)
 	if not plot or type(index) ~= "number" then
 		return
 	end
+	-- the plough (Config/Mesin) plants the whole bed; without it only this slot
+	local plough = player:GetAttribute("Mesin_tanam") ~= nil
+	if Tani.satuSatu and not plough then
+		return
+	end
 	local order = 0
-	-- a whole bed with the right machine; a slot nothing is planted in just stops waiting
+	-- a slot nothing is planted in just stops waiting
 	for _, other in PetakLayout.slotsOf(index) do
 		local neighbour = plot:FindFirstChild("Tile_" .. other)
 		if other ~= index and neighbour and neighbour:GetAttribute("State") == "empty" then

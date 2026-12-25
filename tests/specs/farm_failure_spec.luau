@@ -219,15 +219,16 @@ return function(t, Env, Fakes)
 			expect(fx.Produce.count(fx.data.produce)):toBe(fx.GameConfig.sackBaseCapacity)
 		end)
 
-		t:it("works the whole ridge in one go, as far as slots and seeds reach", function()
+		t:it("plants one slot per press and still harvests the whole ridge", function()
 			local fx = makeFarmEnv()
 			fx.data.items.seed_padi = 2
 			expect(
 				fx.FarmService.commitAttempt(fx.player, { tile = 2, action = "plant", cropId = "padi", row = true }, 1)
 			):toBe(true)
-			expect(fx.data.tiles.t2 ~= nil and fx.data.tiles.t1 ~= nil):toBe(true)
-			expect(fx.data.tiles.t3):toBe(nil) -- no third seed
-			expect(fx.data.tiles.t4):toBe(nil) -- another ridge
+			expect(fx.data.tiles.t2 ~= nil):toBe(true)
+			expect(fx.data.tiles.t1 == nil and fx.data.tiles.t3 == nil):toBe(true) -- only the slot that was pressed
+			expect(fx.data.items.seed_padi):toBe(1)
+			fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "plant", cropId = "padi", row = true }, 1)
 			expect(fx.data.items.seed_padi):toBe(0)
 			fx.data.stats.harvests = 9 -- past the promised first harvests
 			for _, key in { "t1", "t2" } do

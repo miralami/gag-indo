@@ -701,11 +701,15 @@ local function onTilePrompt(player: Player, plotIndex: number, index: number)
 	end
 end
 
--- One swing works the whole ridge, or the whole bed with the right machine (`effect`, Config/Mesin): the other slots
+-- One harvest works the whole ridge, planting a single slot (Tani.satuSatu), or the whole bed with the right machine (`effect`, Config/Mesin): the other slots
 -- beside `index` that are ready for the same job.
 local function restOfRow(data, index: number, effect: string, fits: (number) -> boolean): { number }
 	local out = {}
-	local reach = if Mesin.value(data, effect) then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index)
+	local bed = Mesin.value(data, effect)
+	if effect == "plantBed" and Tani.satuSatu and not bed then
+		return out
+	end
+	local reach = if bed then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index)
 	for _, other in reach do
 		if other ~= index and ownsTile(data, other) and fits(other) then
 			table.insert(out, other)

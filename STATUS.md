@@ -30,7 +30,7 @@ This is the only record of project state: replace lines, do not append history. 
   `village_build.luau`. Hubs, ring road, pond and football field did not move. The old map: `ServerStorage.Backup_PetaLama_2026-12-24`.
   The map is in the Team Create place; the last saved version, 669, is still older. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
 - **One plant, one slot (D31, 2026-12-24):** a bed is four ridges with three slots each, in real Terrain water. A player starts with 8 slots and buys
-  them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one swing works a whole ridge. `SEEN-IN-STUDIO`,
+  them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one press plants one slot (Ragun, 2026-12-25, `Tani.satuSatu`), one harvest takes a whole ridge. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-24-slot-sawah/`. A slot has a part in the world only once it can be used. Save schema v6 turns old beds into slots.
 - **Land for sale (BEYOND MVP):** two pieces behind the yard with 72 slots each, from Petani, `SEEN-IN-STUDIO`. Prices and off switch: `Config/Lahan`.
 - **Pasar (#13, Ragun):** the new market stands in the dev place (step `pasar`, by Ragun); not checked in Play.

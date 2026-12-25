@@ -11,6 +11,7 @@ local Tani = {}
 Tani.minigameLama = false
 
 Tani.mutuTanam = 1.15 -- quality of every plant set by hand. A GUESS; a plant's own quality is capped at 1 (FarmService)
+Tani.satuSatu = true -- one press plants one slot (Ragun); false: the whole ridge. The plough still does a whole bed
 Tani.jedaTanam = 0.5 -- seconds between two swings of planting
 
 Tani.cabut = {

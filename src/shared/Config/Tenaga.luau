@@ -11,7 +11,7 @@ local Tenaga = {}
 Tenaga.enabled = true
 
 Tenaga.maks = { gurem = 500, petani = 650, juragan = 850, tuanTanah = 1100, sultan = 1400 } :: { [string]: number }
-Tenaga.biaya = { plant = 2, harvest = 2, hoe = 3, water = 2 } :: { [string]: number } -- per swing, not per plant
+Tenaga.biaya = { plant = 2, harvest = 2, hoe = 2, water = 2 } :: { [string]: number } -- per swing, not per plant
 Tenaga.bangkit = 50 -- worn out at 0, fit again from here
 
 -- Seconds from empty to full, the same for every rank.

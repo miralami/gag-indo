@@ -331,17 +331,8 @@ local function slotPart(plot, index: number): any?
 	return plot.tiles[index] or (plot.frame and PlotService.slot(plot, index)) or nil
 end
 
--- How many slots of the ridge of `index` are the player's.
-local function ridgeSize(data, index: number): number
-	local count = 0
-	for _, other in PetakLayout.rowOf(index) do
-		count += if ownsTile(data, other) then 1 else 0
-	end
-	return count
-end
-
 local function tired(data, index: number): boolean
-	return Tanah.lelah(data, index, ridgeSize(data, index))
+	return Tanah.lelah(data, index)
 end
 
 -- Wild ground takes no seed before the hoe; the plough hoes as it plants.
@@ -350,7 +341,7 @@ local function needsHoe(data, index: number): boolean
 end
 
 local function dressBed(data, plot, bed: number, owned: boolean)
-	PlotService.dressBed(plot, bed, owned and not Tanah.liar(data, bed))
+	PlotService.dressBed(plot, bed, owned)
 	PlotService.sprinkler(plot, bed, owned and ToolService.sprinkler(data), SeasonService.dry())
 end
 
@@ -361,16 +352,36 @@ end
 
 -- What a plant that starts now lacks: how fast it grows without water, as a share of with it. nil: it lacks nothing.
 local function thirst(player: Player, data, family: string?): number?
-	if not SeasonService.dry() or FirstSession.isNew(player, data) or ToolService.autoWater(data) then
+	if not SeasonService.dry() or ToolService.autoWater(data) then
+		return nil
+	end
+	if FirstSession.isNew(player, data) and not SeasonService.trying() then
 		return nil
 	end
 	return SeasonService.growth(family, false) / SeasonService.growth(family, true)
 end
 
+-- `entry.haus`: how thirsty it is; `entry.basah`: it has had its water.
 local function giveWater(entry)
 	local elapsed = os.time() - finiteOr(entry.plantedAt, 0)
 	entry.growSeconds = Tanah.disiram(finiteOr(entry.growSeconds, 0), elapsed, entry.haus)
 	entry.haus = nil
+	entry.basah = true
+end
+
+-- The season may have turned, or the player bought a sprinkler, since this plant was last looked at.
+local function followSeason(player: Player, data, entry)
+	if entry.haus ~= nil then
+		if not SeasonService.dry() or ToolService.autoWater(data) then
+			giveWater(entry)
+		end
+	elseif not entry.basah and Crops.list[entry.crop] and os.time() < tileReadyAt(entry) then
+		local haus = thirst(player, data, Crops.list[entry.crop].family)
+		if haus then
+			entry.growSeconds = Tanah.layu(entry.growSeconds, os.time() - entry.plantedAt, haus)
+			entry.haus = haus
+		end
+	end
 end
 
 local function waterStateOf(data): string
@@ -401,8 +412,8 @@ local function refreshTile(player: Player, data, plot, index: number)
 	local prompt = tile:FindFirstChild("Prompt") :: ProximityPrompt
 	local entry = data.tiles[tileKey(index)]
 	local dry = SeasonService.dry()
-	if entry and entry.haus ~= nil and (not dry or ToolService.autoWater(data)) then
-		giveWater(entry) -- the season turned, or the player bought a sprinkler
+	if entry then
+		followSeason(player, data, entry)
 	end
 	local worn = owned and tired(data, index)
 	local thirsty = entry ~= nil and entry.haus ~= nil and os.time() < tileReadyAt(entry)
@@ -414,11 +425,16 @@ local function refreshTile(player: Player, data, plot, index: number)
 	tile:SetAttribute("Mentah", if owned and entry == nil and needsHoe(data, index) then true else nil)
 	tile:SetAttribute("Haus", if thirsty then true else nil)
 	if plot.frame then
-		local wet = dry and entry ~= nil and not thirsty
-		local wild = Tanah.liar(data, bed) -- its weeds say enough
+		local wet = dry and (ToolService.autoWater(data) or (entry ~= nil and entry.basah == true))
+		local parched = not wet and thirst(player, data, nil) ~= nil
 		TileSoil.look(
 			tile,
-			if wild then nil elseif worn then (if wet then "lelah_basah" else "lelah") elseif wet then "basah" else nil
+			if forSale
+				then nil
+				elseif worn then (if wet then "keras_basah" else "keras")
+				elseif wet then "basah"
+				elseif parched then "kering"
+				else nil
 		)
 	end
 	local visualTier = entry and shownTier(player, data, entry)
@@ -508,28 +524,19 @@ local function sackFull(player: Player, data): boolean
 	return true
 end
 
--- Hoes the ridge of `index`. Answers with how many slots of the player's that were; 0 when it was not tired.
-local function hoeRidge(player: Player, data, plot, index: number): number
+-- Hoes one slot. False when it was not tired.
+local function hoeSlot(player: Player, data, plot, index: number): boolean
 	if not tired(data, index) then
-		return 0
+		return false
 	end
 	Tanah.gemburkan(data, index)
-	if plot.frame then
-		dressBed(data, plot, (PetakLayout.bedOf(index)), true)
-	end
 	OnboardingService.advance(player, "hoe")
-	local slots = 0
-	for _, other in PetakLayout.rowOf(index) do
-		if ownsTile(data, other) then
-			slots += 1
-			refreshTile(player, data, plot, other)
-		end
-	end
-	return slots
+	refreshTile(player, data, plot, index)
+	return true
 end
 
--- One plant left this ridge. Says so the first time some ground gets tired, not for every ridge of a big farm.
-local function wear(player: Player, data, plot, index: number)
+-- One plant left this slot. Says so the first time some ground gets tired, not for every slot of a big farm.
+local function wear(player: Player, data, index: number)
 	if FirstSession.isNew(player, data) or tired(data, index) then
 		return
 	end
@@ -537,14 +544,8 @@ local function wear(player: Player, data, plot, index: number)
 	if not tired(data, index) then
 		return
 	end
-	for _, other in PetakLayout.rowOf(index) do
-		if other ~= index and ownsTile(data, other) then
-			refreshTile(player, data, plot, other)
-		end
-	end
-	local here = PetakLayout.rowOf(index)[1]
-	for first = 1, GameConfig.tilesBuilt, PetakLayout.PER_ROW do
-		if first ~= here and ownsTile(data, first) and tired(data, first) then
+	for other = 1, GameConfig.tilesBuilt do
+		if other ~= index and ownsTile(data, other) and tired(data, other) then
 			return
 		end
 	end
@@ -554,7 +555,7 @@ end
 local function doPlant(player: Player, data, plot, index: number, cropId: string, quality: number, quiet: boolean?)
 	Inventory.takeSeed(data, cropId, 1)
 	if Mesin.value(data, "hoe") then
-		hoeRidge(player, data, plot, index) -- the plough goes first
+		hoeSlot(player, data, plot, index) -- the plough goes first
 	end
 	local planted = roundQuality(math.clamp(quality + ToolService.plantBonus(data), 0, 1))
 	local haus = thirst(player, data, Crops.list[cropId].family)
@@ -704,7 +705,7 @@ local function doHarvest(
 	end
 	local discovery = AlmanakService.record(player, entry.crop, tier, traits)
 
-	wear(player, data, plot, index)
+	wear(player, data, index)
 
 	-- Kebun and perkebunan re-harvest from the same plant until it is spent.
 	local harvests = finiteOr(entry.harvests, 0) + 1
@@ -713,7 +714,7 @@ local function doHarvest(
 		entry.harvests = harvests
 		entry.plantedAt = os.time()
 		entry.growSeconds = ToolService.growSeconds(crop.regrowSeconds, crop.family, data, haus == nil)
-		entry.haus = haus
+		entry.haus, entry.basah = haus, nil
 		entry.quality = roundQuality(math.clamp(harvestQuality, 0, 1))
 		entry.fate = RarityService.roll(entry.quality, nil, rareChance(data, index))
 		entry.hot = false
@@ -772,33 +773,27 @@ local function showWork(player: Player, action: string)
 	player:SetAttribute("Tani", `{action} {math.floor(os.clock() * 100)}`)
 end
 
--- One swing of the hoe: this ridge, or the whole bed for who has the plough (the same reach as planting).
+-- One swing of the hoe: this slot, or the whole bed for who has the plough (the same reach as planting).
 local function swingHoe(player: Player, data, plot, index: number)
 	local reach = if Mesin.value(data, "plantBed") then PetakLayout.slotsOf(index) else { index }
-	local done = 0
+	local done = false
 	for _, other in reach do
 		if ownsTile(data, other) then
-			done += hoeRidge(player, data, plot, other)
+			done = hoeSlot(player, data, plot, other) or done
 		end
 	end
-	if done > 0 then
+	if done then
 		showWork(player, "hoe")
 		TenagaService.swing(player, "hoe")
 	end
 end
 
--- One bucket: every thirsty plant on this ridge.
+-- One bucket, one plant.
 local function swingBucket(player: Player, data, plot, index: number)
-	local done = 0
-	for _, other in PetakLayout.rowOf(index) do
-		local entry = data.tiles[tileKey(other)]
-		if entry and entry.haus ~= nil and os.time() < tileReadyAt(entry) then
-			giveWater(entry)
-			refreshTile(player, data, plot, other)
-			done += 1
-		end
-	end
-	if done > 0 then
+	local entry = data.tiles[tileKey(index)]
+	if entry and entry.haus ~= nil then
+		giveWater(entry)
+		refreshTile(player, data, plot, index)
 		showWork(player, "water")
 		TenagaService.swing(player, "water")
 	end
@@ -1316,7 +1311,7 @@ function FarmService.plantAuto(player: Player, limit: number): number
 	return planted
 end
 
--- The farm hand with the hoe: tired ridges, whole ones only, up to `limit` slots. Returns how many slots he did.
+-- The farm hand with the hoe: up to `limit` wild or tired slots. Returns how many he did.
 function FarmService.hoeAuto(player: Player, limit: number): number
 	local data = PlayerData.get(player)
 	local plot = PlotService.getPlotOf(player)
@@ -1324,12 +1319,12 @@ function FarmService.hoeAuto(player: Player, limit: number): number
 		return 0
 	end
 	local done = 0
-	for index = 1, GameConfig.tilesBuilt, PetakLayout.PER_ROW do
+	for index = 1, GameConfig.tilesBuilt do
 		if done >= limit then
 			break
 		end
-		if ownsTile(data, index) and done + ridgeSize(data, index) <= limit then
-			done += hoeRidge(player, data, plot, index)
+		if ownsTile(data, index) and hoeSlot(player, data, plot, index) then
+			done += 1
 		end
 	end
 	return done

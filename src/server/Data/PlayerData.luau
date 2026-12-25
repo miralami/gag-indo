@@ -16,7 +16,7 @@
 --   v10 kebun = what grows on which bed (the plan) and the goods the player has locked.
 --   v11 equipped = one thing worn per slot of the body, was a single `cosmetic`.
 --   v12 tenaga = how much strength is left, whether the player is worn out, and when that was (Config/Tenaga).
---   v13 tanah = harvests per ridge since it was hoed (Config/Tanah), and a farm hand who hoes.
+--   v13 tanah = harvests per slot since it was hoed (Config/Tanah), and a farm hand who hoes.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -91,7 +91,7 @@ local TEMPLATE = {
 	kebun = { rencana = {}, kunci = {} },
 	-- Strength (Config/Tenaga): how much is left, worn out or not, and the unix time of that.
 	tenaga = { isi = Tenaga.max("gurem"), capek = false, saat = 0 },
-	-- Tired ground (Config/Tanah): ["b3"] = { ["2"] = plants harvested on that ridge }. Key absent = freshly hoed.
+	-- Tired ground (Config/Tanah): ["b3"] = { ["2"] = harvests on that slot }. Key absent = freshly hoed.
 	tanah = {},
 	-- false until FarmService has given a newcomer their one wild bed. Not in `tanah`: Reconcile would fill it in again.
 	tanahAwal = false,

@@ -8,6 +8,7 @@
 -- Start order: after LiveConfig, before FarmService's first plant.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crops = require(Shared.Config.Crops)
@@ -48,6 +49,12 @@ end
 function SeasonService.dry(): boolean
 	local runtime = SeasonService.runtime()
 	return Tanah.kering(runtime.musim, runtime.anomali)
+end
+
+-- Somebody set the season by hand in Studio (F2) to look at it: then it holds for a newcomer too.
+function SeasonService.trying(): boolean
+	local runtime = SeasonService.runtime()
+	return RunService:IsStudio() and (runtime.seasonSource == "override" or runtime.anomali == "elNino")
 end
 
 local function growthIn(runtime: any, family: string?, watered: boolean?): number

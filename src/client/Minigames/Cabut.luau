@@ -127,7 +127,7 @@ local function splash(tile: BasePart)
 	end)
 end
 
--- One swing over the ridge, or the bed for a hoe with the plough. The server decides what it did; this is only the look.
+-- One swing over this slot, or the bed for a hoe with the plough. The server decides what it did; this is only the look.
 local function swing(tile: BasePart, action: string)
 	local index = tile:GetAttribute("TileIndex")
 	local plot = tile.Parent
@@ -140,7 +140,7 @@ local function swing(tile: BasePart, action: string)
 	local wide = action == "hoe" and player:GetAttribute("Mesin_tanam") ~= nil
 	local mark = if action == "hoe" then "Lelah" else "Haus"
 	local reached: { BasePart } = {}
-	for _, other in if wide then PetakLayout.slotsOf(index) else PetakLayout.rowOf(index) do
+	for _, other in if wide then PetakLayout.slotsOf(index) else { index } do
 		local neighbour = plot:FindFirstChild("Tile_" .. other)
 		if neighbour and neighbour:IsA("BasePart") and neighbour:GetAttribute(mark) then
 			table.insert(reached, neighbour)

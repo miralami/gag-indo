@@ -91,10 +91,10 @@ This is the only record of project state: replace lines, do not append history. 
 - **Planting and harvesting by hand (2026-12-25, Ragun):** planting is one press with an animation, no game. Harvesting is "Cabut!": hold the ripe
   plant, it shakes, stands still for 0.4 s under the word "CABUT!!!", let go then. A hit gives the full chance of one tier up (`handLift`), with a notice ("Langka jadi Sultan!"); a miss harvests like Auto.
   `Config/Tani`, `Minigames/Cabut`, `Feel/TaniFeel`. `Tani.minigameLama = true` brings Mencangkul and Babat back. `LUNE-ONLY`.
-- **Hoe and water (2026-12-25, Ragun, beyond MVP):** a player starts with one whole bed of 12 slots under weeds (was 8 ready slots) and hoes it first, a new
-  tutorial step; no seed goes into wild ground, also in a bed bought later. After five harvests a ridge is tired: pale, cracked, weedy. That can be planted, with half the chance of Super and up; the
-  hoe (F, a second button on the phone) does a ridge per swing, a bed with the plough. In kemarau or an El Nino a plant grows slowly until one bucket waters its ridge; that is the season's own penalty, not a second one. Farm hand
-  "Buruh Bajak", plough and tractors hoe; sprinkler (a model on every bed) and diesel pump water. The first session has no dry season and no tiring. Old saves start hoed, save v13.
+- **Hoe and water (2026-12-25, Ragun, beyond MVP):** a player starts with one whole bed of 12 slots of hard, flat, cracked ground (was 8 ready slots) and hoes it first, a new
+  tutorial step; no seed goes into wild ground, also in a bed bought later. Everything goes slot by slot, like planting (a bed at once with the plough). After five harvests a slot is tired and looks hard again. That can be planted, with half the chance of Super and up; the
+  hoe is F there, a second button on the phone. In kemarau or an El Nino a plant grows slowly on pale, cracked soil until its bucket turns it dark, also a plant that was already growing when the dry began; that is the season's own penalty, not a second one. Farm hand
+  "Buruh Bajak", plough and tractors hoe; sprinkler (a model on every bed) and diesel pump water. The first session has no dry season (except when F2 sets the season by hand in Studio) and no tiring. Old saves start hoed, save v13.
   `Config/Tanah` (off switches), `Farm/FarmService`, `Farm/TileSoil`, `Feel/AlatTangan`. `LUNE-ONLY`: nothing of it seen in Studio, so looks, particles and the two buttons at phone size are open.
 - **Square beds (2026-12-25, Ragun):** all 28 beds are one box of 13 x 15.5 studs, ridges run towards the gate, the channel is straight and the only place with
   water. Slot numbers and saves unchanged. `assets/kebun`, `LUNE-ONLY`: the map needs `tools/studio/village_petak.luau` (import `kebun.glb`, `cek()`, `pasang()`) in the same
@@ -180,7 +180,7 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
 - **Tenaga (Ragun, 2026-12-25), each a switch in `Config/Tenaga`:** saved with time away as standing still; a perfect swing costs half; a reset does not fill it; 5 s between meals; sitting
   on a vehicle counts as standing. By the model a day of farming takes 72% of the bar for Gurem but 27% for Sultan (target 80%): raise the cost with the rank? It also changes D38.
 - **Hoe and water (Ragun, 2026-12-25), all in `Config/Tanah`:** tired ground halves Super and up; an unwatered plant grows at 0.75 at most in the dry, so kebun (was 0.95) and perkebunan (was 1.0) now feel the
-  dry season too until watered; a hoe swing costs 3 tenaga, a bucket 2. Twelve slots at the start make the way to Petani about a third shorter on paper (Rp 750, D24): raise it? The shelf holds 14+ padi seeds now. The El Nino crop failure on harvest (8%, `Config/Seasons`) is unchanged and still hits watered plants.
+  dry season too until watered; a hoe swing and a bucket cost 2 tenaga each, per slot, so a whole bed by hand is 24. Twelve slots at the start make the way to Petani about a third shorter on paper (Rp 750, D24): raise it? The shelf holds 14+ padi seeds now. The El Nino crop failure on harvest (8%, `Config/Seasons`) is unchanged and still hits watered plants.
 - **Planting by hand (Ragun, 2026-12-25):** every plant now has the fixed quality 1.15, but `FarmService.doPlant` caps a plant at 1. So the hoes' quality bonus does nothing for
   hands any more, only for machines at 0.9. Lower the fixed number (0.9 like Auto) so a better hoe counts again, or give the hoe another use?
 - **Clothes (2026-12-25), prices:** Rp 250 (caping) to 500,000 (crown); suit 75,000. Remarks per thing in `Strings`, `cosmetic_note_*`.

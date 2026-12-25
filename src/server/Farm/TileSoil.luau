@@ -78,16 +78,22 @@ function TileSoil.stake(tile: any, shown: boolean)
 	end
 end
 
--- How a slot's ground looks on top of the ridge: "lelah" is a pale, cracked crust with weeds, "basah" a dark wet patch,
--- "lelah_basah" the crust after watering, nil nothing. Plain parts, so no mesh has to be uploaded for it.
+-- How a slot's ground looks, in plain parts over the ridges of the mesh, so nothing has to be uploaded for it:
+--   "keras"        wild or tired: a hard flat plate, cracked, with weeds, that hides the ridge until the hoe breaks it
+--   "keras_basah"  the same after watering
+--   "kering"       hoed, but thirsty: the mound itself, pale, with cracks
+--   "basah"        the mound dark with water
 TileSoil.LOOK = "Tanah"
 TileSoil.colors = {
-	lelah = Color3.fromRGB(190, 163, 124),
-	basah = Color3.fromRGB(66, 42, 28),
-	lelah_basah = Color3.fromRGB(132, 104, 74),
-	retak = Color3.fromRGB(84, 58, 40),
+	keras = Color3.fromRGB(171, 146, 112),
+	keras_basah = Color3.fromRGB(112, 86, 62),
+	kering = Color3.fromRGB(201, 174, 132),
+	basah = Color3.fromRGB(58, 37, 25),
+	retak = Color3.fromRGB(88, 66, 48),
 	gulma = Color3.fromRGB(124, 146, 62),
 }
+-- Studs above the top of a tile: the crest of a ridge is at 0.29 there (assets/kebun/build_kebun.py), its foot at -0.38.
+local PLATE, FOOT = 0.38, -0.45
 
 local function piece(name: string, size: Vector3, at: CFrame, color: Color3, material: Enum.Material): Part
 	local part = Instance.new("Part")
@@ -110,40 +116,70 @@ function TileSoil.look(tile: any, look: string?)
 		return
 	end
 	local top = tile.CFrame * CFrame.new(0, tile.Size.Y / 2, 0)
-	-- every slot a little different, always the same
-	local turn = ((tile:GetAttribute("TileIndex") or 0) * 37 % 17 - 8)
-	local tired = look ~= "basah"
-	local crust = piece(
-		TileSoil.LOOK,
-		Vector3.new(1.9, 0.16, 4.3),
-		top * CFrame.Angles(0, math.rad(turn / 2), 0),
-		TileSoil.colors[look],
-		Enum.Material.Ground
-	)
-	crust:SetAttribute("Look", look)
-	if tired then
-		for index, crack in { { 0.35, 0.9, 38 }, { -0.35, -0.8, -31 } } do
+	local index = tile:GetAttribute("TileIndex") or 1
+	local turn = index * 37 % 17 - 8 -- every slot a little different, always the same
+	local hard = look == "keras" or look == "keras_basah"
+	local cover: Part
+	if hard then
+		-- the slot's whole share of the bed, up to the grass: neighbours close to one flat floor
+		local bed, place = PetakLayout.bedOf(index)
+		local ground: any = PetakLayout.beds[bed]
+		local at = ground.slots[place]
+		local x, z = at[1] - ground.x, at[2] - ground.z
+		local left, right = math.max(-ground.w / 2, x - 1.625), math.min(ground.w / 2, x + 1.625)
+		local back, front = math.max(-ground.d / 2, z - 2.585), math.min(ground.d / 2, z + 2.585)
+		cover = piece(
+			TileSoil.LOOK,
+			Vector3.new(right - left, PLATE - FOOT, front - back),
+			top * CFrame.new((left + right) / 2 - x, (PLATE + FOOT) / 2, (back + front) / 2 - z),
+			TileSoil.colors[look],
+			Enum.Material.Ground
+		)
+	else
+		cover = piece(
+			TileSoil.LOOK,
+			Vector3.new(2.7, 1.4, 5.2),
+			top * CFrame.new(0, -0.31, 0),
+			TileSoil.colors[look],
+			Enum.Material.Ground
+		)
+		local round = Instance.new("SpecialMesh")
+		round.MeshType = Enum.MeshType.Sphere
+		round.Parent = cover
+	end
+	cover:SetAttribute("Look", look)
+	if look ~= "basah" then
+		local spread = if hard then 1 else 0.5 -- on the round mound they stay near its top
+		for number, crack in { { 0.3, 0.85, 38 }, { -0.3, -0.75, -31 }, { 0.1, 0, 80 } } do
 			piece(
 				"Retak",
-				Vector3.new(0.1, 0.18, 1.7),
-				top * CFrame.new(crack[1], 0.01 * index, crack[2]) * CFrame.Angles(0, math.rad(crack[3] + turn), 0),
+				Vector3.new(0.09, 0.06, if hard then 1.6 else 0.9),
+				top
+					* CFrame.new(
+						crack[1] * spread,
+						PLATE - (if hard then 0.01 else 0.02) + 0.004 * number,
+						crack[2] * spread
+					)
+					* CFrame.Angles(0, math.rad(crack[3] + turn), 0),
 				TileSoil.colors.retak,
 				Enum.Material.Ground
 			).Parent =
-				crust
+				cover
 		end
-		for index, blade in { { 0.55, -1.3, 14 }, { 0.75, -1.45, -16 }, { -0.6, 1.5, 10 } } do
+	end
+	if hard then
+		for number, blade in { { 0.9, -1.5, 14 }, { 1.05, -1.65, -16 }, { -0.9, 1.6, 10 } } do
 			piece(
 				"Gulma",
 				Vector3.new(0.12, 0.8, 0.3),
-				top * CFrame.new(blade[1], 0.38, blade[2]) * CFrame.Angles(0, index * 1.1, math.rad(blade[3])),
+				top * CFrame.new(blade[1], PLATE + 0.35, blade[2]) * CFrame.Angles(0, number * 1.1, math.rad(blade[3])),
 				TileSoil.colors.gulma,
 				Enum.Material.Grass
 			).Parent =
-				crust
+				cover
 		end
 	end
-	crust.Parent = tile
+	cover.Parent = tile
 end
 
 -- A sprinkler on a pole between the two middle ridges: a few drops the whole year, a real spray in the dry (`busy`).

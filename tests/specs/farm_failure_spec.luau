@@ -202,13 +202,15 @@ return function(t, Env, Fakes)
 			}
 		end
 
-		t:it("gets tired after five harvests of the ridge, and one swing puts the whole ridge right", function()
+		t:it("gets tired after five harvests, slot by slot, and one swing puts one slot right", function()
 			fx.runtime.musim = "pancaroba"
-			for round = 1, Tanah.cangkul.tiapPanen * 3 do
+			for _ = 1, Tanah.cangkul.tiapPanen do
 				expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBeNil()
-				ripe(1)
-				fx.data.produce = {}
-				expect(fx.FarmService.commitAttempt(fx.player, { tile = 1, action = "harvest" }, 1)):toBe(true)
+				for index = 1, 2 do
+					ripe(index)
+					fx.data.produce = {}
+					expect(fx.FarmService.commitAttempt(fx.player, { tile = index, action = "harvest" }, 1)):toBe(true)
+				end
 			end
 			expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBe(true)
 			expect(fx.plot.tiles[2]:GetAttribute("Lelah")):toBe(true)
@@ -221,20 +223,20 @@ return function(t, Env, Fakes)
 			press(1, nil) -- planting still works
 			expect(fx.data.tiles.t1.crop):toBe("padi")
 			local before = fx.data.tenaga.isi
-			press(2, "hoe")
-			expect(before - fx.data.tenaga.isi):toBe(3)
+			press(1, "hoe")
+			expect(before - fx.data.tenaga.isi):toBe(2)
 			expect(fx.plot.tiles[1]:GetAttribute("Lelah")):toBeNil()
-			expect(next(fx.data.tanah)):toBeNil()
+			expect(fx.plot.tiles[2]:GetAttribute("Lelah")):toBe(true) -- only the one under the hoe
 			expect(fx.data.tiles.t1.crop):toBe("padi") -- nothing on it was hurt
-			press(2, "hoe") -- good ground costs nothing
-			expect(before - fx.data.tenaga.isi):toBe(3)
+			press(1, "hoe") -- good ground costs nothing
+			expect(before - fx.data.tenaga.isi):toBe(2)
 		end)
 
 		t:it("gives a newcomer one whole wild bed that takes no seed before the hoe", function()
 			fx.data.tanah, fx.data.tanahAwal, fx.data.stats.harvests = {}, false, 0
 			fx.playerData.fireLoaded(fx.player, fx.data)
 			expect(fx.data.tilesOwned):toBe(12)
-			expect(Tanah.liar(fx.data, 1)):toBe(true)
+			expect(Tanah.mentah(fx.data, 1) and Tanah.mentah(fx.data, 12)):toBe(true)
 			expect(fx.plot.tiles[1]:GetAttribute("Mentah")):toBe(true)
 			local plant = { tile = 1, action = "plant", cropId = "padi" }
 			expect(fx.FarmService.commitAttempt(fx.player, plant, 1)):toBe(false)
@@ -242,15 +244,15 @@ return function(t, Env, Fakes)
 			press(1, nil) -- the main button is the hoe here
 			expect(fx.data.tiles.t1):toBeNil()
 			expect(fx.plot.tiles[1]:GetAttribute("Mentah")):toBeNil()
-			expect(Tanah.mentah(fx.data, 4)):toBe(true) -- the next ridge still waits
+			expect(Tanah.mentah(fx.data, 2)):toBe(true) -- the slot beside it still waits
 			press(1, nil)
 			expect(fx.data.tiles.t1.crop):toBe("padi")
 
-			for slot = 4, 10, 3 do
+			for slot = 2, 12 do
 				Tanah.gemburkan(fx.data, slot)
 			end
 			fx.playerData.fireLoaded(fx.player, fx.data) -- the next visit
-			expect(Tanah.liar(fx.data, 1) or Tanah.mentah(fx.data, 1)):toBe(false)
+			expect(Tanah.mentah(fx.data, 1)):toBe(false)
 		end)
 
 		t:it("is refused when worn out, too often, or for somebody else's plot", function()
@@ -274,19 +276,18 @@ return function(t, Env, Fakes)
 			fx.plot.tiles[13] = fx.plot.tiles[1]
 			fx.FarmService.buyNextSlot(fx.player)
 			expect(fx.data.tilesOwned):toBe(13)
-			expect(Tanah.lelah(fx.data, 13, 1)):toBe(true)
-			expect(Tanah.lelah(fx.data, 1, 3)):toBe(false)
+			expect(Tanah.lelah(fx.data, 13)):toBe(true)
+			expect(Tanah.lelah(fx.data, 1)):toBe(false)
 			fx.data.mesin = { owned = { tanam = "bajak" }, off = {} }
 			fx.FarmService.commitAttempt(fx.player, { tile = 13, action = "plant", cropId = "padi" }, 1)
-			expect(Tanah.lelah(fx.data, 13, 1)):toBe(false)
+			expect(Tanah.lelah(fx.data, 13)):toBe(false)
 		end)
 
-		t:it("lets the farm hand do whole ridges only, up to what he may", function()
+		t:it("lets the farm hand do as many slots as he may", function()
 			fx.data.tilesOwned = 12
 			Tanah.buka(fx.data, 1)
-			expect(fx.FarmService.hoeAuto(fx.player, 2)):toBe(0)
-			expect(fx.FarmService.hoeAuto(fx.player, 7)):toBe(6)
-			expect(fx.FarmService.hoeAuto(fx.player, 100)):toBe(6)
+			expect(fx.FarmService.hoeAuto(fx.player, 5)):toBe(5)
+			expect(fx.FarmService.hoeAuto(fx.player, 100)):toBe(7)
 			expect(fx.FarmService.hoeAuto(fx.player, 100)):toBe(0)
 		end)
 
@@ -305,11 +306,43 @@ return function(t, Env, Fakes)
 			press(1, nil)
 			expect(before - fx.data.tenaga.isi):toBe(2)
 			expect(entry.haus):toBeNil()
-			expect(fx.data.tiles.t2.haus):toBeNil() -- the same bucket
+			expect(fx.data.tiles.t2.haus ~= nil):toBe(true) -- one bucket, one plant
 			expect(entry.growSeconds < normal / 0.75):toBe(true)
 			expect(entry.growSeconds >= normal):toBe(true)
 			press(1, nil) -- nothing left to water
 			expect(before - fx.data.tenaga.isi):toBe(2)
+		end)
+
+		t:it("makes growing plants thirsty when the dry begins, once, and not again after the bucket", function()
+			fx.runtime.musim = "pancaroba"
+			press(1, nil)
+			fx.FarmService.tick()
+			local entry = fx.data.tiles.t1
+			local normal = entry.growSeconds
+			fx.runtime.musim = "kemarau"
+			fx.FarmService.tick()
+			fx.FarmService.tick()
+			expect(entry.haus ~= nil):toBe(true)
+			local slow = entry.growSeconds
+			expect(slow > normal and slow <= math.ceil(normal / 0.75)):toBe(true)
+			fx.FarmService.refresh(fx.player)
+			expect(entry.growSeconds):toBe(slow)
+			press(1, nil)
+			fx.FarmService.refresh(fx.player)
+			expect(entry.haus):toBeNil()
+			expect(entry.growSeconds < slow):toBe(true)
+		end)
+
+		t:it("holds for a newcomer only when the season was set by hand in Studio", function()
+			fx.data.stats.harvests = 1
+			press(1, nil)
+			expect(fx.data.tiles.t1.haus):toBeNil()
+			fx.env.services.RunService.IsStudio = function()
+				return true
+			end
+			fx.runtime.seasonSource = "override"
+			press(2, nil)
+			expect(fx.data.tiles.t2.haus ~= nil):toBe(true)
 		end)
 
 		t:it("needs no bucket with a sprinkler or a pump, in the first session, or once the rain is back", function()

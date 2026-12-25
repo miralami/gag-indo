@@ -10,38 +10,35 @@ return function(t, Env, Fakes)
 			Tanah = env:require("shared/Config/Tanah")
 		end)
 
-		t:it("counts per ridge: 15 plants of a whole one, 5 where only one slot is owned", function()
+		t:it("counts per slot, and does not run away", function()
 			local data = {}
-			for _ = 1, 5 do
+			for _ = 1, 100 do
 				Tanah.catat(data, 5)
 			end
-			expect(Tanah.lelah(data, 4, 1)):toBe(true)
-			expect(Tanah.lelah(data, 4, 3)):toBe(false)
-			expect(Tanah.lelah(data, 1, 1)):toBe(false) -- the ridge beside it
-			for _ = 1, 100 do
-				Tanah.catat(data, 6)
-			end
-			expect(Tanah.panen(data, 5)):toBe(15) -- it does not run away
-			Tanah.gemburkan(data, 4)
+			expect(Tanah.panen(data, 5)):toBe(Tanah.cangkul.tiapPanen)
+			expect(Tanah.lelah(data, 5)):toBe(true)
+			expect(Tanah.mentah(data, 5)):toBe(false) -- tired, but it takes a seed
+			expect(Tanah.lelah(data, 4)):toBe(false)
+			Tanah.gemburkan(data, 5)
 			expect(next(data.tanah)):toBeNil()
 		end)
 
-		t:it("keeps a new bed new until it is hoed, ridge by ridge", function()
+		t:it("keeps a new bed wild until it is hoed, slot by slot", function()
 			local data = { tanah = {} }
 			Tanah.buka(data, 2)
 			Tanah.catat(data, 13)
-			for _, slot in { 13, 16, 19, 22 } do
-				expect(Tanah.lelah(data, slot, 3)):toBe(true)
+			for slot = 13, 24 do
+				expect(Tanah.mentah(data, slot) and Tanah.lelah(data, slot)):toBe(true)
 			end
 			Tanah.gemburkan(data, 13)
-			expect(Tanah.lelah(data, 14, 3)):toBe(false)
-			expect(Tanah.lelah(data, 16, 3)):toBe(true)
+			expect(Tanah.mentah(data, 13)):toBe(false)
+			expect(Tanah.mentah(data, 14)):toBe(true)
 		end)
 
 		t:it("survives a damaged save", function()
 			for _, tanah in { 5, "x", { b1 = 3 }, { b1 = { ["1"] = "x" } }, { b1 = { ["1"] = 0 / 0 } } } do
 				local data = { tanah = tanah }
-				expect(Tanah.lelah(data, 1, 3)):toBe(false)
+				expect(Tanah.lelah(data, 1)):toBe(false)
 				Tanah.catat(data, 1)
 				expect(Tanah.panen(data, 1)):toBe(1)
 			end
@@ -54,7 +51,7 @@ return function(t, Env, Fakes)
 			local data = {}
 			Tanah.buka(data, 1)
 			Tanah.cangkul.enabled = false
-			expect(Tanah.lelah(data, 1, 3)):toBe(false)
+			expect(Tanah.lelah(data, 1)):toBe(false)
 			expect(Tanah.kering("kemarau", "none")):toBe(true)
 			Tanah.enabled = false
 			expect(Tanah.kering("kemarau", "none")):toBe(false)
@@ -74,6 +71,8 @@ return function(t, Env, Fakes)
 			expect(Tanah.disiram(100, 0, 0.75)):toBe(75)
 			expect(Tanah.disiram(100, 60, 0.75)):toBe(90)
 			expect(Tanah.disiram(100, 500, 0.75)):toBe(100)
+			expect(Tanah.layu(75, 0, 0.75)):toBe(100)
+			expect(Tanah.layu(90, 60, 0.75)):toBe(100)
 		end)
 
 		t:it("makes Super and up rarer on tired ground, never impossible", function()
@@ -106,7 +105,7 @@ return function(t, Env, Fakes)
 			PlayerData.migrate(old)
 			expect(old.version):toBe(PlayerData.CURRENT_VERSION)
 			for slot = 1, 336 do
-				expect(Tanah.lelah(old, slot, 3)):toBe(false)
+				expect(Tanah.lelah(old, slot)):toBe(false)
 			end
 			expect(old.tiles.t3.crop):toBe("padi")
 			expect(old.worker.tanamUntil):toBe(8)

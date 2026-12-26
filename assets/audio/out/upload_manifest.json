@@ -52,14 +52,14 @@
     "slot": "music_desa",
     "file": "assets/audio/out/music_desa.ogg",
     "asset_id": "110212793591908",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "bc8d572e-44f0-4aca-9cec-028de865dc95"
   },
   {
     "slot": "suari_desa",
     "file": "assets/audio/out/suari_desa.ogg",
     "asset_id": "93549557624039",
-    "moderation_state": "Reviewing",
+    "moderation_state": "Approved",
     "operation_id": "cffcc874-9585-48fc-b610-6f69925ace4c"
   }
 ]

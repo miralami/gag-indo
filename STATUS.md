@@ -48,7 +48,7 @@ This is the only record of project state: replace lines, do not append history. 
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and the sounds are uploaded, approved and seen loading.
-- **Own music (2026-12-26):** `music_desa` is the one song of the game (`Config/Audio`), silent while the opening film plays `suari_desa`. `LUNE-ONLY`: not yet heard in Play.
+- **Own music (2026-12-26):** `music_desa` is the one song of the game (`Config/Audio`), silent while the opening film plays `suari_desa`. `SEEN-IN-STUDIO` (place version 849, read from the sounds in Play; film ended with Lewati). `UNVERIFIED`: a film that runs out by itself, volume by ear.
 - **New light look (D29, 2026-12-24):** warmer day, slightly darker maghrib, darker night, tighter lamp pools. `LUNE-ONLY`: the look was approved from
   override previews in Play at one spot; the synced scripts, rain, dawn and phone size are not yet seen.
 - **Cloud colour by hour and rain (2026-12-24):** clouds were left white and glowed as pale sheets on a rainy night. `LUNE-ONLY`: the night-rain

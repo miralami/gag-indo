@@ -3,6 +3,7 @@
     python tools/audio/sound_build.py            # build projects, render, encode, report
     python tools/audio/sound_build.py --encode   # only re-encode renders (after editing an .rpp
                                                  # in REAPER and rendering it by hand)
+    python tools/audio/sound_build.py --only music_desa   # one sound, the other renders stay as they are
 
 Steps: write tools/audio/recipe.lua from RECIPE below, run REAPER with reaper_build.lua (one .rpp
 per sound in assets/audio/reaper/, WAV renders in assets/audio/render/), then encode each WAV to
@@ -57,6 +58,11 @@ RECIPE = [
     dict(name="adzan", len=85, channels=2, items=[
         dict(src="adzan.mp3", label="adzan", pos=0, offs=0, len=84.5, gain=-2.5, fadeIn=0.3, fadeOut=1.5),
     ]),
+    # The song of the game. 123.871 s is 64 bars at 124.0 BPM (original multi-track REAPER project
+    # built by tools/audio/compose_music_desa.py --reaper). Use --encode after tweaking music_desa.rpp.
+    dict(name="music_desa", len=123.871, channels=2, custom_builder="compose_music_desa.py", items=[]),
+    # The song of the opening film (Config/Pembukaan.music.film): 24 bars at 96.58 BPM, loops.
+    dict(name="suari_desa", len=59.64, channels=2, custom_builder="compose_suari_desa.py", items=[]),
     dict(name="music_sawah", len=133.5, channels=2, items=[
         dict(src="music_sawah.ogg", label="gamelan Kraton (angka 1)", pos=0, offs=0, len=133.5, gain=3, fadeIn=0.5, fadeOut=3),
     ]),
@@ -76,17 +82,18 @@ def lua_value(v):
     return repr(v)
 
 
-def write_recipe():
-    lua = "return " + lua_value(dict(srcDir=SRC, projectDir=PROJ, renderDir=RENDER, sounds=RECIPE)) + "\n"
+def write_recipe(sounds):
+    lua = "return " + lua_value(dict(srcDir=SRC, projectDir=PROJ, renderDir=RENDER, sounds=sounds)) + "\n"
     with open(os.path.join(os.path.dirname(__file__), "recipe.lua"), "w", encoding="utf-8") as f:
         f.write(lua)
 
 
-def run_reaper():
+def run_reaper(sounds):
     done = os.path.join(RENDER, "_done.txt")
     # An existing render makes REAPER ask before overwriting, which stalls the run.
-    for name in os.listdir(RENDER):
-        os.remove(os.path.join(RENDER, name))
+    for name in ["_done.txt"] + [s["name"] + ".wav" for s in sounds]:
+        if os.path.exists(RENDER + name):
+            os.remove(RENDER + name)
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reaper_build.lua")
     proc = subprocess.Popen([REAPER, "-nosplash", "-new", script])
     deadline = time.time() + 300
@@ -113,9 +120,12 @@ def measure(path):
     return lufs, peak
 
 
-def encode():
+def encode(sounds):
     report = {}
-    for s in RECIPE:
+    if os.path.exists(OUT + "_report.json"):
+        with open(OUT + "_report.json", encoding="utf-8") as f:
+            report = json.load(f)
+    for s in sounds:
         wav = RENDER + s["name"] + ".wav"
         ogg = OUT + s["name"] + ".ogg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "5", ogg], check=True)
@@ -129,7 +139,18 @@ def encode():
 if __name__ == "__main__":
     for d in (PROJ, RENDER, OUT):
         os.makedirs(d, exist_ok=True)
+    picked = RECIPE
+    if "--only" in sys.argv:
+        only = sys.argv[sys.argv.index("--only") + 1]
+        picked = [s for s in RECIPE if s["name"] == only] or sys.exit(f"no sound named {only}")
     if "--encode" not in sys.argv:
-        write_recipe()
-        run_reaper()
-    encode()
+        reaper_picked = [s for s in picked if not s.get("custom_builder")]
+        custom_picked = [s for s in picked if s.get("custom_builder")]
+        if reaper_picked:
+            write_recipe(reaper_picked)
+            run_reaper(reaper_picked)
+            write_recipe([s for s in RECIPE if not s.get("custom_builder")])
+        for s in custom_picked:
+            builder = os.path.join(os.path.dirname(os.path.abspath(__file__)), s["custom_builder"])
+            subprocess.run([sys.executable, builder, "--reaper"], check=True)
+    encode(picked)

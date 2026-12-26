@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AudioConfig = require(Shared.Config.Audio)
+local Film = require(Shared.Config.Pembukaan)
 local DayCycle = require(Shared.World.DayCycle)
 local AudioPolicy = require(script.Parent.AudioPolicy)
 local DayClock = require(script.Parent.World.DayClock)
@@ -169,7 +170,8 @@ local function musicAt(position: Vector3): string?
 		if part:IsA("BasePart") then
 			local localPoint = part.CFrame:PointToObjectSpace(position)
 			local half = part.Size / 2
-			if math.abs(localPoint.X) <= half.X
+			if
+				math.abs(localPoint.X) <= half.X
 				and math.abs(localPoint.Y) <= half.Y + 4
 				and math.abs(localPoint.Z) <= half.Z
 			then
@@ -191,6 +193,15 @@ local function musicAt(position: Vector3): string?
 	return AudioConfig.defaultMusic
 end
 
+-- The opening film has a song of its own (Config/Pembukaan); the song of the game waits until it is over.
+local function filmHasTheMusic(): boolean
+	return Film.music.film ~= 0 and player:GetAttribute(Film.ATTRIBUTE) == true
+end
+
+local function followFilm()
+	Audio.setMusic(if filmHasTheMusic() then nil else AudioConfig.defaultMusic)
+end
+
 local function followZones()
 	task.spawn(function()
 		while mounted do
@@ -198,7 +209,7 @@ local function followZones()
 			Audio.setWeather(ReplicatedStorage:GetAttribute("Cuaca")) -- the hour may have moved on
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
-			if root and root:IsA("BasePart") then
+			if root and root:IsA("BasePart") and not filmHasTheMusic() then
 				Audio.setMusic(musicAt(root.Position))
 			end
 		end
@@ -221,7 +232,8 @@ function Audio.start()
 		end
 	end)
 
-	Audio.setMusic(AudioConfig.defaultMusic)
+	player:GetAttributeChangedSignal(Film.ATTRIBUTE):Connect(followFilm)
+	followFilm()
 	followZones()
 end
 

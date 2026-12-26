@@ -1114,3 +1114,13 @@ clothes.jas,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/jas.png,origi
 clothes.kaos,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/kaos.png,original work,,82656445693867,miralami,UNVERIFIED
 clothes.sarung,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/sarung.png,original work,,87435965163259,miralami,UNVERIFIED
 ```
+
+## Own songs (2026-12-26)
+
+Composed by script, played by an MIT-licensed SoundFont, mixed in REAPER (`assets/audio/SOURCES.md`). `music_desa` replaces all four
+music rows above: one song for the whole game. `suari_desa` belongs to the opening film (`Config/Pembukaan.music.film`).
+
+| Slot | Asset ID | Name | Creator | Length | Source | Licence note | Approved by |
+|---|---|---|---|---|---|---|---|
+| `music_desa` | 110212793591908 | jd_sound_music_desa | own upload (designer account) | 123.9 s | `tools/audio/compose_music_desa.py` | own composition after the owner's Suno song, MIT SoundFont | owner chose it, 2026-12-26 |
+| `suari_desa` | 93549557624039 | jd_sound_suari_desa | own upload (designer account) | 59.6 s | `tools/audio/compose_suari_desa.py` | own composition after `Suari Desa.wav` (origin: owner to confirm), MIT SoundFont | owner chose it, 2026-12-26 |

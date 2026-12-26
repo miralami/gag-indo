@@ -23,6 +23,11 @@ OUT = ROOT / "assets" / "audio" / "out"
 AUDIO_CONFIG = ROOT / "src" / "shared" / "Config" / "Audio.luau"
 
 
+# What the asset page says about a slot that is not a Wikimedia Commons recording.
+OWN = "Composed for the game (MIDI), played by the MIT-licensed MuseScore SoundFont, mixed in REAPER."
+SOURCES = {"music_desa": OWN, "suari_desa": OWN}
+
+
 def post_audio(path: Path, name: str, description: str, key: str):
     request_json = json.dumps(
         {
@@ -55,7 +60,7 @@ def upload():
         slot = path.stem
         if slot in by_slot:
             continue
-        code, body = post_audio(path, f"jd_sound_{slot}", f"Juragan Desa sound bed ({slot}). Sources: Wikimedia Commons, see repo assets/audio/SOURCES.md.", key)
+        code, body = post_audio(path, f"jd_sound_{slot}", f"Juragan Desa sound bed ({slot}). " + SOURCES.get(slot, "Sources: Wikimedia Commons, see repo assets/audio/SOURCES.md."), key)
         if code not in (200, 201) or not isinstance(body, dict):
             print(f"stop at {slot}: HTTP {code}: {str(body)[:300]}")
             break

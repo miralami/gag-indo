@@ -1,6 +1,6 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-26 · suite 3,118 passing (`bash tools/test_all.sh`, 10 s) · selene 0/0/0
+**Updated:** 2026-12-26 · suite 3,139 passing (`bash tools/test_all.sh`, 10 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
@@ -10,8 +10,8 @@ This is the only record of project state: replace lines, do not append history. 
 - **HUD, loading screen, opening film (2026-12-26, D44, D45):** the HUD stands beside Roblox's own buttons, seeds are a hotbar, every window has one look and one
   X (`docs/v2/visual/DESIGN_SYSTEM.md`). A loading screen (`src/first`) with the owner's logo and photographs of the game. A new player sees a film once, 17 scenes, about 2:45
   untouched (`Config/Pembukaan`, `World/Bioskop`, `RelKamera`; off switch `enabled`), in the angkot one can ride: clear glass, an inside, Bang Udin at the wheel.
-  `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-26-film-panjang/`. Place version 846. `UNVERIFIED`: a real phone. Music: the owner makes two pieces (film, title);
-  their numbers go in `Pembukaan.music`. The radio in the angkot waits.
+  `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-26-film-panjang/`. Place version 846. `UNVERIFIED`: a real phone. The song of the film is `suari_desa`
+  (`Pembukaan.music.film`); the title has none yet. The radio in the angkot waits.
 - **Ready for a private test place (2026-12-26):** first session, tycoon, raid, jail, loan and all stalls played by script in Play at phone size, faults fixed
   (BUG-054 to 059). Dev place saved as version 833; the old map backups are deleted (last in version 826). `docs/v2/evidence/2026-12-26-siap-place-tes/`.
 - **A player keeps their own Roblox character (D43):** clothes are worn and counted, and drawn only for who picks "Tampilkan baju" in the bag. Save v13. `SEEN-IN-STUDIO`.
@@ -47,7 +47,8 @@ This is the only record of project state: replace lines, do not append history. 
 - **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), reached at 5:02 by a fast bot; no smeared outlines left, one full tile
   label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
-- **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
+- **Icons and audio:** 27 icons, the HUD icons and the sounds are uploaded, approved and seen loading.
+- **Own music (2026-12-26):** `music_desa` is the one song of the game (`Config/Audio`), silent while the opening film plays `suari_desa`. `LUNE-ONLY`: not yet heard in Play.
 - **New light look (D29, 2026-12-24):** warmer day, slightly darker maghrib, darker night, tighter lamp pools. `LUNE-ONLY`: the look was approved from
   override previews in Play at one spot; the synced scripts, rain, dawn and phone size are not yet seen.
 - **Cloud colour by hour and rain (2026-12-24):** clouds were left white and glowed as pale sheets on a rainy night. `LUNE-ONLY`: the night-rain

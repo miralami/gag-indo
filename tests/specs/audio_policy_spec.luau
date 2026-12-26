@@ -19,16 +19,18 @@ return function(t, Env)
 				expect(#AudioPolicy.audit(Config.groups, Config.sounds)):toBe(0)
 			end)
 
-			t:it("ships both music beds as looping uploads in the music group", function()
+			t:it("ships exactly one song, looping, as the default everywhere", function()
 				local Config = Env.new():require("shared/Config/Audio")
-				for _, key in { "music_sawah", "music_hutan" } do
-					expect(Config.sounds[key].id > 0):toBe(true)
-					expect(Config.sounds[key].group):toBe("music")
-					expect(Config.sounds[key].looped):toBe(true)
+				local songs = {}
+				for key, def in Config.sounds do
+					if def.group == "music" then
+						table.insert(songs, key)
+						expect(def.id > 0):toBe(true)
+						expect(def.looped):toBe(true)
+					end
 				end
-				-- The two Creator Store candidates that were reviewed and not shipped.
-				expect(Config.sounds.music_sawah.id ~= 9042889348):toBe(true)
-				expect(Config.sounds.music_hutan.id ~= 9048807207):toBe(true)
+				expect(#songs):toBe(1)
+				expect(songs[1]):toBe(Config.defaultMusic)
 			end)
 
 			t:it("flags a sound whose group is not registered", function()

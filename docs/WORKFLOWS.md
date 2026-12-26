@@ -91,6 +91,9 @@ Bahan luar: hanya CC0 (Poly Haven, ambientCG), D18.
 
 Rekaman Wikimedia Commons (sumber di `assets/audio/SOURCES.md`), dirakit di **REAPER** lewat `tools/audio/sound_build.py`, lalu `sound_upload.py --apply`. Tidak pakai musik komersial.
 
+Musik (owner, 2026-12-26): satu lagu untuk seluruh game (`music_desa`) dan satu untuk film opening (`suari_desa`). Owner memberi lagu acuan, skrip `tools/audio/compose_<lagu>.py`
+menyusun versi sendiri dengan SoundFont MIT, owner memilih dengan telinga, lalu `sound_upload.py --apply`. Rekaman Suno sendiri hanya boleh di-upload kalau dibuat saat paket berbayar aktif.
+
 ## 8. Cahaya dan langit `OK`
 
 Delapan fase hari: `docs/v2/visual/DAY_CYCLE.md`. Coba dulu sebagai override di Play, foto, owner setuju, baru masuk config.

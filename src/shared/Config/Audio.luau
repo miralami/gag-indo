@@ -30,13 +30,11 @@ Audio.groups = {
 
 Audio.defaultMusic = "music_desa"
 
--- Music per hub. The client switches when the player enters a `MusicZone`-tagged part that
--- carries a `Music` attribute naming one of these keys.
+-- One song for the whole game (owner, 2026-12-26). A `MusicZone`-tagged part whose `Music` attribute names a key
+-- that is not in `sounds` plays the default, so the lobby band's zone needs no change. Add a key here and in
+-- `sounds` to give a place its own song again.
 Audio.areas = {
 	desa = "music_desa",
-	pasar = "music_pasar",
-	sawah = "music_sawah",
-	hutan = "music_hutan",
 }
 
 -- Ambience follows the `Cuaca` attribute published by SeasonService.
@@ -75,12 +73,9 @@ end
 
 Audio.sounds = {
 	-- music
-	-- IDs below come from the Creator Store audio search, free, each loaded in Studio on 2026-11-14
+	-- IDs below, except the song, come from the Creator Store audio search, free, each loaded in Studio on 2026-11-14
 	-- (IsLoaded true). Sources and licence notes: docs/v2/visual/art/ASSET_MANIFEST.md.
-	music_desa = { group = "music", id = 83077123902599, looped = true, volume = 0.35 }, -- Gamelan Resonance Field
-	music_pasar = { group = "music", id = 135973738646382, looped = true, volume = 0.35 }, -- Golden Gamelan
-	music_sawah = { group = "music", id = 86852459187485, looped = true, volume = 0.3 },
-	music_hutan = { group = "music", id = 117456584124631, looped = true, volume = 0.3 },
+	music_desa = { group = "music", id = 110212793591908, looped = true, volume = 0.35 }, -- own song, assets/audio/SOURCES.md
 
 	-- ambience
 	ambience_cerah = { group = "ambience", id = 9112748018, looped = true, volume = 0.25 }, -- Birds And Cicadas 2 (SFX)

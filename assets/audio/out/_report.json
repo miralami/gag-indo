@@ -40,5 +40,17 @@
   "lufs": -15.9,
   "true_peak": -3.0,
   "bytes": 2938915
+ },
+ "music_desa": {
+  "seconds": 123.871,
+  "lufs": -16.8,
+  "true_peak": -2.8,
+  "bytes": 2051765
+ },
+ "suari_desa": {
+  "seconds": 59.64,
+  "lufs": -15.9,
+  "true_peak": -1.5,
+  "bytes": 1041104
  }
 }

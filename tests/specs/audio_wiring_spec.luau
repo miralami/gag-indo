@@ -63,9 +63,18 @@ return function(t, Env)
 
 		local function newSound()
 			local sound = {
-				ClassName = "Sound", Name = "", Parent = nil, SoundId = "",
-				Looped = false, Volume = 1, SoundGroup = nil, TimePosition = 0,
-				plays = 0, stops = 0, playing = false, destroyed = false,
+				ClassName = "Sound",
+				Name = "",
+				Parent = nil,
+				SoundId = "",
+				Looped = false,
+				Volume = 1,
+				SoundGroup = nil,
+				TimePosition = 0,
+				plays = 0,
+				stops = 0,
+				playing = false,
+				destroyed = false,
 			}
 			function sound:IsA(kind)
 				return kind == "Sound"
@@ -107,9 +116,11 @@ return function(t, Env)
 				return groupsByName[name]
 			end,
 		}
-		env.services.CollectionService = { GetTagged = function()
-			return {}
-		end }
+		env.services.CollectionService = {
+			GetTagged = function()
+				return {}
+			end,
+		}
 		env.services.TweenService = {
 			Create = function(_, obj, _info, props)
 				local tween = { obj = obj, props = props, Completed = newSignal(), played = false, destroyed = false }
@@ -123,15 +134,35 @@ return function(t, Env)
 				return tween
 			end,
 		}
-		env.globals.TweenInfo = { new = function()
-			return {}
-		end }
-		env.services.Players.LocalPlayer = {} -- no Character; followZones is stubbed below
+		env.globals.TweenInfo = {
+			new = function()
+				return {}
+			end,
+		}
+		-- no Character; followZones is stubbed below
+		local filmChanged = newSignal()
+		local film = { on = false }
+		function film.set(on)
+			film.on = on
+			filmChanged:Fire()
+		end
+		env.services.Players.LocalPlayer = {
+			GetAttribute = function(_, name)
+				return if name == "Pembukaan" and film.on then true else nil
+			end,
+			GetAttributeChangedSignal = function()
+				return filmChanged
+			end,
+		}
 		env.services.ReplicatedStorage.AttributeChanged = newSignal()
 
 		-- start() spawns the MusicZone poll loop; in the fake env task.spawn runs inline and would
 		-- never yield, so stub it. All transitions below are driven explicitly via setMusic/setWeather.
 		env.globals.task.spawn = function() end
+
+		-- The game ships one song; the switching specs need a second one.
+		env:require("shared/Config/Audio").sounds.music_pasar =
+			{ group = "music", id = 1, looped = true, volume = 0.35 }
 
 		local Audio = env:require("client/Audio")
 		local function settle()
@@ -150,7 +181,13 @@ return function(t, Env)
 			end
 			return nil
 		end
-		return Audio, created, settle, byName
+		return Audio,
+			created,
+			settle,
+			byName,
+			env:require("shared/Config/Audio"),
+			film,
+			env:require("shared/Config/Pembukaan")
 	end
 
 	t:describe("Audio wiring", function()
@@ -193,10 +230,9 @@ return function(t, Env)
 
 		t:describe("engine behaviour with fake services", function()
 			t:it("creates one grouped, volumed Sound per configured id at mount", function()
-				local Audio, created = makeAudio()
+				local Audio, created, _settle, _byName, Config = makeAudio()
 				Audio.start()
 				expect(#created.groups):toBe(4) -- music, ambience, ui, sting
-				local Config = Env.new():require("shared/Config/Audio")
 				local expected = 0
 				for _, def in Config.sounds do
 					if type(def.id) == "number" and def.id > 0 then
@@ -303,6 +339,28 @@ return function(t, Env)
 				Audio.setMusic(nil) -- no-op: no extra stop
 				settle()
 				expect(desa.stops):toBe(1)
+			end)
+
+			t:it("the song of the game waits while the opening film plays its own", function()
+				local Audio, _created, settle, byName, _Config, film, Pembukaan = makeAudio()
+				Pembukaan.music.film = 1
+				Audio.start()
+				local desa = byName("music_desa")
+				film.set(true)
+				settle()
+				expect(desa.playing):toBe(false)
+				film.set(false)
+				settle()
+				expect(desa.playing):toBe(true)
+			end)
+
+			t:it("a film without a song leaves the song of the game on", function()
+				local Audio, _created, settle, byName, _Config, film, Pembukaan = makeAudio()
+				Pembukaan.music.film = 0
+				Audio.start()
+				film.set(true)
+				settle()
+				expect(byName("music_desa").playing):toBe(true)
 			end)
 
 			t:it("switching weather keeps exactly one ambience loop", function()

@@ -82,7 +82,7 @@ return function(t, Env, Fakes)
 			})
 			env:mock("server/Season/SeasonService", {
 				dayElapsed = function()
-					return if night then 6 * 60 else 0
+					return if night then 15 * 60 else 0 -- 22:00, 07:00
 				end,
 			})
 			for _, path in { "NpcFactory", "Props", "Village" } do

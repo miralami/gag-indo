@@ -37,6 +37,7 @@ local NAMES = {
 	"Item_Use", -- ("amplopPremium"|"jaminanKilat")
 	"Cosmetic_Buy", -- (itemId: string)
 	"Cosmetic_Equip", -- (itemId: string) -- put on, or take off when worn
+	"Cosmetic_Look", -- ("asli"|"desa") -- own Roblox character, or the clothes of the game over it
 	"Water_Neighbor", -- (targetUserId: number) -- gotong royong, +Nama Baik
 	"State_Request", -- () -- ask for a fresh snapshot (join, respawn, hot reload)
 	"Admin_Command", -- ({ action: string, value: any }) -- allowlisted users only

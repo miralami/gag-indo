@@ -80,7 +80,7 @@ return function(t, Env, Fakes)
 			Service.use(player, 3)
 			weather = "hujan"
 			sun(Config.sunSeconds * 2)
-			weather, elapsed = "cerah", 5 * 60 -- 21:00
+			weather, elapsed = "cerah", 14 * 60 -- 21:00
 			sun(Config.sunSeconds * 2)
 			expect(Service.state(data)):toBe("drying")
 			Service.use(player, 3)

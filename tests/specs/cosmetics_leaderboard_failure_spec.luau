@@ -68,6 +68,9 @@ return function(t, Env, Fakes)
 			buy = function(itemId)
 				remotes.Cosmetic_Buy.OnServerEvent:Fire(player, itemId)
 			end,
+			look = function(look)
+				remotes.Cosmetic_Look.OnServerEvent:Fire(player, look)
+			end,
 			equip = function(itemId)
 				remotes.Cosmetic_Equip.OnServerEvent:Fire(player, itemId)
 			end,
@@ -101,13 +104,37 @@ return function(t, Env, Fakes)
 			expect(fx.player:GetAttribute("Pakai_kepala")):toBe("")
 		end)
 
+		-- D43: the player's own character stays; what is worn still counts.
+		t:it("shows the player's own character until they choose the clothes of the game", function()
+			local fx = makeCosmetics()
+			local config = fx.env:require("shared/Config/Cosmetics")
+			fx.data.cosmetics.caping = true
+			fx.equip("caping")
+			expect(fx.data.equipped.kepala):toBe("caping")
+			expect(config.shown(fx.data.equipped, fx.data.tampilan).kepala):toBe("")
+			expect(fx.notify.last().key):toBe("n_cosmetic_equipped_own")
+
+			fx.look("desa")
+			expect(fx.player:GetAttribute("Tampilan")):toBe("desa")
+			expect(config.shown(fx.data.equipped, fx.data.tampilan).kepala):toBe("caping")
+			for _, bad in { 1, "", "peci", {} } do
+				fx.look(bad)
+			end
+			expect(fx.data.tampilan):toBe("desa")
+		end)
+
 		t:it("one thing per slot: a second hat replaces the first, a shirt goes with it", function()
 			local fx = makeCosmetics()
 			for _, itemId in { "caping", "peci", "batik", "sarung", "kacamata" } do
 				fx.data.cosmetics[itemId] = true
 				fx.equip(itemId)
 			end
-			expect(fx.data.equipped):toEqual({ kepala = "peci", muka = "kacamata", badan = "batik", pinggang = "sarung" })
+			expect(fx.data.equipped):toEqual({
+				kepala = "peci",
+				muka = "kacamata",
+				badan = "batik",
+				pinggang = "sarung",
+			})
 			expect(fx.player:GetAttribute("Pakai_badan")):toBe("batik")
 		end)
 

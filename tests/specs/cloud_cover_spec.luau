@@ -38,7 +38,7 @@ return function(t, Env)
 		end)
 
 		t:it("keeps the DayCycle fallback at the shipping Cover at ClockTime 13", function()
-			local preset = DayCycle.presetFor(1260, nil, "Sedang")
+			local preset = DayCycle.presetFor((13 - DayCycle.START_CLOCK) * 60, nil, "Sedang")
 			expect(preset.clockTime):toBeNear(13, 1e-9)
 			expect(preset.cloudCover):toBeNear(0.5, 1e-9)
 		end)

@@ -17,7 +17,7 @@ local Analytics = require(script.Parent.Parent.Analytics.Analytics)
 
 local Receipts = {}
 
--- Returns false when the grant type is unknown, so the receipt is never acknowledged for nothing.
+-- Returns false when the grant type is unknown or the pack is empty, so the receipt is never acknowledged for nothing.
 local function applyGrant(player: Player, data, product, productKey: string): boolean
 	if product.grant == "inventory" then
 		Inventory.add(data, product.item, product.amount or 1)
@@ -30,9 +30,11 @@ local function applyGrant(player: Player, data, product, productKey: string): bo
 	elseif product.grant == "cash" then
 		-- Purchased cash is not income: it must not raise rank or the leaderboard.
 		local cash = tonumber(product.cash) or 0
-		if cash > 0 then
-			EconomyService.addCash(player, cash, false, { sku = productKey, transaction = "IAP" })
+		if cash <= 0 then
+			warn("[Receipts] Cash pack without an amount", productKey)
+			return false -- never take money for nothing: Roblox gives it back when nobody acknowledges
 		end
+		EconomyService.addCash(player, cash, false, { sku = productKey, transaction = "IAP" })
 	else
 		warn("[Receipts] Unknown grant type", tostring(product.grant))
 		return false

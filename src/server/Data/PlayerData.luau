@@ -29,7 +29,7 @@ local Produce = require(Shared.Produce)
 local Tenaga = require(Shared.Config.Tenaga)
 local SaveSanitize = require(script.Parent.SaveSanitize)
 
-local CURRENT_VERSION = 12
+local CURRENT_VERSION = 13
 local LOAD_TIMEOUT = 30 -- seconds; we supply Cancel, which disables ProfileStore's own timeout
 
 -- Studio writes go to a separate store so tests never touch live data.
@@ -107,6 +107,8 @@ local TEMPLATE = {
 	cosmetics = {},
 	-- What is worn, one thing per slot of the body (Config/Cosmetics).
 	equipped = { kepala = "", muka = "", badan = "", pinggang = "" },
+	-- Whose looks the player shows (Config/Cosmetics, looks): their own Roblox character, or the clothes of the game over it.
+	tampilan = Cosmetics.LOOK_OWN,
 	stats = { raids = 0, reportsMade = 0, timesReported = 0, cheats = 0 },
 	receipts = {},
 }
@@ -361,6 +363,11 @@ local function migrate(data)
 		-- v12 adds tenaga. Reconcile has already put a beginner's bar here, so everybody starts with a full one of their rank.
 		data.tenaga = { isi = Tenaga.max(data.rank), capek = false, saat = 0 }
 		data.version = 12
+	end
+	if data.version < 13 then
+		-- v13 (D43): everybody looks like their own Roblox character until they choose the clothes of the game.
+		data.tampilan = Cosmetics.LOOK_OWN
+		data.version = 13
 	end
 end
 

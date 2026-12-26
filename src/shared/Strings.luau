@@ -548,6 +548,8 @@ local S: { [string]: { id: string, en: string } } = {
 	phone_no_growing = { id = "Tidak ada tanaman yang sedang tumbuh.", en = "No crops growing right now." },
 	phone_cosmetic_equip = { id = "Pakai", en = "Equip" },
 	phone_cosmetic_unequip = { id = "Lepas", en = "Remove" },
+	tas_look_game = { id = "Tampilkan baju", en = "Show clothes" },
+	tas_look_own = { id = "Karakter asliku", en = "My own look" },
 	phone_owned = { id = "Dimiliki", en = "Owned" },
 
 	-- redesigned phone panel (DECISIONS D20)
@@ -635,6 +637,10 @@ local S: { [string]: { id: string, en: string } } = {
 	kit_evidence_sub = { id = "Lapor sebelum %s menit habis", en = "Report within %s min" },
 	n_cosmetic_bought = { id = "%s dibeli!", en = "%s bought!" },
 	n_cosmetic_equipped = { id = "%s dipakai.", en = "%s equipped." },
+	n_cosmetic_equipped_own = {
+		id = "%s dipakai. Yang terlihat tetap karaktermu sendiri; ubah di Tas.",
+		en = "%s equipped. You still look like your own character; change it in the Bag.",
+	},
 	n_water_ok = { id = "Tanaman %s disiram. +%s Nama Baik.", en = "Watered %s's crops. +%s Reputation." },
 	phone_help = {
 		id = "Tips: curang itu cepat, tapi tetangga bisa ngerekam.",

@@ -69,6 +69,21 @@ return function(t, Env, Fakes)
 			expect(workerPublished):toBe(0)
 		end)
 
+		t:it("asks again when Roblox does not answer the first time", function()
+			Products.passes.gudangBesar.id = GUDANG_ID
+			marketplace.UserOwnsGamePassAsync = function()
+				marketplace.ownsCalls += 1
+				if marketplace.ownsCalls == 1 then
+					error("HTTP 500")
+				end
+				return true
+			end
+			Passes.start()
+			playerData.fireLoaded(player, data)
+			expect(marketplace.ownsCalls):toBe(2)
+			expect(Passes.has(player, "gudangBesar")):toBe(true)
+		end)
+
 		t:it("grants auto-panen from a finished purchase and republishes the wage", function()
 			Products.passes.autoPanen.id = AUTO_ID
 			Passes.start()

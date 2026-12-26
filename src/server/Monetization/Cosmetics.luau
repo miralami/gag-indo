@@ -30,7 +30,7 @@ end
 local function applyVisual(player: Player)
 	local data = getData(player)
 	if data and player.Character then
-		Pakaian.wear(player.Character, data.equipped)
+		Pakaian.wear(player.Character, CosmeticsConfig.shown(data.equipped, data.tampilan))
 	end
 end
 
@@ -45,6 +45,7 @@ function Cosmetics.sync(player: Player)
 	for slot, itemId in CosmeticsConfig.worn(data.equipped) do
 		player:SetAttribute("Pakai_" .. slot, itemId)
 	end
+	player:SetAttribute("Tampilan", CosmeticsConfig.look(data.tampilan))
 	applyVisual(player)
 end
 
@@ -101,13 +102,28 @@ local function onEquip(player: Player, itemId: any)
 	data.equipped[item.slot] = if off then "" else itemId
 	Cosmetics.sync(player)
 	if not off then
-		Notify.send(player, "n_cosmetic_equipped", "@cosmetic_" .. itemId)
+		local own = CosmeticsConfig.look(data.tampilan) == CosmeticsConfig.LOOK_OWN
+		Notify.send(player, if own then "n_cosmetic_equipped_own" else "n_cosmetic_equipped", "@cosmetic_" .. itemId)
 	end
+end
+
+-- Their own character, or the clothes of the game over it (D43).
+local function onLook(player: Player, look: any)
+	if not RateLimit.allow(player, "Cosmetic_Look", 2) then
+		return
+	end
+	local data = getData(player)
+	if not data or (look ~= CosmeticsConfig.LOOK_OWN and look ~= CosmeticsConfig.LOOK_GAME) then
+		return
+	end
+	data.tampilan = look
+	Cosmetics.sync(player)
 end
 
 function Cosmetics.start()
 	Remotes.Cosmetic_Buy.OnServerEvent:Connect(onBuy)
 	Remotes.Cosmetic_Equip.OnServerEvent:Connect(onEquip)
+	Remotes.Cosmetic_Look.OnServerEvent:Connect(onLook)
 	PlayerData.onLoaded(function(player)
 		Cosmetics.sync(player)
 		player.CharacterAdded:Connect(function(character)

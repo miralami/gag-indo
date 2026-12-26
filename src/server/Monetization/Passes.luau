@@ -13,6 +13,8 @@ local WorkerService = require(script.Parent.Parent.Farm.WorkerService)
 
 local Passes = {}
 
+local TRIES = 4 -- 2, 4 and 8 seconds apart
+
 -- Attributes the rest of the server reads are set above; re-publish the mirrored values so
 -- the HUD shows the new capacity/wage immediately instead of after the next action.
 local function publishEffects(player: Player, passKey: string)
@@ -45,15 +47,30 @@ function Passes.has(player: Player, passKey: string): boolean
 	return pass ~= nil and player:GetAttribute(pass.attribute) == true
 end
 
+-- Asks Roblox, again after a pause when the call fails: a paid pass must not go missing over one hiccup.
+local function owns(player: Player, passId: number): boolean
+	for attempt = 1, TRIES do
+		local ok, answer = pcall(function()
+			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passId)
+		end)
+		if ok then
+			return answer == true
+		end
+		if attempt < TRIES then
+			task.wait(2 ^ attempt)
+		end
+		if not player.Parent then
+			return false
+		end
+	end
+	warn("[Passes] Could not check pass", passId)
+	return false
+end
+
 local function checkPasses(player: Player)
 	for _, pass in Products.passes do
-		if pass.id > 0 then
-			local ok, owns = pcall(function()
-				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
-			end)
-			if ok and owns then
-				player:SetAttribute(pass.attribute, true)
-			end
+		if pass.id > 0 and owns(player, pass.id) then
+			player:SetAttribute(pass.attribute, true)
 		end
 	end
 	if player:GetAttribute("Pass_ExtraPlot") then

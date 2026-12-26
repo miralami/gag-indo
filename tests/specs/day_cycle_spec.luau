@@ -1,13 +1,13 @@
 --!nocheck
--- Day and night (D19): the clock starts at 16:00 in the season's own light, night stays readable, lamps come on in turn,
+-- Day and night (D19): the clock starts in the morning, 16:00 has the season's own light, night stays readable, lamps come on in turn,
 -- and rain is still heard at night.
 
 return function(t, Env)
 	local expect = t.expect
 	local env, DayCycle, Seasons, LampPlan, AudioConfig
 
-	local function at(clock) -- seconds since 16:00
-		return ((clock - 16) % 24) * 60
+	local function at(clock) -- seconds since the server opened
+		return ((clock - DayCycle.START_CLOCK) % 24) * 60
 	end
 	local function luminance(c)
 		return 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
@@ -22,10 +22,23 @@ return function(t, Env)
 			AudioConfig = env:require("shared/Config/Audio")
 		end)
 
-		t:it("opens at 16:00 as bright as the season preset, with the lamps off", function()
+		t:it("gives a new server at least ten minutes before the lamps come on", function()
+			local base = Seasons.skyFor("hujan", "cerah")
+			for minute = 0, 10 do
+				expect(DayCycle.presetFor(minute * 60, base, "Sedang").lampLevel):toBe(0)
+			end
+		end)
+
+		t:it("stays at 16:00 while the cycle is off", function()
+			DayCycle.ENABLED = false
+			expect(DayCycle.clockAt(0)):toBe(16)
+			expect(DayCycle.clockAt(5000)):toBe(16)
+		end)
+
+		t:it("is at 16:00 as bright as the season preset, with the lamps off", function()
 			for _, musim in Seasons.musimOrder do
 				local base = Seasons.skyFor(musim, "cerah")
-				local preset = DayCycle.presetFor(0, base, "Sedang")
+				local preset = DayCycle.presetFor(at(16), base, "Sedang")
 				expect(preset.clockTime):toBe(16)
 				expect(preset.brightness):toBeNear(base.brightness, 1e-9)
 				expect(math.abs(luminance(preset.outdoorAmbient) - luminance(base.outdoorAmbient)) < 0.03):toBe(true)

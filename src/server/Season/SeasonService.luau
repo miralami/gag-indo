@@ -34,7 +34,7 @@ function SeasonService.anomali(): string
 	return SeasonService.runtime().anomali
 end
 
--- Seconds since this server's clock read 16:00 (D19); 0 while the day cycle is off.
+-- Seconds since this server's clock read DayCycle.START_CLOCK (D19); 0 while the day cycle is off.
 function SeasonService.dayElapsed(): number
 	local start = ReplicatedStorage:GetAttribute(DayCycle.START_ATTRIBUTE)
 	if not DayCycle.ENABLED or type(start) ~= "number" then

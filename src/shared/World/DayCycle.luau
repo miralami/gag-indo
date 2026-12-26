@@ -1,5 +1,5 @@
 --!strict
--- Pure day-cycle data (DAY_CYCLE.md, V-D2/D19). A server starts at 16:00 golden hour, one
+-- Pure day-cycle data (DAY_CYCLE.md, V-D2/D19). A server starts at 07:00 (D42), one
 -- in-game hour lasts one real minute, and a full day is 24 real minutes. The eight phases layer
 -- a time-of-day grade over the season x weather sky preset from Config/Seasons.luau; season and
 -- weather keep fog, atmosphere, cloud cover and their other fields.
@@ -10,10 +10,11 @@
 local DayCycle = {}
 
 DayCycle.ENABLED = true -- false: it is always 16:00, the look the game had before the cycle
-DayCycle.START_ATTRIBUTE = "DayStart" -- on ReplicatedStorage: server time at which this server's clock read 16:00
+DayCycle.START_ATTRIBUTE = "DayStart" -- on ReplicatedStorage: server time at which this server's clock read START_CLOCK
 DayCycle.DAY_SECONDS = 1440
 DayCycle.SECONDS_PER_GAME_HOUR = 60
-DayCycle.START_CLOCK = 16
+DayCycle.START_CLOCK = 7 -- eleven bright minutes before dusk for a new player (D42; was 16)
+DayCycle.OFF_CLOCK = 16 -- the hour it always is while the cycle is off
 DayCycle.ADZAN_SETTING_KEY = "setting_adzan"
 
 type Phase = {
@@ -270,7 +271,7 @@ local LIGHT_BUDGET = {
 }
 
 local DEFAULT_BASE = {
-	clockTime = DayCycle.START_CLOCK,
+	clockTime = DayCycle.OFF_CLOCK,
 	brightness = 2,
 	fogEnd = 2000,
 	fogColor = rgb(240, 220, 200),
@@ -316,8 +317,11 @@ local function lerpColor(a: Color3, b: Color3, alpha: number): Color3
 	return Color3.new(lerp(a.R, b.R, alpha), lerp(a.G, b.G, alpha), lerp(a.B, b.B, alpha))
 end
 
--- 0..24 game hours. Spawn is 16.0; nil/junk/negative values degrade to spawn.
+-- 0..24 game hours; nil/junk/negative values degrade to START_CLOCK.
 function DayCycle.clockAt(elapsedSeconds: any): number
+	if not DayCycle.ENABLED then
+		return DayCycle.OFF_CLOCK
+	end
 	return (DayCycle.START_CLOCK + cleanElapsed(elapsedSeconds) / DayCycle.SECONDS_PER_GAME_HOUR) % 24
 end
 

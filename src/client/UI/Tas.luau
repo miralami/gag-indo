@@ -246,6 +246,10 @@ local function presses(box: Box): { Press }
 				Remotes.Cosmetic_Equip:FireServer(box.id)
 			end
 		)
+		local own = Cosmetics.look(player:GetAttribute("Tampilan")) == Cosmetics.LOOK_OWN
+		add("secondary", if own then "tas_look_game" else "tas_look_own", function()
+			Remotes.Cosmetic_Look:FireServer(if own then Cosmetics.LOOK_GAME else Cosmetics.LOOK_OWN)
+		end)
 	elseif shelf == "karung" or shelf == "gudang" then
 		if shelf == "karung" and not box.hot then
 			add("primary", "tas_store", tas("simpan"))
@@ -651,6 +655,7 @@ local function signature(): string
 		Language.current(),
 		tostring(player:GetAttribute("Pegang")),
 		tostring(player:GetAttribute("SelectedSeed")),
+		tostring(player:GetAttribute("Tampilan")),
 		num("HarvestCount") .. "/" .. num("SackCapacity"),
 	}
 	for _, slot in Cosmetics.slots do
@@ -938,6 +943,7 @@ local function build()
 		player:GetAttributeChangedSignal("Pakai_" .. slot):Connect(dress)
 	end
 	player:GetAttributeChangedSignal("Pegang"):Connect(dress)
+	player:GetAttributeChangedSignal("Tampilan"):Connect(dress)
 	RunService.Heartbeat:Connect(function()
 		if dirty and os.clock() > dirty then
 			dirty = nil

@@ -45,6 +45,20 @@ function Cosmetics.icon(itemId: string): string
 	return "baju_" .. itemId
 end
 
+-- D43 (owner, 2026-12-26): a player keeps their own Roblox character. What they put on counts as worn either way; the clothes
+-- are only drawn on the body of a player who chose the look of the game.
+Cosmetics.LOOK_OWN = "asli"
+Cosmetics.LOOK_GAME = "desa"
+
+function Cosmetics.look(value: any): string
+	return if value == Cosmetics.LOOK_GAME then Cosmetics.LOOK_GAME else Cosmetics.LOOK_OWN
+end
+
+-- What is drawn on the body.
+function Cosmetics.shown(equipped: any, look: any): { [string]: string }
+	return Cosmetics.worn(if Cosmetics.look(look) == Cosmetics.LOOK_GAME then equipped else nil)
+end
+
 -- What is worn, as a clean table: one known thing per slot, "" for nothing.
 function Cosmetics.worn(equipped: any): { [string]: string }
 	local out = {}

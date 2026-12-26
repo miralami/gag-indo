@@ -31,6 +31,7 @@ return function(t, Env, Fakes)
 		local player = Fakes.player(env)
 		local data = playerData.set(player, Fakes.newData(env))
 		data.equipped = { kepala = "peci" }
+		data.tampilan = "desa" -- the clothes of the game are shown
 		player.CharacterAdded = Env.newSignal()
 		player.CharacterAppearanceLoaded = Env.newSignal()
 		player.Character = nil
@@ -62,9 +63,15 @@ return function(t, Env, Fakes)
 	t:describe("respawn: CameraFeel character-scoped signals (item 13)", function()
 		t:it("ten reset cycles keep one connection per owned signal", function()
 			local env = Env.new()
-			env.globals.TweenInfo = { new = function() return {} end }
+			env.globals.TweenInfo = {
+				new = function()
+					return {}
+				end,
+			}
 			env.services.TweenService = {
-				Create = function() return { Play = function() end, Cancel = function() end } end,
+				Create = function()
+					return { Play = function() end, Cancel = function() end }
+				end,
 			}
 			local heartbeat = Env.newSignal()
 			local characterAdded = Env.newSignal()
@@ -85,11 +92,15 @@ return function(t, Env, Fakes)
 				local humanoid = {
 					WalkSpeed = 16,
 					MoveDirection = { Magnitude = 0 },
-					IsA = function() return true end,
+					IsA = function()
+						return true
+					end,
 				}
 				local character = {
 					WaitForChild = function(_, name)
-						if name == "Humanoid" then return humanoid end
+						if name == "Humanoid" then
+							return humanoid
+						end
 					end,
 				}
 				characterRemoving:Fire(character) -- old character dies
@@ -113,15 +124,27 @@ return function(t, Env, Fakes)
 	t:describe("respawn: UI survives a character reset (item 13)", function()
 		t:it("Theme.screenGui is ResetOnSpawn=false so the HUD is not destroyed on respawn", function()
 			local env = Env.new()
-			env.globals.Color3.fromHex = function() return { R = 0, G = 0, B = 0 } end
-			env.services.TweenService = { Create = function() return { Play = function() end } end }
+			env.globals.Color3.fromHex = function()
+				return { R = 0, G = 0, B = 0 }
+			end
+			env.services.TweenService = {
+				Create = function()
+					return { Play = function() end }
+				end,
+			}
 			local playerGui = {}
 			env.services.Players.LocalPlayer = {
 				WaitForChild = function(_, name)
-					if name == "PlayerGui" then return playerGui end
+					if name == "PlayerGui" then
+						return playerGui
+					end
 				end,
 			}
-			env.globals.Instance = { new = function(className) return { ClassName = className } end }
+			env.globals.Instance = {
+				new = function(className)
+					return { ClassName = className }
+				end,
+			}
 			local Theme = env:require("client/UI/Theme")
 			local gui = Theme.screenGui("HudGui", 1)
 			expect(gui.ResetOnSpawn):toBe(false)

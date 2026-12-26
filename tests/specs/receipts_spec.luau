@@ -154,12 +154,12 @@ return function(t, Env, Fakes)
 			expect(economy.cashAdded[1].earned):toBe(false)
 		end)
 
-		t:it("grants no cash while a pack has no price yet", function()
+		t:it("never acknowledges a cash pack that has no amount yet", function()
 			local Products = env:require("shared/Config/Products")
 			Products.products.rupiahKecil.cash = 0
-			expect(process(receipt("p1", CASH_ID))):toBe("ProductPurchaseDecision.PurchaseGranted")
+			expect(process(receipt("p1", CASH_ID))):toBe("ProductPurchaseDecision.NotProcessedYet")
 			expect(#economy.cashAdded):toBe(0)
-			expect(data.receipts):toContain("p1")
+			expect(#data.receipts):toBe(0)
 		end)
 
 		t:it("remembers only the latest 50 purchase ids", function()

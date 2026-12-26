@@ -48,7 +48,8 @@ return function(t, Env)
 			end)
 
 			t:it("gives a v7 save an empty book for the stalls and the pond and changes nothing else", function()
-				local old = { version = 7, cash = 321, items = { seed_padi = 4 }, mesin = { owned = { bajak = 2 }, off = {} } }
+				local old =
+					{ version = 7, cash = 321, items = { seed_padi = 4 }, mesin = { owned = { bajak = 2 }, off = {} } }
 				PlayerData.migrate(old)
 				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
 				expect(old.lapak):toEqual({ day = 0, sold = {} })
@@ -73,11 +74,22 @@ return function(t, Env)
 			end)
 
 			t:it("gives a v9 save an empty plan and no locks", function()
-				local old = { version = 9, cash = 321, garasi = { punya = { motor = {} }, pakai = "motor", muatan = {} } }
+				local old =
+					{ version = 9, cash = 321, garasi = { punya = { motor = {} }, pakai = "motor", muatan = {} } }
 				PlayerData.migrate(old)
 				expect(old.kebun):toEqual({ rencana = {}, kunci = {} })
 				expect(old.garasi.pakai):toBe("motor")
 				expect(old.cash):toBe(321)
+			end)
+
+			t:it("v13 lets everybody keep their own character, and forgets nothing they wear", function()
+				local old =
+					{ version = 12, cash = 77, equipped = { kepala = "peci", muka = "", badan = "jas", pinggang = "" } }
+				PlayerData.migrate(old)
+				expect(old.version):toBe(PlayerData.CURRENT_VERSION)
+				expect(old.tampilan):toBe("asli")
+				expect(old.equipped.badan):toBe("jas")
+				expect(old.cash):toBe(77)
 			end)
 
 			t:it("moves the one thing a v10 save wears to its slot of the body", function()

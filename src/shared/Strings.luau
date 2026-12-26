@@ -380,6 +380,9 @@ local S: { [string]: { id: string, en: string } } = {
 	buka_who_ibu = { id = "Bu Yanti", en = "Bu Yanti" },
 	buka_who_bapak = { id = "Pak Slamet", en = "Pak Slamet" },
 	buka_who_kamu = { id = "Kamu", en = "You" },
+	buka_who_polisi = { id = "Polisi", en = "Police officer" },
+	buka_who_rt = { id = "Pak RT", en = "Pak RT, head of the lane" },
+	buka_who_pinjol = { id = "BayarLater", en = "BayarLater" },
 	buka_jalan = {
 		id = "Desa Sukasogok, setengah tujuh pagi. Harga gabah turun. Harga gosip naik.",
 		en = "Desa Sukasogok, half past six. The price of rice is down. The price of gossip is up.",
@@ -391,6 +394,10 @@ local S: { [string]: { id: string, en: string } } = {
 	buka_polsek = {
 		id = "Beberapa memang jadi kaya. Mereka sedang dimintai keterangan.",
 		en = "Some of them did get rich. They are helping the police with a few questions.",
+	},
+	buka_proyek = {
+		id = "Pembangunan di sini tidak pernah berhenti. Sulit berhenti kalau belum mulai.",
+		en = "Building never stops here. It is hard to stop something that has not started.",
 	},
 	buka_kiri = {
 		id = "Kebun, Kebun! Yang turun Kebun siap-siap!",
@@ -408,13 +415,13 @@ local S: { [string]: { id: string, en: string } } = {
 	buka_paket = { id = "Ssst. Itu satu paket.", en = "Shh. They come as a set." },
 	buka_diam = { id = "...", en = "..." },
 	buka_resep = {
-		id = "Tenang, Bos. Tanam padi, jual di pasar, beli bibit lagi. Ulangi sampai jadi juragan.",
-		en = "Easy, boss. Plant rice, sell it at the market, buy more seeds. Repeat until you are a juragan.",
+		id = "Jangan didengar. Tanam padi, jual di pasar, beli bibit lagi. Ulangi sampai jadi juragan.",
+		en = "Do not listen. Plant rice, sell it at the market, buy more seeds. Repeat until you are a juragan.",
 	},
 	buka_polisi = { id = "Atau sampai kenal semua polisi.", en = "Or until you know every policeman by name." },
 	buka_puasa = {
-		id = "Kalau ada yang nawarin BayarLater, bilang lagi puasa.",
-		en = "If BayarLater makes you an offer, say you are fasting.",
+		id = "Kalau mereka nawarin kamu, bilang lagi puasa.",
+		en = "If they ever make you an offer, say you are fasting.",
 	},
 	buka_bunga = {
 		id = "Saya sudah bilang. Bunganya tidak ikut puasa.",
@@ -427,6 +434,33 @@ local S: { [string]: { id: string, en: string } } = {
 	buka_titip = {
 		id = "Kalau panen, ingat tetangga! Kami ingat kamu, kok. Semuanya.",
 		en = "Think of your neighbours at harvest! We will remember you. All of us.",
+	},
+	buka_omong = {
+		id = "Diam saja anaknya. Bagus. Yang banyak omong di sini jadi kepala dusun.",
+		en = "Not a word. Good. Here the ones who talk a lot end up as hamlet chief.",
+	},
+	buka_terpilih = {
+		id = "Selamat, Kak Slamet! Kakak terpilih menerima pinjaman!",
+		en = "Congratulations, Slamet! You have been chosen for a loan!",
+	},
+	buka_tiaphari = { id = "Saya terpilih tiap hari.", en = "I get chosen every day." },
+	buka_operasi = { id = "Selamat pagi. Operasi ketertiban.", en = "Good morning. Operation Public Order." },
+	buka_kopi = { id = "Siap, Pak. Ini ada titipan buat kopi.", en = "Yes, sir. Somebody left this for your coffee." },
+	buka_gelas = { id = "Kopi saya dua gelas.", en = "I drink two cups." },
+	buka_tambah = { id = "Gelasnya saya tambah, Pak.", en = "Let me add a cup, sir." },
+	buka_tertib = { id = "Silakan jalan. Tertib sekali.", en = "Drive on. Very orderly." },
+	buka_amplop = {
+		id = "Tadi itu namanya amplop. Kadang diterima, kadang malah jadi perkara.",
+		en = "That was called an envelope. Sometimes they take it, sometimes it takes you to court.",
+	},
+	buka_rt = {
+		id = "Warga baru! Saya Pak RT. Ada uang kebersihan, seikhlasnya.",
+		en = "A new neighbour! I am Pak RT. There is a cleaning fee. Give what your heart allows.",
+	},
+	buka_daftar = { id = "Seikhlasnya itu ada daftarnya.", en = "There is a price list for what your heart allows." },
+	buka_catat = {
+		id = "Ya sudah. Saya catat dulu, bayarnya nanti kalau sudah kaya.",
+		en = "All right. I will write it down, you can pay when you are rich.",
 	},
 	buka_kebun = {
 		id = "Delapan lubang tanam, delapan bibit padi, dan satu cita-cita yang agak berlebihan.",

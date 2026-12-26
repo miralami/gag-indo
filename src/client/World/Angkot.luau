@@ -18,16 +18,45 @@ local Language = require(script.Parent.Parent.Language)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local LayarHalte = require(script.Parent.LayarHalte)
+local PoseBody = require(script.Parent.PoseBody)
+local Ukuran = require(Shared.Config.Ukuran)
 
 local Angkot = {}
 
 local AHEAD, ASIDE = 13, 5.5 -- a pedestrian this close in front is in the way
+local DRIVER_SEEN = 220 -- studs from the camera; further away nobody can tell who is driving
 local player = Players.LocalPlayer
 
 type Wheel = { part: BasePart, at: CFrame, lies: CFrame, radius: number }
-type Car = { model: Model, wheels: { Wheel }, frame: CFrame, speed: number, prompt: ProximityPrompt, honked: number }
+type Car = {
+	model: Model,
+	wheels: { Wheel },
+	frame: CFrame,
+	speed: number,
+	prompt: ProximityPrompt,
+	honked: number,
+	driver: PoseBody.Body?,
+}
 
 local cars: { Car } = {}
+
+local function driver(templates: Instance, index: number, parent: Instance): PoseBody.Body?
+	local template = Config.driver and templates:FindFirstChild(Config.driver)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local model = template:Clone()
+	for _, thing in model:GetDescendants() do
+		if thing:IsA("LuaSourceContainer") or thing:IsA("BillboardGui") or thing:IsA("ProximityPrompt") then
+			thing:Destroy()
+		end
+	end
+	model:ScaleTo(model:GetScale() * Ukuran.PERSON)
+	model.Name = "Sopir_" .. index
+	local body = PoseBody.new(model, "duduk+setir", index * 5)
+	model.Parent = parent
+	return body
+end
 
 local function build(template: Model, index: number, parent: Instance): Car
 	local model = template:Clone()
@@ -64,7 +93,7 @@ local function build(template: Model, index: number, parent: Instance): Car
 		prompt.ActionText = Strings.get(Language.current(), "prompt_angkot_ride")
 	end)
 	model.Parent = parent
-	return { model = model, wheels = wheels, frame = base, speed = 0, prompt = prompt, honked = 0 }
+	return { model = model, wheels = wheels, frame = base, speed = 0, prompt = prompt, honked = 0, driver = nil }
 end
 
 local function drive(car: Car, line: PathLine.Line, studs: number, speed: number)
@@ -80,6 +109,17 @@ local function drive(car: Car, line: PathLine.Line, studs: number, speed: number
 			* wheel.at
 			* CFrame.Angles(studs / wheel.radius % (2 * math.pi), 0, 0)
 			* wheel.lies
+	end
+	local camera, seat = Workspace.CurrentCamera, Config.driverSeat
+	if car.driver and camera and (camera.CFrame.Position - car.frame.Position).Magnitude < DRIVER_SEEN then
+		PoseBody.place(
+			car.driver,
+			car.frame * CFrame.new(seat.x, seat.y, seat.z) * CFrame.Angles(0, math.pi, 0),
+			os.clock()
+		)
+		car.driver.model.Parent = car.model.Parent
+	elseif car.driver then
+		car.driver.model.Parent = nil
 	end
 end
 
@@ -170,6 +210,7 @@ function Angkot.start()
 		folder.Parent = Workspace
 		for index = 1, Config.cars do
 			cars[index] = build(template, index, folder)
+			cars[index].driver = driver(templates :: Instance, index, folder)
 		end
 		LayarHalte.build(timeline, folder)
 

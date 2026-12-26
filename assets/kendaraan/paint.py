@@ -115,13 +115,14 @@ def angkot(p, n, i, ao, names):
     has = {name: i == k for k, name in enumerate(names)}
     img = base(i, names, {
         "cat": "1b7ad6", "karet": "1a1b1f", "kaca": "24343f", "kaca_depan": "24343f", "gelap": "24252a", "krom": "c3cad0",
-        "gril": "1d1e22", "lampu": "f4efda", "sein": "f39a1c", "lampu_rem": "c3231f", "dalam": "8b8d86", "jok": "8a3a2c",
+        "gril": "1d1e22", "lampu": "f4efda", "sein": "f39a1c", "lampu_rem": "c3231f", "dalam": "8b8d86", "jok": "a83a2a",
         "ban": "232327", "velg": "d6dade", "pelat": "f2c21a", "bumper": "1967b8",
     })
-    side = np.abs(nx) > 0.6
-    glass(img, has["kaca"] & side, z, y, 5.0, 8.0)
-    glass(img, has["kaca"] & ~side, z, x, 5.1, 7.9)
-    glass(img, has["kaca_depan"], z, x, 5.0, 8.2)
+    # inside: a cream lining over the window sills, body blue under them, a dark rubber floor
+    inside = has["dalam"]
+    img[inside] = rgb("ddd3bd")
+    img[inside & (z < 4.95)] = rgb("4d86bd")
+    img[inside & (z < 1.95)] = rgb("37383d") * (0.85 + 0.3 * (np.abs((x * 2.4) % 1 - 0.5) < 0.3))[inside & (z < 1.95)][:, None]
     # paint: a paler shoulder that catches the sky, darker sills
     cat = has["cat"]
     img = np.where(cat[..., None], img * (0.9 + 0.2 * smooth(1.2, 8.5, z))[..., None], img)

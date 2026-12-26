@@ -8,11 +8,10 @@ This is the only record of project state: replace lines, do not append history. 
 ## What works
 
 - **HUD, loading screen, opening film (2026-12-26, D44, D45):** the HUD stands beside Roblox's own buttons, seeds are a hotbar, every window has one look and one
-  X (`docs/v2/visual/DESIGN_SYSTEM.md`). A loading screen (`src/first`) with the owner's logo and photographs of the game. A new player sees a film of
-  79 s once: the village, a ride in the angkot, their own farm (`Config/Pembukaan`, `World/Bioskop`; off switch `enabled`). `SEEN-IN-STUDIO`,
-  `docs/v2/evidence/2026-12-26-hud-loading-pembukaan/`. Place version 842. `UNVERIFIED`: a real phone.
-  **Next, waiting on the owner (#56):** a longer film of 2:14, storyboard at <https://claude.ai/artifact/WcFexBNKxRMhcaymDM9rMS>, not built. With it: the angkot
-  gets clear glass and a real inside (cut out as the pikap in `assets/kendaraan/build_kendaraan.py`), and music the owner makes from the prompts there.
+  X (`docs/v2/visual/DESIGN_SYSTEM.md`). A loading screen (`src/first`) with the owner's logo and photographs of the game. A new player sees a film once, 17 scenes, about 2:45
+  untouched (`Config/Pembukaan`, `World/Bioskop`, `RelKamera`; off switch `enabled`), in the angkot one can ride: clear glass, an inside, Bang Udin at the wheel.
+  `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-26-film-panjang/`. Place version 846. `UNVERIFIED`: a real phone. Music: the owner makes two pieces (film, title);
+  their numbers go in `Pembukaan.music`. The radio in the angkot waits.
 - **Ready for a private test place (2026-12-26):** first session, tycoon, raid, jail, loan and all stalls played by script in Play at phone size, faults fixed
   (BUG-054 to 059). Dev place saved as version 833; the old map backups are deleted (last in version 826). `docs/v2/evidence/2026-12-26-siap-place-tes/`.
 - **A player keeps their own Roblox character (D43):** clothes are worn and counted, and drawn only for who picks "Tampilkan baju" in the bag. Save v13. `SEEN-IN-STUDIO`.
@@ -38,7 +37,7 @@ This is the only record of project state: replace lines, do not append history. 
   `assets/kebun/`; version 1 of the models in `assets/kebun/versi_1/`), and a house, kitchen, barn, pen, compost and parking in every yard.
   The drawing is `tools/studio/village_lahan.py`, the plan `village_plan_d.luau` from `python tools/studio/village_plan_d.py`, the builder
   `village_build.luau`. Hubs, ring road, pond and football field did not move.
-  The map is in the Team Create place; saved as version 842. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
+  The map is in the Team Create place; saved as version 846. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
 - **One plant, one slot (D31, 2026-12-24):** a bed is four ridges with three slots each, in real Terrain water. A player starts with 8 slots and buys
   them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one press plants or harvests one slot (Ragun, 2026-12-25, `Tani.satuSatu`), machines do a whole bed. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-24-slot-sawah/`. A slot has a part in the world only once it can be used. Save schema v6 turns old beds into slots.

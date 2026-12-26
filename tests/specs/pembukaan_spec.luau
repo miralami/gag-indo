@@ -34,47 +34,112 @@ return function(t, Env, Fakes)
 			expect(Film.due(newcomer())):toBe(false)
 		end)
 
-		t:it("has every word in both languages, a cast that can sit, and cameras for every shot", function()
-			local total = 0
+		-- every set of keys in the film, with the shot it belongs to
+		local function eachKeys(visit)
 			for _, shot in Film.shots do
-				if shot.kind == "desa" then
-					expect(#shot.from + #shot.to + #shot.look):toBe(9)
-				elseif shot.kind == "dalam" then
-					expect(#shot.from + #shot.look):toBe(6)
-					expect(math.abs(shot.from[1]) < 3.8 and shot.from[2] < 7.6 and math.abs(shot.from[3]) < 7.8):toBe(
-						true
-					)
-				end
+				visit(shot, shot.keys)
 				for _, line in shot.lines or {} do
-					local words = Strings.raw[line.key]
-					expect(words ~= nil and #words.id > 0 and #words.en > 0):toBe(true)
-					expect(#words.id <= 100 and #words.en <= 105):toBe(true) -- two lines on a phone
-					if line.who then
-						expect(Film.cast[line.who] ~= nil):toBe(true)
-						expect(Strings.raw["buka_who_" .. line.who] ~= nil):toBe(true)
+					if line.keys then
+						visit(shot, line.keys)
 					end
-					total += Film.readSeconds(words.id)
 				end
 			end
-			expect(total):toBeLessThan(110) -- nobody has to sit still for longer
+		end
+
+		t:it("has every word in both languages, somebody to say it, and a place on the road for every drive", function()
+			local total = 0
+			for _, shot in Film.shots do
+				local words = 0
+				for _, line in shot.lines or {} do
+					local said = Strings.raw[line.key]
+					expect(said ~= nil and #said.id > 0 and #said.en > 0):toBe(true)
+					expect(#said.id <= 100 and #said.en <= 105):toBe(true) -- two lines on a phone
+					if line.who then
+						expect(Strings.raw["buka_who_" .. line.who] ~= nil):toBe(true)
+					end
+					words += Film.readSeconds(said.id)
+				end
+				total += math.max(shot.seconds or 0, (shot.wait or 0) + words)
+				if shot.car and not shot.car.keep then
+					expect(shot.car.anchor == "gerbang" or Film.anchors[shot.car.anchor] ~= nil):toBe(true)
+				end
+				for name in shot.people or {} do
+					expect(Film.cast[name] ~= nil):toBe(true)
+				end
+			end
+			expect(total):toBeLessThan(170) -- and a tap goes on at any moment
 			for _, role in Film.cast do
-				expect(Pose.sits(role.pose)):toBe(true)
+				expect(Pose.parse(role.pose) ~= nil and Pose.parse(role.talk or role.pose) ~= nil):toBe(true)
+				expect(Pose.sits(role.pose)):toBe(role.at ~= nil)
 			end
 		end)
 
-		t:it("keeps the cameras inside the angkot clear of its walls and people", function()
-			local Dalam = env:require("shared/AngkotDalam")
-			for _, shot in Film.shots do
-				if shot.kind == "dalam" then
-					for _, def in Dalam.parts() do
-						local hit = not def.turn
-						for axis = 1, 3 do
-							hit = hit and math.abs(shot.from[axis] - def.at[axis]) < def.size[axis] / 2 + 0.1
-						end
-						expect(hit):toBe(false)
+		t:it("gives every camera a beginning, a place that exists and keys in the order of time", function()
+			local names = { kerb = true, aku = true }
+			for name in Film.cast do
+				names[name] = true
+			end
+			eachKeys(function(_, keys)
+				expect(keys[1].from ~= nil and keys[1].look ~= nil and (keys[1].s or keys[1].t)):toBe(0)
+				local before = -1
+				for _, key in keys do
+					expect((key.s ~= nil) ~= (key.t ~= nil)):toBe(true)
+					expect((key.s or key.t) > before):toBe(true)
+					before = key.s or key.t
+					for _, at in { key.from or { 0, 0, 0 }, key.look or { 0, 0, 0 } } do
+						expect(if type(at) == "string" then names[at] == true else #at == 3):toBe(true)
 					end
 				end
+			end)
+		end)
+
+		-- the inside of assets/kendaraan/build_kendaraan.py: a camera may be in the room or outside, not in the wall or in a head
+		t:it("keeps the cameras of the angkot out of its walls and out of the people", function()
+			eachKeys(function(shot, keys)
+				if shot.at ~= "angkot" then
+					return
+				end
+				for _, key in keys do
+					local at = key.from
+					if type(at) == "table" then
+						local x, y, z = math.abs(at[1]), at[2], at[3]
+						local inside = x < 3.1 and y > 2 and y < 8.2 and z > -7.8 and z < 6.6
+						local outside = x > 4.1 or z > 9 or z < -9 or y > 9.6
+						expect(inside or outside):toBe(true)
+						for _, role in Film.cast do
+							if role.at and inside then
+								local dx, dz = at[1] - role.at[1], z - role.at[3]
+								expect(math.sqrt(dx * dx + dz * dz + (y - 5.6) ^ 2) > 1):toBe(true)
+							end
+						end
+					end
+				end
+			end)
+		end)
+
+		t:it("runs the camera from key to key, follows a head, and holds a face while the room stretches", function()
+			local Rel = env:require("shared/RelKamera")
+			local function where(at)
+				return if at == "sopir" then { 9, 9, 9 } else at
 			end
+			local keys = {
+				{ t = 0, from = { 0, 0, 0 }, look = { 0, 0, -10 }, fov = 40 },
+				{ t = 0.5, from = { 10, 0, 0 }, roll = 10 },
+				{ t = 1, look = "sopir", fov = 20 },
+			}
+			local first, half, last = Rel.at(keys, 0, 4, false, where), Rel.at(keys, 2, 4, false, where), nil
+			last = Rel.at(keys, 99, 4, false, where)
+			expect(first.from[1]):toBe(0)
+			expect(first.fov):toBe(40)
+			expect(half.from[1]):toBe(10)
+			expect(half.roll):toBe(10)
+			expect(last.look[2]):toBe(9)
+			expect(last.from[1]):toBe(10) -- what a key leaves out stays
+			expect(last.fov):toBe(20)
+			local quarter = Rel.at(keys, 1, 4, true, where)
+			expect(quarter.from[1] > 3 and quarter.from[1] < 8):toBe(true)
+			local near, far = Rel.hold(9, 9), Rel.hold(9, 38)
+			expect(math.abs(math.tan(math.rad(near / 2)) * 9 - math.tan(math.rad(far / 2)) * 38) < 1e-6):toBe(true)
 		end)
 
 		t:it("remembers in the save that it was seen, and only when it was due", function()

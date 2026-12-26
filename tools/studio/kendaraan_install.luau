@@ -22,6 +22,7 @@ local MODELS = {
 		scale = 1,
 		parts = {
 			{ "angkot_badan", "angkot", CFrame.new(0, 4.8325, 0.0226) },
+			{ "angkot_kaca", "Kaca", CFrame.new(0, 6.6, -0.0999) },
 			-- one wheel mesh, its outside to the left; turned round for the right
 			{ "angkot_roda", "Roda", CFrame.new(3.085, WHEEL, 5.2) },
 			{ "angkot_roda", "Roda", CFrame.new(3.085, WHEEL, -4.75) },
@@ -38,6 +39,9 @@ local set = assert(ServerStorage:FindFirstChild("VillageSet"), "no VillageSet: r
 local report = {}
 
 for name, spec in MODELS do
+	if not source:FindFirstChild(spec.parts[1][1], true) then
+		continue -- only what was inserted
+	end
 	local model = Instance.new("Model")
 	model.Name = name
 	for _, p in spec.parts do
@@ -53,6 +57,11 @@ for name, spec in MODELS do
 		part.CollisionFidelity = Enum.CollisionFidelity.Box
 		part.Color = Color3.new(1, 1, 1)
 		part.Material = Enum.Material.SmoothPlastic
+		if p[2] == "Kaca" then -- clear, with a little of the sky in it
+			part.Color = Color3.fromHex("bfe3ee")
+			part.Transparency, part.Reflectance = 0.86, 0.04
+			part.CastShadow = false
+		end
 		part.Parent = model
 	end
 	local box = Instance.new("Part")

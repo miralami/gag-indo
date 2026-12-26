@@ -33,6 +33,12 @@ for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["angk
     sun.data.energy, sun.data.angle = 3.2, 0.05
     sun.rotation_euler = (math.radians(48), 0, math.radians(35))
     sc.collection.objects.link(sun)
+    pane = next((o for o in bpy.data.objects if o.name.startswith(name + "_kaca")), None)
+    if pane:  # as Studio shows it
+        m = pane.data.materials[0]
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        b.inputs["Base Color"].default_value, b.inputs["Alpha"].default_value, b.inputs["Roughness"].default_value = (0.7, 0.87, 0.93, 1), 0.22, 0.05
+        m.surface_render_method = "BLENDED"
     sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True
     bg = next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND")
@@ -46,6 +52,13 @@ for name in sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else ["angk
     sc.render.resolution_x, sc.render.resolution_y = 1000, 700
     sc.render.image_settings.file_format = "JPEG"
     size, mid = (18, 4.4) if name != "motor" else (8.2, 2.5)
+    if name == "angkot":  # the inside, from the last bench and from the dashboard
+        for view, at, to, lens in (("dalam", (0.3, 7.2, 6.6), (-0.3, -4, 4.6), 20), ("sopir", (1.6, -6.0, 6.4), (-1.2, 3, 4.6), 20)):
+            cam.location, cam.data.lens = at, lens
+            cam.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(HERE, "preview", f"{name}_{view}.jpg")
+            bpy.ops.render.render(write_still=True)
+        cam.data.lens = 60
     for view, d in VIEWS.items():
         d = Vector(d).normalized()
         cam.location = Vector((0, 0, mid)) + d * size * 1.95

@@ -1,23 +1,29 @@
 --!strict
--- Bioskop: plays the film a new player sees once (script and cameras: Config/Pembukaan). It is all on this one screen: a copy of
--- the angkot, its inside, the people in it and a copy of the player. The real body waits at the farm, where the last shot ends.
+-- Bioskop: plays the film a new player sees once (script and cameras: Config/Pembukaan, the rail: shared/RelKamera). It is all on
+-- this one screen: a copy of the angkot, the people in it and a copy of the player. The real body waits at the farm, where the
+-- last shot ends.
 
 local ContextActionService = game:GetService("ContextActionService")
+local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AngkotConfig = require(Shared.Config.Angkot)
-local AngkotDalam = require(Shared.AngkotDalam)
 local DayCycle = require(Shared.World.DayCycle)
+local Pose = require(Shared.World.Pose)
 local Film = require(Shared.Config.Pembukaan)
 local PathLine = require(Shared.PathLine)
+local RelKamera = require(Shared.RelKamera)
 local Remotes = require(Shared.Remotes)
 local Strings = require(Shared.Strings)
 local Ukuran = require(Shared.Config.Ukuran)
+local Isi = require(game:GetService("ReplicatedFirst"):WaitForChild("Loading"):WaitForChild("Isi"))
 
 local Audio = require(script.Parent.Parent.Audio)
 local Language = require(script.Parent.Parent.Language)
@@ -31,7 +37,9 @@ local player = Players.LocalPlayer
 local SINK = "BioskopDiam"
 local CUT = 0.3 -- seconds of black between two shots
 local BAR = 0.11 -- height of the black bars, of the screen
-local SPEED = 22 -- studs a second while they talk
+local AWAY, PULL = 24, 10 -- studs a second when it drives off, and how fast it gets there
+local BRAKE = 21 -- studs/s², a hard stop
+local LEAN = 0.05 -- how far the hand moves the camera, in studs, at `shake` 1
 local STOP_CLEAR = 44 -- studs from a stop at which somebody is put down
 local running = false
 
@@ -71,35 +79,23 @@ local function still(model: Instance)
 			or part:IsA("Sound")
 			or part:IsA("BillboardGui")
 			or part:IsA("Highlight")
+			or part:IsA("ProximityPrompt")
 		then
 			part:Destroy()
 		end
 	end
 end
 
-local function cabin(): Model
-	local model = Instance.new("Model")
-	model.Name = "AngkotDalam"
-	for _, def in AngkotDalam.parts() do
-		local part = Instance.new("Part")
-		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
-		part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		if def.shape then
-			part.Shape = (Enum.PartType :: any)[def.shape]
-		end
-		part.Size, part.Color, part.Material =
-			vector(def.size), Color3.fromHex(def.color), (Enum.Material :: any)[def.material]
-		local turn = def.turn or { 0, 0, 0 }
-		part.CFrame = CFrame.new(vector(def.at))
-			* CFrame.Angles(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
-		part.Parent = model
-	end
-	-- what drivers write over the windscreen
+-- What drivers write over the windscreen, on the inside, and the ball that hangs from the mirror.
+local function trinkets(car: Model)
+	local base = car:GetPivot()
 	local board = Instance.new("Part")
+	board.Name = "Stiker"
 	board.Anchored, board.CanCollide, board.CanQuery, board.CanTouch = true, false, false, false
-	board.Size, board.Color = Vector3.new(6, 0.6, 0.06), Color3.fromHex("ffd23f")
-	board.CFrame = CFrame.new(0, 7.4, 7.3)
-	board.Parent = model
+	board.Size, board.Color = Vector3.new(5.4, 0.62, 0.05), Color3.fromHex("ffd23f")
+	board.Material = Enum.Material.SmoothPlastic
+	board.CFrame = base * CFrame.new(0, 8.25, 5.7)
+	board.Parent = car
 	local face = Instance.new("SurfaceGui")
 	face.Face = Enum.NormalId.Front
 	face.SizingMode, face.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, 60
@@ -111,17 +107,16 @@ local function cabin(): Model
 		Text = Strings.get(Language.current(), "buka_stiker"),
 		Parent = face,
 	})
-	local root = Instance.new("Part")
-	root.Name = "Tengah"
-	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch = true, false, false, false
-	root.Transparency, root.Size = 1, Vector3.one
-	root.CFrame = CFrame.new()
-	root.Parent = model
-	model.PrimaryPart = root
-	return model
+	local ball = Instance.new("Part")
+	ball.Name = "Bola"
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch = true, false, false, false
+	ball.Size, ball.Color, ball.Material = Vector3.one * 0.42, Color3.fromHex("ffd23f"), Enum.Material.SmoothPlastic
+	ball.CFrame = base * CFrame.new(0, 6.75, 6)
+	ball.Parent = car
 end
 
-type Actor = { body: PoseBody.Body, at: CFrame, quiet: string }
+type Actor = { body: PoseBody.Body, seat: CFrame?, quiet: string, talk: string, head: BasePart? }
 
 local function copyOfPlayer(): Model?
 	local character = player.Character
@@ -141,11 +136,18 @@ local function actors(folder: Folder): { [string]: Actor }
 	local list: { [string]: Actor } = {}
 	local seed = 0
 	for name, role in Film.cast do
-		local template = if role.template and templates then templates:FindFirstChild(role.template) else nil
+		local map = Workspace:FindFirstChild("JuraganMap")
+		local template = if role.template and templates
+			then templates:FindFirstChild(role.template)
+			elseif role.village and map then map:FindFirstChild(role.village, true)
+			else nil
 		local model: Model? = nil
 		if template and template:IsA("Model") then
-			model = template:Clone();
-			(model :: Model):ScaleTo((model :: Model):GetScale() * Ukuran.PERSON)
+			local copy = template:Clone()
+			if role.template then -- who stands in the map has their size already
+				copy:ScaleTo(copy:GetScale() * Ukuran.PERSON)
+			end
+			model = copy
 		elseif name == "kamu" then
 			model = copyOfPlayer()
 		end
@@ -156,10 +158,15 @@ local function actors(folder: Folder): { [string]: Actor }
 			if body then
 				model.Name = name
 				model.Parent = folder
+				local head = model:FindFirstChild("Head")
 				list[name] = {
 					body = body,
-					at = CFrame.new(vector(role.at)) * CFrame.Angles(0, math.rad(role.turn), 0),
+					seat = if role.at
+						then CFrame.new(vector(role.at)) * CFrame.Angles(0, math.rad(role.turn or 0), 0)
+						else nil,
 					quiet = role.pose,
+					talk = role.talk or role.pose,
+					head = if head and head:IsA("BasePart") then head else nil,
 				}
 			else
 				model:Destroy()
@@ -177,6 +184,7 @@ type Screen = {
 	name: TextLabel,
 	words: TextLabel,
 	hint: TextLabel,
+	logo: ImageLabel,
 	bars: { Frame },
 	tapped: () -> boolean,
 	skipped: () -> boolean,
@@ -251,6 +259,18 @@ local function screen(): Screen
 		ZIndex = 3,
 		Parent = gui,
 	})
+	local logo = Theme.new("ImageLabel", {
+		Name = "Judul",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.42),
+		Size = UDim2.fromScale(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://" .. Isi.LOGO,
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = false,
+		ZIndex = 3,
+		Parent = gui,
+	}, { Theme.new("UIScale", { Scale = 0 }) })
 	local holder, button = Kit.button("secondary", {
 		Name = "Lewati",
 		AnchorPoint = Vector2.new(1, 0),
@@ -277,6 +297,7 @@ local function screen(): Screen
 		name = name,
 		words = words,
 		hint = hint,
+		logo = logo,
 		bars = bars,
 		tapped = function()
 			local was = tap
@@ -297,12 +318,19 @@ local KERBS = { { 13, 4.6, 17 }, { 17, 5, 11 }, { 13, 4.6, -15 }, { 18, 5.5, 0 }
 local function clearView(at: CFrame, folder: Folder): Vector3
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { folder, player.Character :: any }
-	local targets = { at * Vector3.new(7.5, 3.4, 2), at * Vector3.new(7.5, 1.4, 2), at * Vector3.new(2, 6, 4) }
+	local targets = {
+		at * Vector3.new(7.5, 3.4, 2),
+		at * Vector3.new(7.5, 1.4, 2),
+		at * Vector3.new(2, 6, 4),
+		at * Vector3.new(1, 4, 9),
+	}
 	local best, most = at * vector(KERBS[1]), -1
 	for _, spot in KERBS do
 		local eye, clear = at * vector(spot), 0
+		local near = #Workspace:GetPartBoundsInRadius(eye, 2)
 		for _, target in targets do
-			if not Workspace:Spherecast(eye, 1.1, target - eye, params) then -- as wide as a lamp post is in the way
+			-- (a cast does not see what it begins in)
+			if near == 0 and not Workspace:Spherecast(eye, 1.1, target - eye, params) then -- as wide as a lamp post is in the way
 				clear += 1
 			end
 		end
@@ -336,6 +364,46 @@ local function hideHud(mine: ScreenGui): () -> ()
 	end
 end
 
+-- The owner's music (Config/Pembukaan). Nothing to hear until its number is filled in.
+local function music(id: number, looped: boolean): Sound?
+	if id == 0 then
+		return nil
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId, sound.Looped, sound.Volume = "rbxassetid://" .. id, looped, Film.music.volume
+	sound.Parent = SoundService
+	sound:Play()
+	if not looped then
+		sound.Ended:Once(function()
+			sound:Destroy()
+		end)
+	end
+	return sound
+end
+
+local function hush(sound: Sound?)
+	if sound and sound.Parent then
+		TweenService:Create(sound, TweenInfo.new(1), { Volume = 0 }):Play()
+		Debris:AddItem(sound, 1.1)
+	end
+end
+
+-- The name of the game: it lands, stays, and goes before the camera is home.
+local function title(logo: ImageLabel)
+	local scale = logo:FindFirstChildOfClass("UIScale")
+	if not scale then
+		return
+	end
+	logo.Visible = true
+	scale.Scale, logo.ImageTransparency = 1.5, 1
+	TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Play()
+	TweenService:Create(logo, TweenInfo.new(0.2), { ImageTransparency = 0 }):Play()
+	task.delay(3.6, function()
+		TweenService:Create(logo, TweenInfo.new(0.5), { ImageTransparency = 1 }):Play()
+	end)
+end
+
 local function play(show: Screen)
 	local lang = Language.current()
 	local function t(key: string): string
@@ -354,70 +422,145 @@ local function play(show: Screen)
 	local life = ReplicatedStorage:FindFirstChild("VillageLife")
 	local templates = life and life:FindFirstChild("Templates")
 	local shell = templates and templates:FindFirstChild("angkot")
-	local outside: Model? = if shell and shell:IsA("Model") then shell:Clone() else nil
-	if outside then
-		still(outside)
-		outside.Parent = folder
+	if not shell or not shell:IsA("Model") then
+		return
 	end
-	local inside, cast = cabin(), actors(folder)
+	local car = shell:Clone()
+	still(car)
+	trinkets(car)
+	car.Parent = folder
+	local wheels = {}
+	for _, part in car:GetDescendants() do
+		if part:IsA("BasePart") and part.Name == "Roda" then
+			local lies = car:GetPivot():ToObjectSpace(part.CFrame)
+			table.insert(wheels, { part = part, at = CFrame.new(lies.Position), lies = lies.Rotation })
+		end
+	end
+	local cast = actors(folder)
 	local line = AngkotConfig.timeline().line
+
+	-- the gate, but not right at a stop: the shelter and the timetable would stand in the picture
 	local gate = nearest(line, home.Position)
-	-- not right at a stop: the shelter and the timetable would stand in the picture
-	for _ = 1, 6 do
+	for _ = 1, 12 do
 		local x, z = PathLine.at(line, gate)
-		local close = false
+		-- and not where a lamp or a sign stands beside the door
+		local beside = frameAt(line, gate) * CFrame.new(8, 4.5, 3)
+		local close = #Workspace:GetPartBoundsInBox(beside, Vector3.new(7.5, 5, 12)) > 0
 		for _, stop in AngkotConfig.stops do
 			close = close or (stop.x - x) ^ 2 + (stop.z - z) ^ 2 < STOP_CLEAR ^ 2
 		end
 		if not close then
 			break
 		end
-		gate += 16
+		gate += 8
 	end
-	local passing = nearest(line, Vector3.new(-364, 0, -34))
-	local studs, speed = 0, 0
-	local shot: Film.Shot = Film.shots[1]
-	local began, stay = os.clock(), 4
-	local speaker: string? = nil
+	local anchors: { [string]: number } = { gerbang = gate }
+	for name, at in Film.anchors do
+		anchors[name] = nearest(line, Vector3.new(at[1], 0, at[2]))
+	end
 	local kerb = clearView(frameAt(line, gate), folder)
+
+	-- the farm: the player's own place, level, with 0 on the ground
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { folder, character }
+	local floor = Workspace:Raycast(home.Position, Vector3.new(0, -20, 0), params)
+	local ahead = home.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local ground =
+		Vector3.new(home.Position.X, if floor then floor.Position.Y else home.Position.Y - 3, home.Position.Z)
+	local farm = CFrame.lookAt(ground, ground + ahead)
+
+	local lens = Instance.new("DepthOfFieldEffect")
+	lens.Name = "BioskopLensa"
+	lens.FarIntensity, lens.NearIntensity, lens.InFocusRadius = 0.32, 0.5, 5
+	lens.Enabled = false
+	lens.Parent = Lighting
+	local glow = Instance.new("PointLight") -- a phone, held under a face
+	glow.Color, glow.Range, glow.Brightness = Color3.fromHex("8fd3ff"), 7, 0
+
+	local shot: Film.Shot = Film.shots[1]
+	local studs, speed, anchor, wanted = 0, 0, 0, nil :: number?
+	local keys, began, stay = shot.keys, os.clock(), 4
+	local speaker: string?, manner: string? = nil, nil
+
+	local function worldOf(frame: CFrame): (any) -> { number }
+		return function(at: any): { number }
+			local place: Vector3
+			if type(at) == "table" then
+				place = frame * vector(at)
+			elseif at == "kerb" then
+				place = kerb
+			elseif at == "aku" then
+				local head = character:FindFirstChild("Head")
+				place = if head and head:IsA("BasePart") then head.Position else home.Position + Vector3.yAxis * 1.5
+			else
+				local actor = cast[at]
+				place = if actor and actor.head then actor.head.Position else (frame * CFrame.new(0, 5.5, 0)).Position
+			end
+			return { place.X, place.Y, place.Z }
+		end
+	end
 
 	-- one step of everything that moves
 	local step = RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()
+		if shot.car and shot.car.stop then
+			speed = math.min(speed, math.sqrt(math.max(0, 2 * BRAKE * (anchor - studs))))
+		elseif wanted then
+			speed = math.min(wanted, speed + PULL * dt)
+		end
 		studs += speed * dt
 		local frame = frameAt(line, studs)
-		local within = shot.kind == "dalam"
-		if within then
-			inside:PivotTo(frame)
-		elseif outside then
-			outside:PivotTo(frame)
-		end
-		for name, actor in cast do
-			local talks = speaker == name
-			actor.body.pose = if talks and name ~= "kamu"
-				then (if name == "sopir" then "duduk+lepas" else "duduk+ngobrol")
-				else actor.quiet
-			if within then
-				PoseBody.place(actor.body, frame * actor.at, now)
+		if car.Parent then
+			-- it dives when it brakes, and a road like this one is felt
+			local rough = math.min(speed / 22, 1)
+			local tilt = CFrame.new(0, math.noise(now * 3.1, 3) * 0.06 * rough, 0)
+				* CFrame.Angles(math.noise(now * 2.3, 9) * 0.012 * rough, 0, math.noise(now * 1.9, 5) * 0.014 * rough)
+			frame *= tilt
+			car:PivotTo(frame)
+			for _, wheel in wheels do
+				wheel.part.CFrame = frame
+					* wheel.at
+					* CFrame.Angles(studs / (wheel.part.Size.Y / 2) % (2 * math.pi), 0, 0)
+					* wheel.lies
 			end
 		end
-		local along = math.clamp((now - began) / math.max(stay, 0.1), 0, 1)
-		if shot.kind == "desa" and shot.from and shot.to and shot.look then
-			camera.CFrame = CFrame.lookAt(vector(shot.from):Lerp(vector(shot.to), along), vector(shot.look))
-		elseif shot.kind == "lewat" then
-			local post = frameAt(line, passing) * CFrame.new(-9, 4.6, -16)
-			camera.CFrame = CFrame.lookAt(post.Position, frame.Position + Vector3.new(0, 4, 0))
-		elseif within and shot.from and shot.look then
-			-- a road like this one is felt
-			local shake = Vector3.new(math.noise(now * 2.1) * 0.05, math.noise(now * 3.3, 7) * 0.09, 0)
-			camera.CFrame =
-				CFrame.lookAt(frame * (vector(shot.from) + shake), frame * (vector(shot.look) + shake * 0.5))
-		elseif shot.kind == "turun" then
-			camera.CFrame = CFrame.lookAt(kerb, (frameAt(line, gate) * CFrame.new(4.5, 3.6, 1)).Position)
-		elseif shot.kind == "kebun" then
-			local back = home.CFrame * CFrame.new(0, 7 - 2 * along, 20 - 7 * along)
-			camera.CFrame = CFrame.lookAt(back.Position, home.Position + Vector3.new(0, 1.5, 0))
+		local base = if shot.at == "angkot"
+			then frame
+			elseif shot.at == "jalan" then frameAt(line, anchor)
+			elseif shot.at == "kamu" then farm
+			else CFrame.new()
+		for name, actor in cast do
+			local place = shot.people and shot.people[name]
+			if actor.body.model.Parent then
+				actor.body.pose = if speaker == name then manner or actor.talk else actor.quiet
+				if place then
+					actor.body.pose = if speaker == name and not place.pose
+						then manner or actor.talk
+						else (place.pose or actor.quiet)
+					PoseBody.place(
+						actor.body,
+						base * CFrame.new(vector(place.at)) * CFrame.Angles(0, math.rad(place.turn), 0),
+						now
+					)
+				elseif actor.seat then
+					PoseBody.place(actor.body, frame * actor.seat, now)
+				end
+			end
 		end
+		local view = RelKamera.at(keys, now - began, stay, shot.flow and keys == shot.keys, worldOf(base))
+		local eye, target = vector(view.from), vector(view.look)
+		local shake = (shot.shake or 0) * LEAN
+		eye += Vector3.new(math.noise(now * 1.7, 1), math.noise(now * 2.6, 7), math.noise(now * 1.3, 4)) * shake * 2
+		local distance = (target - eye).Magnitude
+		camera.FieldOfView = if shot.hold then RelKamera.hold(shot.hold, distance) else view.fov
+		camera.CFrame = CFrame.lookAt(eye, target)
+			* CFrame.Angles(
+				math.noise(now * 1.9, 11) * shake * 0.12,
+				math.noise(now * 1.5, 13) * shake * 0.12,
+				math.rad(view.roll)
+			)
+		lens.FocusDistance = distance
+		glow.Brightness = if shot.phone then 2.2 + 0.8 * math.noise(now * 6) else 0
 	end)
 
 	local function fade(to: number)
@@ -425,43 +568,42 @@ local function play(show: Screen)
 		task.wait(CUT)
 	end
 
+	-- the angles, in the order they are cut
+	local function point(at: { RelKamera.Key }, seconds: number)
+		keys, began, stay = at, os.clock(), seconds
+	end
+
 	local function stage(next: Film.Shot)
 		shot = next
 		camera.CameraType = Enum.CameraType.Scriptable
-		camera.FieldOfView = next.fov or 60
-		local within = next.kind == "dalam"
-		inside.Parent = if within then folder else nil
-		if outside then
-			outside.Parent = if next.kind == "lewat" or next.kind == "turun" then folder else nil
+		local drive = next.car
+		car.Parent = if drive then folder else nil
+		wanted = nil
+		if drive and drive.anchor then
+			anchor = anchors[drive.anchor]
+			studs, speed = anchor + (drive.from or 0), drive.speed or 0
 		end
 		for name, actor in cast do
-			actor.body.model.Parent = if within or (next.kind == "turun" and name == "kamu") then folder else nil
-		end
-		if next.kind == "lewat" then
-			studs, speed = passing - 34, 21
-		elseif within then
-			if speed ~= SPEED then
-				studs, speed = passing + 60, SPEED
+			local place = next.people and next.people[name]
+			local seen = place ~= nil or (drive ~= nil and actor.seat ~= nil)
+			if next.hidden and table.find(next.hidden, name) then
+				seen = false
 			end
-		elseif next.kind == "turun" then
-			studs, speed = gate, 0
-			local you = cast.kamu
-			if you then
-				local spot = frameAt(line, gate) * CFrame.new(7.5, 0, 2) * CFrame.Angles(0, math.rad(130), 0)
-				local standing = PoseBody.new(you.body.model, "berdiri+diam", 1)
-				if standing then
-					PoseBody.place(standing, spot + Vector3.new(0, 0.55 - spot.Y, 0), 0)
-				end
+			actor.body.model.Parent = if seen then folder else nil
+			-- sitting or standing changes how high the hips are
+			local pose = if place then place.pose or actor.quiet else actor.quiet
+			if seen and Pose.sits(pose) ~= Pose.sits(actor.body.pose) then
+				local again = PoseBody.new(actor.body.model, pose, actor.body.seed)
+				actor.body = again or actor.body
 			end
-		else
-			speed = 0
 		end
+		lens.Enabled = next.sharp == true
 	end
 
 	-- One line: it writes itself, a tap finishes it, the next tap goes on. True when the film is to stop.
 	local function say(said: Film.Line): boolean
 		local text = t(said.key)
-		speaker = said.who
+		speaker, manner = said.who, said.pose
 		show.name.Text = if said.who then t("buka_who_" .. said.who) else ""
 		show.words.Text = text
 		show.words.MaxVisibleGraphemes = 0
@@ -486,30 +628,76 @@ local function play(show: Screen)
 		end
 	end
 
+	-- Waits until so many seconds after `since`; a tap ends it. True when the film is to stop.
+	local function hold(since: number, seconds: number): boolean
+		show.tapped()
+		while os.clock() - since < seconds do
+			RunService.RenderStepped:Wait()
+			if show.skipped() then
+				return true
+			elseif show.tapped() then
+				return false
+			end
+		end
+		return false
+	end
+
 	for _, bar in show.bars do
 		TweenService:Create(bar, TweenInfo.new(0.8), { Size = UDim2.fromScale(1, BAR) }):Play()
 	end
+	local score = music(Film.music.film, true)
 	local stopped = false
 	for index, next in Film.shots do
-		if index > 1 then
+		if index > 1 and next.black then
+			show.words.Text, show.name.Text = "", ""
 			fade(0)
 		end
 		show.words.Text, show.name.Text, speaker = "", "", nil
 		stage(next)
-		stay = next.seconds or 0
-		for _, said in next.lines or {} do
-			stay += Film.readSeconds(t(said.key))
-		end
-		began = os.clock()
-		fade(1)
-		for number, said in next.lines or {} do
-			if next.kind == "turun" and number == #(next.lines :: any) then
-				speed = 9 -- it drives off while she still talks
+		local lines = next.lines or {} :: { Film.Line }
+		-- the shot's own keys run until the first line that brings its own
+		local own = next.wait or 0
+		for _, said in lines do
+			if said.keys then
+				break
 			end
-			stopped = say(said)
+			own += Film.readSeconds(t(said.key))
+		end
+		if #lines == 0 or not lines[#lines].keys then
+			own = math.max(own, next.seconds or 0)
+		end
+		local start = os.clock()
+		point(next.keys, own)
+		if next.black or index == 1 then
+			fade(1)
+		end
+		if next.phone then
+			local actor = cast.bapak
+			glow.Parent = actor and actor.head or nil
+			Audio.play("ui_click")
+		end
+		if next.logo then
+			hush(score)
+			stopped = hold(start, next.logo)
+			music(Film.music.title, false)
+			title(show.logo)
+		elseif next.wait then
+			stopped = hold(start, next.wait)
+		end
+		for number, said in lines do
 			if stopped then
 				break
 			end
+			if number == #lines and next.car and next.car.go then
+				wanted = AWAY -- it drives off while they still talk
+			end
+			if said.keys then
+				point(said.keys, Film.readSeconds(t(said.key)))
+			end
+			stopped = say(said)
+		end
+		if not stopped and next.seconds and (#lines == 0 or not lines[#lines].keys) then
+			stopped = hold(start, next.seconds)
 		end
 		if stopped or not player.Character then
 			break
@@ -518,9 +706,12 @@ local function play(show: Screen)
 	if stopped then
 		fade(0)
 	end
+	hush(score)
 	step:Disconnect()
+	lens:Destroy()
+	glow:Destroy()
 	folder:Destroy()
-	inside:Destroy()
+	car:Destroy()
 	for _, actor in cast do
 		actor.body.model:Destroy()
 	end
@@ -558,9 +749,12 @@ function Bioskop.start()
 	if traffic then
 		traffic.Parent = Workspace
 	end
-	local set = Workspace:FindFirstChild("Bioskop")
+	local set, lens = Workspace:FindFirstChild("Bioskop"), Lighting:FindFirstChild("BioskopLensa")
 	if set then
 		set:Destroy()
+	end
+	if lens then
+		lens:Destroy()
 	end
 	if not ok then
 		warn("[Bioskop] " .. tostring(problem))
@@ -589,6 +783,7 @@ function Bioskop.start()
 		TweenService:Create(bar, TweenInfo.new(0.5), { Size = UDim2.fromScale(1, 0) }):Play()
 	end
 	show.words.Text, show.name.Text, show.hint.Text = "", "", ""
+	show.logo.Visible = false
 	TweenService:Create(show.black, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
 	task.wait(0.55)
 	show.gui:Destroy()

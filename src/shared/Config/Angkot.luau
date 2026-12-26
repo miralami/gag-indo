@@ -21,6 +21,8 @@ Angkot.pull = 13 -- getting up to speed and down again, studs/s²
 Angkot.wait = 6 -- seconds at a stop
 Angkot.floor = 0.65
 Angkot.reach = 16 -- from the middle of the angkot, to get on
+Angkot.driver = "R8_bapak_ojek" -- Bang Udin drives all of them; nil: they drive themselves
+Angkot.driverSeat = { x = -1.85, y = 3.2, z = 3.9 } -- on the seat, in front on the right
 Angkot.fare = 10 -- times what the player's rank pays for food (Config/Makanan)
 
 -- Few and far apart (owner, 2026-12-25): at least a quarter of a kilostud between two, the rest is walked. In any order; they are
@@ -35,12 +37,12 @@ Angkot.stops = {
 
 -- Where they sit: right of the middle is negative, z ahead; `turn` looks across the aisle.
 Angkot.seats = {
-	{ x = 2.2, y = 4.95, z = -3.4, turn = 90 },
-	{ x = -2.2, y = 4.95, z = -2.4, turn = -90 },
-	{ x = -2.2, y = 4.95, z = 0.2, turn = -90 },
-	{ x = 2.2, y = 4.95, z = -5.8, turn = 90 },
-	{ x = -2.2, y = 4.95, z = -5, turn = -90 },
-	{ x = -2.2, y = 4.95, z = 1.9, turn = -90 },
+	{ x = 2.35, y = 4.4, z = -3.4, turn = 90 },
+	{ x = -2.35, y = 4.4, z = -2.4, turn = -90 },
+	{ x = -2.35, y = 4.4, z = 0.2, turn = -90 },
+	{ x = 2.35, y = 4.4, z = -5.8, turn = 90 },
+	{ x = -2.35, y = 4.4, z = -5, turn = -90 },
+	{ x = -2.35, y = 4.4, z = 1.9, turn = -90 },
 }
 
 -- Studs along the line nearest to a point.

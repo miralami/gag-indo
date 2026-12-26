@@ -40,6 +40,9 @@ local LEGS: { [string]: Maker } = {
 	berdiri = function()
 		return { LeftHip = turn(0, 0, -4), RightHip = turn(0, 0, 4) }
 	end,
+	kangkang = function() -- somebody who is not going to move aside
+		return { LeftHip = turn(0, 0, -17), RightHip = turn(0, 0, 17) }
+	end,
 	joget = function(time)
 		local s = sin(time * 5.2)
 		return {
@@ -71,6 +74,26 @@ local ARMS: { [string]: Maker } = {
 			LeftElbow = turn(12),
 			RightElbow = turn(14),
 			Neck = turn(0, 16 * sin(time * 0.41)),
+		}
+	end,
+	setir = function(time) -- both hands on a big flat wheel, always correcting a little
+		local s = sin(time * 1.9) + 0.5 * sin(time * 4.3)
+		return {
+			LeftShoulder = turn(58 + 4 * s, 0, 4),
+			RightShoulder = turn(58 - 4 * s, 0, -4),
+			LeftElbow = turn(24 - 3 * s),
+			RightElbow = turn(24 + 3 * s),
+			Neck = turn(-2, 10 * sin(time * 0.5)),
+		}
+	end,
+	setop = function(time) -- a policeman's flat hand
+		local s = sin(time * 1.1)
+		return {
+			RightShoulder = turn(92 + s, 0, 4),
+			RightElbow = turn(4),
+			LeftShoulder = turn(8, 0, -18),
+			LeftElbow = turn(58),
+			Neck = turn(2),
 		}
 	end,
 	makan = function(time) -- from the plate to the mouth

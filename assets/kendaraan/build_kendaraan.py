@@ -221,17 +221,29 @@ def angkot():
         f.material_index = ANGKOT.index("gelap" if f.normal.z < -0.8 else "cat")
     body = k.add(bm)
 
-    cutters = []
-    glass = 0.16  # how deep the windows sit
+    cutters, panes = [], []  # panes: the glass, a mesh of its own so that Studio can make it clear
 
-    def window(side, outline2, corner=0.28, name="kaca"):
-        c = k.prism(rounded(outline2, corner), 0, 1.2, "karet", name)
-        # lean the cutter with the wall, so the glass is parallel to it
-        for v in c.data.vertices:
-            v.co.x += half_width(v.co.z) - glass
-            v.co.x *= side
-        c.data.flip_normals() if side < 0 else None
-        cutters.append(c)
+    def lean(ob, side=0):
+        """Give a cutter the lean of the walls: x is counted from the wall on one side, or as a share of the width."""
+        for v in ob.data.vertices:
+            v.co.x = side * (v.co.x + half_width(v.co.z)) if side else v.co.x * (half_width(v.co.z) - 0.32)
+        if side < 0:
+            ob.data.flip_normals()
+        return ob
+
+    # the room first, then openings into it. What is left standing beside the aisle carries the benches and hides the wheels
+    room = [(-7.7, 2.92), (-7.75, 4.7), (-6.15, 8.3), (-5.4, 8.68), (0.5, 8.84), (7.2, 8.68), (7.8, 8.15), (8.05, 4.7), (8.0, 2.92)]
+    for side in (-1, 1):
+        for y in AXLES:
+            ring = [(y + math.cos(t) * 1.82, WHEEL_R + math.sin(t) * 1.45) for t in [math.tau * i / 24 for i in range(24)]]
+            cutters.append(k.prism(ring, side * 2.2, side * 4.5, "gelap"))
+    cutters.append(lean(k.prism(room, -1, 1, "dalam")))
+    cutters.append(k.prism([(-2.7, 1.75), (7.9, 1.75), (7.9, 3.4), (-2.7, 3.4)], -1.85, 1.85, "dalam"))
+    cutters.append(k.prism([(-7.3, 1.77), (-5.0, 1.77), (-5.0, 3.5), (-7.3, 3.5)], -2.12, 2.12, "dalam"))
+
+    def window(side, outline2, corner=0.28):
+        cutters.append(lean(k.prism(rounded(outline2, corner), -0.9, 1.2, "karet"), side))
+        panes.append(lean(k.prism(rounded(outline2, corner), -0.2, -0.14, "kaca"), side))
 
     for side in (-1, 1):
         window(side, [(-7.35, 5.0), (-6.1, 7.85), (-3.35, 7.95), (-3.35, 5.0)])
@@ -239,19 +251,22 @@ def angkot():
             window(side, [(-2.75, 5.0), (-2.75, 7.95), (0.75, 7.95), (0.75, 5.0)])
         window(side, [(1.5, 5.0), (1.5, 7.95), (4.35, 7.95), (4.35, 5.0)])
         window(side, [(4.7, 5.0), (4.7, 7.95), (7.35, 7.85), (7.6, 5.0)])
-        for y in AXLES:
-            ring = [(y + math.cos(t) * 1.82, WHEEL_R + math.sin(t) * 1.82) for t in [math.tau * i / 24 for i in range(24)]]
-            c = k.prism(ring, side * 2.2, side * 4.5, "gelap")
-            cutters.append(c)
-    # the passenger room, seen through the open door on the left
-    cutters.append(k.prism([(-2.6, 1.75), (7.3, 1.75), (7.3, 8.3), (-2.6, 8.3)], -3.0, 3.0, "dalam"))
-    cutters.append(k.prism(rounded([(-2.75, 1.55), (-2.75, 8.05), (0.95, 8.05), (0.95, 1.55)], 0.35), 2.8, 5, "karet"))
-    # windscreen: a slab that follows the slope
-    c = k.prism(rounded([(-3.25, 5.05), (-2.95, 8.2), (2.95, 8.2), (3.25, 5.05)], 0.4), 0, -3, "karet", "kaca_depan", axis="y")
-    for v in c.data.vertices:
-        v.co.y += -8.22 + (v.co.z - 4.75) * (1.77 / 3.8) + glass * 1.1
-    cutters.append(c)
-    cutters.append(k.prism(rounded([(-2.7, 5.1), (-2.55, 7.9), (2.55, 7.9), (2.7, 5.1)], 0.35), 8.05, 10, "karet", "kaca", axis="y"))
+    # the door on the left stands open
+    cutters.append(k.prism(rounded([(-2.62, 1.55), (-2.62, 8.05), (0.95, 8.05), (0.95, 1.55)], 0.35), 1.6, 5, "karet"))
+
+    def slope(ob):
+        for v in ob.data.vertices:
+            v.co.y += -8.22 + (v.co.z - 4.75) * (1.77 / 3.8)
+        return ob
+
+    screen = [(-3.25, 5.05), (-2.95, 8.2), (2.95, 8.2), (3.25, 5.05)]
+    cutters.append(slope(k.prism(rounded(screen, 0.4), 1.6, -3, "karet", axis="y")))
+    panes.append(slope(k.prism(rounded(screen, 0.4), 0.2, 0.26, "kaca", axis="y")))
+    # what is written over the windscreen is a sticker of its own
+    k.pieces["badan"].append(slope(k.prism(rounded([(-3.04, 7.24), (-2.95, 8.2), (2.95, 8.2), (3.04, 7.24)], [0.02, 0.4, 0.4, 0.02]), 0.1, 0.16, "kaca_depan", axis="y")))
+    rear = rounded([(-2.7, 5.1), (-2.55, 7.9), (2.55, 7.9), (2.7, 5.1)], 0.35)
+    cutters.append(k.prism(rear, 7.2, 10, "karet", axis="y"))
+    panes.append(k.prism(rear, 8.02, 8.08, "kaca", axis="y"))
     # the band with the headlamps and grille
     cutters.append(k.prism(rounded([(-3.2, 2.5), (-3.2, 3.65), (3.2, 3.65), (3.2, 2.5)], 0.15), -8.12, -10, "krom", "gril", axis="y"))
     cut(body, cutters)
@@ -288,11 +303,22 @@ def angkot():
     k.box((3.55, -0.9, 1.3), (0.8, 3.4, 0.16), "krom", 0.04)
     k.rod((3.55, -2.45, 3.3), (3.55, -2.45, 6.6), 0.08, "krom", 6)
     k.rod((-1.8, 7.0, 1.0), (-1.8, 8.75, 0.95), 0.17, "krom", 8)
-    # benches along both sides
-    for x, y0, y1 in ((-2.45, -2.4, 7.2), (2.45, 1.2, 7.2)):
-        k.box((x, (y0 + y1) / 2, 2.55), (1.3, y1 - y0, 1.7), "gelap")
-        k.box((x * 0.98, (y0 + y1) / 2, 3.55), (1.45, y1 - y0, 0.42), "jok", 0.12)
-        k.box((x * 1.18, (y0 + y1) / 2, 4.5), (0.28, y1 - y0, 1.3), "jok", 0.1)
+    # inside: a bench along each side, two seats in front, dashboard, steering wheel, a rail to hold on to, the mirror and its ball
+    for x, y0, y1 in ((-2.58, -2.45, 7.7), (2.58, 1.2, 7.7)):
+        k.box((x, (y0 + y1) / 2, 3.03), (1.5, y1 - y0, 0.34), "jok", 0.1)
+        k.box((x * 1.24, (y0 + y1) / 2, 4.0), (0.26, y1 - y0, 1.5), "jok", 0.09)
+    for x in (-1.8, 1.8):
+        k.box((x, -4.05, 3.03), (2.2, 1.9, 0.34), "jok", 0.1)
+        k.box((x, -3.05, 4.25), (2.2, 0.36, 2.2), "jok", 0.12)
+    k.box((0, -7.2, 3.95), (6.5, 1.1, 1.3), "gelap", 0.18)
+    ring = [V((-1.9 + math.cos(t) * 0.85, -6.0 + math.sin(t) * 0.42, 4.75 + math.sin(t) * 0.7)) for t in [math.tau * i / 16 for i in range(17)]]
+    k.path(ring, 0.09, "karet", 5)
+    k.rod((-1.9, -6.0, 4.75), (-1.9, -6.75, 4.2), 0.1, "gelap", 5)
+    k.rod((-2.7, -6.0, 4.75), (-1.1, -6.0, 4.75), 0.07, "gelap", 4)
+    k.rod((0, -1.9, 8.3), (0, 7.2, 8.3), 0.08, "krom", 6)
+    for y in (-1.9, 2.6, 7.2):
+        k.rod((0, y, 8.25), (0, y, 8.8), 0.07, "krom", 5)
+    k.box((0, -6.05, 7.62), (1.7, 0.12, 0.5), "gelap", 0.05)
 
     # one wheel, used four times; its outside is +x
     r = WHEEL_R
@@ -305,7 +331,13 @@ def angkot():
     wheel = k.join("roda", "angkot_roda")
     body = k.join("badan", "angkot_badan")
     boost = {"kaca_depan": 1.5, "pelat": 2.6, "gelap": 0.5, "dalam": 0.6, "jok": 0.6, "krom": 0.7}
-    finish("angkot", k, [body, wheel], boost)
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in panes:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = panes[0]
+    bpy.ops.object.join()
+    panes[0].name = panes[0].data.name = "angkot_kaca"
+    finish("angkot", k, [body, wheel], boost, [panes[0]])
 
 
 # ============================================================================================= pickup
@@ -557,7 +589,7 @@ def bake_pass(objects, image, build):
     return px.reshape(BAKE, BAKE, 4)
 
 
-def finish(name, kit, objects, boost):
+def finish(name, kit, objects, boost, plain=()):
     for ob in objects:
         bpy.context.view_layer.objects.active = ob
         bpy.ops.object.select_all(action="DESELECT")
@@ -641,9 +673,15 @@ def finish(name, kit, objects, boost):
     nt.links.new(tex.outputs[0], bsdf.inputs["Base Color"])
     table_file = os.path.join(HERE, "parts.json")
     table = json.load(open(table_file)) if os.path.exists(table_file) else {}
-    for ob in objects:
+    clear = bpy.data.materials.new("kaca")  # no picture: Studio gives it its colour and makes it see-through
+    for ob in plain:
+        bpy.context.view_layer.objects.active = ob
+        ob.modifiers.new("t", "TRIANGULATE")
+        bpy.ops.object.modifier_apply(modifier="t")
+        ob.select_set(True)
+    for ob in [*objects, *plain]:
         ob.data.materials.clear()
-        ob.data.materials.append(mat)
+        ob.data.materials.append(clear if ob in plain else mat)
         ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
         co = [v.co for v in ob.data.vertices]
         lo, hi = [[f(c[a] for c in co) for a in range(3)] for f in (min, max)]

@@ -14,6 +14,7 @@ Patroli.speed = 11
 Patroli.staySeconds = 20 -- in one yard
 Patroli.turnSeconds = 3.5 -- between two looks around
 Patroli.restSeconds = 20 -- between two yards
+Patroli.againSeconds = 180 -- before he comes back to the same yard: a lonely farmer had him there every 49 seconds
 Patroli.range = 46
 Patroli.nightRange = 24
 Patroli.halfAngle = 60 -- degrees to each side of where he faces

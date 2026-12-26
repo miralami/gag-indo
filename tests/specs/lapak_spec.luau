@@ -176,6 +176,7 @@ return function(t, Env, Fakes)
 
 		t:it("buys the wanted crop up to today's amount, and not again until tomorrow", function()
 			local id, cropId = daily()
+			expect(Stalls.view(player, id).rows[1].icon):toBe("crop_" .. cropId) -- the name UI/Icons knows; it showed a "?"
 			local limit = Stalls.amount(data, id, cropId)
 			give(cropId, limit + 10)
 			expect(Stalls.act(player, id, "jual")):toBe(true)
@@ -274,6 +275,10 @@ return function(t, Env, Fakes)
 			expect(#Stalls.view(player, "bibit_1").rows):toBe(0)
 			shelf.padi, shelf.jagung = nil, 0
 			local first = Stalls.seed(player, data, "bibit_1", 1)
+			local IconMap = env:require("shared/IconMap")
+			for _, row in Stalls.view(player, "bibit_1").rows do
+				expect(IconMap.crops[string.sub(row.icon, 6)] ~= nil and string.sub(row.icon, 1, 5) == "crop_"):toBe(true)
+			end
 			expect(first ~= Stalls.seed(player, data, "bibit_2", 1)):toBe(true)
 			data.cash = 100000
 			expect(Stalls.act(player, "bibit_1", "5")):toBe(true)

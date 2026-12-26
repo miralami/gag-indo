@@ -356,6 +356,17 @@ function RaidOverlay.mount(_lang: string)
 		end)
 	end
 
+	-- Back behind the player. A body that came while the camera was away (a reset in jail) may not be its subject yet, and a
+	-- camera that follows nobody stays where it is.
+	local function followPlayer(camera: Camera)
+		local character = player and player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+		camera.CameraType = Enum.CameraType.Custom
+	end
+
 	-- Safe to call any number of times (finish, skip, cancel, hide, death).
 	local function releaseCamera()
 		stopFovTween()
@@ -363,7 +374,11 @@ function RaidOverlay.mount(_lang: string)
 		local camera = currentCamera()
 		if saved and camera then
 			pcall(function()
-				camera.CameraType = saved.cameraType
+				if saved.cameraType == Enum.CameraType.Custom then
+					followPlayer(camera)
+				else
+					camera.CameraType = saved.cameraType
+				end
 			end)
 		end
 		CameraFeel.resume(CUTSCENE_OWNER) -- eases FOV back to the default
@@ -781,7 +796,7 @@ function RaidOverlay.mount(_lang: string)
 			jailBar.Visible = false
 			if cellCamera and workspace.CurrentCamera then
 				cellCamera = false
-				workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+				followPlayer(workspace.CurrentCamera)
 			end
 			return
 		end

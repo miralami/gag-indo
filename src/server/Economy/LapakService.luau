@@ -201,7 +201,7 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 			else { key = "lapak_talk_beli", args = { "@crop_" .. cropId } }
 		table.insert(rows, {
 			id = "jual",
-			icon = cropId,
+			icon = "crop_" .. cropId,
 			title = { key = "lapak_want", args = { "@crop_" .. cropId, left } },
 			sub = { key = "lapak_want_sub", args = { math.floor((pay - 1) * 100 + 0.5), have } },
 			button = { key = "lapak_sell", args = { math.min(left, have) } },
@@ -261,7 +261,7 @@ local function rowsOf(player: Player, data: any, id: string, day: number): ({ Ro
 				local price = seedPrice(cropId) * count
 				table.insert(rows, {
 					id = tostring(count),
-					icon = cropId,
+					icon = "crop_" .. cropId,
 					title = { key = "lapak_seed", args = { "@crop_" .. cropId, count } },
 					sub = { key = "lapak_seed_left", args = { left } },
 					button = { key = "lapak_price", args = { price } },

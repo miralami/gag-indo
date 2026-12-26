@@ -33,6 +33,7 @@ local STEP = 0.5
 local npc: any = nil
 local visiting: Player? = nil -- whose yard he stands in
 local coffeeUntil = 0
+local seenAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any -- when he left each yard
 local last: Player? = nil
 local called: Player? = nil -- a playtest wants him now (Testing/Harness)
 
@@ -61,12 +62,28 @@ local function hotSlots(plot): { BasePart }
 end
 
 -- The yard he visits next, or nil. Never the same twice in a row while there is another.
+-- He has just been here: this yard gets its quiet minutes (Patroli.againSeconds).
+function PatroliService.visited(player: Player)
+	seenAt[player] = os.clock()
+end
+
+local function quiet(player: Player): boolean
+	local at = seenAt[player]
+	return at ~= nil and os.clock() - at < Patroli.againSeconds
+end
+
 function PatroliService.choose(roll: number): Player?
 	local list, weights = {}, {}
 	for _, player in Players:GetPlayers() do
 		local data = PlayerData.get(player)
 		local plot = PlotService.getPlotOf(player)
-		if data and plot and EconomyService.hasRank(data, Patroli.rank) and not leftAlone(player, data) then
+		if
+			data
+			and plot
+			and EconomyService.hasRank(data, Patroli.rank)
+			and not leftAlone(player, data)
+			and not quiet(player)
+		then
 			table.insert(list, player)
 			table.insert(weights, Patroli.weight(Mesin.count(data), tonumber(data.tilesOwned) or 0, #hotSlots(plot)))
 		end
@@ -162,6 +179,7 @@ local function leave(player: Player?)
 	if player then
 		player:SetAttribute("PatroliDi", nil)
 		setSuspicion(player, 0)
+		PatroliService.visited(player)
 	end
 end
 
@@ -219,6 +237,8 @@ local function round()
 				warn("[Patroli] visit stopped:", problem)
 				leave(target)
 			end
+		else
+			npc:walkTo(npc.homeCFrame.Position, Patroli.speed) -- nobody to look in on: back to the pos ronda
 		end
 	end
 end

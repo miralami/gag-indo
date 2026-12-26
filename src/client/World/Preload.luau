@@ -12,8 +12,14 @@ Preload.IMAGES = {
 
 function Preload.start()
 	task.spawn(function()
+		local pictures = {}
+		for _, id in Preload.IMAGES do
+			local picture = Instance.new("Decal") -- a bare id is not fetched as a picture
+			picture.Texture = id
+			table.insert(pictures, picture)
+		end
 		pcall(function()
-			ContentProvider:PreloadAsync(Preload.IMAGES)
+			ContentProvider:PreloadAsync(pictures)
 		end)
 	end)
 end

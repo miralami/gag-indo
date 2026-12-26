@@ -372,6 +372,66 @@ local S: { [string]: { id: string, en: string } } = {
 	},
 	n_rank_up = { id = "Naik pangkat: %s!", en = "Rank up: %s!" },
 	n_still_growing = { id = "Belum siap, sabar ya.", en = "Not ready yet." },
+	-- the film for a new player (Config/Pembukaan)
+	buka_skip = { id = "Lewati", en = "Skip" },
+	buka_next = { id = "Ketuk untuk lanjut", en = "Tap to go on" },
+	buka_stiker = { id = "BAYAR DULU, CURHAT KEMUDIAN", en = "PAY FIRST, SHARE YOUR FEELINGS LATER" },
+	buka_who_sopir = { id = "Bang Udin, sopir", en = "Bang Udin, driver" },
+	buka_who_ibu = { id = "Bu Yanti", en = "Bu Yanti" },
+	buka_who_bapak = { id = "Pak Slamet", en = "Pak Slamet" },
+	buka_who_kamu = { id = "Kamu", en = "You" },
+	buka_jalan = {
+		id = "Desa Sukasogok, setengah tujuh pagi. Harga gabah turun. Harga gosip naik.",
+		en = "Desa Sukasogok, half past six. The price of rice is down. The price of gossip is up.",
+	},
+	buka_pasar = {
+		id = "Semua orang di pasar ini pernah bilang: tahun depan kaya.",
+		en = "Everybody in this market has said it once: next year I will be rich.",
+	},
+	buka_polsek = {
+		id = "Beberapa memang jadi kaya. Mereka sedang dimintai keterangan.",
+		en = "Some of them did get rich. They are helping the police with a few questions.",
+	},
+	buka_kiri = {
+		id = "Kebun, Kebun! Yang turun Kebun siap-siap!",
+		en = "Farms, next stop Farms! Get ready if you are getting off!",
+	},
+	buka_baru = {
+		id = "Orang baru, ya? Kelihatan. Mukanya belum capek.",
+		en = "New here? I can tell. Your face is not tired yet.",
+	},
+	buka_warisan = {
+		id = "Ini lho yang dapat warisan kebun Mbah Karyo.",
+		en = "This is the one who inherited old Mbah Karyo's farm.",
+	},
+	buka_utang = { id = "Warisan? Setahu saya itu utang.", en = "Inherited? I heard it was a debt." },
+	buka_paket = { id = "Ssst. Itu satu paket.", en = "Shh. They come as a set." },
+	buka_diam = { id = "...", en = "..." },
+	buka_resep = {
+		id = "Tenang, Bos. Tanam padi, jual di pasar, beli bibit lagi. Ulangi sampai jadi juragan.",
+		en = "Easy, boss. Plant rice, sell it at the market, buy more seeds. Repeat until you are a juragan.",
+	},
+	buka_polisi = { id = "Atau sampai kenal semua polisi.", en = "Or until you know every policeman by name." },
+	buka_puasa = {
+		id = "Kalau ada yang nawarin BayarLater, bilang lagi puasa.",
+		en = "If BayarLater makes you an offer, say you are fasting.",
+	},
+	buka_bunga = {
+		id = "Saya sudah bilang. Bunganya tidak ikut puasa.",
+		en = "I did say so. The interest does not fast.",
+	},
+	buka_sampai = {
+		id = "Kiri! Sudah sampai. Naiknya gratis, turunnya... ya sudah, anak baru gratis.",
+		en = "Here we are! Getting on is free, getting off is... all right, free for the new one.",
+	},
+	buka_titip = {
+		id = "Kalau panen, ingat tetangga! Kami ingat kamu, kok. Semuanya.",
+		en = "Think of your neighbours at harvest! We will remember you. All of us.",
+	},
+	buka_kebun = {
+		id = "Delapan lubang tanam, delapan bibit padi, dan satu cita-cita yang agak berlebihan.",
+		en = "Eight planting spots, eight rice seeds, and one slightly unreasonable dream.",
+	},
 	n_welcome = { id = "Selamat datang di Desa Sukasogok!", en = "Welcome to Desa Sukasogok!" },
 	n_too_far = { id = "Kamu terlalu jauh.", en = "You're too far away." },
 	n_busy = { id = "Tunggu sebentar ya.", en = "Hold on a moment." },

@@ -177,13 +177,13 @@ task.spawn(function()
 	end)
 	local map = ReplicatedStorage:WaitForChild("Shared", 30)
 	local module = map and map:WaitForChild("IconMap", 30)
-	local list: { string } = {}
+	local list: { ImageLabel } = {}
 	if module and module:IsA("ModuleScript") then
 		local ok, icons = pcall(require, module)
 		for _, group in if ok then { icons.crops, icons.hud, icons.phoneApps, icons.currency } else {} do
 			for _, entry in group do
 				if type(entry) == "table" and type(entry.id) == "number" and entry.id > 0 then
-					table.insert(list, "rbxassetid://" .. entry.id)
+					table.insert(list, make("ImageLabel", { Image = "rbxassetid://" .. entry.id })) -- a bare id is not fetched as a picture
 				end
 			end
 		end
@@ -195,6 +195,9 @@ task.spawn(function()
 			progress.gambar = count / math.max(1, #list)
 		end)
 	end)
+	for _, picture in list do
+		picture:Destroy()
+	end
 	progress.gambar = 1
 end)
 

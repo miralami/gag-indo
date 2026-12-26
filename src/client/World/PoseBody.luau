@@ -54,14 +54,25 @@ function PoseBody.new(model: Model, pose: string, seed: number): Body?
 					after = b.CFrame:Inverse(),
 				})
 			end
+		elseif thing:IsA("Motor6D") and thing.Name ~= "Root" and thing.Part0 and thing.Part1 then -- a player's own body
+			table.insert(waiting, {
+				name = thing.Name,
+				from = thing.Part0 :: BasePart,
+				to = thing.Part1 :: BasePart,
+				before = thing.C0,
+				after = thing.C1:Inverse(),
+			})
 		elseif thing:IsA("Accessory") then
 			local handle, head = thing:FindFirstChild("Handle"), model:FindFirstChild("Head")
-			if handle and handle:IsA("BasePart") and head and head:IsA("BasePart") then
+			local weld = handle and handle:FindFirstChildWhichIsA("Weld")
+			local holds = weld and weld.Part1 -- the limb it is worn on; the head when nothing says so
+			local on = if holds and holds ~= handle and holds:IsDescendantOf(model) then holds else head
+			if handle and handle:IsA("BasePart") and on and on:IsA("BasePart") then
 				table.insert(waiting, {
 					name = "Handle",
-					from = head,
+					from = on,
 					to = handle,
-					before = head.CFrame:ToObjectSpace(handle.CFrame),
+					before = on.CFrame:ToObjectSpace(handle.CFrame),
 					after = CFrame.new(),
 				})
 			end

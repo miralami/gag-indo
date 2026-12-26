@@ -8,7 +8,7 @@ local Isi = {}
 Isi.LOGO = 137380179360502 -- 0: the name is written out
 Isi.LOGO_RATIO = 1024 / 539
 Isi.PHOTOS = {
-	95305717749967, -- the road by the farms, dusk
+	98724195723330, -- the angkot on the road by the farms, late afternoon
 	72695821925846, -- the market from the lobby's gate
 	124067342031023, -- the lobby at night
 } :: { number }

@@ -163,6 +163,9 @@ and reach, and anything that is feel.
 
 ## 6. Screenshots
 
+**Captures leave out Roblox's own buttons** (menu, chat, microphone, top left). Check a layout against `GuiService.TopbarInset`, not by eye (BUG-060). A tester who wants to
+see the opening film needs a fresh `FreshSaveStore`.
+
 Evidence goes to `docs/v2/evidence/<track>/<yyyy-mm-dd>-<slug>/` (Master Plan §7).
 
 - Automated bridge capture is `UNVERIFIED`: the 2026-11-13 run reported no screenshot

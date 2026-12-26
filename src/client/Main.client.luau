@@ -25,6 +25,7 @@ local Admin = require(script.Parent.UI.Admin)
 local Leaderboard = require(script.Parent.UI.Leaderboard)
 local NavBridge = require(script.Parent.UI.NavBridge)
 local Arrival = require(script.Parent.World.Arrival)
+local Bioskop = require(script.Parent.World.Bioskop)
 local Sky = require(script.Parent.World.Sky)
 local Rain = require(script.Parent.World.Rain)
 local Lamps = require(script.Parent.World.Lamps)
@@ -188,6 +189,11 @@ guarded("Guide.start", function()
 end)
 guarded("NavBridge.start", function()
 	NavBridge.start()
+end)
+
+-- last, so that it hides every screen there is
+guarded("Bioskop.mount", function()
+	Bioskop.mount()
 end)
 
 -- the loading screen (ReplicatedFirst) waits for this

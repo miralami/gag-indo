@@ -13,7 +13,9 @@ P.LENGTH = 0.1 -- of a blade: the shortest there is
 P.REACH = { building = 3.5, shop = 9, thing = 2 } -- studs of earth round what stands there
 P.SMALL = 5 -- cells: a patch of grass below this looks like a mistake and becomes what is round it
 
--- name, base, colour, relief, roughness, studs per tile, tint (163, 162, 165 leaves the texture as it is)
+-- name, base, colour, relief, roughness, studs per tile, tint (163, 162, 165 leaves the texture as it is). The colour of the two
+-- soils is in the tint and their pictures are pale (assets/terrain/*_dasar.png): until a phone has the picture it draws the tint
+-- alone, and that was a flat pink (BUG-061).
 local LOOKS = {
 	mown = {
 		"HalamanRapi",
@@ -27,20 +29,20 @@ local LOOKS = {
 	yard = {
 		"TanahHalaman",
 		Enum.Material.Ground,
-		135180986328945,
+		136068980858969,
 		126565505299605,
 		81643897578900,
 		17,
-		Color3.fromRGB(176, 192, 204),
+		Color3.fromRGB(112, 89, 60),
 	},
 	path = {
 		"TanahJalan",
-		Enum.Material.Sandstone,
-		104342476291659,
+		Enum.Material.Ground, -- a phone that has not got the variant draws this: Sandstone came out pink (BUG-061)
+		109765601160827,
 		71429359759172,
 		76835413273623,
 		17,
-		Color3.fromRGB(168, 168, 174),
+		Color3.fromRGB(150, 126, 94),
 	},
 }
 -- Terrain's own slots, and ours. A slot knows what it was painted over, so that clear() can put it back.

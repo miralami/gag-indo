@@ -1,13 +1,5 @@
 [
   {
-    "slot": "jalan_senja",
-    "file": "docs/v2/visual/art/loading/jalan_senja.jpg",
-    "asset_id": "95305717749967",
-    "moderation_state": "Reviewing",
-    "operation_id": "c8f6dd4c-f866-4214-9d5b-b709c46f8599",
-    "source": "photograph of the game in Studio, 2026-12-26"
-  },
-  {
     "slot": "logo_kerbau",
     "file": "docs/v2/visual/art/logo/logo_kerbau.png",
     "asset_id": "121212019801823",
@@ -46,5 +38,13 @@
     "moderation_state": "Reviewing",
     "operation_id": "88988682-ba8b-482a-8d78-8914174edc1b",
     "source": "photograph of the game in Studio, 2026-12-26"
+  },
+  {
+    "slot": "jalan_angkot",
+    "file": "docs/v2/visual/art/loading/jalan_angkot.jpg",
+    "asset_id": "98724195723330",
+    "moderation_state": "Reviewing",
+    "operation_id": "3c7d1b57-dbce-463d-9ae5-99dcb8554131",
+    "source": "photograph of the game in Studio at the highest graphics level, 2026-12-26"
   }
 ]

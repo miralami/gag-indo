@@ -105,6 +105,7 @@ local specs = {
 	require("./specs/toast_spec"),
 	require("./specs/hud_layout_spec"),
 	require("./specs/loading_spec"),
+	require("./specs/pembukaan_spec"),
 	require("./specs/kabar_spec"),
 	require("./specs/crop_shapes_spec"),
 	require("./specs/crop_models_spec"),

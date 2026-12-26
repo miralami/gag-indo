@@ -1040,10 +1040,10 @@ model.sawah,model,assets/sawah/build_sawah.py,assets/sawah/sawah.glb,original wo
 model.halaman,model,assets/halaman/build_halaman.py,assets/halaman/halaman.glb,original work,,76727740002964,miralami,SEEN-IN-STUDIO
 model.lobby,model,assets/lobby/build_lobby.py,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,122750618930359,miralami,SEEN-IN-STUDIO
 model.lobby_v2,model,before the lively night's spots: do not use,assets/lobby/lobby.glb,original work after a Gemini picture by the owner,,82553059142820,miralami,SEEN-IN-STUDIO
-texture.tanah_halaman,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman.png,original work,,135180986328945,miralami,SEEN-IN-STUDIO
+texture.tanah_halaman,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_dasar.png,original work,,136068980858969,miralami,SEEN-IN-STUDIO
 texture.tanah_halaman_normal,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_normal.png,original work,,126565505299605,miralami,SEEN-IN-STUDIO
 texture.tanah_halaman_rough,image,assets/terrain/build_terrain.py,assets/terrain/tanah_halaman_rough.png,original work,,81643897578900,miralami,SEEN-IN-STUDIO
-texture.tanah_jalan,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan.png,original work,,104342476291659,miralami,SEEN-IN-STUDIO
+texture.tanah_jalan,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan_dasar.png,original work,,109765601160827,miralami,SEEN-IN-STUDIO
 texture.tanah_jalan_normal,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan_normal.png,original work,,71429359759172,miralami,SEEN-IN-STUDIO
 texture.tanah_jalan_rough,image,assets/terrain/build_terrain.py,assets/terrain/tanah_jalan_rough.png,original work,,76835413273623,miralami,SEEN-IN-STUDIO
 texture.halaman_rapi,image,assets/terrain/build_terrain.py,assets/terrain/halaman_rapi.png,original work,,118480236204685,miralami,SEEN-IN-STUDIO
@@ -1101,7 +1101,7 @@ icon.ikan_mujair,image,Gemini sheet by the owner (batch v4) + tools/icon_vectori
 icon.ikan_nila,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,95480146437113,miralami,UNVERIFIED
 icon.ikan_patin,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,107023937624078,miralami,UNVERIFIED
 icon.tangan,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,140709605975782,miralami,UNVERIFIED
-loading.jalan_senja,image,photograph of the game in Studio; 2026-12-26,original work,original work,,95305717749967,miralami,UNVERIFIED
+loading.jalan_angkot,image,photograph of the game in Studio; 2026-12-26,original work,original work,,98724195723330,miralami,UNVERIFIED
 loading.logo_kerbau,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,121212019801823,miralami,UNVERIFIED
 loading.logo_truk,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,137380179360502,miralami,UNVERIFIED
 loading.logo_wajah,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,131464615866985,miralami,UNVERIFIED

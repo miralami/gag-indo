@@ -135,8 +135,8 @@ function LiveConfig.merge(base, patch): any
 	return out
 end
 
--- Resolves the global runtime state. Pure: pass `now` in tests.
-function LiveConfig.resolve(config, now: number?): any
+-- Resolves the global runtime state. Pure: pass `now` in tests. `openedAt` is when this server started.
+function LiveConfig.resolve(config, now: number?, openedAt: number?): any
 	local timestamp = now or os.time()
 	local musim, seasonSource
 	if Seasons.isMusim(config.seasonOverride) then
@@ -152,6 +152,8 @@ function LiveConfig.resolve(config, now: number?): any
 	local cuaca
 	if Seasons.isCuaca(config.cuacaOverride) then
 		cuaca = config.cuacaOverride
+	elseif openedAt and timestamp - openedAt < Seasons.openingSeconds then
+		cuaca = "cerah"
 	else
 		-- One pick per spell of weather, the same on every server, not a new one per poll. It was one per real day:
 		-- in the rainy season most days then never saw the sun at all.
@@ -172,6 +174,7 @@ function LiveConfig.resolve(config, now: number?): any
 	}
 end
 
+local opened: number? = nil -- set by start()
 local current = copyConfig(DEFAULTS)
 local runtime = LiveConfig.resolve(current)
 local listeners: { (any, any) -> () } = {}
@@ -239,7 +242,7 @@ local function load()
 			return -- an older document from an eventually-consistent read; keep the newer config
 		end
 		local config = LiveConfig.merge(DEFAULTS, patch)
-		apply(config, LiveConfig.resolve(config))
+		apply(config, LiveConfig.resolve(config, nil, opened))
 	end
 end
 
@@ -260,7 +263,7 @@ local function subscribe()
 				return -- MessagingService may deliver an older publish late; ignore it
 			end
 			local config = LiveConfig.merge(current, patch)
-			apply(config, LiveConfig.resolve(config))
+			apply(config, LiveConfig.resolve(config, nil, opened))
 		end)
 	end)
 end
@@ -284,7 +287,7 @@ function LiveConfig.update(patch, byUserId: number?): any
 	local clean = LiveConfig.sanitize(patch)
 	clean.updatedAt = os.time()
 	local config = LiveConfig.merge(current, clean)
-	apply(config, LiveConfig.resolve(config))
+	apply(config, LiveConfig.resolve(config, nil, opened))
 
 	local dataStore = getStore()
 	if dataStore then
@@ -306,7 +309,7 @@ end
 
 -- The stored document may not have changed (or not exist) while the weather has.
 function LiveConfig.refreshWeather()
-	local nextRuntime = LiveConfig.resolve(current)
+	local nextRuntime = LiveConfig.resolve(current, nil, opened)
 	if nextRuntime.cuaca ~= runtime.cuaca or nextRuntime.musim ~= runtime.musim then
 		apply(current, nextRuntime)
 	end
@@ -317,7 +320,8 @@ function LiveConfig.refresh()
 end
 
 function LiveConfig.start()
-	apply(copyConfig(DEFAULTS), LiveConfig.resolve(DEFAULTS))
+	opened = os.time()
+	apply(copyConfig(DEFAULTS), LiveConfig.resolve(DEFAULTS, nil, opened))
 	task.spawn(function()
 		load()
 		subscribe()

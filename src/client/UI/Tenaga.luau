@@ -126,7 +126,7 @@ local function mountRun()
 	if not UserInputService.TouchEnabled then
 		return
 	end
-	-- Above Roblox's jump button, which is smaller on a phone than on a tablet.
+	-- Above Roblox's jump button on a tablet; beside it on a phone, where the notices need the room above it.
 	local gui = Theme.screenGui("Lari", 12)
 	local button = Theme.button({
 		Name = "Run",
@@ -140,7 +140,7 @@ local function mountRun()
 		local camera = Workspace.CurrentCamera
 		local size = if camera then camera.ViewportSize else Vector2.new(800, 400)
 		local small = math.min(size.X, size.Y) <= 500
-		button.Position = if small then UDim2.new(1, -60, 1, -100) else UDim2.new(1, -110, 1, -222)
+		button.Position = if small then UDim2.new(1, -132, 1, -33) else UDim2.new(1, -110, 1, -222)
 	end
 	local function refresh()
 		local tired = player:GetAttribute("Capek") == true

@@ -17,6 +17,7 @@ local Language = require(script.Parent.Parent.Language)
 
 local player = Players.LocalPlayer
 local PROMPT_DISTANCE = 8 -- matches PlotService
+local GROWING_DISTANCE = 3.5 -- a plant one can only wait for must not take the button from the slot beside it
 
 local Tiles = {}
 
@@ -49,8 +50,8 @@ function Tiles.mount(_lang: string)
 			prompt.MaxActivationDistance = 0
 			return
 		end
-		prompt.MaxActivationDistance = PROMPT_DISTANCE
 		local state = tile:GetAttribute("State")
+		prompt.MaxActivationDistance = if state == "growing" then GROWING_DISTANCE else PROMPT_DISTANCE
 		prompt.ObjectText = t("prompt_tile")
 		if player:GetAttribute("Capek") and (state == "empty" or state == "ready") then
 			prompt.ActionText = t("prompt_capek")

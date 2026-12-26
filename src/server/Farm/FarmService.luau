@@ -49,9 +49,10 @@ local FirstSession = require(script.Parent.Parent.Progression.FirstSession)
 local HOT_COLOR = Color3.fromRGB(120, 200, 80)
 
 -- BUG-004 seed floor (decision D-G3, option A). A player who cannot pay for a padi seed, holds no
--- seed of any kind and has no planted tile is stuck, so they get exactly 1 padi seed, once per session. Never cash.
--- Weak keys: the record goes away with the Player object, so a rejoin is a new session.
-local seedFloorGranted: { [Player]: boolean } = setmetatable({}, { __mode = "k" })
+-- seed of any kind and has no planted tile is stuck, so they get exactly 1 padi seed. Never cash.
+-- When a flood or a pest takes that one too, the next comes after a wait, not only after a rejoin (BUG-035, Gate 1 Q4).
+local SEED_FLOOR_SECONDS = 180
+local seedFloorAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 local SEED_FLOOR_CROP = "padi"
 local SEED_PREFIX = Inventory.seedId("")
 
@@ -67,7 +68,8 @@ end
 -- Called on join, after a harvest, after a tile purchase and every second (spending, raids and lost
 -- crops can also leave a player with nothing: BUG-035). Returns true when the seed was granted.
 local function checkSeedFloor(player: Player): boolean
-	if seedFloorGranted[player] then
+	local last = seedFloorAt[player]
+	if last and os.clock() - last < SEED_FLOOR_SECONDS then
 		return false
 	end
 	local data = PlayerData.get(player)
@@ -77,7 +79,7 @@ local function checkSeedFloor(player: Player): boolean
 	if data.cash >= Crops.list[SEED_FLOOR_CROP].seedCost or hasAnySeed(data) or next(data.tiles or {}) ~= nil then
 		return false
 	end
-	seedFloorGranted[player] = true
+	seedFloorAt[player] = os.clock()
 	Inventory.addSeed(data, SEED_FLOOR_CROP, 1)
 	EconomyService.sync(player)
 	State.touch(player, "items")

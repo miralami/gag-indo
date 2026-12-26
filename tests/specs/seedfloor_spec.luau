@@ -1,6 +1,6 @@
 --!nocheck
 -- Seed floor (BUG-004, decision D-G3 option A): a broke player with no cash, no seed of any
--- kind and no planted tile gets exactly 1 padi seed, once per session, never cash.
+-- kind and no planted tile gets exactly 1 padi seed, at most one every three minutes, never cash.
 
 return function(t, Env, Fakes)
 	local expect = t.expect
@@ -116,11 +116,14 @@ return function(t, Env, Fakes)
 			expect(Inventory.getSeed(data, "padi")):toBe(0)
 		end)
 
-		t:it("grants only once per session", function()
+		t:it("grants the next one only after three minutes, so nobody is ever stuck", function()
 			expect(FarmService.checkSeedFloor(player)):toBe(true)
 			clearBag()
 			expect(FarmService.checkSeedFloor(player)):toBe(false)
 			expect(Inventory.getSeed(data, "padi")):toBe(0)
+			env:advance(181)
+			expect(Inventory.getSeed(data, "padi") == 1 or FarmService.checkSeedFloor(player)):toBe(true)
+			expect(Inventory.getSeed(data, "padi")):toBe(1)
 		end)
 
 		t:it("a new session (new Player object) can be granted again", function()

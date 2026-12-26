@@ -356,11 +356,12 @@ function Hud.mount(initialLang: string?)
 	tutorialText.Size = UDim2.new(1, -22, 1, 0)
 	tutorialText.TextWrapped = false
 	tutorialText.TextTruncate = Enum.TextTruncate.AtEnd
-	tutorialCard.Size = UDim2.new(0.34, 0, 0, 34)
+	local share = if Kit.mode() == "compact" then 0.45 else 0.34 -- on a phone a whole step has to fit on the line
+	tutorialCard.Size = UDim2.new(share, 0, 0, 34)
 	local goalLimit = tutorialCard:FindFirstChildOfClass("UISizeConstraint")
 	if goalLimit then
 		goalLimit.MinSize = Vector2.new(220, 34)
-		goalLimit.MaxSize = Vector2.new(if Kit.mode() == "compact" then 300 else 420, 34)
+		goalLimit.MaxSize = Vector2.new(if Kit.mode() == "compact" then 350 else 420, 34)
 	end
 	local goalTap = Instance.new("TextButton")
 	goalTap.Name = "Expand"
@@ -379,7 +380,7 @@ function Hud.mount(initialLang: string?)
 		if goalLimit then
 			goalLimit.MaxSize = Vector2.new(goalLimit.MaxSize.X, 64)
 		end
-		tutorialCard.Size = UDim2.new(0.34, 0, 0, 64)
+		tutorialCard.Size = UDim2.new(share, 0, 0, 64)
 		task.delay(4, function()
 			if mine ~= expandToken then
 				return
@@ -389,7 +390,7 @@ function Hud.mount(initialLang: string?)
 			if goalLimit then
 				goalLimit.MaxSize = Vector2.new(goalLimit.MaxSize.X, 34)
 			end
-			tutorialCard.Size = UDim2.new(0.34, 0, 0, 34)
+			tutorialCard.Size = UDim2.new(share, 0, 0, 34)
 		end)
 	end)
 	refreshGoal()

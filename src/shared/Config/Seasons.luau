@@ -153,6 +153,7 @@ Seasons.cuacaSky = {
 }
 
 Seasons.weatherSeconds = 360 -- how long one spell of weather lasts: about four in a game day
+Seasons.openingSeconds = 420 -- a new server opens under a clear sky: the first look at the village is never fog (D21, D42)
 
 -- Weighted weather table per season. `roll` is a number in [0, 1) — pass math.random()
 -- in game, or a fixed value in tests.

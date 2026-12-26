@@ -364,7 +364,7 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Gagal panen akibat kekeringan El Nino pada %s!",
 		en = "Crop failure due to El Nino drought on %s!",
 	},
-	n_tutorial_step = { id = "Langkah selesai: %s!", en = "Step complete: %s!" },
+	n_tutorial_step = { id = "Langkah selesai: %s", en = "Step complete: %s" },
 	n_tutorial_finished = {
 		id = "Panen perdana selesai! Selamat jadi Juragan Desa.",
 		en = "First harvest complete! Welcome to the village, boss.",

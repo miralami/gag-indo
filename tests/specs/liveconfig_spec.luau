@@ -174,6 +174,19 @@ return function(t, Env)
 				expect(Seasons.isCuaca(runtime.cuaca)):toBe(true)
 			end)
 
+			t:it("opens a new server under a clear sky, then follows the season", function()
+				local config = document({ seasonOverride = "hujan" })
+				local opened = 1_700_006_400
+				local later = {}
+				for index = 0, 239 do
+					local at = opened + index * Seasons.weatherSeconds
+					expect(LiveConfig.resolve(config, at + Seasons.openingSeconds - 1, at).cuaca):toBe("cerah")
+					later[LiveConfig.resolve(config, at + Seasons.openingSeconds, at).cuaca] = true
+				end
+				expect(later.hujan):toBe(true)
+				expect(LiveConfig.resolve(document({ cuacaOverride = "badai" }), opened, opened).cuaca):toBe("badai")
+			end)
+
 			t:it("keeps one weather for a whole spell, and even the rainy season gets dry spells every day", function()
 				local config = document({ seasonOverride = "hujan" })
 				local spell = Seasons.weatherSeconds
@@ -191,7 +204,11 @@ return function(t, Env)
 
 			t:it("carries the price multipliers, features and events through", function()
 				local runtime = LiveConfig.resolve(
-					document({ priceMultipliers = { padi = 2 }, features = { gudang = true }, events = { cabai = "on" } }),
+					document({
+						priceMultipliers = { padi = 2 },
+						features = { gudang = true },
+						events = { cabai = "on" },
+					}),
 					0
 				)
 				expect(runtime.priceMultipliers.padi):toBe(2)

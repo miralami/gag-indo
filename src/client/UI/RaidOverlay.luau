@@ -384,6 +384,32 @@ function RaidOverlay.mount(_lang: string)
 		return nil
 	end
 
+	-- Where the person of this shot stands now, and which way they look.
+	local function liveAnchor(focus: any): any?
+		local role = if type(focus) == "string" then RaidCutscene.focusNpc[focus] else nil
+		if not role then
+			return nil
+		end
+		for _, model in CollectionService:GetTagged("NpcSpawn") do
+			local head = model:FindFirstChild("Head")
+			if
+				model:GetAttribute("Npc") == role
+				and head
+				and head:IsA("BasePart")
+				and model:IsDescendantOf(workspace)
+			then
+				local look = (model :: Model):GetPivot().LookVector
+				return {
+					x = head.Position.X,
+					y = head.Position.Y,
+					z = head.Position.Z,
+					facing = { x = look.X, z = look.Z },
+				}
+			end
+		end
+		return nil
+	end
+
 	-- Per-frame camera placement. Anchored shots use the pure RaidCutscene.cameraFor geometry (eye
 	-- on the NPC's -z front side); other focuses fall back to framing the local player. Framing
 	-- quality is the designer's judgement (visual plan §8).
@@ -398,7 +424,8 @@ function RaidOverlay.mount(_lang: string)
 			-- Anchored shots use the pure camera geometry: the eye is placed on the -z front side
 			-- where the NPC stands, so the building never blocks the shot. Unanchored focuses keep
 			-- the player-relative fallback below.
-			local framed = RaidCutscene.cameraFor(shot, progress, CutsceneState.focusOffset(shot.focus))
+			local framed =
+				RaidCutscene.cameraFor(shot, progress, CutsceneState.focusOffset(shot.focus), liveAnchor(shot.focus))
 			if framed then
 				eye = Vector3.new(framed.eye.x, framed.eye.y, framed.eye.z)
 				-- aim below the head, so the face sits above the lower third instead of behind it

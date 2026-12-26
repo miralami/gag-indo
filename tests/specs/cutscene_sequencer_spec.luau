@@ -479,6 +479,18 @@ return function(t, Env)
 					return RaidCutscene.shots
 				end
 
+				t:it("goes to the officers where they are now, not to where the map had them once", function()
+					local officer = { x = -40, y = 5, z = 90, facing = { x = -1, z = 0 } }
+					for _, shot in shots() do
+						if RaidCutscene.focusNpc[shot.focus] == "polisi" then
+							local f = RaidCutscene.cameraFor(shot, 1, 0, officer)
+							expect(f.target.x):toBe(-40)
+							expect(f.eye.x):toBeLessThan(-48) -- in front of them, on the side they look at
+							expect(f.eye.x):toBeGreaterThan(-62)
+						end
+					end
+				end)
+
 				t:it("returns nil for unanchored focuses, letter/establish kinds and junk", function()
 					expect(RaidCutscene.cameraFor({ kind = "zoom", focus = "player" }, 0, 0)):toBeNil()
 					expect(RaidCutscene.cameraFor({ kind = "establish", focus = "plot" }, 0, 0)):toBeNil()

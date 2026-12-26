@@ -5,11 +5,12 @@
 local ToastPolicy = {}
 
 ToastPolicy.maxVisible = 3
+ToastPolicy.maxOnPhone = 2 -- a third one lies over the run button
 
 export type Toast = { text: string, count: number }
 
 -- Returns the new list, oldest first, and the toast to show or refresh.
-function ToastPolicy.push(list: { Toast }, text: string): ({ Toast }, Toast)
+function ToastPolicy.push(list: { Toast }, text: string, most: number?): ({ Toast }, Toast)
 	local out = {}
 	local toast: Toast = { text = text, count = 1 }
 	for _, existing in list do
@@ -21,7 +22,7 @@ function ToastPolicy.push(list: { Toast }, text: string): ({ Toast }, Toast)
 		end
 	end
 	table.insert(out, toast)
-	while #out > ToastPolicy.maxVisible do
+	while #out > (most or ToastPolicy.maxVisible) do
 		table.remove(out, 1)
 	end
 	return out, toast

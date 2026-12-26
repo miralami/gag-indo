@@ -21,6 +21,7 @@ local TIMEOUT_FACTOR = 2
 local TIMEOUT_FLOOR = 3      -- seconds
 local ARRIVE_EPSILON = 0.5
 local DEFAULT_SPEED = 14
+local STEP_LONG = 10 -- studs over which a step down (at the start) or up (at the end) is spread
 
 local function positionOf(pivot)
 	local p = pivot and pivot.Position
@@ -50,8 +51,9 @@ end
 -- Yields. `host` is anything exposing GetPivot()/PivotTo() (a Model or a Part).
 -- `isCancelled` is an optional callback; when it returns true the walk aborts without teleporting.
 -- `level` leaves out the hop of a stiff body: a rig with a walk animation has its own.
+-- `toY` is the height of the goal: a porch and a field are not equally high. Without it the walk stays level.
 -- Returns true on arrival or fallback, false when cancelled/unparented/unusable.
-function NpcWalk.walkTo(host, target, speed, isCancelled, level)
+function NpcWalk.walkTo(host, target, speed, isCancelled, level, toY)
 	if type(host) ~= "table" and type(host) ~= "userdata" then
 		return false
 	end
@@ -68,7 +70,7 @@ function NpcWalk.walkTo(host, target, speed, isCancelled, level)
 		return false
 	end
 	local gx, gz = target.X, target.Z
-	local gy = start.Y
+	local gy = if type(toY) == "number" and toY == toY then toY else start.Y
 	local total = dist(start, { X = gx, Y = gy, Z = gz })
 	if total < ARRIVE_EPSILON then
 		return true
@@ -89,7 +91,12 @@ function NpcWalk.walkTo(host, target, speed, isCancelled, level)
 		end
 		local alpha = math.min(1, i / steps)
 		local bob = if level then 0 else math.abs(math.sin(i * 0.9)) * 0.18
-		host:PivotTo(goalCFrame(start.X + dx * alpha, gy + bob, start.Z + dz * alpha, face))
+		local gone = if gy < start.Y then alpha * total else STEP_LONG - (1 - alpha) * total
+		local y = start.Y + (gy - start.Y) * math.clamp(gone / STEP_LONG, 0, 1)
+		if i >= steps then
+			y = gy
+		end
+		host:PivotTo(goalCFrame(start.X + dx * alpha, y + bob, start.Z + dz * alpha, face))
 		task.wait(STEP_SECONDS)
 
 		local now = positionOf(host:GetPivot())

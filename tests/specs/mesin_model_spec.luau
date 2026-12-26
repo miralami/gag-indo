@@ -57,6 +57,7 @@ return function(t, Env)
 			local taken = {
 				{ "beds", -64, 4, 2, 88 },
 				{ "path", 4, -46, 14, 90 },
+				{ "camera behind a player who arrives", 14, 63, 26, 76.5 },
 				{ "motorbike", 14, 76.5, 46, 81.5 },
 				{ "parking roof", 34, 70, 46, 88 },
 				{ "packing table", 52, 50, 58, 64 },

@@ -32,7 +32,7 @@ MesinModel.spots = {
 	tanam = { x = 56, z = 74.5, yaw = -90, room = { 8, 13 } },
 	panen = { x = 56, z = 84, yaw = -90, room = { 9, 13 } },
 	air = { x = -9, z = -8, yaw = 90, room = { 14, 14 } },
-	bibit = { x = 19, z = 70, yaw = -90, room = { 6, 4 } },
+	bibit = { x = 29, z = 53, yaw = -90, room = { 6, 4 } },
 	angkut = { x = 25, z = 85.6, yaw = -90, room = { 7, 16 } },
 	dapur = { x = 22, z = 25, yaw = -90, room = { 8, 7 } },
 	semprot = { x = -1.5, z = -21, yaw = 90, room = { 5, 5 } },

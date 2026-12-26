@@ -24,6 +24,7 @@ Law.finePercent = 0.20
 Law.fineMin = 50
 Law.fineMax = 5000
 Law.amplopPercent = 0.10
+Law.amplopMax = 2500 -- half of fineMax, as the shares above: an envelope dearer than the fine tempts nobody
 Law.amplopSuccess = 0.75
 Law.amplopFailMultiplier = 1.5
 Law.jailSeconds = 45

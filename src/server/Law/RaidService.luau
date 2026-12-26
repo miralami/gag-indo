@@ -29,6 +29,8 @@ local BadgeService = require(script.Parent.Parent.Progression.BadgeService)
 local CutsceneHooks = require(script.Parent.Parent.Npc.CutsceneHooks)
 local StreamingHints = require(script.Parent.Parent.World.StreamingHints)
 
+local STEP_OUT = 34 -- studs the officers walk out of the station before they turn to the farm
+
 local RaidService = {}
 RaidService.INCOMING_SECONDS = INCOMING_SECONDS
 
@@ -113,7 +115,7 @@ end
 local function computeAmounts(data): (number, number)
 	local cash = data.cash or 0
 	local fine = math.clamp(math.floor(cash * Law.finePercent), Law.fineMin, Law.fineMax)
-	local amplop = math.max(1, math.floor(cash * Law.amplopPercent))
+	local amplop = math.clamp(math.floor(cash * Law.amplopPercent), 1, Law.amplopMax)
 	return fine, amplop
 end
 
@@ -124,7 +126,16 @@ local function policeGoTo(position: Vector3, line: string?)
 			if line and i == 1 then
 				npc:say(line, 4)
 			end
-			npc:walkTo(position + Vector3.new((i - 1) * 4 - 2, 0, 3), Law.policeSpeed)
+			local goal = position + Vector3.new((i - 1) * 4 - 2, 0, 3)
+			-- off the porch first, into the street before the camera: the farms lie behind the station
+			local home = npc.homeCFrame
+			if npc.stands and (npc:getPosition() - home.Position).Magnitude < 3 then
+				local street = home.Position + home.LookVector * STEP_OUT
+				if not npc:walkTo(street, Law.policeSpeed, npc:heightAt(street)) then
+					return -- called off, or sent elsewhere
+				end
+			end
+			npc:walkTo(goal, Law.policeSpeed, if npc.stands then npc:heightAt(goal) else nil)
 		end)
 	end
 end
@@ -133,7 +144,7 @@ local function policeReturn()
 	task.wait(1.5)
 	for _, npc in Village.police do
 		task.spawn(function()
-			npc:walkTo(npc.homeCFrame.Position, 16)
+			npc:walkTo(npc.homeCFrame.Position, 16, if npc.stands then npc.homeCFrame.Position.Y else nil)
 			-- back at the post: face the way they stood, unless another raid already sent them off
 			local model = npc.model
 			if model and (model:GetPivot().Position - npc.homeCFrame.Position).Magnitude < 1 then
@@ -371,7 +382,7 @@ function RaidService.start(player: Player, isViral: boolean)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local target = if plot then plot.spawnCFrame.Position elseif root then root.Position else Vector3.new(0, 0, 0)
-	local choiceDelay = RaidService.choiceDelay(policeDistance(target))
+	local choiceDelay = RaidService.choiceDelay(policeDistance(target) + STEP_OUT)
 	Remotes.Raid_Start:FireClient(player, {
 		phase = "incoming",
 		walking = choiceDelay > INCOMING_SECONDS + 0.5, -- the client gives the screen back until they are near

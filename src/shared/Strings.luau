@@ -1006,6 +1006,10 @@ local S: { [string]: { id: string, en: string } } = {
 		id = "Bibit selalu habis. Langganan bikin stok toko lebih banyak.",
 		en = "Always out of seeds. A subscription fills the shop's shelves.",
 	},
+	kelola_cure_bibit_lagi = {
+		id = "Stok toko belum cukup buat semua petak. Campur jenis tanamannya.",
+		en = "The shop can't fill every bed yet. Plant more than one crop.",
+	},
 	kelola_cure_tanam = {
 		id = "Menanamnya lambat. Bajak mengerjakan satu petak sekali jalan.",
 		en = "Planting is slow. A plough does a whole bed at once.",

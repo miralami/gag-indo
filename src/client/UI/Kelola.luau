@@ -536,7 +536,10 @@ function Kelola.renderUpgrade(page: Instance, ctx: Ctx, start: number)
 	local jam = Kebun.jam(farmOf(beds))
 	local cash = num("Cash")
 	local marked = false
-	Kit.speech(page, nextOrder(), ctx.t("kelola_speaker"), ctx.t("kelola_cure_" .. jam), "mandor")
+	-- whoever pays for seed supply already is not told to buy it
+	local supplied = jam == "bibit" and player:GetAttribute("Mesin_bibit") ~= nil
+	local words = if supplied then "kelola_cure_bibit_lagi" else "kelola_cure_" .. jam
+	Kit.speech(page, nextOrder(), ctx.t("kelola_speaker"), ctx.t(words), "mandor")
 	local top = nextOrder() -- the marked upgrade stands right under the foreman, not somewhere down its group
 
 	-- is this the plainest upgrade that opens today's jam and can still be bought?

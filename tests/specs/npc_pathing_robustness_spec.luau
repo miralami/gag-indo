@@ -92,6 +92,26 @@ return function(t, Env, Fakes)
 			expect(last.Z):toBe(0)
 		end)
 
+		t:it("steps down off a porch at the start and up again at the end, never through the floor", function()
+			local down = makeMover({ X = 0, Y = 5, Z = 0 })
+			expect(Walk.walkTo(down, { X = 60, Y = 0, Z = 0 }, 20, nil, true, 3.5)):toBe(true)
+			expect(down.pos().Y):toBe(3.5)
+			for _, at in down.pivots do
+				expect(at.Y >= 3.5 and at.Y <= 5):toBe(true)
+				if at.X > 11 then
+					expect(at.Y):toBeNear(3.5, 1e-6)
+				end
+			end
+			local up = makeMover({ X = 60, Y = 3.5, Z = 0 })
+			expect(Walk.walkTo(up, { X = 0, Y = 0, Z = 0 }, 20, nil, true, 5)):toBe(true)
+			expect(up.pos().Y):toBe(5)
+			for _, at in up.pivots do
+				if at.X > 11 then
+					expect(at.Y):toBeNear(3.5, 1e-6)
+				end
+			end
+		end)
+
 		t:it("falls back to the goal when the mover is stuck", function()
 			local m = makeMover(vec(0, 0, 0), { stuck = true })
 			expect(Walk.walkTo(m, vec(30, 0, 0), 14)):toBe(true)

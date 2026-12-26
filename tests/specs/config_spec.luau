@@ -254,6 +254,11 @@ return function(t, Env)
 
 			t:it("makes a failed bribe cost more than paying the fine", function()
 				expect(Law.amplopFailMultiplier):toBeGreaterThan(1)
+				-- rich or poor, an envelope costs less than the fine, or nobody would ever slip one
+				for _, cash in { 500, 20000, 100000, 5000000 } do
+					local fine = math.clamp(math.floor(cash * Law.finePercent), Law.fineMin, Law.fineMax)
+					expect(math.min(cash * Law.amplopPercent, Law.amplopMax)):toBeLessThan(fine)
+				end
 			end)
 
 			t:it("has a sane fine range", function()

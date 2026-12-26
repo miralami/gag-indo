@@ -207,6 +207,21 @@ end
 local WALK_ANIMATION, IDLE_ANIMATION = "rbxassetid://507777826", "rbxassetid://507766388" -- Roblox's own R15 walk and idle
 local WALK_PACE = 14.5 -- studs a second at which that walk does not slide
 
+-- Starts the breathing and answers with the walk, ready to play.
+local function animate(humanoid: any): any
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local function track(id: string, priority: Enum.AnimationPriority)
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local loaded = animator:LoadAnimation(animation)
+		loaded.Priority, loaded.Looped = priority, true
+		return loaded
+	end
+	track(IDLE_ANIMATION, Enum.AnimationPriority.Idle):Play()
+	return track(WALK_ANIMATION, Enum.AnimationPriority.Movement)
+end
+
 -- A dressed villager instead of the box figure: a copy of a rig in ReplicatedStorage.VillageLife.Templates in other clothes, with
 -- a walk. nil when the place has no such rig; the caller then builds the box figure.
 -- config: name, template, position (feet), shirt and trousers (picture ids), looks (shared/Pakaian, on the head). Without a shirt the
@@ -247,18 +262,34 @@ function NpcFactory.villager(config): any?
 	model.Parent = workspace
 
 	local npc = NpcFactory.wrap(model, { name = config.name })
-	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-	animator.Parent = humanoid
-	local function track(id: string, priority: Enum.AnimationPriority)
-		local animation = Instance.new("Animation")
-		animation.AnimationId = id
-		local loaded = animator:LoadAnimation(animation)
-		loaded.Priority, loaded.Looped = priority, true
-		return loaded
-	end
-	npc.walk = track(WALK_ANIMATION, Enum.AnimationPriority.Movement)
-	track(IDLE_ANIMATION, Enum.AnimationPriority.Idle):Play()
+	npc.walk = animate(humanoid)
 	return npc
+end
+
+-- Gives the dressed rig that works at a hub the size of everybody else (Config/Ukuran), a breath and a walk; it stood stiff and slid
+-- over the ground, a head taller than the player.
+function NpcFactory.enliven(npc: any)
+	local model = npc.model
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if npc.walk or not humanoid or not root or not model:FindFirstChild("UpperTorso") then
+		return
+	end
+	local size = Ukuran.PERSON / model:GetScale()
+	local stands = humanoid.HipHeight + root.Size.Y / 2
+	model:ScaleTo(Ukuran.PERSON)
+	model:PivotTo(model:GetPivot() - Vector3.new(0, stands * (1 - size), 0)) -- the feet stay on the ground
+	npc.homeCFrame = model:GetPivot()
+	npc.stands = stands * size
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.Anchored, item.CanCollide, item.CanTouch = item == root, false, false
+		elseif item:IsA("LuaSourceContainer") then
+			item:Destroy() -- the avatar's own Animate would fight over the same joints
+		end
+	end
+	humanoid.EvaluateStateMachine = false
+	npc.walk = animate(humanoid)
 end
 
 function Npc:getPosition(): Vector3
@@ -303,7 +334,7 @@ end
 
 -- Yields. `speed` is studs/second (default 14). Delegates to the shared walker, which adds stuck
 -- detection, a timeout and a teleport fallback so the NPC always reaches its goal (item 18).
-function Npc:walkTo(target: Vector3, speed: number?)
+function Npc:walkTo(target: Vector3, speed: number?, toY: number?)
 	self.walkToken += 1
 	local token = self.walkToken
 	local walk = self.walk
@@ -312,11 +343,24 @@ function Npc:walkTo(target: Vector3, speed: number?)
 	end
 	local arrived = NpcWalk.walkTo(self.model, target, speed, function()
 		return self.walkToken ~= token
-	end, walk ~= nil)
+	end, walk ~= nil, toY)
 	if walk and self.walkToken == token then
 		walk:Stop(0.25)
 	end
 	return arrived
+end
+
+-- How high this one's middle is when it stands at `position`; nil when that is not known.
+function Npc:heightAt(position: Vector3): number?
+	if not self.stands then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { self.model }
+	params.RespectCanCollide = true
+	local hit = workspace:Raycast(position + Vector3.new(0, 4, 0), Vector3.new(0, -30, 0), params)
+	return if hit then hit.Position.Y + self.stands else nil
 end
 
 -- Teleport instantly (used to reset police after a raid).

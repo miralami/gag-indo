@@ -35,6 +35,7 @@ return function(t, Env)
 			list = Policy.push(list, "Full sack")
 			expect(#list):toBe(3)
 			expect(list[1].text):toBe("Sold!")
+			expect(#Policy.push(list, "On a phone", Policy.maxOnPhone)):toBe(2)
 		end)
 	end)
 end

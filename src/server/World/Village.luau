@@ -159,6 +159,7 @@ local function bindNpcs()
 			if not npc then
 				StreamingHints.persistent(model) -- working NPCs stay on every client (raid, name tags)
 				npc = NpcFactory.wrap(model)
+				NpcFactory.enliven(npc)
 				npcCache[model] = npc
 			end
 			local role = model:GetAttribute("Npc")

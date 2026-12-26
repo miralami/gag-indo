@@ -26,6 +26,8 @@ type Shot = {
 	holdsChoices: boolean?,
 }
 
+type Anchor = { x: number, y: number, z: number, facing: { x: number, z: number }? }
+
 -- Client attribute set on the local Player once the cutscene has finished playing to the end.
 -- The value is the number of completed viewings. Not saved: it resets each session.
 RaidCutscene.seenAttribute = "RaidCutsceneSeen"
@@ -54,6 +56,9 @@ RaidCutscene.focusAnchors = {
 	road = { x = 0, y = 2, z = -28 }, -- where the lobby's path meets the market front
 }
 
+-- Who is in the picture (the `Npc` attribute of a villager).
+RaidCutscene.focusNpc = { kades = "pakrt", police_chief = "polisi", road = "polisi" } :: { [string]: string }
+
 -- Pure resolver: the anchor for a focus label, or nil (no anchor -> caller's fallback).
 function RaidCutscene.anchorFor(focus: any): { x: number, y: number, z: number, facing: { x: number, z: number }? }?
 	if type(focus) ~= "string" then
@@ -68,17 +73,20 @@ end
 -- (default -z, the side the NPC fronts) and yaws around the anchor by `yawDegrees` — for the default
 -- facing that matches the client's old `yaw * Vector3.new(0, 0, -standOff)`. Target is the anchor
 -- itself (head height).
+-- `live` is where the person of this shot stands now, when the client can see them (UI/RaidOverlay); it goes before the
+-- anchor in this file, which is only right until somebody moves the map.
 -- Returns nil when the focus has no anchor, the shot kind has no camera ("letter", "establish"),
 -- or the shot is not a table, so the caller keeps its player-relative fallback.
 function RaidCutscene.cameraFor(
 	shot: any,
 	progress: number?,
-	yawDegrees: number?
+	yawDegrees: number?,
+	live: Anchor?
 ): { eye: { x: number, y: number, z: number }, target: { x: number, y: number, z: number } }?
 	if type(shot) ~= "table" then
 		return nil
 	end
-	local anchor = RaidCutscene.anchorFor(shot.focus)
+	local anchor = live or RaidCutscene.anchorFor(shot.focus)
 	if not anchor then
 		return nil
 	end
@@ -97,7 +105,8 @@ function RaidCutscene.cameraFor(
 		elseif p > 1 then
 			p = 1
 		end
-		standOff, lift = 40 - 22 * p, 4
+		-- the officers themselves fill the picture; an empty road needs the long way in
+		standOff, lift = if live then 20 - 8 * p else 40 - 22 * p, if live then 2 else 4
 	else
 		return nil
 	end

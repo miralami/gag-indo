@@ -1065,42 +1065,42 @@ texture.motor_kuning,image,assets/kendaraan/paint.py,assets/kendaraan/textures/m
 texture.motor_putih,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_putih.png,original work,,131104959416996,miralami,UNVERIFIED
 texture.motor_ungu,image,assets/kendaraan/paint.py,assets/kendaraan/textures/motor_ungu.png,original work,,86807222024766,miralami,UNVERIFIED
 icon.ikan,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/ikan.png,original work,,77971552778692,miralami,UNVERIFIED
-icon.slot,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/slot.png,original work,,80260048258275,miralami,UNVERIFIED
-icon.tanah,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/tanah.png,original work,,74920723566047,miralami,UNVERIFIED
-icon.lumbung,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/lumbung.png,original work,,108093191888364,miralami,UNVERIFIED
-icon.traktor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/traktor.png,original work,,125843738097534,miralami,UNVERIFIED
-icon.sabit,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/sabit.png,original work,,75164320486824,miralami,UNVERIFIED
-icon.air,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/air.png,original work,,139485062048200,miralami,UNVERIFIED
-icon.gerobak,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/gerobak.png,original work,,117050996362326,miralami,UNVERIFIED
-icon.dapur,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/dapur.png,original work,,133445198437482,miralami,UNVERIFIED
-icon.semprot,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/semprot.png,original work,,122399469320252,miralami,UNVERIFIED
-icon.motor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/motor.png,original work,,88506679000386,miralami,UNVERIFIED
-icon.pikap,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/pikap.png,original work,,77504706193679,miralami,UNVERIFIED
-icon.mandor,image,tools/icon_draw_farm.py,docs/v2/visual/art/icons/drawn_v2/mandor.png,original work,,77415820667566,miralami,UNVERIFIED
-icon.baju_batik,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,93543097663181,miralami,UNVERIFIED
-icon.baju_blangkon,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,140125222717015,miralami,UNVERIFIED
-icon.baju_caping,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138075430990384,miralami,UNVERIFIED
-icon.baju_jas,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,136727872698116,miralami,UNVERIFIED
-icon.baju_kacamata,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138655582781767,miralami,UNVERIFIED
-icon.baju_kaos,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,139111484321370,miralami,UNVERIFIED
-icon.baju_mahkota,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,130312938238665,miralami,UNVERIFIED
-icon.baju_peci,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138942253202961,miralami,UNVERIFIED
-icon.baju_proyek,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,75029340162590,miralami,UNVERIFIED
-icon.baju_sarung,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,131205196324146,miralami,UNVERIFIED
-icon.hadiah_ember,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,136012924732012,miralami,UNVERIFIED
-icon.hadiah_kipas,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,116479561741336,miralami,UNVERIFIED
-icon.hadiah_panci,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,105451630439785,miralami,UNVERIFIED
-icon.hadiah_sepeda,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,135238083306936,miralami,UNVERIFIED
-icon.hadiah_setrika,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,138025908865652,miralami,UNVERIFIED
-icon.ikan_arwana,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,88444042167892,miralami,UNVERIFIED
-icon.ikan_belut,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,94693443017820,miralami,UNVERIFIED
-icon.ikan_gurame,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,122794479505118,miralami,UNVERIFIED
-icon.ikan_koi,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,105765590138518,miralami,UNVERIFIED
-icon.ikan_lele,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,85790736092365,miralami,UNVERIFIED
-icon.ikan_mujair,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,80289232496728,miralami,UNVERIFIED
-icon.ikan_nila,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,88900234193275,miralami,UNVERIFIED
-icon.ikan_patin,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,93746932837275,miralami,UNVERIFIED
-icon.tangan,image,tools/icon_draw_bag.py,placeholder until batch v4 (art/ICONS.md),original work,,75154124281122,miralami,UNVERIFIED
+icon.slot,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,74341943283368,miralami,UNVERIFIED
+icon.tanah,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,128707720248018,miralami,UNVERIFIED
+icon.lumbung,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,118041910249264,miralami,UNVERIFIED
+icon.traktor,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,73975916852447,miralami,UNVERIFIED
+icon.sabit,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,72919349165344,miralami,UNVERIFIED
+icon.air,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,116418310390402,miralami,UNVERIFIED
+icon.gerobak,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,72598856829662,miralami,UNVERIFIED
+icon.dapur,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,138238754832087,miralami,UNVERIFIED
+icon.semprot,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,84935019589936,miralami,UNVERIFIED
+icon.motor,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,71331368416498,miralami,UNVERIFIED
+icon.pikap,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,81507362268470,miralami,UNVERIFIED
+icon.mandor,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,107311527603090,miralami,UNVERIFIED
+icon.baju_batik,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,118092645540516,miralami,UNVERIFIED
+icon.baju_blangkon,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,92279123626897,miralami,UNVERIFIED
+icon.baju_caping,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,130924615211788,miralami,UNVERIFIED
+icon.baju_jas,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,130090486966728,miralami,UNVERIFIED
+icon.baju_kacamata,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,125614169316561,miralami,UNVERIFIED
+icon.baju_kaos,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,138513500549321,miralami,UNVERIFIED
+icon.baju_mahkota,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,115900044415737,miralami,UNVERIFIED
+icon.baju_peci,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,134543966523864,miralami,UNVERIFIED
+icon.baju_proyek,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,94676454319989,miralami,UNVERIFIED
+icon.baju_sarung,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,115345301891851,miralami,UNVERIFIED
+icon.hadiah_ember,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,110847340739974,miralami,UNVERIFIED
+icon.hadiah_kipas,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,115557749950852,miralami,UNVERIFIED
+icon.hadiah_panci,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,99442829683422,miralami,UNVERIFIED
+icon.hadiah_sepeda,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,123693149560967,miralami,UNVERIFIED
+icon.hadiah_setrika,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,73191352059978,miralami,UNVERIFIED
+icon.ikan_arwana,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,113520416887525,miralami,UNVERIFIED
+icon.ikan_belut,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,81710159067286,miralami,UNVERIFIED
+icon.ikan_gurame,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,102232368582737,miralami,UNVERIFIED
+icon.ikan_koi,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,127167316510270,miralami,UNVERIFIED
+icon.ikan_lele,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,79653126004415,miralami,UNVERIFIED
+icon.ikan_mujair,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,131545752306338,miralami,UNVERIFIED
+icon.ikan_nila,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,95480146437113,miralami,UNVERIFIED
+icon.ikan_patin,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,107023937624078,miralami,UNVERIFIED
+icon.tangan,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,140709605975782,miralami,UNVERIFIED
 clothes.batik,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/batik.png,original work,,124485231213641,miralami,UNVERIFIED
 clothes.hansip_baju,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_baju.png,original work,,94957360194558,miralami,UNVERIFIED
 clothes.hansip_celana,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_celana.png,original work,,91687205258986,miralami,UNVERIFIED

@@ -1,0 +1,290 @@
+[
+  {
+    "slot": "air",
+    "file": "docs/v2/visual/art/icons/final_v4/air.png",
+    "asset_id": "116418310390402",
+    "moderation_state": "Reviewing",
+    "operation_id": "8a6c76a7-effa-43f9-a8b0-9bf1ddf30937",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_batik",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_batik.png",
+    "asset_id": "118092645540516",
+    "moderation_state": "Reviewing",
+    "operation_id": "0ee616bd-5033-4049-8905-601a0619910c",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_blangkon",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_blangkon.png",
+    "asset_id": "92279123626897",
+    "moderation_state": "Reviewing",
+    "operation_id": "3bb52251-94f0-495a-af71-ef3eeca89253",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_caping",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_caping.png",
+    "asset_id": "130924615211788",
+    "moderation_state": "Reviewing",
+    "operation_id": "82cdd093-a3e4-417d-a679-625e91096754",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_jas",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_jas.png",
+    "asset_id": "130090486966728",
+    "moderation_state": "Reviewing",
+    "operation_id": "d05976ce-7de8-43f0-9134-e4d3a5cdb6af",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_kacamata",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_kacamata.png",
+    "asset_id": "125614169316561",
+    "moderation_state": "Reviewing",
+    "operation_id": "c6eca0ad-ff49-4989-bd16-35b376b35783",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_kaos",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_kaos.png",
+    "asset_id": "138513500549321",
+    "moderation_state": "Reviewing",
+    "operation_id": "d32adc91-6368-479e-839b-1f2d57854a31",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_mahkota",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_mahkota.png",
+    "asset_id": "115900044415737",
+    "moderation_state": "Reviewing",
+    "operation_id": "7e032aa8-f94b-4eb4-8f1a-a576f18dc61f",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_peci",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_peci.png",
+    "asset_id": "134543966523864",
+    "moderation_state": "Reviewing",
+    "operation_id": "a7ca39f8-8efd-4368-904e-191b7feca736",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_proyek",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_proyek.png",
+    "asset_id": "94676454319989",
+    "moderation_state": "Reviewing",
+    "operation_id": "1b26a47e-2667-4d81-ba2c-a0494ff7527d",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "baju_sarung",
+    "file": "docs/v2/visual/art/icons/final_v4/baju_sarung.png",
+    "asset_id": "115345301891851",
+    "moderation_state": "Reviewing",
+    "operation_id": "635ee660-511b-4bb6-b77d-cfe302f15a32",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "dapur",
+    "file": "docs/v2/visual/art/icons/final_v4/dapur.png",
+    "asset_id": "138238754832087",
+    "moderation_state": "Reviewing",
+    "operation_id": "4930e990-3f81-4bce-9d6c-e53964348f27",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "gerobak",
+    "file": "docs/v2/visual/art/icons/final_v4/gerobak.png",
+    "asset_id": "72598856829662",
+    "moderation_state": "Reviewing",
+    "operation_id": "93a2a3db-8460-4475-844c-c09b4b6804a8",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hadiah_ember",
+    "file": "docs/v2/visual/art/icons/final_v4/hadiah_ember.png",
+    "asset_id": "110847340739974",
+    "moderation_state": "Reviewing",
+    "operation_id": "fd11159d-d161-4dcf-92d7-49cc7e8ed5f9",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hadiah_kipas",
+    "file": "docs/v2/visual/art/icons/final_v4/hadiah_kipas.png",
+    "asset_id": "115557749950852",
+    "moderation_state": "Reviewing",
+    "operation_id": "92aa3685-4dea-446a-8ed8-6e8765108508",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hadiah_panci",
+    "file": "docs/v2/visual/art/icons/final_v4/hadiah_panci.png",
+    "asset_id": "99442829683422",
+    "moderation_state": "Reviewing",
+    "operation_id": "47e9a4ce-268f-43b8-890b-69788e82fc5b",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hadiah_sepeda",
+    "file": "docs/v2/visual/art/icons/final_v4/hadiah_sepeda.png",
+    "asset_id": "123693149560967",
+    "moderation_state": "Reviewing",
+    "operation_id": "08d37ea6-a562-4f5c-84dd-088b2e398f64",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "hadiah_setrika",
+    "file": "docs/v2/visual/art/icons/final_v4/hadiah_setrika.png",
+    "asset_id": "73191352059978",
+    "moderation_state": "Reviewing",
+    "operation_id": "7be37bf7-5900-4887-8ba9-3bfb9c1c7914",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_arwana",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_arwana.png",
+    "asset_id": "113520416887525",
+    "moderation_state": "Reviewing",
+    "operation_id": "f05c9960-d95f-4c5f-9ffc-baed070540ff",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_belut",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_belut.png",
+    "asset_id": "81710159067286",
+    "moderation_state": "Reviewing",
+    "operation_id": "2edde7f0-92f7-4ca8-b474-7e59f4f97901",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_gurame",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_gurame.png",
+    "asset_id": "102232368582737",
+    "moderation_state": "Reviewing",
+    "operation_id": "c6cbf633-9096-416f-b2a4-bb4c1a82cfe8",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_koi",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_koi.png",
+    "asset_id": "127167316510270",
+    "moderation_state": "Reviewing",
+    "operation_id": "132452f1-9baf-46cb-86f9-5a52a3c2fb95",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_lele",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_lele.png",
+    "asset_id": "79653126004415",
+    "moderation_state": "Reviewing",
+    "operation_id": "4b75d901-e2ec-423a-b1b8-c53b4076b851",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_mujair",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_mujair.png",
+    "asset_id": "131545752306338",
+    "moderation_state": "Reviewing",
+    "operation_id": "5ea464b5-d3c6-4f7b-974f-0bbecef17175",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_nila",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_nila.png",
+    "asset_id": "95480146437113",
+    "moderation_state": "Reviewing",
+    "operation_id": "0f202564-268e-4124-8124-d96048f00d02",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "ikan_patin",
+    "file": "docs/v2/visual/art/icons/final_v4/ikan_patin.png",
+    "asset_id": "107023937624078",
+    "moderation_state": "Reviewing",
+    "operation_id": "66869d3f-bfc8-4841-8937-5d2f312afec4",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "lumbung",
+    "file": "docs/v2/visual/art/icons/final_v4/lumbung.png",
+    "asset_id": "118041910249264",
+    "moderation_state": "Reviewing",
+    "operation_id": "92253e2c-dfd0-4906-b84e-58ebf020f2b1",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "mandor",
+    "file": "docs/v2/visual/art/icons/final_v4/mandor.png",
+    "asset_id": "107311527603090",
+    "moderation_state": "Reviewing",
+    "operation_id": "f037c182-c034-4c42-a935-32ff84f601bd",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "motor",
+    "file": "docs/v2/visual/art/icons/final_v4/motor.png",
+    "asset_id": "71331368416498",
+    "moderation_state": "Reviewing",
+    "operation_id": "71278dd8-5910-456e-8cbb-7e9a602939be",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "pikap",
+    "file": "docs/v2/visual/art/icons/final_v4/pikap.png",
+    "asset_id": "81507362268470",
+    "moderation_state": "Reviewing",
+    "operation_id": "7930c2a0-4423-4351-8e78-fe5d3829a3fe",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "sabit",
+    "file": "docs/v2/visual/art/icons/final_v4/sabit.png",
+    "asset_id": "72919349165344",
+    "moderation_state": "Reviewing",
+    "operation_id": "31dfe52e-0447-43b2-9abb-4d513e22fab5",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "semprot",
+    "file": "docs/v2/visual/art/icons/final_v4/semprot.png",
+    "asset_id": "84935019589936",
+    "moderation_state": "Reviewing",
+    "operation_id": "5883d64f-5aae-4692-8872-9a0578d704f1",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "slot",
+    "file": "docs/v2/visual/art/icons/final_v4/slot.png",
+    "asset_id": "74341943283368",
+    "moderation_state": "Reviewing",
+    "operation_id": "7a32066d-89ae-412f-a111-f373fe903985",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tanah",
+    "file": "docs/v2/visual/art/icons/final_v4/tanah.png",
+    "asset_id": "128707720248018",
+    "moderation_state": "Reviewing",
+    "operation_id": "8dd599a0-be22-4045-8de1-2aab234c2e3a",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "tangan",
+    "file": "docs/v2/visual/art/icons/final_v4/tangan.png",
+    "asset_id": "140709605975782",
+    "moderation_state": "Reviewing",
+    "operation_id": "2b43a1c4-557a-49ad-844c-e131d74a5484",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  },
+  {
+    "slot": "traktor",
+    "file": "docs/v2/visual/art/icons/final_v4/traktor.png",
+    "asset_id": "73975916852447",
+    "moderation_state": "Reviewing",
+    "operation_id": "037f545f-54a3-481c-89c2-93cdd64cfa87",
+    "source": "AI-generated (Gemini) sheet, cut and cleaned by tools/icon_redraw.py"
+  }
+]

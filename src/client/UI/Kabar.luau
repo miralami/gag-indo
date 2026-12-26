@@ -139,7 +139,7 @@ local rim: { Frame } = {}
 local flash = 0
 local function makeRim()
 	local gui = Theme.screenGui("KabarTepi", 5)
-	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None -- to the very edge, also beside the camera of a phone
 	for _, side in
 		{
 			{ at = UDim2.new(), size = UDim2.new(1, 0, 0, 70), turn = 90, anchor = Vector2.zero },
@@ -190,7 +190,7 @@ function Kabar.push(text: string, options: Options?)
 	local level = opts.level or "kabar"
 	local previous = notes
 	local note
-	notes, note = ToastPolicy.push(notes, text)
+	notes, note = ToastPolicy.push(notes, text, if Kit.mode() == "compact" then ToastPolicy.maxOnPhone else nil)
 	for _, old in previous do
 		if not table.find(notes, old) then
 			drop(old)

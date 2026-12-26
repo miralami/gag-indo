@@ -1,6 +1,6 @@
 # HUD, loading screen and opening film, 2026-12-26
 
-After the owner's five phone pictures. Play at iPhone 14 size, fresh saves, place version 842. `SEEN-IN-STUDIO` unless marked.
+After the owner's five phone pictures. Play at iPhone 14 size, fresh saves, place version 841. `SEEN-IN-STUDIO` unless marked.
 
 - **HUD:** pills start where Roblox says its buttons end (`TopbarSafeInsets`); shop, bag, raid card and hotbar looked at with a stand-in for those buttons.
 - **Loading screen:** own logo (owner's pick), three photographs of the game, a bar of four real steps. In Studio it is gone in about 3 s;

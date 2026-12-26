@@ -9,10 +9,21 @@ return function(t, Env)
 	t:describe("Phone rail", function()
 		t:it("shrinks the five tabs to fit a phone, so they stay off the balance (BUG-044)", function()
 			local Visuals = Env.new():require("shared/Config/Visuals")
-			local size = Visuals.fitTile(266, 5, 4, 54)
-			expect(5 * (size + 4) + 4 * 4 <= 266):toBe(true)
-			expect(size):toBeAtLeast(44)
-			expect(Visuals.fitTile(600, 5, 12, 64)):toBe(64)
+			local size, gap, words = Visuals.fitRail(266, 5, 4, 54)
+			expect(5 * (size + 4) + 4 * gap <= 266):toBe(true)
+			expect(size >= 44 and words):toBe(true)
+			expect((Visuals.fitRail(600, 5, 12, 64))):toBe(64)
+		end)
+
+		t:it("fits every height a window can have, also the owner's short one (BUG-063)", function()
+			local Visuals = Env.new():require("shared/Config/Visuals")
+			for height = 130, 700 do
+				for _, gap in { 4, 12 } do
+					local size, between, words = Visuals.fitRail(height, 5, gap, 60)
+					expect(5 * (size + 4) + 4 * between <= height):toBe(true)
+					expect(words):toBe(size >= 44) -- no word on a tab too small to hold it
+				end
+			end
 		end)
 	end)
 

@@ -365,10 +365,18 @@ function Visuals.color(name: string): string?
 	return Visuals.palette[name]
 end
 
--- Size of one square phone tab so `count` of them (each with a 4 px shadow) fit `height`, never
--- under the 44 px touch floor nor over `max` (BUG-044: five 54 px tabs overflowed a phone).
-function Visuals.fitTile(height: number, count: number, pad: number, max: number): number
-	return math.clamp(math.floor((height - pad * (count - 1)) / count) - 4, 44, max)
+-- The column of phone tabs: how big a square tab is and how far apart, so that `count` of them (each with a 4 px shadow) always
+-- fit `height`. First the gaps close, then the tabs shrink; under 44 px there is only room for the picture (`words` false).
+-- A floor of 44 px pushed the first tab over the money and the last one out of the frame (BUG-044, BUG-063).
+function Visuals.fitRail(height: number, count: number, gap: number, max: number): (number, number, boolean)
+	local size = 0
+	for pad = gap, 2, -1 do
+		size = math.floor((height - pad * (count - 1)) / count) - 4
+		if size >= Visuals.touch or pad == 2 then
+			return math.clamp(size, 20, max), pad, size >= Visuals.touch
+		end
+	end
+	return math.clamp(size, 20, max), 2, false
 end
 
 return Visuals

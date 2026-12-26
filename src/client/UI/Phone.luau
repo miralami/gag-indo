@@ -459,6 +459,7 @@ local function buildDevice(ctx: any)
 		Parent = if mode == "compact" then strip else signRow,
 	})
 
+	local railList = rail:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 	local content = Theme.new("Frame", {
 		Name = "Content",
 		Position = UDim2.fromOffset(railW, stripH + signH + 8),
@@ -467,7 +468,8 @@ local function buildDevice(ctx: any)
 		Parent = card,
 	})
 
-	local tabButtons: { [string]: { button: TextButton, label: TextLabel, holder: Frame, badge: TextLabel? } } = {}
+	local tabButtons: { [string]: { button: TextButton, label: TextLabel, icon: GuiObject, holder: Frame, badge: TextLabel? } } =
+		{}
 	local currentTab = "kebun"
 	local registry: any
 	local showTab: (string) -> ()
@@ -502,7 +504,7 @@ local function buildDevice(ctx: any)
 		Kit.plainSelection(button)
 		Theme.corner(button, 16)
 		Theme.new("UIStroke", { Name = "Ink", Color = Theme.ink, Thickness = 3, Parent = button })
-		Icons.make(tab.icon, {
+		local icon = Icons.make(tab.icon, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0, 4),
 			Size = UDim2.new(1, -28, 1, -28),
@@ -543,7 +545,7 @@ local function buildDevice(ctx: any)
 			Theme.new("UIStroke", { Color = Theme.ink, Thickness = 2, Parent = b })
 			badge = b
 		end
-		tabButtons[tab.id] = { button = button, label = label, holder = holder, badge = badge }
+		tabButtons[tab.id] = { button = button, label = label, icon = icon, holder = holder, badge = badge }
 		button.Activated:Connect(function()
 			Audio.play("ui_click")
 			showTab(tab.id)
@@ -556,11 +558,14 @@ local function buildDevice(ctx: any)
 		if height <= 0 then
 			return
 		end
-		local gap = if mode == "compact" then 4 else 12
-		local size = Visuals.fitTile(height - 8, #TABS, gap, tileSize)
+		-- 18: the lit tab is a tenth bigger and has a rim, also when it is the first or the last
+		local size, gap, words = Visuals.fitRail(height - 18, #TABS, if mode == "compact" then 4 else 12, tileSize)
+		railList.Padding = UDim.new(0, gap)
 		for _, refs in tabButtons do
 			refs.holder.Size = UDim2.fromOffset(size, size + 4)
 			refs.button.Size = UDim2.fromOffset(size, size)
+			refs.label.Visible = words
+			refs.icon.Size = if words then UDim2.new(1, -28, 1, -28) else UDim2.new(1, -8, 1, -8)
 			local drop = refs.holder:FindFirstChild("Shadow") :: Frame?
 			if drop then
 				drop.Size = UDim2.fromOffset(size, size)

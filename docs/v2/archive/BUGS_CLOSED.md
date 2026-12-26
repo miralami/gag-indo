@@ -72,6 +72,7 @@ A Studio-only defect is `BLOCKED` until track C or track H runs it and saves evi
 | BUG-060 | major | UI | Owner, on a phone 2026-12-26: money and Sus lay under Roblox's own buttons, and so did the top of the phone panel and the bag. Studio captures leave those buttons out. | fixed — `SEEN-IN-STUDIO` (`hud_layout_spec`), a real phone `UNVERIFIED` |
 | BUG-061 | major | C | Owner, on a phone 2026-12-26: paths were a flat pink. Until a phone has the ground's texture it draws the tint alone, and that was grey. | fixed — `SEEN-IN-STUDIO` without the textures, a real phone `UNVERIFIED` (no spec: terrain) |
 | BUG-062 | minor | UI | Found 2026-12-26: pictures were preloaded by bare id, which fetches nothing. | fixed — `UNVERIFIED` (`World/Preload`, `src/first`) |
+| BUG-063 | major | UI | Owner, 2026-12-26: in a short window the phone's tabs ran over the money at the top and out of the frame at the bottom. | fixed — `SEEN-IN-STUDIO` (`language_spec`, every height from 130 to 700) |
 
 ## BUG-004 resolution
 

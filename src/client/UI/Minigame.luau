@@ -8,6 +8,7 @@ local Remotes = require(Shared.Remotes)
 local GameConfig = require(Shared.Config.Game)
 local Tani = require(Shared.Config.Tani)
 
+local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 local Mencangkul = require(script.Parent.Parent.Minigames.Mencangkul)
 local Babat = require(script.Parent.Parent.Minigames.Babat)
@@ -93,15 +94,7 @@ function Minigame.mount(_lang: string)
 		auto.Text = t("mg_auto")
 	end)
 
-	local cancel = Theme.button({
-		Name = "Cancel",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0, 44, 0, 44),
-		Text = "X",
-		BackgroundColor3 = Theme.red,
-		Parent = card,
-	})
+	local cancel = Kit.closeButton({ Position = UDim2.new(1, 4, 0, -4), Parent = card })
 
 	local current: Attempt? = nil
 

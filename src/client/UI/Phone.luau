@@ -5,6 +5,7 @@
 -- distance, ownership and money.
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -34,6 +35,7 @@ local NavBridge = require(script.Parent.NavBridge)
 local Theme = require(script.Parent.Theme)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
+local Topbar = require(script.Parent.Topbar)
 local Kelola = require(script.Parent.Kelola)
 local Tas = require(script.Parent.Tas)
 local Widgets = require(script.Parent.PhoneWidgets)
@@ -128,7 +130,6 @@ local function buildDevice(ctx: any)
 	local activeLang: string = ctx.state.lang
 	local Hud = require(script.Parent.Hud)
 	local gui: ScreenGui = ctx.gui
-	local toggle: TextButton = ctx.toggle
 
 	local t = function(key: string, ...: any): string
 		return Strings.get(activeLang, key, ...)
@@ -156,7 +157,8 @@ local function buildDevice(ctx: any)
 	local BOLD = Visuals.kit.bold
 	local stripH = if mode == "compact" then 44 else 52
 	local railW = BOLD.railTile + 28
-	local signH = if mode == "compact" then 50 else 60
+	-- A phone has no room for a row that only repeats the lit tab: there the X stands in the dark strip.
+	local signH = if mode == "compact" then 0 else 60
 
 	-- v9.1: a bamboo frame only at the panel edge (behind the card, 8 px wider on each side).
 	local bamboo = Theme.new("Frame", {
@@ -198,12 +200,16 @@ local function buildDevice(ctx: any)
 	local function applyLayout()
 		local camera = workspace.CurrentCamera
 		local viewport = if camera then camera.ViewportSize else Vector2.new(1365, 768)
+		-- under Roblox's own buttons, which lie over everything of ours
+		local top = GuiService:GetGuiInset().Y
 		local w = math.min(Kit.size("panelW"), viewport.X - 2 * pad - 8)
-		local h = math.min(Kit.size("panelH"), viewport.Y - 2 * 8 - BOLD.panelShadow)
+		local h = math.min(Kit.size("panelH"), viewport.Y - top - 2 * 8 - BOLD.panelShadow)
 		card.Size = UDim2.fromOffset(w, h)
+		card.Position = UDim2.new(0.5, 0, 0.5, top / 2 - BOLD.panelShadow / 2)
 		shadow.Size = card.Size
-		shadow.Position = UDim2.new(0.5, 0, 0.5, BOLD.panelShadow)
-		bamboo.Size = UDim2.fromOffset(w + 16, h + 16)
+		shadow.Position = card.Position + UDim2.fromOffset(0, BOLD.panelShadow)
+		bamboo.Size = UDim2.fromOffset(w + 12, h + 12)
+		bamboo.Position = card.Position
 	end
 	applyLayout()
 	local camera = workspace.CurrentCamera
@@ -324,7 +330,8 @@ local function buildDevice(ctx: any)
 	local settings = Instance.new("TextButton")
 	settings.Name = "Settings"
 	settings.AnchorPoint = Vector2.new(1, 0.5)
-	settings.Position = UDim2.new(1, -pad, 0.5, 0)
+	local corner = if mode == "compact" then 52 else 0 -- the X
+	settings.Position = UDim2.new(1, -pad - corner, 0.5, 0)
 	settings.Size = UDim2.fromOffset(math.max(44, iconSize), math.max(44, iconSize))
 	settings.BackgroundTransparency = 1
 	settings.Text = ""
@@ -341,7 +348,7 @@ local function buildDevice(ctx: any)
 	local susBox = Theme.new("Frame", {
 		Name = "Sus",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -(pad + math.max(44, iconSize) + 8), 0.5, 0),
+		Position = UDim2.new(1, -(pad + corner + math.max(44, iconSize) + 8), 0.5, 0),
 		Size = UDim2.fromOffset(if mode == "compact" then 300 else 360, stripH - 12),
 		BackgroundTransparency = 1,
 		Parent = strip,
@@ -445,17 +452,12 @@ local function buildDevice(ctx: any)
 		Parent = signRow,
 	})
 	local titleLabel = (sign:FindFirstChild("Board") :: Frame):FindFirstChild("Text") :: TextLabel
-	local closeHolder, close = Kit.boldButton("risky", {
-		Name = "Close",
-		Text = "X",
+	sign.Visible = mode ~= "compact"
+	local close = Kit.closeButton({
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(48, 48),
-		Parent = signRow,
+		Position = if mode == "compact" then UDim2.new(1, -4, 0.5, 2) else UDim2.new(1, 0, 0.5, 0),
+		Parent = if mode == "compact" then strip else signRow,
 	})
-	close.BackgroundColor3 = Kit.boldColor("genteng")
-	close.TextColor3 = Kit.boldColor("cream")
-	closeHolder.Name = "CloseHolder"
 
 	local content = Theme.new("Frame", {
 		Name = "Content",
@@ -617,6 +619,7 @@ local function buildDevice(ctx: any)
 
 	-- The HUD hides while the panel is open, so its pills do not peek out beside the panel.
 	local function setHudShown(shown: boolean)
+		Topbar.hide("phone", not shown)
 		local hudGui = gui.Parent and gui.Parent:FindFirstChild("Hud")
 		if hudGui and hudGui:IsA("ScreenGui") then
 			hudGui.Enabled = shown
@@ -627,7 +630,6 @@ local function buildDevice(ctx: any)
 		Audio.play("ui_close")
 		root.Visible = false
 		registry:closeAll()
-		toggle.Visible = true
 		setHudShown(true)
 	end
 
@@ -1728,7 +1730,6 @@ local function buildDevice(ctx: any)
 	local function open(tabId: string?)
 		Audio.play("ui_open")
 		root.Visible = true
-		toggle.Visible = false
 		setHudShown(false)
 		applyLayout()
 		Kit.open(card)
@@ -1796,59 +1797,21 @@ function Phone.mount(initialLang: string?)
 	local gui = Theme.screenGui("Phone", 20)
 	gui.IgnoreGuiInset = true
 
-	-- The menu button, top right: the phone picture over its name. Hidden while the panel is open.
-	local toggle = Theme.new("TextButton", {
+	-- The menu button, at the right end of the top strip. Hidden while the panel is open.
+	local toggle, litLabel = Kit.hudPill({
 		Name = "PhoneButton",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 10),
-		Size = UDim2.fromOffset(56, 64),
-		BackgroundColor3 = Theme.ink,
-		BorderSizePixel = 0,
-		AutoButtonColor = true,
-		Text = "",
-		Parent = gui,
-	}, {
-		Theme.corner(nil, 12),
-		Theme.new("UIStroke", { Color = Theme.inkSoft, Thickness = 2 }),
-	})
-	local lit = Theme.new("Frame", {
-		Name = "LitScreen",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -8, 1, -8),
-		BackgroundColor3 = Theme.malam,
-		BorderSizePixel = 0,
-		Parent = toggle,
-	}, {
-		Theme.corner(nil, 8),
-		Theme.new("UIGradient", { Color = ColorSequence.new(Theme.malam, Theme.indigo), Rotation = 90 }),
-	})
-	Icons.make("phone", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 3),
-		Size = UDim2.fromScale(0.8, 0.6),
-		Parent = lit,
-	})
-	local litLabel = Theme.label({
-		Name = "Label",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, -2),
-		Size = UDim2.new(1, 0, 0, 16),
+		LayoutOrder = 2,
+		Icon = "phone",
 		Text = t("hud_phone"),
-		Font = Theme.displayFont,
-		TextColor3 = Theme.paper,
-		TextScaled = false,
-		TextWrapped = false,
-		Parent = lit,
+		Parent = Topbar.side("Right"),
 	})
-	litLabel.TextSize = 14
+	Topbar.want(toggle, true)
 
 	-- A kunyit dot on the menu button while something is claimable (daily login or a finished task).
 	local claimDot = Theme.new("Frame", {
 		Name = "ClaimDot",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -4, 0, 4),
-		Size = UDim2.fromOffset(16, 16),
+		LayoutOrder = 3,
+		Size = UDim2.fromOffset(14, 14),
 		BackgroundColor3 = Kit.boldColor("risky"),
 		BorderSizePixel = 0,
 		Visible = false,
@@ -1878,7 +1841,7 @@ function Phone.mount(initialLang: string?)
 
 	local function ensure()
 		if not openDevice then
-			openDevice, setBuiltLanguage = ensureBuilt({ gui = gui, toggle = toggle, state = state })
+			openDevice, setBuiltLanguage = ensureBuilt({ gui = gui, state = state })
 		end
 	end
 
@@ -1906,46 +1869,12 @@ function Phone.mount(initialLang: string?)
 	end)
 
 	-- The bag has its own button beside the menu, always there, with how full the sack is.
-	local bag = Theme.new("TextButton", {
+	local bag, bagText = Kit.hudPill({
 		Name = "BagButton",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -74, 0, 10),
-		Size = UDim2.fromOffset(56, 64),
-		BackgroundColor3 = Kit.boldColor("cream"),
-		BorderSizePixel = 0,
-		AutoButtonColor = true,
-		Text = "",
-		Parent = gui,
-	}, {
-		Theme.corner(nil, 12),
-		Theme.new("UIStroke", { Color = Theme.ink, Thickness = 3 }),
+		LayoutOrder = 1,
+		Icon = "sack",
+		Parent = Topbar.side("Right"),
 	})
-	Icons.make("sack", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 3),
-		Size = UDim2.fromOffset(34, 34),
-		Parent = bag,
-	})
-	local bagText = Kit.text("caption", {
-		Name = "Count",
-		Position = UDim2.new(0, 0, 0, 36),
-		Size = UDim2.new(1, 0, 0, 16),
-		Text = "",
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Parent = bag,
-	})
-	bagText.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.ExtraBold)
-	local bagTrack = Theme.new("Frame", {
-		Name = "Track",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -5),
-		Size = UDim2.new(1, -12, 0, 6),
-		BackgroundColor3 = Theme.ink,
-		BorderSizePixel = 0,
-		ClipsDescendants = true,
-		Parent = bag,
-	}, { Theme.corner(nil, 3) })
-	local bagFill = Theme.new("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0, Parent = bagTrack })
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("UjiHalaman"):Connect(function()
 			local path = player:GetAttribute("UjiHalaman")
@@ -1958,15 +1887,13 @@ function Phone.mount(initialLang: string?)
 		local count = player:GetAttribute("HarvestCount") or 0
 		local most = math.max(1, player:GetAttribute("SackCapacity") or GameConfig.sackBaseCapacity)
 		bagText.Text = count .. "/" .. most
-		bagFill.Size = UDim2.fromScale(math.clamp(count / most, 0, 1), 1)
-		bagFill.BackgroundColor3 = if count >= most then Kit.boldColor("risky") else Kit.boldColor("up")
-		bag.Visible = toggle.Visible and not player:GetAttribute("InJail")
+		bagText.TextColor3 = if count >= most then Kit.boldColor("alert") else Theme.ink
+		Topbar.want(bag, not player:GetAttribute("InJail"))
 	end
 	player.AttributeChanged:Connect(paintBag)
-	toggle:GetPropertyChangedSignal("Visible"):Connect(paintBag)
 	paintBag()
 	Tas.onShown(function(shown)
-		toggle.Visible = not shown
+		Topbar.hide("tas", shown)
 		local hudGui = gui.Parent and gui.Parent:FindFirstChild("Hud")
 		if hudGui and hudGui:IsA("ScreenGui") then
 			hudGui.Enabled = not shown
@@ -1980,7 +1907,7 @@ function Phone.mount(initialLang: string?)
 			return
 		elseif Tas.isOpen() then
 			Tas.hide()
-		elseif toggle.Visible then
+		elseif Topbar.shown() then
 			Phone.openTas("karung")
 		end
 	end)

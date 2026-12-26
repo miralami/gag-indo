@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config.Tenaga)
 local Remotes = require(Shared.Remotes)
 local Strings = require(Shared.Strings)
+local Visuals = require(Shared.Config.Visuals)
 
 local Language = require(script.Parent.Parent.Language)
 local Kit = require(script.Parent.Kit)
@@ -15,8 +16,11 @@ local Theme = require(script.Parent.Theme)
 
 local Tenaga = {}
 
-local WIDTH, HEIGHT = 230, 16
-local ABOVE_SEEDS = 74 -- the seed bar is 54 high and 12 off the edge
+local HUD = Visuals.kit.hud
+local WIDTH, HEIGHT = 200, 8 -- a thin line: strength is there to be seen, not read
+local FULL = 0.95 -- above this it says nothing worth the room
+local LOW = 0.3 -- below this the number stands over it
+local FALLBACK_JUMP = 70 -- Roblox's jump button on a phone, until it can be measured
 local ASK_SECONDS = 0.4 -- how often a wish to run is repeated, for instance after getting off a bike
 
 local player = Players.LocalPlayer
@@ -26,7 +30,7 @@ local function mountBar()
 	local track = Theme.new("Frame", {
 		Name = "Track",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -ABOVE_SEEDS),
+		Position = UDim2.new(0.5, 0, 1, -(HUD.slot[Kit.mode()] + 20)), -- over the hotbar (UI/Hud)
 		Size = UDim2.fromOffset(WIDTH, HEIGHT),
 		BackgroundColor3 = Theme.paper,
 		BorderSizePixel = 0,
@@ -34,7 +38,7 @@ local function mountBar()
 		Parent = gui,
 	})
 	Theme.corner(track, Theme.radius.chip)
-	Theme.sticker(track, Theme.radius.chip)
+	Theme.new("UIStroke", { Color = Theme.ink, Thickness = HUD.stroke, Parent = track })
 	local fill = Theme.new("Frame", {
 		Name = "Fill",
 		BorderSizePixel = 0,
@@ -62,7 +66,12 @@ local function mountBar()
 
 	local function refresh()
 		local now, max = player:GetAttribute("Tenaga"), player:GetAttribute("TenagaMaks")
-		if type(now) ~= "number" or type(max) ~= "number" or max <= 0 or now == max then
+		if type(now) ~= "number" or type(max) ~= "number" or max <= 0 then
+			track.Visible = false
+			return
+		end
+		local share = now / max
+		if share >= FULL and share <= 1 and not player:GetAttribute("Capek") then
 			track.Visible = false
 			return
 		end
@@ -72,6 +81,7 @@ local function mountBar()
 		fill.BackgroundColor3 = if tired then Theme.merah elseif now > max then Theme.kunyit else Theme.padi
 		mark.Visible = tired
 		mark.Position = UDim2.fromScale(Config.bangkit / max, 0.5)
+		label.Visible = tired or share < LOW
 		label.Text = if tired then Strings.get(lang, "n_capek") else Strings.get(lang, "tenaga_bar", now, max)
 	end
 	for _, name in { "Tenaga", "TenagaMaks", "Capek" } do
@@ -126,33 +136,60 @@ local function mountRun()
 	if not UserInputService.TouchEnabled then
 		return
 	end
-	-- Above Roblox's jump button on a tablet; beside it on a phone, where the notices need the room above it.
+	-- Round like Roblox's jump button and beside it, wherever that stands on this screen.
 	local gui = Theme.screenGui("Lari", 12)
-	local button = Theme.button({
+	local button = Theme.new("TextButton", {
 		Name = "Run",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Size = UDim2.fromOffset(64, 64),
-		TextSize = 16,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Size = UDim2.fromOffset(HUD.round, HUD.round),
+		BorderSizePixel = 0,
+		TextSize = 15,
+		FontFace = Theme.weight(Enum.FontWeight.Heavy),
 		Parent = gui,
+	}, {
+		Theme.corner(nil, Visuals.kit.radius.chip),
+		Theme.new("UIStroke", {
+			Color = Theme.ink,
+			Thickness = HUD.stroke,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		}),
 	})
-	Theme.corner(button, Theme.radius.chip)
+	Kit.plainSelection(button)
+	local jump: GuiObject? = nil
 	local function place()
-		local camera = Workspace.CurrentCamera
-		local size = if camera then camera.ViewportSize else Vector2.new(800, 400)
-		local small = math.min(size.X, size.Y) <= 500
-		button.Position = if small then UDim2.new(1, -132, 1, -33) else UDim2.new(1, -110, 1, -222)
+		local at = jump
+		if at and at.Parent and at.AbsoluteSize.X > 0 then
+			local spot = at.AbsolutePosition - gui.AbsolutePosition
+			button.Position = UDim2.fromOffset(spot.X - 14, spot.Y + at.AbsoluteSize.Y / 2)
+		else
+			button.Position = UDim2.new(1, -(FALLBACK_JUMP + 39), 1, -(FALLBACK_JUMP / 2 + 20))
+		end
 	end
+	task.spawn(function() -- Roblox makes it a little after us
+		local touch = player:WaitForChild("PlayerGui"):WaitForChild("TouchGui", 30)
+		local found = touch and touch:FindFirstChild("JumpButton", true)
+		while touch and not found do
+			task.wait(0.5)
+			found = touch:FindFirstChild("JumpButton", true)
+		end
+		if found and found:IsA("GuiObject") then
+			jump = found
+			found:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
+			found:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+			place()
+		end
+	end)
 	local function refresh()
 		local tired = player:GetAttribute("Capek") == true
 		if tired then
 			wants = false
 		end
 		button.Text = Strings.get(Language.current(), "tenaga_lari")
-		local color = if tired then Theme.bambu elseif wants then Theme.kunyit else Theme.paper
+		local color = Kit.boldColor(if wants and not tired then "take" else "cream")
 		button.BackgroundColor3 = color
-		button.TextColor3 = Theme.contrastText(color)
+		button.TextColor3 = Theme.ink
 		button.TextTransparency = if tired then 0.5 else 0
-		button.BackgroundTransparency = if tired then 0.4 else 0.1
+		button.BackgroundTransparency = if tired then 0.4 else 0
 	end
 	button.Activated:Connect(function()
 		wants = not wants and not player:GetAttribute("Capek")

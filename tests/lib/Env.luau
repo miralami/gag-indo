@@ -205,10 +205,12 @@ function Env.new()
 		shared = newNode("Shared", "Folder", replicated),
 		server = newNode("Server", "Folder", serverScripts),
 		client = newNode("Client", "Folder", playerScripts),
+		first = newNode("Loading", "Folder", playerScripts),
 	}
 	mountDirectory(SRC .. "/shared", self.roots.shared)
 	mountDirectory(SRC .. "/server", self.roots.server)
 	mountDirectory(SRC .. "/client", self.roots.client)
+	mountDirectory(SRC .. "/first", self.roots.first)
 
 	-- Services. Unknown services fail loudly so a missing fake is obvious.
 	self.services.ReplicatedStorage = replicated

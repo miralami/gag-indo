@@ -6,6 +6,7 @@ local Strings = require(Shared.Strings)
 local Remotes = require(Shared.Remotes)
 
 require(script.Parent.Icons)
+local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 local Language = require(script.Parent.Parent.Language)
 
@@ -136,7 +137,7 @@ function Evidence.mount(_lang: string, gui: ScreenGui)
 				LayoutOrder = 3,
 				Size = UDim2.new(1, 0, 0, 44),
 				Text = t("phone_record"),
-				BackgroundColor3 = Theme.malam,
+				BackgroundColor3 = Kit.boldColor("buy"),
 				Parent = card,
 			})
 			record.Activated:Connect(function()

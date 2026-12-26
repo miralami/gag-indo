@@ -158,14 +158,14 @@ Visuals.space = {
 }
 
 Visuals.radius = {
-	card = 14,
+	card = 16,
 	button = 10,
 	chip = 8,
 }
 
 -- ART.md §4: 2 px ink contour, 4 px hard offset shadow, no blur.
 Visuals.outline = 2
-Visuals.shadow = 4
+Visuals.shadow = 3 -- straight down, the same as Kit.button
 -- ART.md §8: touch targets at least 44 px.
 Visuals.touch = 44
 
@@ -209,6 +209,17 @@ Visuals.kit = {
 			icon = 52,
 			sectionIcon = 28,
 		},
+	},
+	-- What is on screen while one plays (shared/HudLayout). `pill` is the height of Roblox's own round buttons, beside which ours stand.
+	hud = {
+		pill = 44,
+		gap = 8,
+		edge = 8,
+		stroke = 2,
+		icon = 28,
+		slot = { compact = 58, regular = 68 },
+		goal = { compact = 236, regular = 300 },
+		round = 58, -- run
 	},
 	radius = { panel = 16, card = 12, button = 10, chip = 999 },
 	outline = 2,

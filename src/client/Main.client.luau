@@ -189,3 +189,6 @@ end)
 guarded("NavBridge.start", function()
 	NavBridge.start()
 end)
+
+-- the loading screen (ReplicatedFirst) waits for this
+game:GetService("Players").LocalPlayer:SetAttribute("KlienSiap", true)

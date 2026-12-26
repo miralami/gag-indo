@@ -8,6 +8,7 @@ local Remotes = require(Shared.Remotes)
 local Strings = require(Shared.Strings)
 local Leaderboard = require(Shared.Leaderboard)
 
+local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 local NavBridge = require(script.Parent.NavBridge)
 local Language = require(script.Parent.Parent.Language)
@@ -77,7 +78,7 @@ function LeaderboardUI.mount(_lang: string)
 	local list = Theme.new("ScrollingFrame", {
 		Name = "Rows",
 		Position = UDim2.new(0, 0, 0, 78),
-		Size = UDim2.new(1, 0, 1, -118),
+		Size = UDim2.new(1, 0, 1, -82),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
@@ -97,14 +98,7 @@ function LeaderboardUI.mount(_lang: string)
 		Parent = panel,
 	})
 
-	local close = Theme.button({
-		Name = "Close",
-		Position = UDim2.new(0, 0, 1, -38),
-		Size = UDim2.new(1, 0, 0, 38),
-		Text = t("hud_close"),
-		BackgroundColor3 = Theme.red,
-		Parent = panel,
-	})
+	local close = Kit.closeButton({ Position = UDim2.new(1, 4, 0, -4), Parent = panel })
 
 	local tabButtons: { [string]: TextButton } = {}
 	for index, tab in TABS do
@@ -123,7 +117,6 @@ function LeaderboardUI.mount(_lang: string)
 	end
 	Language.bind(function()
 		empty.Text = t("lb_empty")
-		close.Text = t("hud_close")
 		for _, tab in TABS do
 			tabButtons[tab.id].Text = t(tab.label)
 		end
@@ -170,7 +163,7 @@ function LeaderboardUI.mount(_lang: string)
 
 	function LeaderboardUI.render()
 		for id, tabButton in tabButtons do
-			tabButton.BackgroundColor3 = if id == current then Theme.accent else Theme.panelLight
+			tabButton.BackgroundColor3 = Kit.boldColor(if id == current then "take" else "cream")
 			tabButton.TextColor3 = Theme.text
 		end
 		local entries = boards[current] or {}

@@ -38,12 +38,11 @@ deliberate layout.
 | `src/client/UI/Admin.luau:162` | TextSize | 13 | designer decision | locked body=13; perf switch label in a 30 px grid cell |
 | `src/client/UI/Admin.luau:236` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
 | `src/client/UI/Admin.luau:440` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Hud.luau:192` | TextSize | 13 | designer decision | locked body=13; 44x30 language toggle |
-| `src/client/UI/Leaderboard.luau:153` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Leaderboard.luau:161` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/RaidOverlay.luau:67` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
-| `src/client/UI/Theme.luau:274` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
-| `src/client/UI/Theme.luau:337` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
+| `src/client/UI/Leaderboard.luau:146` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/Leaderboard.luau:154` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/RaidOverlay.luau:68` | TextSize | 13 | designer decision | locked body=13 by `visuals_spec.luau:44` |
+| `src/client/UI/Theme.luau:276` | MinTextSize | 12 | designer decision | `Theme.capScaledText` floor for scaled phone and shop rows (UI blind review U2, 2026-12-11); the same 12 px floor as the phone title constraint |
+| `src/client/UI/Theme.luau:339` | TextSize | 11 | designer decision | literal `Visuals.type.small`; locked by `visuals_spec.luau:45` |
 
 ## Fixes applied
 

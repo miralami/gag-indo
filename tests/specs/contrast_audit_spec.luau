@@ -34,7 +34,6 @@ local PAIRS = {
 local FIXES = {
 	{ "src/client/UI/Admin.luau", 'Text = t("admin_idle")', 1, "Theme.text", "Theme.accent" },
 	{ "src/client/UI/Leaderboard.luau", "tabButton.TextColor3 =", 0, "Theme.text", "Theme.muted" },
-	{ "src/client/UI/Hud.luau", 't("tutorial_card_title")', 2, "Theme.text", "Theme.merah" },
 	{ "src/client/UI/RaidOverlay.luau", 't("raid_title")', 1, "Theme.paper", "Theme.senja" },
 }
 

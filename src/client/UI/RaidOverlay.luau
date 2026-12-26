@@ -14,6 +14,7 @@ local RaidCutscene = require(Shared.Config.RaidCutscene)
 local Audio = require(script.Parent.Parent.Audio)
 local Icons = require(script.Parent.Icons)
 local Kabar = require(script.Parent.Kabar)
+local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 local MomentGuard = require(script.Parent.Parent.Feel.MomentGuard)
 local CameraFeel = require(script.Parent.Parent.Feel.CameraFeel)
@@ -149,7 +150,7 @@ function RaidOverlay.mount(_lang: string)
 		Position = UDim2.new(0, 0, 1, -122),
 		Size = UDim2.new(0.48, 0, 0, 110),
 		Text = "",
-		BackgroundColor3 = Theme.padi,
+		BackgroundColor3 = Kit.boldColor("buy"),
 		Visible = false,
 		Parent = card,
 	})
@@ -158,7 +159,7 @@ function RaidOverlay.mount(_lang: string)
 		Position = UDim2.new(0.52, 0, 1, -122),
 		Size = UDim2.new(0.48, 0, 0, 110),
 		Text = "",
-		BackgroundColor3 = Theme.bambu,
+		BackgroundColor3 = Kit.boldColor("risky"),
 		Visible = false,
 		Parent = card,
 	})
@@ -169,7 +170,7 @@ function RaidOverlay.mount(_lang: string)
 		Position = UDim2.new(1, -16, 1, -16),
 		Size = UDim2.new(0, 140, 0, 44),
 		Text = t("raid_skip"),
-		BackgroundColor3 = Theme.inkSoft,
+		BackgroundColor3 = Kit.boldColor("cream"),
 		Visible = false,
 		Parent = scrim,
 	})
@@ -678,11 +679,11 @@ function RaidOverlay.mount(_lang: string)
 		if isViral then
 			amplopButton.Text = t("raid_amplop_blocked")
 			amplopButton.Active = false
-			amplopButton.BackgroundTransparency = 0.5
+			amplopButton.BackgroundColor3 = Kit.boldColor("lockedWell") -- a locked button, not a see-through one
 		else
 			amplopButton.Text = t("raid_amplop", payload.amplop or 0)
 			amplopButton.Active = true
-			amplopButton.BackgroundTransparency = 0
+			amplopButton.BackgroundColor3 = Kit.boldColor("risky")
 		end
 		fineButton.Visible = true
 		fineButton.Active = true

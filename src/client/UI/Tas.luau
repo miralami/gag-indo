@@ -4,6 +4,7 @@
 -- Also names what players hold up in the hand. The server decides (Farm/KebunService, Monetization/Cosmetics).
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -707,7 +708,9 @@ local function build()
 	scale.Parent = window
 	local function fit()
 		local screen = gui.AbsoluteSize
-		scale.Scale = math.clamp(math.min(screen.X * 0.96 / WIDTH, screen.Y * 0.95 / HEIGHT), 0.5, 1.7)
+		local top = GuiService:GetGuiInset().Y -- under Roblox's own buttons, which lie over everything of ours
+		scale.Scale = math.clamp(math.min(screen.X * 0.96 / WIDTH, (screen.Y - top) * 0.96 / HEIGHT), 0.5, 1.7)
+		window.Position = UDim2.new(0.5, 0, 0.5, top / 2)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
@@ -720,16 +723,7 @@ local function build()
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = window,
 	})
-	local close = Kit.iconButton("X", {
-		Name = "Close",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -6, 0, 5),
-		Parent = window,
-	})
-	close.Size = UDim2.fromOffset(44, 36)
-	close.TextSize = 20
-	close.BackgroundColor3 = Theme.genteng
-	close.TextColor3 = Theme.paper
+	local close = Kit.closeButton({ Position = UDim2.new(1, -6, 0, 4), Parent = window })
 	local money = heavy(words({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -62, 0, 8),

@@ -366,9 +366,9 @@ function ActionFeel.onSell(earnedAmount: number, originPosition: any?)
 		-- Resolve target screen position (HUD CashChip)
 		local endPos = Vector2.new(80, 50)
 		local cashChip: Frame? = nil
-		local hud = playerGui:FindFirstChild("Hud")
+		local hud = playerGui:FindFirstChild("Topbar")
 		if hud then
-			local stats = hud:FindFirstChild("Stats")
+			local stats = hud:FindFirstChild("Left")
 			if stats then
 				cashChip = stats:FindFirstChild("CashChip") :: Frame?
 				if cashChip and cashChip.AbsolutePosition then

@@ -1,0 +1,50 @@
+[
+  {
+    "slot": "jalan_senja",
+    "file": "docs/v2/visual/art/loading/jalan_senja.jpg",
+    "asset_id": "95305717749967",
+    "moderation_state": "Reviewing",
+    "operation_id": "c8f6dd4c-f866-4214-9d5b-b709c46f8599",
+    "source": "photograph of the game in Studio, 2026-12-26"
+  },
+  {
+    "slot": "logo_kerbau",
+    "file": "docs/v2/visual/art/logo/logo_kerbau.png",
+    "asset_id": "121212019801823",
+    "moderation_state": "Reviewing",
+    "operation_id": "82cb3b08-eb01-4c6d-888b-ed2608cb5e41",
+    "source": "Gemini, sent by the owner; background cut out"
+  },
+  {
+    "slot": "logo_truk",
+    "file": "docs/v2/visual/art/logo/logo_truk.png",
+    "asset_id": "137380179360502",
+    "moderation_state": "Reviewing",
+    "operation_id": "7039a523-da62-4adf-b34d-46db8ead4964",
+    "source": "Gemini, sent by the owner; background cut out"
+  },
+  {
+    "slot": "logo_wajah",
+    "file": "docs/v2/visual/art/logo/logo_wajah.png",
+    "asset_id": "131464615866985",
+    "moderation_state": "Reviewing",
+    "operation_id": "390c25c0-12f7-49f1-9588-ce4dca97383c",
+    "source": "Gemini, sent by the owner; background cut out"
+  },
+  {
+    "slot": "muka_pasar",
+    "file": "docs/v2/visual/art/loading/muka_pasar.jpg",
+    "asset_id": "72695821925846",
+    "moderation_state": "Reviewing",
+    "operation_id": "5c2498a9-575c-42c9-982a-6570e1b4e404",
+    "source": "photograph of the game in Studio, 2026-12-26"
+  },
+  {
+    "slot": "pojok_santai",
+    "file": "docs/v2/visual/art/loading/pojok_santai.jpg",
+    "asset_id": "124067342031023",
+    "moderation_state": "Reviewing",
+    "operation_id": "88988682-ba8b-482a-8d78-8914174edc1b",
+    "source": "photograph of the game in Studio, 2026-12-26"
+  }
+]

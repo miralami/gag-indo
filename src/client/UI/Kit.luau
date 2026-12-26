@@ -790,6 +790,69 @@ export type StickerProps = {
 	badge: { text: string, fill: string, left: boolean? }?,
 }
 
+-- The one way to close a window: the same red X, at least 44 px, top right.
+function Kit.closeButton(props: { [string]: any }): TextButton
+	local holder, button = Kit.boldButton("risky", {
+		Name = "Close",
+		Text = "X",
+		TextSize = 20,
+		AnchorPoint = props.AnchorPoint or Vector2.new(1, 0),
+		Position = props.Position or UDim2.new(1, -8, 0, 8),
+		Size = UDim2.fromOffset(48, 48),
+		LayoutOrder = props.LayoutOrder,
+		Parent = props.Parent,
+	})
+	holder.Name = "CloseHolder"
+	holder.ZIndex = 5
+	button.BackgroundColor3 = Kit.boldColor("genteng")
+	button.TextColor3 = Kit.boldColor("cream")
+	return button
+end
+
+-- A round pill of the top strip (UI/Topbar): a picture and a number or a word. Returns the pill and its label.
+function Kit.hudPill(props: { [string]: any }): (TextButton, TextLabel)
+	local HUD = K.hud
+	local pill = Theme.new("TextButton", {
+		Name = props.Name,
+		LayoutOrder = props.LayoutOrder,
+		Size = UDim2.fromOffset(0, HUD.pill),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Kit.boldColor("cream"),
+		BorderSizePixel = 0,
+		AutoButtonColor = true,
+		Text = "",
+		Parent = props.Parent,
+	}, {
+		Theme.corner(nil, K.radius.chip),
+		Theme.new("UIStroke", {
+			Color = Theme.ink,
+			Thickness = HUD.stroke,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		}),
+		Theme.new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 12) }),
+		Theme.new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 5),
+		}),
+	})
+	Icons.make(props.Icon, { LayoutOrder = 1, Size = UDim2.fromOffset(HUD.icon, HUD.icon), Parent = pill })
+	local label = Kit.text("rowTitle", {
+		Name = "Label",
+		LayoutOrder = 2,
+		Size = UDim2.new(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = props.Text or "",
+		TextTruncate = Enum.TextTruncate.None,
+		Parent = pill,
+	})
+	label.FontFace = Font.new(Font.fromEnum(Theme.font).Family, Enum.FontWeight.Heavy)
+	label.TextSize = 18
+	Kit.plainSelection(pill)
+	return pill, label
+end
+
 -- A sticker card (Toko): white ring, hard 7 px shadow, a small tilt, a coloured icon circle,
 -- the name in the display face, a status line, the price pill and a 3D button.
 function Kit.stickerCard(props: StickerProps): Frame

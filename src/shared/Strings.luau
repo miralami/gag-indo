@@ -126,17 +126,11 @@ local S: { [string]: { id: string, en: string } } = {
 	cosmetic_note_sarung = { id = "Selimut, tas, dan baju sekaligus.", en = "Blanket, bag and clothes in one." },
 
 	-- HUD
-	hud_shop = { id = "Toko Bibit", en = "Seed Shop" },
-	hud_close = { id = "Tutup", en = "Close" },
+	hud_slot_count = { id = "x%s", en = "x%s" },
 	hud_seed_count = { id = "%s x%s", en = "%s x%s" },
-	hud_locked = { id = "Pangkat %s", en = "Rank %s" },
 	hud_tip_cash = {
 		id = "Uangmu. Dipakai untuk bibit, alat, dan sewa buruh.",
 		en = "Your money. Spend it on seeds, tools and farm hands.",
-	},
-	hud_tip_sack = {
-		id = "Karung: hasil panen yang kamu bawa / kapasitasnya.",
-		en = "Sack: crops you carry / how many it holds.",
 	},
 	hud_tip_sus = {
 		id = "Sus: kecurigaan polisi. Di 80, kamu bisa dirazia.",
@@ -147,12 +141,6 @@ local S: { [string]: { id: string, en: string } } = {
 		en = "Nama Baik: your standing in the village. It rises when you help neighbours.",
 	},
 	hud_phone = { id = "HP", en = "Phone" },
-	shop_buy = { id = "Beli %s (Rp %s)", en = "Buy %s (Rp %s)" },
-	shop_buy_all = { id = "Semua %s (Rp %s)", en = "All %s (Rp %s)" },
-	shop_needs_rank = { id = "Butuh pangkat %s", en = "Needs rank %s" },
-	shop_sold_out = { id = "Habis", en = "Sold out" },
-	shop_not_stocked = { id = "Tidak dijual", en = "Not stocked" },
-	shop_restock_in = { id = "Restock %s", en = "Restock %s" },
 	n_shop_restocked = { id = "Toko Bibit di-restock!", en = "The Seed Shop has been restocked!" },
 
 	-- leaderboard (client/UI/Leaderboard)

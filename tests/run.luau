@@ -103,6 +103,8 @@ local specs = {
 	require("./specs/sus_almanak_failure_spec"),
 	require("./specs/language_spec"),
 	require("./specs/toast_spec"),
+	require("./specs/hud_layout_spec"),
+	require("./specs/loading_spec"),
 	require("./specs/kabar_spec"),
 	require("./specs/crop_shapes_spec"),
 	require("./specs/crop_models_spec"),

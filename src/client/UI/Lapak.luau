@@ -14,6 +14,7 @@ local Language = require(script.Parent.Parent.Language)
 local Kit = require(script.Parent.Kit)
 local NavBridge = require(script.Parent.NavBridge)
 local Theme = require(script.Parent.Theme)
+local Topbar = require(script.Parent.Topbar)
 
 local Lapak = {}
 
@@ -123,13 +124,9 @@ local function mountPanel()
 	local function close()
 		card.Visible = false
 		view = nil
+		Topbar.hide("lapak", false)
 	end
-	local x = Kit.iconButton("X", {
-		Name = "Close",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 8),
-		Parent = card,
-	})
+	local x = Kit.closeButton({ Parent = card })
 	x.Activated:Connect(close)
 
 	local function draw()
@@ -181,6 +178,7 @@ local function mountPanel()
 		draw()
 		if fresh then
 			card.Visible = true
+			Topbar.hide("lapak", true, "right")
 			Kit.open(card)
 		end
 	end)

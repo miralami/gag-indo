@@ -63,7 +63,7 @@ return function(t, Env)
 			expect(Visuals.space.xxl):toBe(32)
 
 			expect(Visuals.outline):toBe(2)
-			expect(Visuals.shadow):toBe(4)
+			expect(Visuals.shadow):toBe(Visuals.kit.shadow) -- one shadow for the old parts and the kit (D44)
 			expect(Visuals.touch):toBe(44)
 		end)
 

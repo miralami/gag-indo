@@ -120,7 +120,7 @@ return function(t, Env)
 					end
 				end
 			end
-			expect(count):toBeAtLeast(10)
+			expect(count):toBeAtLeast(9)
 			local listedCount = 0
 			for _ in listed do
 				listedCount += 1

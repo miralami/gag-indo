@@ -1101,6 +1101,12 @@ icon.ikan_mujair,image,Gemini sheet by the owner (batch v4) + tools/icon_vectori
 icon.ikan_nila,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,95480146437113,miralami,UNVERIFIED
 icon.ikan_patin,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,107023937624078,miralami,UNVERIFIED
 icon.tangan,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py,AI-generated,original work,,140709605975782,miralami,UNVERIFIED
+loading.jalan_senja,image,photograph of the game in Studio; 2026-12-26,original work,original work,,95305717749967,miralami,UNVERIFIED
+loading.logo_kerbau,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,121212019801823,miralami,UNVERIFIED
+loading.logo_truk,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,137380179360502,miralami,UNVERIFIED
+loading.logo_wajah,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,131464615866985,miralami,UNVERIFIED
+loading.muka_pasar,image,photograph of the game in Studio; 2026-12-26,original work,original work,,72695821925846,miralami,UNVERIFIED
+loading.pojok_santai,image,photograph of the game in Studio; 2026-12-26,original work,original work,,124067342031023,miralami,UNVERIFIED
 clothes.batik,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/batik.png,original work,,124485231213641,miralami,UNVERIFIED
 clothes.hansip_baju,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_baju.png,original work,,94957360194558,miralami,UNVERIFIED
 clothes.hansip_celana,image,tools/clothes_draw.py,docs/v2/visual/art/clothes/hansip_celana.png,original work,,91687205258986,miralami,UNVERIFIED

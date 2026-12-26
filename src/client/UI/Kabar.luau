@@ -15,6 +15,7 @@ local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local Theme = require(script.Parent.Theme)
 local ToastPolicy = require(script.Parent.ToastPolicy)
+local Topbar = require(script.Parent.Topbar)
 
 local Kabar = {}
 
@@ -29,6 +30,8 @@ type Entry = { holder: Frame, label: TextLabel, token: number, level: string }
 
 local column: Frame? = nil
 local top = 96
+local window = false -- a window is open on a phone: one notice, up in the strip, so that it never lies on a button
+local STRIP_TOP = -54
 local notes: { ToastPolicy.Toast } = {}
 local shown: { [ToastPolicy.Toast]: Entry } = {}
 local pins: {
@@ -36,9 +39,10 @@ local pins: {
 } =
 	{}
 local serial = 0
+local drop: (ToastPolicy.Toast) -> ()
 
 local function width(): number
-	return if Kit.mode() == "compact" then 270 else 380
+	return if window then 350 elseif Kit.mode() == "compact" then 270 else 380
 end
 
 -- fill, words, edge
@@ -65,7 +69,7 @@ local function ensure(): Frame
 	local made = Theme.new("Frame", {
 		Name = "Column",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, top),
+		Position = UDim2.new(1, -10, 0, if window then STRIP_TOP else top),
 		Size = UDim2.new(0, width(), 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
@@ -84,7 +88,21 @@ end
 function Kabar.setTop(y: number)
 	top = y
 	if column then
-		column.Position = UDim2.new(1, -10, 0, y)
+		column.Position = UDim2.new(1, -10, 0, if window then STRIP_TOP else y)
+	end
+end
+
+function Kabar.setWindow(open: boolean)
+	window = open and Kit.mode() == "compact"
+	Kabar.setTop(top)
+	if column then
+		column.Size = UDim2.fromOffset(width(), 0)
+	end
+	for _, pin in pins do
+		pin.holder.Visible = not window or pin.level == "bahaya"
+	end
+	while window and #notes > 1 do
+		drop(notes[1])
 	end
 end
 
@@ -171,7 +189,7 @@ local function sort(level: string): number
 	return (Config.order[level] or 5) * 10000 - serial % 10000 -- urgent first, then the newest
 end
 
-local function drop(note: ToastPolicy.Toast)
+function drop(note: ToastPolicy.Toast)
 	local entry = shown[note]
 	shown[note] = nil
 	local index = table.find(notes, note)
@@ -190,7 +208,11 @@ function Kabar.push(text: string, options: Options?)
 	local level = opts.level or "kabar"
 	local previous = notes
 	local note
-	notes, note = ToastPolicy.push(notes, text, if Kit.mode() == "compact" then ToastPolicy.maxOnPhone else nil)
+	notes, note = ToastPolicy.push(
+		notes,
+		text,
+		if window then 1 elseif Kit.mode() == "compact" then ToastPolicy.maxOnPhone else nil
+	)
 	for _, old in previous do
 		if not table.find(notes, old) then
 			drop(old)
@@ -308,6 +330,7 @@ function Kabar.pin(id: string, props: Pin)
 		pin =
 			{ holder = holder, card = card, title = title, text = text, fill = bar, track = track, level = props.level }
 		pins[id] = pin
+		holder.Visible = not window or props.level == "bahaya"
 	end
 	pin.title.Text = props.title
 	pin.text.Text = props.text or ""
@@ -436,6 +459,9 @@ function Kabar.mount()
 	Theme.onToast(function(text: string, color: Color3?)
 		Kabar.push(text, { color = color })
 	end, Kabar.setTop)
+	Topbar.onShown(function(there)
+		Kabar.setWindow(not there)
+	end)
 	makeRim()
 	-- what is dangerous now beats like an alarm
 	RunService.RenderStepped:Connect(function()

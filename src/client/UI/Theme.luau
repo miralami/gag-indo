@@ -108,7 +108,7 @@ function Theme.padding(parent: Instance, all: number): UIPadding
 	return padding
 end
 
--- Sticker treatment: 2 px ink outline + 4 px hard offset shadow (ART.md §4).
+-- Sticker treatment: 2 px ink outline and a hard shadow straight below, as Kit.button has it (ART.md §4, D44).
 -- The shadow is a sibling because a child can never render behind its parent.
 -- Lists and grids skip it: a sibling there would become a layout item.
 local function addSticker(inst: GuiObject, radius: number)
@@ -134,10 +134,9 @@ local function addSticker(inst: GuiObject, radius: number)
 	local shadow = Theme.new("Frame", {
 		Name = inst.Name .. "Shadow",
 		AnchorPoint = inst.AnchorPoint,
-		Position = inst.Position + UDim2.fromOffset(Visuals.shadow, Visuals.shadow),
+		Position = inst.Position + UDim2.fromOffset(0, Visuals.shadow),
 		Size = inst.Size,
 		BackgroundColor3 = Theme.ink,
-		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 		ZIndex = inst.ZIndex - 1,
 		Visible = inst.Visible,
@@ -171,7 +170,7 @@ local function addSticker(inst: GuiObject, radius: number)
 	inst.ChildAdded:Connect(mirrorConstraint)
 
 	local function syncPosition()
-		shadow.Position = inst.Position + UDim2.fromOffset(Visuals.shadow, Visuals.shadow)
+		shadow.Position = inst.Position + UDim2.fromOffset(0, Visuals.shadow)
 	end
 	local function syncSize()
 		shadow.Size = inst.Size
@@ -231,7 +230,10 @@ end
 
 function Theme.button(props: { [string]: any }): TextButton
 	local background = props.BackgroundColor3 or Theme.panelLight
-	defaultFont(props)
+	if props.FontFace == nil and (props.Font == nil or props.Font == Theme.font) then
+		props.Font = nil
+		props.FontFace = Theme.weight(Enum.FontWeight.ExtraBold) -- what is on a button is heavy everywhere
+	end
 	props.TextColor3 = props.TextColor3 or Theme.contrastText(background)
 	props.TextScaled = if props.TextScaled ~= nil then props.TextScaled else true
 	props.AutoButtonColor = true

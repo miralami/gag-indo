@@ -1,6 +1,6 @@
 # Thumbnail: 5 prompt
 
-Dibuat 2026-12-26, belum dicoba. Dipakai di Gemini: lampirkan gambar acuan, tempel promptnya, minta 16:9. Hasil akhir 1920 x 1080.
+Dibuat 2026-12-26. Hasil pertama ada di `thumbnails/`, belum dipilih owner. Dipakai di Gemini: lampirkan gambar acuan, tempel promptnya, minta 16:9. Hasil akhir 1920 x 1080.
 
 - **Tanpa tulisan di gambar.** Judul ditambahkan sesudahnya (Canva), satu versi `id` dan satu `en`, paling banyak 3 kata.
 - **Wajah juragan melenceng?** Balas: `Keep the exact face, peci and batik from the first reference image.`

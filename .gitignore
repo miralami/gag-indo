@@ -40,3 +40,6 @@ tools/studio/bengkel_data.luau
 # made again by tools/icon_redraw.py and tools/icon_vectorize.py from raw_<batch>
 docs/v2/visual/art/icons/render_*/
 docs/v2/visual/art/icons/vector_*/
+
+# originals of generated pictures and photos from the internet: local only, this repo is public
+arsip_generate/

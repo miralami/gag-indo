@@ -40,7 +40,7 @@ memakai pengganti sementara yang ditandai, lalu lanjut ke pekerjaan berikutnya. 
 | Baju baru di Tas, seragam Bejo | Pilih: baju katalog Roblox, atau gambar dari Gemini | Gambaran skrip (`tools/clothes_draw.py`) |
 | Jendela Tas | Setuju dengan bentuknya, atau minta mockup lain | Sudah dibuat tanpa mockup, dari gambar acuan owner |
 | Baju penagih utang | Pilih baju baru: tes buta tidak mengenalinya (2 dari 10) | Baju pilihan November |
-| Thumbnail dan ikon game | Buat gambar dari 5 prompt di [THUMBNAILS.md](v2/visual/art/THUMBNAILS.md), pilih; ceritakan juga alat dan prompt yang lama (nomor 14) | `Thumbnail.jpeg` lama |
+| Thumbnail game | Pilih dari enam gambar di `docs/v2/visual/art/thumbnails/` dan urutannya, lalu tulisannya (#31) | `Thumbnail.jpeg` lama |
 
 ## 1. Ikon `OK`
 
@@ -123,7 +123,8 @@ Gambar `icon_upload.py`, model `model_upload.py`, suara `sound_upload.py`. ID ha
 
 Ada `Icon.jpeg`, `Thumbnail.jpeg` dan `assets/blender/icon_juragan_turnaround.py` di komputer owner, belum dicatat bagaimana dibuat. Owner perlu melengkapi: alatnya, promptnya, ukurannya.
 
-Thumbnail baru (2026-12-26): agen melihat foto in-game terbaru, menulis prompt di [THUMBNAILS.md](v2/visual/art/THUMBNAILS.md) dengan gambar acuannya; owner membuat dan memilih; tulisan ditambahkan sesudahnya.
+Thumbnail baru (2026-12-26): agen melihat foto in-game terbaru, menulis prompt di [THUMBNAILS.md](v2/visual/art/THUMBNAILS.md) dengan gambar acuannya; owner membuat dan memilih; tulisan ditambahkan sesudahnya. Keenam gambar
+pertama ada di `docs/v2/visual/art/thumbnails/` (1920 x 1080). Gambar Gemini ukuran asli disimpan di `arsip_generate/`, hanya di komputer owner; asal tiap file ada di `ASAL_FILE.txt` di sana.
 
 ## Yang hilang waktu bersih-bersih 22 Desember
 

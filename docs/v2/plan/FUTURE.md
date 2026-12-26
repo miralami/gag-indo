@@ -59,6 +59,11 @@ tidak bertambah rumit: terbuka lewat pangkat, bukan di menit pertama.
 Dari daftar Ragun (`ragun/tempat-desa`), setelah peta tahap 2: bengkel, lalu pedagang buah, lalu toko tani. Naik angkot memakai jalur yang
 sama dengan `VillageLife`: naik di halte, tetap bisa membuka HP, turun di halte berikutnya.
 
+## Baju dengan buff (LEWAT MVP, owner 2026-12-26, D43)
+
+Tiap baju memberi bonus kecil. Bonusnya tetap jalan walau pemain memilih tampil dengan karakter aslinya: yang dihitung `equipped`, bukan yang
+terlihat (`Cosmetics.shown`). Angkanya belum ada.
+
 ## Urutan yang disarankan
 
 1. Gate 1 dulu: HP asli, sepuluh pemain, place yang diterbitkan, lima orang (semuanya butuh owner).

@@ -17,8 +17,7 @@ look. The 27 icons the owner calls perfect (crops, money, tiers, phone tabs) all
    `ASSET_MANIFEST.md`.
 
 Exceptions that already ship and may stay: eleven small signs of 2026-12-11 (`tools/icon_draw.py`: sack, siren, camera and so on).
-**Placeholders, to be replaced by batch v4:** everything from `tools/icon_draw_farm.py` and `tools/icon_draw_bag.py` (2026-12-25). An agent drew
-those in code without asking.
+The script-drawn icons of 2026-12-25 were replaced by batch v4, the owner's Gemini sheets, on 2026-12-26.
 
 ## The same goes for a new screen
 
@@ -45,7 +44,7 @@ numbers, no logo, no border, no frame, no watermark.
 
 Reject a sheet with text, letters, frames, ground shadows or objects that touch.
 
-## Batch v4: waiting for the owner
+## Batch v4 (2026-12-26, shipped)
 
 **sheet1.png**
 

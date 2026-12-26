@@ -36,7 +36,7 @@ memakai pengganti sementara yang ditandai, lalu lanjut ke pekerjaan berikutnya. 
 
 | Apa | Yang perlu dilakukan | Sementara ini |
 |---|---|---|
-| Ikon batch v4 (36 ikon) | Buat 3 lembar di Gemini dari prompt di [ICONS.md](v2/visual/art/ICONS.md), simpan di `docs/v2/visual/art/icons/raw_v4/` | Ikon gambaran skrip |
+| Gambar keranjang panen (`raw_v4/ekstra_keranjang.jpeg`) | Bilang mau dipakai untuk apa | Belum dipakai |
 | Baju baru di Tas, seragam Bejo | Pilih: baju katalog Roblox, atau gambar dari Gemini | Gambaran skrip (`tools/clothes_draw.py`) |
 | Jendela Tas | Setuju dengan bentuknya, atau minta mockup lain | Sudah dibuat tanpa mockup, dari gambar acuan owner |
 | Baju penagih utang | Pilih baju baru: tes buta tidak mengenalinya (2 dari 10) | Baju pilihan November |

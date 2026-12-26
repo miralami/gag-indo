@@ -58,6 +58,8 @@ Status values: **open** · **decided** · **changed**
 | D39 | Where icons and screens come from | **Never made up in code** (owner, 2026-12-25). Icons: Gemini sheet by the owner from the agent's prompt, then cut, redrawn on the palette and tweaked by the tools. New screens: mockups first, the owner picks. `docs/v2/visual/art/ICONS.md`. |
 | D40 | The village as a figure eight | **Upper loop of the ring road: all lobby. Lower loop: the market and the village's offices** (owner, 2026-12-26). The lobby's gate faces the market's front; balai desa, Pak RT, polsek and UBENGKEL made room and may stand anywhere handy. |
 | D41 | How lively the lobby is | **As in the owner's Gemini picture 3** (2026-12-26): many places to sit, each with its own light and villagers, and the games that exist stay. Goes before the calm lobby of #39; D37 still holds, since every small thing belongs to a place. |
+| D42 | When a server's day starts | **Longer daylight for a new player** (owner, 2026-12-26). Built as 07:00 instead of 16:00 (changes D19) and a clear sky for the first seven minutes: `DayCycle.START_CLOCK`, `Seasons.openingSeconds`. The numbers are the agent's. | **decided** 2026-12-26 |
+| D43 | Whose looks a player shows | **Their own Roblox character, not a normalised body** (owner, 2026-12-26). Size 0.85 stays (D36). Clothes of the game are worn and count either way; showing them is the player's choice. Later: clothes give a buff, also when they are not shown (`FUTURE.md`). | **decided** 2026-12-26 |
 
 ## How to change one
 

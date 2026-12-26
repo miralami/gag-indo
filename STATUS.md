@@ -1,11 +1,15 @@
 # Juragan Desa: status
 
-**Updated:** 2026-12-25 · suite 3,077 passing (`bash tools/test_all.sh`, 8 s) · selene 0/0/0
+**Updated:** 2026-12-26 · suite 3,094 passing (`bash tools/test_all.sh`, 10 s) · selene 0/0/0
 
 This is the only record of project state: replace lines, do not append history. Tasks per person are on the
 [GitHub board](https://github.com/miralami/gag-indo/projects).
 
 ## What works
+
+- **Ready for a private test place (2026-12-26):** first session, tycoon, raid, jail, loan and all stalls played by script in Play at phone size, faults fixed
+  (BUG-054 to 059). Dev place saved as version 833; the old map backups are deleted (last in version 826). `docs/v2/evidence/2026-12-26-siap-place-tes/`.
+- **A player keeps their own Roblox character (D43):** clothes are worn and counted, and drawn only for who picks "Tampilkan baju" in the bag. Save v13. `SEEN-IN-STUDIO`.
 
 - **Core game (v2 M0 to M2):** 12 crops, rarity tiers, traits, Almanak, seasons, seed shop, Pasar supply and
   demand, tools, gudang, buruh tani, the Sus / raid / bribe / Pos Ronda / Lapor loop, BayarLater, save schema
@@ -27,8 +31,8 @@ This is the only record of project state: replace lines, do not append history. 
   (`docs/v2/evidence/2026-12-24-lahan-besar/`). 16 curved beds in terraces beside a channel with a sluice gate (`src/shared/PetakLayout.luau`,
   `assets/kebun/`; version 1 of the models in `assets/kebun/versi_1/`), and a house, kitchen, barn, pen, compost and parking in every yard.
   The drawing is `tools/studio/village_lahan.py`, the plan `village_plan_d.luau` from `python tools/studio/village_plan_d.py`, the builder
-  `village_build.luau`. Hubs, ring road, pond and football field did not move. The old map: `ServerStorage.Backup_PetaLama_2026-12-24`.
-  The map is in the Team Create place; the last saved version, 669, is still older. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
+  `village_build.luau`. Hubs, ring road, pond and football field did not move.
+  The map is in the Team Create place; saved as version 833. The old map tools `map_layout_v1` and `village_tidy` were removed 2026-12-25 (`git show 979b7085:tools/studio/<name>.luau`).
 - **One plant, one slot (D31, 2026-12-24):** a bed is four ridges with three slots each, in real Terrain water. A player starts with 8 slots and buys
   them one by one (6% dearer each time, `Config/Game`), up to 144, or 192 with the pass; one press plants or harvests one slot (Ragun, 2026-12-25, `Tani.satuSatu`), machines do a whole bed. `SEEN-IN-STUDIO`,
   `docs/v2/evidence/2026-12-24-slot-sawah/`. A slot has a part in the world only once it can be used. Save schema v6 turns old beds into slots.
@@ -36,7 +40,7 @@ This is the only record of project state: replace lines, do not append history. 
 - **Pasar (#13, Ragun):** the new market stands in the dev place (step `pasar`, by Ragun); not checked in Play.
 - **Nature of #30 installed (2026-12-24):** new horizon, trees, rice of three ages, waterfall, yard packs, uploaded and built into the dev place.
 - **Rank-up and crisp text (2026-12-23):** first sale at 0:46 on foot; Petani needs Rp 750 (D24), reached at 5:02 by a fast bot; no smeared outlines left, one full tile
-  label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`. The dev place is saved as version 669, not published.
+  label at a time. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-23-crisp-text/`.
 - **First session:** the full beat sheet and timings `SEEN-IN-STUDIO` on map v1.1, desktop and phone size.
 - **Icons and audio:** 27 icons, the HUD icons and all 24 sounds are uploaded, approved and seen loading.
 - **New light look (D29, 2026-12-24):** warmer day, slightly darker maghrib, darker night, tighter lamp pools. `LUNE-ONLY`: the look was approved from
@@ -56,7 +60,7 @@ This is the only record of project state: replace lines, do not append history. 
   drive by hand from farm to dock, two players in the workshop, a real phone. The village's own bikes stay free and carry nothing.
 - **The inventory (2026-12-25, core):** a window of its own (bag button, key B, the barn door): shelves on the left, the player's own living character with six slots
   round it (head, face, body, waist, hand, sack), dark slots with the empty ones, and what can be done with the chosen thing. Store, take, hold up, lock as before. `UI/Tas`,
-  `Farm/KebunService`, `World/KebunDunia`. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-tas-bejo-halte/` (also for the four points below). Built without a mockup, from the owner's references; icons are placeholders until batch v4 (`docs/WORKFLOWS.md`, "Menunggu owner").
+  `Farm/KebunService`, `World/KebunDunia`. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-tas-bejo-halte/` (also for the four points below). Built without a mockup, from the owner's references; icons are the owner's Gemini sheets (batch v4, 2026-12-26).
 - **Clothes (2026-12-25):** ten things for four slots of the body, all worn together, seen by everybody (`Config/Cosmetics`, `shared/Pakaian`). Shirts and trousers are pictures
   on the body; a player whose own body has clothes painted on gets the plain villager's body while wearing them. Save v11. The pictures are placeholders.
 - **Hansip Bejo and the debt collector are dressed villagers (2026-12-25)** with a walk (`NpcFactory.villager`); the box figures are only the fallback. In Edit the three hub NPCs
@@ -78,8 +82,7 @@ This is the only record of project state: replace lines, do not append history. 
   not yet seen in Play. `LUNE-ONLY`, pictures in `assets/bengkel/preview/jadul_*.jpg`. `src/shared/BengkelJadul.luau`.
 - **Nothing sprinkled (D37, 2026-12-25):** about 780 loose tufts, bushes, flower beds, jars and fence pieces left the village; nothing stands on a road.
   The ground is painted cell by cell (`tools/studio/grass_paint.luau`): Roblox grass where nobody walks, brown earth round houses and stalls, pale earth on paths.
-  After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`. What was taken away waits in
-  `ServerStorage.Backup_Taburan_2026-12-25` and `Backup_Lobby_2026-12-25`; delete both once the owner is happy.
+  After moving anything in the map run `paint(plan)` again; run `clear()` before a tool that reads voxels by material. `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-25-rapikan/`.
 - **The Pasar works (2026-12-25, beyond MVP), after Ragun's plan (#13):** 24 stalls with a seller, a prompt and one panel (`Config/Lapak`, `Economy/LapakService`, client
   `UI/Lapak`). Two of three daily buyers want one crop a day at +40%; a fruit shop takes only Bagus and up; seeds the Toko has not got; fish; farm, tool and clothes
   shops open the phone's Toko; four food carts and a bulk buyer from 18:00 to 24:00; "security money" and a man who whispers. Hidden until the tutorial is done.
@@ -103,7 +106,7 @@ This is the only record of project state: replace lines, do not append history. 
   Balai desa, Pak RT and the polsek stand behind the market now, UBENGKEL on the eastern garden lane beside the terminal (205, 27). `SEEN-IN-STUDIO`: food, fishing, both games
   and the ojek work at the new places, `docs/v2/evidence/2026-12-26-lobby-angka-delapan/`. `UNVERIFIED`: a raid from the new polsek, buying at UBENGKEL, a real phone, several players.
   In the map as `JuraganMap.Lobby`; layout `tools/studio/lobby_build.luau`, the move `lobby_pindah.luau` (both through `lobby.project.json`), the plan `swap_lobby` in
-  `village_plan_d.py`. Everything as it was waits in `ServerStorage.Backup_Tukar_2026-12-26`; delete it, `Backup_Lobby` and `Backup_Taburan` once the owner is happy.
+  `village_plan_d.py`. Everything as it was waits in `ServerStorage.Backup_Tukar_2026-12-26`; delete it once the owner approves the lobby.
   Switches and words: `src/shared/Nongkrong.luau`. Models: `assets/lobby`.
 - **The lobby comes alive (owner, D41, 2026-12-26):** after the owner's picture 3: satay with mats by the gate, carrom, a band in a pavilion with its own music zone,
   swings one can sit in, mats behind the food stands, 72 villagers who eat, drum, dance and swing, lit paths, banners. Every spot keeps free seats for players. The race
@@ -126,6 +129,9 @@ This is the only record of project state: replace lines, do not append history. 
 - **UI redesign (D20):** phases 1 to 4 `SEEN-IN-STUDIO` (5-tab phone panel, Toko, HUD).
 
 ## Next
+
+**First: the test place.** The owner publishes it as a new private experience (`docs/testing/PHONE_TEST.md`), then: ten minutes on a phone (fps first at the lobby, 1.27 M
+triangles), save and rejoin (`Q6_PUBLISHED_PLACE.md`), ten players, five people. No new features before that.
 
 Ideas, assumptions and order for later features, with everything beyond the MVP marked: `docs/v2/plan/FUTURE.md`.
 
@@ -172,7 +178,8 @@ details. Read `docs/v2/plan/CORE_LOOP.md`; it has four questions for you. A firs
 
 Pictures and picks that wait for the owner (icons, clothes, the bag's look) are in `docs/WORKFLOWS.md`, "Menunggu owner".
 
-- **Envelope against fine:** the fine stops at Rp 5,000 but the envelope is always 10% of the cash, so for a rich player it costs 40 times as much. Cap it too?
+- **Envelope (2026-12-26):** capped at Rp 2,500, half the highest fine (`Law.amplopMax`), so it stays tempting for the rich. The guard now rests three minutes
+  between visits to one yard (`Patroli.againSeconds`). Yes or no.
 - **Player size (D36):** 0.85 is in now, for villagers too. Keep, or another number (`Config/Ukuran`)?
 - **Chicken legs in the published game:** turn on "Allow Mesh / Image APIs" in the experience settings, or import and upload `ayam_jalan.glb`?
 - **Pasar and food defaults:** +40% for the daily order (up to +80% for a sultan), bonuses of 2 to 40%, fish from Rp 8 to 650 times the rank (1 to 30), food times 0.4 to 18, night market
@@ -191,8 +198,6 @@ Pictures and picks that wait for the owner (icons, clothes, the bag's look) are 
   licence: say where it came from before release. After a rerun of `village_install`, run `tools/studio/kendaraan_install.luau`.
 - **Lobby (D32):** does a new player start there too, or on their own land until the tutorial is done (now)? One word: `Nongkrong.ARRIVE`. Also say what to change
   about the names on the stalls and the cinema's jokes.
-- **Night in the first session:** night falls at minute 3 and lasts until about minute 14, so a new player sees mostly night. That follows D19; D21 asks for
-  bright days. If you want more day, the start hour is one number (`DayCycle.START_CLOCK`).
 - **Weather now changes every six minutes** instead of once per real day (`Seasons.weatherSeconds`), with the same odds. Yes or no.
 - **Drying floor numbers:** 8 items, 60 s of sun, +25%. Guesses, to tune in playtests.
 - **Slots:** the price of a slot (from Rp 60, +6% each), 36 slots for Juragan and the land prices (Rp 40,000 and 150,000) are placeholders; they need a

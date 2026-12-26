@@ -537,8 +537,11 @@ function Admin.mount(_langCode: string)
 		build()
 	end
 
-	UserInputService.InputBegan:Connect(function(input, _processed)
-		if input.KeyCode == Enum.KeyCode.F2 then
+	-- P is the second way in: many keyboards have no F2, or give it to brightness or volume.
+	-- It is also a letter, so it is ignored while the player types.
+	UserInputService.InputBegan:Connect(function(input, processed)
+		local typing = processed or UserInputService:GetFocusedTextBox() ~= nil
+		if input.KeyCode == Enum.KeyCode.F2 or (input.KeyCode == Enum.KeyCode.P and not typing) then
 			toggle()
 		end
 	end)

@@ -32,7 +32,7 @@ Add `-- <name>` to the first command to run only the matching tests. Manual case
 
 ## Admin panel
 
-Press **F2** in game. It opens only for the UserIds in `src/server/Live/Admins.luau`, checked on the server.
+Press **P** or **F2** in game. It opens only for the UserIds in `src/server/Live/Admins.luau`, checked on the server.
 Overrides go through `LiveConfig`, so they survive a restart and reach every server; the stores are
 `LiveConfig_v1_Studio` in Studio and `LiveConfig_v1` live. Details: [TECH.md](docs/v2/plan/TECH.md) §4 and §5.
 

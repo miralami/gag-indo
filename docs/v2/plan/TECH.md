@@ -234,7 +234,7 @@ access behaves exactly like v1.
   client never decides who is an admin.
 - `AdminService.start()` sets the `IsAdmin` attribute for allowlisted players and rejects every
   non-allowlisted `Admin_Command`.
-- The client panel (`client/UI/Admin.luau`) opens with **F2** only when `IsAdmin` is true. It uses
+- The client panel (`client/UI/Admin.luau`) opens with **P** or **F2** only when `IsAdmin` is true. It uses
   the v1 `Theme` deliberately until D1 approves the new kit.
 - Actions: `inspect { userId }`, `setSeason`, `setAnomaly`, `setEvent { event = "cabai", mode }`,
   `grantItem { userId, itemId, amount }`, `getConfig`, `refresh`.

@@ -6,7 +6,8 @@
 local Horizon = {}
 
 -- Layers from near to far. `at` is the distance from the village edge to the crest, `half` the reach on each side of it.
--- The volcanoes stand behind both and were judged good on 2026-12-23: they are not touched here.
+-- The volcanoes stand behind both. Since 2026-12-26 they are small (they were 440, 270 and 210 high) and near on purpose: the giant one
+-- far behind them is painted in the sky (assets/langit), and a small one in front is what makes it a giant.
 Horizon.LAYERS = {
 	{ at = 190, half = 130, h = 26, vary = 20, seed = 31.7 }, -- low wooded hills
 	{ at = 400, half = 215, h = 84, vary = 46, seed = 57.3 }, -- the ridge that closes the view
@@ -15,9 +16,9 @@ Horizon.LAYERS = {
 Horizon.CANOPY = { from = 130, height = 7 }
 
 Horizon.VOLCANOES = {
-	{ x = -300, z = -1080, h = 440, r = 640, crater = 34, seed = 3 },
-	{ x = 760, z = -980, h = 270, r = 520, crater = 24, seed = 11 },
-	{ x = -1080, z = -260, h = 210, r = 470, crater = 0, seed = 23 },
+	{ x = -300, z = -1080, h = 185, r = 430, crater = 22, seed = 3 },
+	{ x = 760, z = -980, h = 150, r = 380, crater = 14, seed = 11 },
+	{ x = -1080, z = -260, h = 145, r = 360, crater = 0, seed = 23 },
 }
 
 -- The trees. `shapes`: the original first, then its other shapes (assets/pohon_variasi), with their height in studs.
@@ -175,6 +176,16 @@ function Horizon.new(plan, shelfAt)
 	function self.wood(x, z)
 		local d = self.outsideDistance(x, z)
 		return smooth((d - Horizon.CANOPY.from) / 70) * smooth((math.noise(x / 120, z / 120, 5.5) + 0.3) / 0.3)
+	end
+
+	-- bare rock: only the rim of a volcano (a grey cap looked pasted on in a blind test), never a hill of the same height
+	function self.bare(x, z)
+		for _, v in Horizon.VOLCANOES do
+			if volcanoAt(v, x, z) > v.h * (0.84 + 0.05 * math.noise(x / 34, z / 34, 9.1)) then
+				return true
+			end
+		end
+		return false
 	end
 
 	function self.hillAt(x, z)

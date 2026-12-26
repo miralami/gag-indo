@@ -20,7 +20,7 @@ local TWEEN = TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
 -- WORK_QUEUE item 55: the approved round-6 pick (sky_r6_e) and its shared humid
 -- atmosphere stack are the shipping default. Data only; no asset literal here.
-local DEFAULT_SKY = "e"
+local DEFAULT_SKY = SkyMapR6.shipping
 local SHIPPING_ATMOSPHERE = SkyMapR6.atmosphere
 local SHIPPING_EFFECTS = SkyMapR6.effects
 -- Item 242 reversible default; lives in shared data so the data-only spec can guard it.
@@ -78,6 +78,7 @@ local function skyInstance(): Sky
 	for _, face in ipairs(SkyMapR6.faceKeys) do
 		found[face] = "rbxassetid://" .. tostring(ids[face])
 	end
+	found.SkyboxOrientation = Vector3.zero
 	found.CelestialBodiesShown = SHIPPING_EFFECTS.celestialBodiesShown
 	return found :: Sky
 end

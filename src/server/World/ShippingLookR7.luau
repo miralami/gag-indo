@@ -55,8 +55,9 @@ local function applySky()
 			sky.Name = "Sky"
 		end
 		for _, key in ipairs(SkyMapR6.faceKeys) do
-			sky[key] = "rbxassetid://" .. tostring(SkyMapR6.sets.e.ids[key])
+			sky[key] = "rbxassetid://" .. tostring(SkyMapR6.sets[SkyMapR6.shipping].ids[key])
 		end
+		sky.SkyboxOrientation = Vector3.zero
 		sky.CelestialBodiesShown = true
 		sky.Parent = Lighting
 	end)

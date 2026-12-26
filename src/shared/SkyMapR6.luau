@@ -123,7 +123,28 @@ SkyMapR6.sets = {
 			SkyboxUp = 591059642,
 		},
 	},
+	-- The far world: a giant volcano, ranges, wooded ridges and mist, painted from real land (assets/langit). Our own work.
+	-- It goes with orientation 0: the giant stands in the north, behind the near one.
+	jauh = {
+		label = "Gunung raksasa di balik kabut",
+		modelId = 0,
+		source = "assets/langit/build_langit.py, paint_langit.py",
+		creator = "miralami",
+		licence = "original work",
+		storeUrl = "",
+		ids = {
+			SkyboxBk = 102976064793029,
+			SkyboxDn = 102031280682242,
+			SkyboxFt = 88981823227436,
+			SkyboxLf = 91576445792382,
+			SkyboxRt = 130792874421813,
+			SkyboxUp = 72319875322002,
+		},
+	},
 } :: { [string]: SkySet }
+
+-- The one the game uses. "e" is the bare sky of before 2026-12-26; it went with orientation 0, 250, 0.
+SkyMapR6.shipping = "jauh"
 
 SkyMapR6.order = { "a", "b", "c", "d", "e", "f" }
 

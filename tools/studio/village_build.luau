@@ -402,7 +402,7 @@ function Builder.new(plan)
 		local h, mat, water = GROUND, M.Grass, nil
 		if d > 0 then
 			h = hillAt(x, z)
-			if h > 235 + math.noise(x / 60, z / 60, 9.1) * 60 then
+			if land.bare(x, z) then
 				mat = M.Rock
 			end
 		else

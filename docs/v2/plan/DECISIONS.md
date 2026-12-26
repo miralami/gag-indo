@@ -62,6 +62,7 @@ Status values: **open** · **decided** · **changed**
 | D43 | Whose looks a player shows | **Their own Roblox character, not a normalised body** (owner, 2026-12-26). Size 0.85 stays (D36). Clothes of the game are worn and count either way; showing them is the player's choice. Later: clothes give a buff, also when they are not shown (`FUTURE.md`). | **decided** 2026-12-26 |
 | D44 | Layout and look of the HUD | **As in the owner's three examples** (2026-12-26): one row beside Roblox's buttons, a hotbar at the bottom, the middle free; one design system for all screens (`docs/v2/visual/DESIGN_SYSTEM.md`). Logo: the yellow and red truck lettering. Pictures inside the game are photographs of the game; AI pictures only outside it. | **decided** 2026-12-26 |
 | D45 | How a new player arrives | **Like a film** (owner, 2026-12-26): still shots of the village, then the angkot with its driver and passengers who talk, put down at the farm, then the tutorial. Script: the agent's, `src/shared/Strings.luau`, `buka_*`. The long version was approved as a storyboard the same day; one piece of music for the whole film, another only for the title. | **decided** 2026-12-26, script open |
+| D46 | The world beyond the village | **Vast** (owner, 2026-12-26): a giant volcano far away behind mist and ridges, painted into the sky so that every phone has it; the near volcano stays, small, as something to find. Example: a photograph of Gunung Agung over rice fields. | decided |
 
 ## How to change one
 

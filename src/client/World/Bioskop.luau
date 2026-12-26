@@ -471,7 +471,7 @@ local function play(show: Screen)
 
 	local lens = Instance.new("DepthOfFieldEffect")
 	lens.Name = "BioskopLensa"
-	lens.FarIntensity, lens.NearIntensity, lens.InFocusRadius = 0.32, 0.5, 5
+	lens.FarIntensity, lens.NearIntensity, lens.InFocusRadius = 0.12, 0.5, 5
 	lens.Enabled = false
 	lens.Parent = Lighting
 	local glow = Instance.new("PointLight") -- a phone, held under a face

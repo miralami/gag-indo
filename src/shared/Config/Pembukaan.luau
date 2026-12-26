@@ -50,7 +50,7 @@ Pembukaan.ATTRIBUTE = "Pembukaan" -- on the player: true while the film is still
 Pembukaan.clock = 6.6 -- the hour of the film, on this player's screen only
 
 -- The music, made by the owner: one piece under the whole film, another one for the title. 0: not there yet, the film is silent.
-Pembukaan.music = { film = 0, title = 0, volume = 0.5 }
+Pembukaan.music = { film = 93549557624039, title = 0, volume = 0.5 }
 
 -- Everybody in it. `at`: seat in the angkot, on the bench; `turn`: which way they look, 180 is ahead. `village`: a copy of
 -- somebody who stands in the map; they are only there in shots that name them in `people`.

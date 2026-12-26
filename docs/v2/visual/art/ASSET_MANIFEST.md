@@ -1104,6 +1104,12 @@ icon.tangan,image,Gemini sheet by the owner (batch v4) + tools/icon_vectorize.py
 loading.jalan_angkot,image,photograph of the game in Studio; 2026-12-26,original work,original work,,98724195723330,miralami,UNVERIFIED
 loading.logo_kerbau,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,121212019801823,miralami,UNVERIFIED
 loading.logo_truk,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,137380179360502,miralami,UNVERIFIED
+langit.jauh_Bk,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,102976064793029,miralami,SEEN-IN-STUDIO
+langit.jauh_Dn,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,102031280682242,miralami,SEEN-IN-STUDIO
+langit.jauh_Ft,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,88981823227436,miralami,SEEN-IN-STUDIO
+langit.jauh_Lf,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,91576445792382,miralami,SEEN-IN-STUDIO
+langit.jauh_Rt,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,130792874421813,miralami,SEEN-IN-STUDIO
+langit.jauh_Up,image,assets/langit (Blender land + painted air); 2026-12-26,original work,original work,,72319875322002,miralami,SEEN-IN-STUDIO
 loading.logo_wajah,image,Gemini; sent by the owner; background cut out,AI-generated,original work,,131464615866985,miralami,UNVERIFIED
 loading.muka_pasar,image,photograph of the game in Studio; 2026-12-26,original work,original work,,72695821925846,miralami,UNVERIFIED
 loading.pojok_santai,image,photograph of the game in Studio; 2026-12-26,original work,original work,,124067342031023,miralami,UNVERIFIED

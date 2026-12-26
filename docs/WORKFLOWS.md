@@ -96,6 +96,9 @@ menyusun versi sendiri dengan SoundFont MIT, owner memilih dengan telinga, lalu 
 
 ## 8. Cahaya dan langit `OK`
 
+Pemandangan jauh (gunung raksasa, kabut): dilukis ke gambar langit, bukan part. `assets/langit/build_langit.py` (Blender, coba `draft` dulu) →
+`paint_langit.py` → `tools/langit_upload.py` → ID ke `SkyMapR6.sets`. Sisi: Ft utara, Lf timur, Bk selatan, Rt barat.
+
 Delapan fase hari: `docs/v2/visual/DAY_CYCLE.md`. Coba dulu sebagai override di Play, foto, owner setuju, baru masuk config.
 
 ## 9. Fitur gameplay `OK`

@@ -163,11 +163,11 @@ return function(t, Env)
 			expect(#cloudTweens()):toBe(0)
 		end)
 
-		t:it("creates and maintains a Sky instance under Lighting with the approved sky_r6_e faces", function()
+		t:it("creates and maintains a Sky instance under Lighting with the painted far world of assets/langit", function()
 			mountSky()
 
 			local sky = findChild(Lighting, "Sky")
-			local ids = env:require("shared/SkyMapR6").sets.e.ids
+			local ids = env:require("shared/SkyMapR6").sets.jauh.ids
 			expect(sky ~= nil):toBe(true)
 			expect(sky.SkyboxBk):toBe("rbxassetid://" .. ids.SkyboxBk)
 			expect(sky.SkyboxDn):toBe("rbxassetid://" .. ids.SkyboxDn)

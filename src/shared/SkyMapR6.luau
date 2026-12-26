@@ -133,12 +133,12 @@ SkyMapR6.sets = {
 		licence = "original work",
 		storeUrl = "",
 		ids = {
-			SkyboxBk = 102976064793029,
-			SkyboxDn = 102031280682242,
-			SkyboxFt = 88981823227436,
-			SkyboxLf = 91576445792382,
-			SkyboxRt = 130792874421813,
-			SkyboxUp = 72319875322002,
+			SkyboxBk = 114086149105474,
+			SkyboxDn = 94915066444077,
+			SkyboxFt = 97404236853104,
+			SkyboxLf = 86217898210201,
+			SkyboxRt = 110345202386959,
+			SkyboxUp = 94141511453647,
 		},
 	},
 } :: { [string]: SkySet }

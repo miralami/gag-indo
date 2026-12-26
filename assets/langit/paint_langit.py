@@ -116,6 +116,10 @@ for r, top, soft, strength, seed, cells in (
     a = a * (0.72 + 0.28 * tuft)
     lit = np.clip(0.55 + 1.6 * (tuft - 0.5) + 0.22 * (E - edge), 0, 1)
     img = over(img, over(SHADE + 0 * A[..., None], WHITE, lit), a)
+# and the lowest degrees lie under a sea of it. Roblox covers everything below about 2 degrees with its own haze; from high up one
+# looks over the hills of the game at that edge, so the land has to be gone before it gets there
+sea = 5.5 + 1.5 * (cloud(H, W, 11, 5, 81, 1.4) - 0.5) * 2 + 1.1 * (cloud(H, W, 60, 5, 82, 3.0, 0.6) - 0.5) * 2
+img = over(img, over(rgb("cfdadd") + 0 * A[..., None], rgb("b4c4c8"), smooth(3.6, 1.6, E)), 0.96 * smooth(sea, sea - 2.0, E))
 # thin streaks across the giants, and one that hangs from the top like a flag
 streak = veil(E, 61, 10, 0.60, 0.86) * np.exp(-(((E - 10.2) / 1.2) ** 2)) + 0.8 * veil(E, 62, 13, 0.62, 0.86) * np.exp(-(((E - 12.8) / 0.6) ** 2))
 img = over(img, WHITE, np.clip(0.75 * streak, 0, 1) * smooth(22, 30, km))

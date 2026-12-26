@@ -13,7 +13,8 @@ This is the only record of project state: replace lines, do not append history. 
   `SEEN-IN-STUDIO`, `docs/v2/evidence/2026-12-26-film-panjang/`. `UNVERIFIED`: a real phone, the title's own
   music (`Pembukaan.music.title`, the owner makes it; the film's is in). The radio in the angkot waits.
 - **A far world (2026-12-26):** a giant volcano, ranges and mist painted into the sky (`assets/langit`), the near volcanoes made small. `SEEN-IN-STUDIO`,
-  `docs/v2/evidence/2026-12-26-dunia-luas/`. Place version 850. `UNVERIFIED`: a real phone, rain, the dry season.
+  `docs/v2/evidence/2026-12-26-dunia-luas/`. Place version 850. The camera zooms out 45 studs at most
+  (`CameraFeel.MAX_ZOOM`), and mist hides where the painted land ends (`UNVERIFIED` in Play). `UNVERIFIED`: a real phone, rain, the dry season.
 - **Ready for a private test place (2026-12-26):** first session, tycoon, raid, jail, loan and all stalls played by script in Play at phone size, faults fixed
   (BUG-054 to 059). Dev place saved as version 833; the old map backups are deleted (last in version 826). `docs/v2/evidence/2026-12-26-siap-place-tes/`.
 - **A player keeps their own Roblox character (D43):** clothes are worn and counted, and drawn only for who picks "Tampilkan baju" in the bag. Save v13. `SEEN-IN-STUDIO`.

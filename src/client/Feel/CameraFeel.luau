@@ -7,6 +7,10 @@
 
 local CameraFeel = {}
 
+-- Studs one can zoom out (Roblox allows 128). Enough for the whole farm; from further up one looks over the hills at the end
+-- of the land (owner, 2026-12-26).
+CameraFeel.MAX_ZOOM = 45
+
 local BASE_FOV = 72
 local MAX_EXTRA_FOV = 4 -- 72 + 4 = 76 at full speed
 local DEFAULT_WALK_SPEED = 16
@@ -159,6 +163,7 @@ function CameraFeel.start()
 
 	local player = game:GetService("Players").LocalPlayer
 	local RunService = game:GetService("RunService")
+	player.CameraMaxZoomDistance = CameraFeel.MAX_ZOOM
 
 	table.insert(connections, player.CharacterAdded:Connect(bind))
 	table.insert(connections, player.CharacterRemoving:Connect(unbind))
